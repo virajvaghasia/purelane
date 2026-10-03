@@ -32,6 +32,7 @@ nav:
   - Project plan: PLAN.md
   - Positioning: positioning.md
   - Benchmark schema: schema.md
+  - Splits: splits.md
   - Decisions:
       - adr/index.md
       - adr/0007-literature-check.md

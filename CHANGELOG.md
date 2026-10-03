@@ -15,3 +15,6 @@ Commits; this file collects the human-written summary.
 - Commit-message checker for Conventional Commits, DCO sign-off and the no-tool-attribution rule.
 - `purelane_bench.schema`: benchmark schema v1.0 (Group, Variant, Segment) with build-time
   invariants, JSONL I/O, and the `purelane-bench validate` command.
+- `purelane_bench.splits`: cluster-level grouped splits stratified by domain, the append-only
+  split manifest with hash chaining, attack-asset splits, novel-sentence and external-data
+  leakage helpers; `purelane_bench.data.dedup` for MinHash near-duplicate detection.

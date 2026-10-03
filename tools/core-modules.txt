@@ -1,3 +1,5 @@
 # Core modules held to >= 90% line + branch coverage (PLAN §12.2).
 # One coverage --include pattern per line; add each core module as it lands.
 */purelane_bench/schema.py
+*/purelane_bench/splits.py
+*/purelane_bench/data/dedup.py
