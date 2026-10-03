@@ -1,8 +1,15 @@
 # Architecture decision records
 
 Every decision that changes a contract, model, metric or scope gets an ADR (PLAN §12.7). An ADR
-is never edited after it is accepted, except to mark it superseded; a new ADR replaces it.
+is never edited after it is accepted, except to mark it superseded or to record the outcome of
+one of its open items; a new ADR replaces it.
 
 | ADR | Title | Status |
 |---|---|---|
+| [0001](0001-name-and-scope.md) | Name and scope | Accepted (trademark search open) |
+| [0002](0002-split-policy.md) | Split policy | Accepted |
+| [0003](0003-model-lineup.md) | Model lineup | Accepted (revisions pinned at Gate 0) |
+| [0004](0004-staged-pipeline-and-environments.md) | Staged pipeline and isolated environments | Accepted |
+| [0005](0005-metrics-and-hypotheses.md) | Metrics, hypotheses and statistics | Accepted (frozen Nov 4) |
+| [0006](0006-release-and-licensing.md) | Release and licensing | Accepted (policy to confirm) |
 | [0007](0007-literature-check.md) | Literature check, plan corrections and the design changes they force | Accepted |

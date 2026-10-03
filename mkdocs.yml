@@ -31,10 +31,20 @@ nav:
   - Home: index.md
   - Project plan: PLAN.md
   - Positioning: positioning.md
-  - Benchmark schema: schema.md
-  - Splits: splits.md
+  - Threat model: threat_model.md
+  - Benchmark:
+      - Schema: schema.md
+      - Splits: splits.md
+      - Annotation guidelines: annotation_guidelines.md
+  - Compute (CARC): carc.md
   - Decisions:
       - adr/index.md
+      - adr/0001-name-and-scope.md
+      - adr/0002-split-policy.md
+      - adr/0003-model-lineup.md
+      - adr/0004-staged-pipeline-and-environments.md
+      - adr/0005-metrics-and-hypotheses.md
+      - adr/0006-release-and-licensing.md
       - adr/0007-literature-check.md
 
 markdown_extensions:
