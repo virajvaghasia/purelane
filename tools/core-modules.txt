@@ -3,3 +3,5 @@
 */purelane_bench/schema.py
 */purelane_bench/splits.py
 */purelane_bench/data/dedup.py
+*/purelane_bench/defenses/base.py
+*/purelane_bench/pipeline/formats.py

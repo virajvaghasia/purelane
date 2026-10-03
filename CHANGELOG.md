@@ -22,3 +22,6 @@ Commits; this file collects the human-written summary.
   CARC guide, and ADRs 0001-0006.
 - `infra/`: environment lockfile inputs (`core.lock` exported from `uv.lock`), Slurm job
   templates and Apptainer definitions.
+- `purelane_bench.defenses`: the `DefenseOutput` contract, the shared defense contract suite,
+  and the T0 no-defense baseline. `purelane_bench.pipeline.formats`: stage JSONL formats with
+  the retry-once error budget and stage joins; `purelane-bench validate-stage`.
