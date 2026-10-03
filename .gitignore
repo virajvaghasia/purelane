@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+site/
+
+# Data and run outputs (PLAN §11: data/ is gitignored except the split manifest)
+data/*
+!data/manifests/
+data/manifests/*
+!data/manifests/splits.json
+results/
+wandb/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

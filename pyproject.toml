@@ -1,0 +1,88 @@
+[project]
+name = "purelane-workspace"
+version = "0.0.0"
+description = "Workspace root for the purelane and purelane-bench packages."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["purelane", "purelane-bench"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+purelane = { workspace = true }
+purelane-bench = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "hypothesis>=6.120",
+    "syrupy>=4.8",
+    "ruff>=0.8",
+    "pyright>=1.1.390",
+    "bandit>=1.8",
+    "pip-audit>=2.7",
+    "pip-licenses>=5.0",
+    "pre-commit>=4.0",
+    "mkdocs-material>=9.5",
+]
+
+# ---------------------------------------------------------------------------
+# Lint and format (PLAN §12.1)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["packages/purelane/src", "packages/purelane-bench/src", "tests"]
+extend-exclude = ["docs/**/*.md"]  # plan documents are prose, not code
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "SIM",      # simplify
+    "UP",       # pyupgrade
+    "N",        # naming
+    "C4",       # comprehensions
+    "RUF",      # ruff-specific
+    "PT",       # pytest style
+    "S",        # bandit rules
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest works
+
+# ---------------------------------------------------------------------------
+# Types (PLAN §12.1): strict on package sources
+# ---------------------------------------------------------------------------
+[tool.pyright]
+include = ["packages/purelane/src", "packages/purelane-bench/src", "tests"]
+strict = ["packages/purelane/src", "packages/purelane-bench/src"]
+pythonVersion = "3.11"
+venvPath = "."
+venv = ".venv"
+
+# ---------------------------------------------------------------------------
+# Tests and coverage (PLAN §12.2)
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["purelane", "purelane_bench"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

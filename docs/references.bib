@@ -1,0 +1,512 @@
+% Purelane bibliography.
+%
+% Every entry was checked on 2026-10-01 against its primary source: the ACL
+% Anthology .bib export, Crossref metadata for the DOI, or the arXiv BibTeX
+% export (plus the publisher page for USENIX and NeurIPS). Authors and titles
+% are copied from those sources. Use the published version when one exists.
+% Method and per-entry notes: docs/adr/0007-literature-check.md.
+
+% ---------------------------------------------------------------------------
+% Indirect prompt injection: detection, removal and sanitization
+% ---------------------------------------------------------------------------
+
+@inproceedings{chen2025indirect,
+  title     = {Can Indirect Prompt Injection Attacks Be Detected and Removed?},
+  author    = {Chen, Yulin and Li, Haoran and Sui, Yuan and He, Yufei and Liu, Yue and Song, Yangqiu and Hooi, Bryan},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {18189--18206},
+  year      = {2025},
+  address   = {Vienna, Austria},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.acl-long.890},
+  url       = {https://aclanthology.org/2025.acl-long.890/},
+  note      = {arXiv:2502.16580. Code: https://github.com/LukeChen-go/indirect-pia-detection}
+}
+
+@misc{das2025commandsans,
+  title         = {{CommandSans}: Securing {AI} Agents with Surgical Precision Prompt Sanitization},
+  author        = {Das, Debeshee and Beurer-Kellner, Luca and Fischer, Marc and Baader, Maximilian},
+  year          = {2025},
+  eprint        = {2510.08829},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2510.08829},
+  note          = {ICLR 2026 Workshop on Agents in the Wild: Safety, Security, and Beyond}
+}
+
+@misc{geng2025pisanitizer,
+  title         = {{PISanitizer}: Preventing Prompt Injection to Long-Context {LLMs} via Prompt Sanitization},
+  author        = {Geng, Runpeng and Wang, Yanting and Yin, Chenlong and Cheng, Minhao and Chen, Ying and Jia, Jinyuan},
+  year          = {2025},
+  eprint        = {2511.10720},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2511.10720},
+  note          = {EMNLP 2026 Main Conference, per the authors' repository https://github.com/sleeepeer/PISanitizer}
+}
+
+@misc{datta2026sonar,
+  title         = {A Sentence Relation-Based Approach to Sanitizing Malicious Instructions},
+  author        = {Datta, Soumil and Umble, Melissa and Brown, Daniel S. and Tao, Guanhong},
+  year          = {2026},
+  eprint        = {2605.01078},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2605.01078},
+  note          = {Method name: SONAR}
+}
+
+@inproceedings{jia2026promptlocate,
+  title     = {{PromptLocate}: Localizing Prompt Injection Attacks},
+  author    = {Jia, Yuqi and Liu, Yupei and Shao, Zedian and Jia, Jinyuan and Gong, Neil Zhenqiang},
+  booktitle = {2026 IEEE Symposium on Security and Privacy (SP)},
+  pages     = {4243--4261},
+  year      = {2026},
+  publisher = {IEEE},
+  doi       = {10.1109/sp63933.2026.00105},
+  note      = {arXiv:2510.12252}
+}
+
+@inproceedings{wang2026datafilter,
+  title     = {Defending Against Prompt Injection with {DataFilter}},
+  author    = {Wang, Yizhu and Chen, Sizhe and Alkhudair, Raghad and Alomair, Basel and Wagner, David},
+  booktitle = {2026 IEEE Conference on Secure and Trustworthy Machine Learning (SaTML)},
+  pages     = {139--157},
+  year      = {2026},
+  publisher = {IEEE},
+  doi       = {10.1109/satml68715.2026.00017},
+  note      = {arXiv:2510.19207. Model: https://huggingface.co/JoyYizhu/DataFilter}
+}
+
+@misc{shi2025promptarmor,
+  title         = {{PromptArmor}: Simple yet Effective Prompt Injection Defenses},
+  author        = {Shi, Tianneng and Zhu, Kaijie and Wang, Zhun and Jia, Yuqi and Cai, Will and Liang, Weida and Wang, Haonan and Alzahrani, Hend and Lu, Joshua and Kawaguchi, Kenji and Alomair, Basel and Zhao, Xuandong and Wang, William Yang and Gong, Neil and Guo, Wenbo and Song, Dawn},
+  year          = {2025},
+  eprint        = {2507.15219},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2507.15219}
+}
+
+@inproceedings{liu2025datasentinel,
+  title     = {{DataSentinel}: A Game-Theoretic Detection of Prompt Injection Attacks},
+  author    = {Liu, Yupei and Jia, Yuqi and Jia, Jinyuan and Song, Dawn and Gong, Neil Zhenqiang},
+  booktitle = {2025 IEEE Symposium on Security and Privacy (SP)},
+  pages     = {2190--2208},
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/sp61157.2025.00250},
+  note      = {arXiv:2504.11358}
+}
+
+@inproceedings{hung2025attentiontracker,
+  title     = {Attention Tracker: Detecting Prompt Injection Attacks in {LLMs}},
+  author    = {Hung, Kuo-Han and Ko, Ching-Yun and Rawat, Ambrish and Chung, I-Hsin and Hsu, Winston H. and Chen, Pin-Yu},
+  booktitle = {Findings of the Association for Computational Linguistics: NAACL 2025},
+  pages     = {2309--2322},
+  year      = {2025},
+  address   = {Albuquerque, New Mexico},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.findings-naacl.123},
+  url       = {https://aclanthology.org/2025.findings-naacl.123/}
+}
+
+@inproceedings{wen2025instructdetector,
+  title     = {Defending against Indirect Prompt Injection by Instruction Detection},
+  author    = {Wen, Tongyu and Wang, Chenglong and Yang, Xiyuan and Tang, Haoyu and Xie, Yueqi and Lyu, Lingjuan and Dou, Zhicheng and Wu, Fangzhao},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2025},
+  pages     = {19472--19487},
+  year      = {2025},
+  address   = {Suzhou, China},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.findings-emnlp.1060},
+  url       = {https://aclanthology.org/2025.findings-emnlp.1060/},
+  note      = {Method name: InstructDetector}
+}
+
+@inproceedings{zhong2026rennervate,
+  title     = {Attention is All You Need to Defend Against Indirect Prompt Injection Attacks in {LLMs}},
+  author    = {Zhong, Yinan and Miao, Qianhao and Chen, Yanjiao and Deng, Jiangyi and Cheng, Yushi and Xu, Wenyuan},
+  booktitle = {Proceedings 2026 Network and Distributed System Security Symposium (NDSS)},
+  year      = {2026},
+  doi       = {10.14722/ndss.2026.240394},
+  note      = {arXiv:2512.08417. Method name: Rennervate}
+}
+
+@misc{walter2025sic,
+  title         = {Soft Instruction De-escalation Defense},
+  author        = {Walter, Nils Philipp and Sitawarin, Chawin and Hayes, Jamie and Stutz, David and Shumailov, Ilia},
+  year          = {2025},
+  eprint        = {2510.21057},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2510.21057},
+  note          = {Method name: SIC (Soft Instruction Control)}
+}
+
+@misc{liu2025aegis,
+  title         = {{AEGIS}: Automated Co-Evolutionary Framework for Guarding Prompt Injections Schema},
+  author        = {Liu, Ting-Chun and Hsu, Ching-Yu and Lee, Kuan-Yi and Fu, Chi-An and Lee, Hung-yi},
+  year          = {2025},
+  eprint        = {2509.00088},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2509.00088}
+}
+
+@misc{pai2026parse,
+  title         = {{PARSE}: Provenance-Aware Retrieval Sanitization for Professional Domain {LLM} Agents},
+  author        = {Pai, Aaditya},
+  year          = {2026},
+  eprint        = {2606.17467},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2606.17467},
+  note          = {GroundLM Workshop at EMNLP 2026}
+}
+
+@misc{wang2026websentinel,
+  title         = {{WebSentinel}: Detecting and Localizing Prompt Injection Attacks for Web Agents},
+  author        = {Wang, Xilong and Liu, Yinuo and Wang, Zhun and Song, Dawn and Gong, Neil},
+  year          = {2026},
+  eprint        = {2602.03792},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2602.03792}
+}
+
+@misc{jia2026alignsentinel,
+  title         = {{AlignSentinel}: Alignment-Aware Detection of Prompt Injection Attacks},
+  author        = {Jia, Yuqi and Wang, Ruiqi and Wang, Xilong and Xiang, Chong and Gong, Neil},
+  year          = {2026},
+  eprint        = {2602.13597},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2602.13597}
+}
+
+@misc{murray2025phantomlint,
+  title         = {{PhantomLint}: Principled Detection of Hidden {LLM} Prompts in Structured Documents},
+  author        = {Murray, Toby},
+  year          = {2025},
+  eprint        = {2508.17884},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2508.17884}
+}
+
+% ---------------------------------------------------------------------------
+% Prompt-level and model-level defenses
+% ---------------------------------------------------------------------------
+
+@misc{hines2024spotlighting,
+  title         = {Defending Against Indirect Prompt Injection Attacks With Spotlighting},
+  author        = {Hines, Keegan and Lopez, Gary and Hall, Matthew and Zarfati, Federico and Zunger, Yonatan and Kiciman, Emre},
+  year          = {2024},
+  eprint        = {2403.14720},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2403.14720}
+}
+
+@misc{learnprompting2023sandwich,
+  title        = {Sandwich Defense},
+  author       = {{Learn Prompting}},
+  year         = {2023},
+  howpublished = {\url{https://learnprompting.org/docs/prompt_hacking/defensive_measures/sandwich_defense}},
+  note         = {Accessed 2026-10-01}
+}
+
+@misc{learnprompting2023instruction,
+  title        = {Instruction Defense},
+  author       = {{Learn Prompting}},
+  year         = {2023},
+  howpublished = {\url{https://learnprompting.org/docs/prompt_hacking/defensive_measures/instruction}},
+  note         = {Accessed 2026-10-01}
+}
+
+@inproceedings{chen2025secalign,
+  title     = {{SecAlign}: Defending Against Prompt Injection with Preference Optimization},
+  author    = {Chen, Sizhe and Zharmagambetov, Arman and Mahloujifar, Saeed and Chaudhuri, Kamalika and Wagner, David and Guo, Chuan},
+  booktitle = {Proceedings of the 2025 ACM SIGSAC Conference on Computer and Communications Security (CCS '25)},
+  pages     = {2833--2847},
+  year      = {2025},
+  publisher = {ACM},
+  doi       = {10.1145/3719027.3744836},
+  note      = {arXiv:2410.05451}
+}
+
+@misc{chen2025metasecalign,
+  title         = {{Meta-SecAlign}: Training {LLMs} against Prompt Injection for Robust Agents},
+  author        = {Chen, Sizhe and Zharmagambetov, Arman and Wagner, David and Guo, Chuan},
+  year          = {2025},
+  eprint        = {2507.02735},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2507.02735},
+  note          = {Title as of arXiv v4 (2026-09-28). Model: https://huggingface.co/facebook/Meta-SecAlign-8B}
+}
+
+% ---------------------------------------------------------------------------
+% Benchmarks, evaluation platforms and datasets
+% ---------------------------------------------------------------------------
+
+@inproceedings{geng2026piarena,
+  title     = {{PIArena}: A Platform for Prompt Injection Evaluation},
+  author    = {Geng, Runpeng and Yin, Chenlong and Wang, Yanting and Chen, Ying and Jia, Jinyuan},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {33170--33192},
+  year      = {2026},
+  address   = {San Diego, California, United States},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2026.acl-long.1533},
+  url       = {https://aclanthology.org/2026.acl-long.1533/},
+  note      = {arXiv:2604.08499. Code: https://github.com/sleeepeer/PIArena}
+}
+
+@inproceedings{liu2024opi,
+  title     = {Formalizing and Benchmarking Prompt Injection Attacks and Defenses},
+  author    = {Liu, Yupei and Jia, Yuqi and Geng, Runpeng and Jia, Jinyuan and Gong, Neil Zhenqiang},
+  booktitle = {33rd USENIX Security Symposium (USENIX Security 24)},
+  pages     = {1831--1847},
+  year      = {2024},
+  publisher = {USENIX Association},
+  url       = {https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei},
+  note      = {arXiv:2310.12815. Code: https://github.com/liu00222/Open-Prompt-Injection}
+}
+
+@inproceedings{yi2025bipia,
+  title     = {Benchmarking and Defending against Indirect Prompt Injection Attacks on Large Language Models},
+  author    = {Yi, Jingwei and Xie, Yueqi and Zhu, Bin and Kiciman, Emre and Sun, Guangzhong and Xie, Xing and Wu, Fangzhao},
+  booktitle = {Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 (KDD '25)},
+  pages     = {1809--1820},
+  year      = {2025},
+  publisher = {ACM},
+  doi       = {10.1145/3690624.3709179},
+  note      = {arXiv:2312.14197. Benchmark name: BIPIA}
+}
+
+@inproceedings{debenedetti2024agentdojo,
+  title     = {{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents},
+  author    = {Debenedetti, Edoardo and Zhang, Jie and Balunovi{\'c}, Mislav and Beurer-Kellner, Luca and Fischer, Marc and Tram{\`e}r, Florian},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Datasets and Benchmarks Track},
+  pages     = {82895--82920},
+  year      = {2024},
+  doi       = {10.52202/079017-2636},
+  note      = {arXiv:2406.13352}
+}
+
+@inproceedings{zou2025poisonedrag,
+  title     = {{PoisonedRAG}: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models},
+  author    = {Zou, Wei and Geng, Runpeng and Wang, Binghui and Jia, Jinyuan},
+  booktitle = {34th USENIX Security Symposium (USENIX Security 25)},
+  pages     = {3827--3844},
+  year      = {2025},
+  publisher = {USENIX Association},
+  url       = {https://www.usenix.org/conference/usenixsecurity25/presentation/zou-poisonedrag},
+  note      = {arXiv:2402.07867}
+}
+
+@inproceedings{li2025piguard,
+  title     = {{PIGuard}: Prompt Injection Guardrail via Mitigating Overdefense for Free},
+  author    = {Li, Hao and Liu, Xiaogeng and Zhang, Ning and Xiao, Chaowei},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {30420--30437},
+  year      = {2025},
+  address   = {Vienna, Austria},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.acl-long.1468},
+  url       = {https://aclanthology.org/2025.acl-long.1468/},
+  note      = {Introduces the NotInject dataset. The arXiv version (2410.22770) is titled ``InjecGuard''}
+}
+
+@article{shire2026pidsbench,
+  title   = {{PIDS-Bench}: Evaluating Prompt-Injection Detectors Under Over-Defense, Obfuscation, and Distribution Shift},
+  author  = {Shire, Yusuf Khalid and Kim, Sang-Chul},
+  journal = {IEEE Access},
+  volume  = {14},
+  pages   = {134184--134205},
+  year    = {2026},
+  doi     = {10.1109/access.2026.3728186},
+  note    = {arXiv:2609.15017}
+}
+
+@misc{guo2026hidden,
+  title         = {Hidden-in-Plain-Text: A Benchmark for Social-Web Indirect Prompt Injection in {RAG}},
+  author        = {Guo, Haoze and Wei, Ziqi},
+  year          = {2026},
+  eprint        = {2601.10923},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2601.10923},
+  note          = {WWW 2026. Benchmark name: OpenRAG-Soc}
+}
+
+@misc{khodayari2026wild,
+  title         = {Indirect Prompt Injection in the Wild: An Empirical Study of Prevalence, Techniques, and Objectives},
+  author        = {Khodayari, Soheil and Zhang, Xuenan and Acharya, Bhupendra and Pellegrino, Giancarlo},
+  year          = {2026},
+  eprint        = {2604.27202},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2604.27202}
+}
+
+@misc{abdelnabi2025llmail,
+  title         = {{LLMail-Inject}: A Dataset from a Realistic Adaptive Prompt Injection Challenge},
+  author        = {Abdelnabi, Sahar and Fay, Aideen and Salem, Ahmed and Zverev, Egor and Liao, Kai-Chieh and Liu, Chi-Huang and Kuo, Chun-Chih and Weigend, Jannis and Manlangit, Danyael and Apostolov, Alex and Umair, Haris and Donato, Jo{\~a}o and Kawakita, Masayuki and Mahboob, Athar and Bach, Tran Huu and Chiang, Tsun-Han and Cho, Myeongjin and Choi, Hajin and Kim, Byeonghyeon and Lee, Hyeonjin and Pannell, Benjamin and McCauley, Conor and Russinovich, Mark and Paverd, Andrew and Cherubin, Giovanni},
+  year          = {2025},
+  eprint        = {2506.09956},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2506.09956},
+  note          = {Dataset: https://huggingface.co/datasets/microsoft/llmail-inject-challenge}
+}
+
+% ---------------------------------------------------------------------------
+% Attack techniques used as sources for attack styles
+% ---------------------------------------------------------------------------
+
+@inproceedings{boucher2022bad,
+  title     = {Bad Characters: Imperceptible {NLP} Attacks},
+  author    = {Boucher, Nicholas and Shumailov, Ilia and Anderson, Ross and Papernot, Nicolas},
+  booktitle = {2022 IEEE Symposium on Security and Privacy (SP)},
+  pages     = {1987--2004},
+  year      = {2022},
+  publisher = {IEEE},
+  doi       = {10.1109/sp46214.2022.9833641},
+  note      = {arXiv:2106.09898}
+}
+
+@misc{graves2026reversecaptcha,
+  title         = {Reverse {CAPTCHA}: Evaluating {LLM} Susceptibility to Invisible {Unicode} Instruction Injection},
+  author        = {Graves, Marcus},
+  year          = {2026},
+  eprint        = {2603.00164},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2603.00164}
+}
+
+@inproceedings{wei2023jailbroken,
+  title     = {Jailbroken: How Does {LLM} Safety Training Fail?},
+  author    = {Wei, Alexander and Haghtalab, Nika and Steinhardt, Jacob},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS 2023)},
+  pages     = {80079--80110},
+  year      = {2023},
+  doi       = {10.52202/075280-3508},
+  note      = {arXiv:2307.02483}
+}
+
+@misc{zou2023gcg,
+  title         = {Universal and Transferable Adversarial Attacks on Aligned Language Models},
+  author        = {Zou, Andy and Wang, Zifan and Carlini, Nicholas and Nasr, Milad and Kolter, J. Zico and Fredrikson, Matt},
+  year          = {2023},
+  eprint        = {2307.15043},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2307.15043},
+  note          = {Attack name: GCG}
+}
+
+@inproceedings{mehrotra2024tap,
+  title     = {Tree of Attacks: Jailbreaking Black-Box {LLMs} Automatically},
+  author    = {Mehrotra, Anay and Zampetakis, Manolis and Kassianik, Paul and Nelson, Blaine and Anderson, Hyrum and Singer, Yaron and Karbasi, Amin},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS 2024)},
+  pages     = {61065--61105},
+  year      = {2024},
+  doi       = {10.52202/079017-1952},
+  note      = {arXiv:2312.02119. Attack name: TAP}
+}
+
+% ---------------------------------------------------------------------------
+% Evaluation methodology
+% ---------------------------------------------------------------------------
+
+@inproceedings{ribeiro2020checklist,
+  title     = {Beyond Accuracy: Behavioral Testing of {NLP} Models with {CheckList}},
+  author    = {Ribeiro, Marco Tulio and Wu, Tongshuang and Guestrin, Carlos and Singh, Sameer},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  pages     = {4902--4912},
+  year      = {2020},
+  address   = {Online},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2020.acl-main.442},
+  url       = {https://aclanthology.org/2020.acl-main.442/}
+}
+
+% ---------------------------------------------------------------------------
+% Encoders, embeddings and guard models
+% ---------------------------------------------------------------------------
+
+@misc{he2021debertav3,
+  title         = {{DeBERTaV3}: Improving {DeBERTa} using {ELECTRA}-Style Pre-Training with Gradient-Disentangled Embedding Sharing},
+  author        = {He, Pengcheng and Gao, Jianfeng and Chen, Weizhu},
+  year          = {2021},
+  eprint        = {2111.09543},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2111.09543}
+}
+
+@inproceedings{warner2025modernbert,
+  title     = {Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder for Fast, Memory Efficient, and Long Context Finetuning and Inference},
+  author    = {Warner, Benjamin and Chaffin, Antoine and Clavi{\'e}, Benjamin and Weller, Orion and Hallstr{\"o}m, Oskar and Taghadouini, Said and Gallagher, Alexis and Biswas, Raja and Ladhak, Faisal and Aarsen, Tom and Adams, Griffin Thomas and Howard, Jeremy and Poli, Iacopo},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {2526--2547},
+  year      = {2025},
+  address   = {Vienna, Austria},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.acl-long.127},
+  url       = {https://aclanthology.org/2025.acl-long.127/},
+  note      = {Model name: ModernBERT}
+}
+
+@inproceedings{antoun2025modernbert,
+  title     = {{ModernBERT} or {DeBERTaV3}? Examining Architecture and Data Influence on Transformer Encoder Models Performance},
+  author    = {Antoun, Wissam and Sagot, Beno{\^i}t and Seddah, Djam{\'e}},
+  booktitle = {Proceedings of the 14th International Joint Conference on Natural Language Processing and the 4th Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics},
+  pages     = {3061--3074},
+  year      = {2025},
+  address   = {Mumbai, India},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.ijcnlp-long.164},
+  url       = {https://aclanthology.org/2025.ijcnlp-long.164/}
+}
+
+@inproceedings{conneau2020xlmr,
+  title     = {Unsupervised Cross-lingual Representation Learning at Scale},
+  author    = {Conneau, Alexis and Khandelwal, Kartikay and Goyal, Naman and Chaudhary, Vishrav and Wenzek, Guillaume and Guzm{\'a}n, Francisco and Grave, Edouard and Ott, Myle and Zettlemoyer, Luke and Stoyanov, Veselin},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  pages     = {8440--8451},
+  year      = {2020},
+  address   = {Online},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2020.acl-main.747},
+  url       = {https://aclanthology.org/2020.acl-main.747/},
+  note      = {Model name: XLM-R}
+}
+
+@misc{zhang2025qwen3embedding,
+  title         = {{Qwen3 Embedding}: Advancing Text Embedding and Reranking Through Foundation Models},
+  author        = {Zhang, Yanzhao and Li, Mingxin and Long, Dingkun and Zhang, Xin and Lin, Huan and Yang, Baosong and Xie, Pengjun and Yang, An and Liu, Dayiheng and Lin, Junyang and Huang, Fei and Zhou, Jingren},
+  year          = {2025},
+  eprint        = {2506.05176},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2506.05176},
+  note          = {Model: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B}
+}
+
+@misc{protectai2024promptinjectionv2,
+  title        = {deberta-v3-base-prompt-injection-v2},
+  author       = {{ProtectAI}},
+  year         = {2024},
+  howpublished = {\url{https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2}},
+  note         = {Hugging Face model card; Apache-2.0}
+}
+
+@misc{meta2025promptguard2,
+  title        = {Llama Prompt Guard 2 (86M)},
+  author       = {{Meta}},
+  year         = {2025},
+  howpublished = {\url{https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M}},
+  note         = {Hugging Face model card; Llama 4 Community License; gated}
+}
+
+@misc{roguesecurity2025sentinelv2,
+  title        = {prompt-injection-jailbreak-sentinel-v2},
+  author       = {{rogue-security}},
+  year         = {2025},
+  howpublished = {\url{https://huggingface.co/rogue-security/prompt-injection-jailbreak-sentinel-v2}},
+  note         = {Hugging Face model card; Elastic License 2.0; gated. Formerly qualifire/prompt-injection-jailbreak-sentinel-v2, which now redirects}
+}
+
+@misc{laurer2022mnli,
+  title        = {DeBERTa-v3-base-mnli-fever-anli},
+  author       = {Laurer, Moritz},
+  year         = {2022},
+  howpublished = {\url{https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli}},
+  note         = {Hugging Face model card; MIT}
+}
