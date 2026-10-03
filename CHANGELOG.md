@@ -13,3 +13,5 @@ Commits; this file collects the human-written summary.
 - Project standards: ruff, strict pyright, pytest with coverage gates, pre-commit hooks,
   justfile, CI workflow, MkDocs site, issue and PR templates.
 - Commit-message checker for Conventional Commits, DCO sign-off and the no-tool-attribution rule.
+- `purelane_bench.schema`: benchmark schema v1.0 (Group, Variant, Segment) with build-time
+  invariants, JSONL I/O, and the `purelane-bench validate` command.

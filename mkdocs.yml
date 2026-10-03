@@ -31,6 +31,7 @@ nav:
   - Home: index.md
   - Project plan: PLAN.md
   - Positioning: positioning.md
+  - Benchmark schema: schema.md
   - Decisions:
       - adr/index.md
       - adr/0007-literature-check.md
