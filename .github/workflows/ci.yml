@@ -43,6 +43,12 @@ jobs:
         run: uv run ruff format --check .
       - name: pyright (strict on packages/*/src and tools/)
         run: uv run pyright
+      - name: shellcheck
+        run: uvx --from shellcheck-py==0.11.0.1 shellcheck -s bash -x tools/*.sh infra/slurm/*.sh infra/slurm/*.sbatch
+      - name: infra/envs/core.lock matches uv.lock
+        run: |
+          uv export --locked --no-dev --no-emit-workspace --format requirements.txt -o infra/envs/core.lock -q
+          git diff --exit-code -- infra/envs/core.lock
 
   test:
     name: Tests (Python ${{ matrix.python-version }})

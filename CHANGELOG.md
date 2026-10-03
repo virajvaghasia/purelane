@@ -18,3 +18,7 @@ Commits; this file collects the human-written summary.
 - `purelane_bench.splits`: cluster-level grouped splits stratified by domain, the append-only
   split manifest with hash chaining, attack-asset splits, novel-sentence and external-data
   leakage helpers; `purelane_bench.data.dedup` for MinHash near-duplicate detection.
+- Docs: threat model (with a STRIDE-lite model of the service), annotation guidelines v0,
+  CARC guide, and ADRs 0001-0006.
+- `infra/`: environment lockfile inputs (`core.lock` exported from `uv.lock`), Slurm job
+  templates and Apptainer definitions.

@@ -1,0 +1,31 @@
+# Core environment image: purelane + purelane-bench from the locked environment (PLAN §12.5).
+# Build on CARC from the repository root:
+#   apptainer build "$PL_IMAGES/core.sif" infra/apptainer/core.def
+# TODO(Gate 0, WP 03): pin the base image by digest (python:3.11-slim@sha256:...).
+Bootstrap: docker
+From: python:3.11-slim
+
+%files
+    pyproject.toml /opt/purelane/pyproject.toml
+    uv.lock /opt/purelane/uv.lock
+    .python-version /opt/purelane/.python-version
+    packages /opt/purelane/packages
+
+%post
+    set -eu
+    pip install --no-cache-dir uv
+    cd /opt/purelane
+    uv sync --locked --no-dev --compile-bytecode
+    rm -rf /root/.cache
+
+%environment
+    export PATH=/opt/purelane/.venv/bin:$PATH
+    export HF_HUB_OFFLINE=1
+    export TRANSFORMERS_OFFLINE=1
+
+%test
+    python -c "import purelane, purelane_bench"
+
+%labels
+    org.opencontainers.image.title purelane-core
+    org.opencontainers.image.licenses Apache-2.0

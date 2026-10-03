@@ -21,6 +21,14 @@ fmt:
     uv run --locked ruff check --fix .
     uv run --locked ruff format .
 
+# Lint shell scripts (tools/ and the Slurm templates)
+shellcheck:
+    uvx --from shellcheck-py==0.11.0.1 shellcheck -s bash -x tools/*.sh infra/slurm/*.sh infra/slurm/*.sbatch
+
+# Re-export infra/envs/core.lock from uv.lock (CI fails if it is stale)
+lock-core:
+    uv export --locked --no-dev --no-emit-workspace --format requirements.txt -o infra/envs/core.lock -q
+
 # Type-check (strict on packages/*/src and tools/)
 typecheck:
     uv run --locked pyright
@@ -61,7 +69,7 @@ commit-msg FILE:
     uv run --locked python tools/check_commit_msg.py {{FILE}}
 
 # Everything CI runs, in CI order
-check: lint typecheck test docs build audit
+check: lint shellcheck typecheck test docs build audit
 
 # End-to-end run on the 10-group fixture benchmark (lands with the pipeline, WP 11)
 bench-mini:

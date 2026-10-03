@@ -1,0 +1,5 @@
+# Baseline environment (PLAN §5, §7): PIArena and the official baseline repositories.
+# Pin each one to a commit at Gate 0 (WP 03) and record it in ADR-0003, for example:
+#   piarena @ git+https://github.com/<owner>/<repo>@<commit-sha>
+# Repos licensed CC BY-NC 4.0 or GPL-3.0 (DataFilter, AttentionTracker, InstructDetector) run
+# from their own checkouts here and are never copied into the Apache-2.0 packages.
