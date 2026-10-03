@@ -1,0 +1,56 @@
+name: Work package
+description: One PLAN.md §15 work package, ready to start (Definition of Ready).
+title: "WP NN: "
+labels: ["work-package"]
+body:
+  - type: input
+    id: wp
+    attributes:
+      label: Work package
+      description: Number and name from PLAN.md §15.
+      placeholder: "WP 06: Splits + manifest"
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs
+      description: What this work needs, and confirmation that it is available.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Copied from PLAN.md §15, made concrete and checkable.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner / reviewer
+      placeholder: "@owner / @reviewer"
+    validations:
+      required: true
+  - type: input
+    id: due
+    attributes:
+      label: Due date and gate
+      placeholder: "Wed Oct 7, Gate 1a"
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate (ideal days)
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: ["P0: milestones and correctness", "P1: industry-grade, by M2", "P2: after release"]
+    validations:
+      required: true

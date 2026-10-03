@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/). Release notes are generated from Conventional
+Commits; this file collects the human-written summary.
+
+## [Unreleased]
+
+### Added
+
+- uv workspace with the `purelane` and `purelane-bench` packages.
+- Project standards: ruff, strict pyright, pytest with coverage gates, pre-commit hooks,
+  justfile, CI workflow, MkDocs site, issue and PR templates.
+- Commit-message checker for Conventional Commits, DCO sign-off and the no-tool-attribution rule.

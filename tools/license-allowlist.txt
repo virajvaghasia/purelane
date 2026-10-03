@@ -1,0 +1,10 @@
+# Licenses allowed for every installed dependency (pip-licenses --partial-match).
+# Adding a license here needs a reviewed PR; copyleft licenses need an ADR.
+MIT
+BSD
+Apache
+ISC
+PSF
+Python Software Foundation
+MPL-2.0
+Mozilla Public License 2.0

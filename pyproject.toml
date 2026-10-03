@@ -28,6 +28,7 @@ dev = [
     "pip-audit>=2.7",
     "pip-licenses>=5.0",
     "pre-commit>=4.0",
+    "mkdocs>=1.6,<2",
     "mkdocs-material>=9.5",
 ]
 
@@ -37,7 +38,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["packages/purelane/src", "packages/purelane-bench/src", "tests"]
+src = ["packages/purelane/src", "packages/purelane-bench/src", "tools", "tests"]
 extend-exclude = ["docs/**/*.md"]  # plan documents are prose, not code
 
 [tool.ruff.lint]
@@ -62,8 +63,9 @@ select = [
 # Types (PLAN §12.1): strict on package sources
 # ---------------------------------------------------------------------------
 [tool.pyright]
-include = ["packages/purelane/src", "packages/purelane-bench/src", "tests"]
-strict = ["packages/purelane/src", "packages/purelane-bench/src"]
+include = ["packages/purelane/src", "packages/purelane-bench/src", "tools", "tests"]
+strict = ["packages/purelane/src", "packages/purelane-bench/src", "tools"]
+extraPaths = ["tools", "tests"]
 pythonVersion = "3.11"
 venvPath = "."
 venv = ".venv"
@@ -73,8 +75,13 @@ venv = ".venv"
 # ---------------------------------------------------------------------------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--strict-markers", "--strict-config", "-ra"]
+pythonpath = ["tools", "tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra", "--import-mode=importlib"]
 xfail_strict = true
+markers = [
+    "slow: takes more than a few seconds; skipped by `just test-fast`",
+    "integration: runs pipeline stages with tiny models; skipped by `just test-fast`",
+]
 filterwarnings = ["error"]
 
 [tool.coverage.run]

@@ -1,0 +1,69 @@
+# Task runner (PLAN §12.1). From a fresh clone: `just setup && just test`.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# List the recipes
+default:
+    @just --list
+
+# Install the locked environment and the git hooks
+setup:
+    uv sync --locked
+    uv run --locked pre-commit install
+
+# Lint and check formatting
+lint:
+    uv run --locked ruff check .
+    uv run --locked ruff format --check .
+
+# Apply lint fixes and formatting
+fmt:
+    uv run --locked ruff check --fix .
+    uv run --locked ruff format .
+
+# Type-check (strict on packages/*/src and tools/)
+typecheck:
+    uv run --locked pyright
+
+# Full test suite with the coverage gates (85% overall, 90% on core modules)
+test:
+    uv run --locked pytest --cov --cov-report=term --cov-report=xml
+    tools/check-core-coverage.sh
+
+# Quick loop: stop at the first failure, skip slow and integration tests
+test-fast:
+    uv run --locked pytest -x -q -m "not slow and not integration"
+
+# Build the docs site exactly as CI does
+docs:
+    uv run --locked mkdocs build --strict
+
+# Serve the docs locally with live reload
+docs-serve:
+    uv run --locked mkdocs serve
+
+# Build sdists and wheels for both packages into dist/
+build:
+    uv build --all-packages --out-dir dist
+
+# Dependency CVEs, static security checks and the license allowlist
+audit:
+    uv run --locked pip-audit --skip-editable --progress-spinner off
+    uv run --locked bandit -q -r packages/purelane/src packages/purelane-bench/src tools
+    tools/check-licenses.sh
+
+# Scan the git history for secrets (needs a local gitleaks binary)
+secrets:
+    gitleaks git --redact --no-banner .
+
+# Check a commit message file the way the commit-msg hook does
+commit-msg FILE:
+    uv run --locked python tools/check_commit_msg.py {{FILE}}
+
+# Everything CI runs, in CI order
+check: lint typecheck test docs build audit
+
+# End-to-end run on the 10-group fixture benchmark (lands with the pipeline, WP 11)
+bench-mini:
+    @echo "bench-mini needs the staged pipeline (WP 11); nothing to run yet" >&2
+    @exit 1

@@ -1089,6 +1089,7 @@ dependencies = [
 dev = [
     { name = "bandit" },
     { name = "hypothesis" },
+    { name = "mkdocs" },
     { name = "mkdocs-material" },
     { name = "pip-audit" },
     { name = "pip-licenses" },
@@ -1110,6 +1111,7 @@ requires-dist = [
 dev = [
     { name = "bandit", specifier = ">=1.8" },
     { name = "hypothesis", specifier = ">=6.120" },
+    { name = "mkdocs", specifier = ">=1.6,<2" },
     { name = "mkdocs-material", specifier = ">=9.5" },
     { name = "pip-audit", specifier = ">=2.7" },
     { name = "pip-licenses", specifier = ">=5.0" },

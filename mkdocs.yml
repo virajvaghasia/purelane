@@ -1,0 +1,52 @@
+site_name: Purelane
+site_description: Keep a document's own instructions; remove the ones an attacker planted.
+repo_name: purelane/purelane
+repo_url: https://github.com/purelane/purelane
+edit_uri: edit/main/docs/
+copyright: Copyright 2026 the Purelane contributors. Code licensed under Apache-2.0.
+
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Project plan: PLAN.md
+  - Positioning: positioning.md
+  - Decisions:
+      - adr/index.md
+      - adr/0007-literature-check.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

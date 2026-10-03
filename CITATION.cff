@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use Purelane or Purelane-Bench, please cite it as below."
+title: "Purelane: Telling Commands That Belong in a Document from Commands That Were Planted There"
+type: software
+abstract: >-
+  Purelane removes instructions an attacker planted in retrieved documents (indirect prompt
+  injection) while keeping the document's own legitimate instructions. Purelane-Bench scores
+  the removal of legitimate in-document directives separately from missed injections.
+# Authors are listed alphabetically by family name; the paper's author order is set per ADR-0006.
+authors:
+  - given-names: Viraj
+    family-names: Vaghasia
+license: Apache-2.0
+version: 0.0.1
+keywords:
+  - prompt injection
+  - indirect prompt injection
+  - retrieval-augmented generation
+  - LLM security
+  - sanitization
+  - benchmark
