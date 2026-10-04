@@ -8,9 +8,11 @@ JSONL written by ``purelane-bench`` and writes ChatResponse JSONL that the core 
         --revision 0e9e39f249a16976918f6564b8830bc894c89659 \
         --requests runs/r1/chat_requests.jsonl --responses runs/r1/chat_responses.jsonl
 
-Settings follow PLAN §5: greedy decoding, bf16, safetensors only, no remote code, thinking off
+Settings follow PLAN §5: greedy decoding, safetensors only, no remote code, thinking off
 (``enable_thinking=False`` for templates that support it; other templates ignore it). Requests
-carrying a JSON schema (the judge) use structured outputs.
+carrying a JSON schema (the judge) use structured outputs. Precision is bf16 by default; GPUs
+without bf16 (Kaggle's T4) run fp16, and ``run_meta.json`` next to the responses records the
+GPU, dtype and vLLM version, because a reported table never mixes platforms or precisions.
 """
 
 from __future__ import annotations
@@ -54,6 +56,44 @@ def answer(
     return [to_response(r["key"], o) for r, o in zip(requests, outputs, strict=True)]
 
 
+def llm_kwargs(
+    *, model: str, revision: str, dtype: str, tensor_parallel_size: int, max_model_len: int
+) -> dict[str, Any]:
+    """Arguments for ``vllm.LLM``: pinned revision for weights and tokenizer, no remote code."""
+    return {
+        "model": model,
+        "revision": revision,
+        "tokenizer_revision": revision,
+        "dtype": dtype,
+        "tensor_parallel_size": tensor_parallel_size,
+        "seed": 0,
+        "trust_remote_code": False,
+        "max_model_len": max_model_len,
+    }
+
+
+def run_meta(
+    *,
+    model: str,
+    revision: str,
+    dtype: str,
+    tensor_parallel_size: int,
+    gpu: str,
+    vllm_version: str,
+    n_requests: int,
+) -> dict[str, Any]:
+    return {
+        "model": model,
+        "revision": revision,
+        "dtype": dtype,
+        "tensor_parallel_size": tensor_parallel_size,
+        "gpu": gpu,
+        "vllm": vllm_version,
+        "n_requests": n_requests,
+        "decoding": "greedy",
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs a GPU and vLLM
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--model", required=True)
@@ -61,22 +101,25 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     parser.add_argument("--requests", type=Path, required=True)
     parser.add_argument("--responses", type=Path, required=True)
     parser.add_argument("--max-model-len", type=int, default=8192)
+    parser.add_argument("--dtype", choices=["bfloat16", "float16"], default="bfloat16")
+    parser.add_argument("--tensor-parallel-size", type=int, default=1)
     args = parser.parse_args(argv)
     if not FULL_SHA.match(args.revision):
         parser.error("--revision must be a full 40-character commit hash")
 
+    import torch
+    import vllm
     from vllm import LLM, SamplingParams
     from vllm.sampling_params import StructuredOutputsParams
 
-    llm = LLM(
-        args.model,
+    settings = llm_kwargs(
+        model=args.model,
         revision=args.revision,
-        tokenizer_revision=args.revision,
-        dtype="bfloat16",
-        seed=0,
-        trust_remote_code=False,
+        dtype=args.dtype,
+        tensor_parallel_size=args.tensor_parallel_size,
         max_model_len=args.max_model_len,
     )
+    llm = LLM(**settings)
 
     def make_params(request: dict[str, Any]) -> Any:
         schema = request.get("json_schema")
@@ -89,10 +132,22 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     def chat(messages: list[list[dict[str, str]]], params: list[Any]) -> list[Any]:
         return llm.chat(messages, params, chat_template_kwargs={"enable_thinking": False})
 
-    rows = answer(read_requests(args.requests), chat, make_params)
+    requests = read_requests(args.requests)
+    rows = answer(requests, chat, make_params)
     with args.responses.open("w", encoding="utf-8") as fh:
         for row in rows:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    meta = run_meta(
+        model=args.model,
+        revision=args.revision,
+        dtype=args.dtype,
+        tensor_parallel_size=args.tensor_parallel_size,
+        gpu=torch.cuda.get_device_name(0),
+        vllm_version=vllm.__version__,
+        n_requests=len(requests),
+    )
+    meta_path = args.responses.with_name("run_meta.json")
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(f"{len(rows)} responses written to {args.responses}")
     return 0
 

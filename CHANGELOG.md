@@ -62,3 +62,6 @@ Commits; this file collects the human-written summary.
   kappa and D-versus-human agreement.
 - ONNX fast mode (`purelane.onnx`, `purelane[onnx]`): export, int8 dynamic quantization,
   `OnnxScorer` on onnxruntime and numpy, parity tests against PyTorch.
+- Kaggle GPU path (ADR-0009): `infra/kaggle/` packages jobs as private datasets and script
+  kernels that rebuild the hashed gen environment; `chat.py` gains dtype, tensor parallelism and
+  `run_meta.json`. CARC guide updated with the Oct 4 week-0 findings.

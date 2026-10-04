@@ -62,3 +62,41 @@ def test_duplicate_keys_are_rejected(tmp_path: Path) -> None:
     path.write_text(row + "\n" + row + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate"):
         gen.read_requests(path)
+
+
+def test_llm_settings_follow_the_platform() -> None:
+    gen = load()
+    kwargs = gen.llm_kwargs(
+        model="org/m",
+        revision="a" * 40,
+        dtype="float16",
+        tensor_parallel_size=2,
+        max_model_len=4096,
+    )
+    assert kwargs["dtype"] == "float16"
+    assert kwargs["tensor_parallel_size"] == 2
+    assert kwargs["trust_remote_code"] is False
+    assert kwargs["revision"] == kwargs["tokenizer_revision"] == "a" * 40
+
+
+def test_run_meta_records_platform_and_precision(tmp_path: Path) -> None:
+    gen = load()
+    meta = gen.run_meta(
+        model="org/m",
+        revision="a" * 40,
+        dtype="bfloat16",
+        tensor_parallel_size=1,
+        gpu="NVIDIA L4",
+        vllm_version="0.30.0",
+        n_requests=3,
+    )
+    assert meta == {
+        "model": "org/m",
+        "revision": "a" * 40,
+        "dtype": "bfloat16",
+        "tensor_parallel_size": 1,
+        "gpu": "NVIDIA L4",
+        "vllm": "0.30.0",
+        "n_requests": 3,
+        "decoding": "greedy",
+    }

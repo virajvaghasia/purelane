@@ -1,0 +1,95 @@
+"""Runs on Kaggle (ADR-0009): rebuild the locked gen environment, then answer the requests.
+
+The attached dataset holds ``job.json``, ``chat_requests.jsonl``, ``chat.py`` and ``gen.lock``.
+Steps: install uv, create a Python 3.12 environment, install ``gen.lock`` with hashes required,
+show the GPU, run ``chat.py``. Outputs land in ``/kaggle/working`` (downloaded with
+``kaggle kernels output``). For a gated model (Llama 3.1), add your Hugging Face token as a
+Kaggle secret named ``HF_TOKEN`` and attach it to this kernel once in the Kaggle editor; the
+token is passed to the process environment and never printed.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess  # nosec B404 - runs fixed, locally built commands
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+
+def find_job_dir(root: Path) -> Path:
+    found = sorted(root.glob("*/job.json")) + sorted(root.glob("*/*/job.json"))
+    if not found:
+        raise FileNotFoundError(f"no job.json under {root}; attach the job dataset")
+    return found[0].parent
+
+
+def commands(job: dict[str, Any], job_dir: Path, work: Path, venv: Path) -> list[list[str]]:
+    py = str(venv / "bin" / "python")
+    return [
+        [sys.executable, "-m", "pip", "install", "--quiet", "uv"],
+        [sys.executable, "-m", "uv", "venv", "--python", "3.12", str(venv)],
+        [
+            sys.executable,
+            "-m",
+            "uv",
+            "pip",
+            "install",
+            "--python",
+            py,
+            "--require-hashes",
+            "-r",
+            str(job_dir / "gen.lock"),
+        ],
+        ["nvidia-smi"],
+        [
+            py,
+            str(job_dir / "chat.py"),
+            "--model",
+            str(job["model"]),
+            "--revision",
+            str(job["revision"]),
+            "--requests",
+            str(job_dir / "chat_requests.jsonl"),
+            "--responses",
+            str(work / "chat_responses.jsonl"),
+            "--dtype",
+            str(job["dtype"]),
+            "--tensor-parallel-size",
+            str(job["tensor_parallel_size"]),
+            "--max-model-len",
+            str(job["max_model_len"]),
+        ],
+    ]
+
+
+def hf_token() -> str | None:
+    try:
+        from kaggle_secrets import UserSecretsClient  # pyright: ignore[reportMissingImports]
+    except ImportError:
+        return None
+    try:
+        return str(UserSecretsClient().get_secret("HF_TOKEN"))  # pyright: ignore[reportUnknownMemberType]
+    except Exception:
+        return None
+
+
+def main() -> int:  # pragma: no cover - runs on Kaggle
+    job_dir = find_job_dir(Path("/kaggle/input"))
+    job = json.loads((job_dir / "job.json").read_text(encoding="utf-8"))
+    work = Path("/kaggle/working")
+    env = os.environ.copy()
+    token = hf_token()
+    if token:
+        env["HF_TOKEN"] = token
+    venv = Path(tempfile.mkdtemp(prefix="gen-venv-")) / "venv"
+    for cmd in commands(job, job_dir, work, venv):
+        print("+", " ".join(cmd[:4]), "...", flush=True)
+        subprocess.run(cmd, check=True, env=env)  # noqa: S603  # nosec B603
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
