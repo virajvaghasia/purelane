@@ -168,3 +168,15 @@ is corrected.
 | Version | Date | Change |
 |---|---|---|
 | v0 | 2026-10-02 | First version |
+
+## Tooling
+
+```bash
+purelane-bench annotation-tasks --groups groups.jsonl --variants variants.jsonl --out ls/
+# import ls/tasks.json into Label Studio with ls/label_config.xml (config labels-v1), annotate,
+# export as JSON, then:
+purelane-bench annotation-agreement --export export.json   # Cohen's kappa per field and domain
+```
+
+Tasks show one clean segment with the segments before and after it; injected variants are never
+shown. Agreement counts segments labeled by at least two annotators.

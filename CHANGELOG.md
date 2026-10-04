@@ -58,3 +58,5 @@ Commits; this file collects the human-written summary.
 - `purelane-bench train`: mini-batch training on `train`, early stopping on `val_tune` AUPRC,
   temperature and operating points fitted on `val_calib`, saved with the checkpoint.
 - Behavioral suite (E12): MFT, INV and DIR cases with targets, and `purelane-bench behavioral`.
+- Annotation tooling: versioned Label Studio config, task builder, export converter, per-domain
+  kappa and D-versus-human agreement.

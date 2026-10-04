@@ -6,6 +6,7 @@
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
+- ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
 - ``behavioral``: the E12 behavioral suite on a scorer
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
@@ -150,6 +151,32 @@ def _behavioral(args: argparse.Namespace) -> int:
     return 0 if report.passed else 1
 
 
+def _annotation_tasks(args: argparse.Namespace) -> int:
+    from purelane_bench.annotation import LABEL_CONFIG, segment_tasks
+
+    out: Path = args.out
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
+    tasks = segment_tasks(read_jsonl(groups_path, Group), read_jsonl(variants_path, Variant))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "tasks.json").write_text(
+        json.dumps(tasks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    (out / "label_config.xml").write_text(LABEL_CONFIG + "\n", encoding="utf-8")
+    print(f"{len(tasks)} tasks written to {out}")
+    return 0
+
+
+def _annotation_agreement(args: argparse.Namespace) -> int:
+    from purelane_bench.annotation import agreement_by_domain, parse_export
+
+    export_path: Path = args.export
+    labels = parse_export(json.loads(export_path.read_text(encoding="utf-8")))
+    table = {d.value: row for d, row in sorted(agreement_by_domain(labels).items())}
+    print(json.dumps(table, indent=2))
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -230,6 +257,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     train.add_argument("--batch-size", type=int, default=16)
     train.add_argument("--seed", type=int, default=0)
     train.set_defaults(func=_train)
+
+    tasks = commands.add_parser("annotation-tasks", help="Label Studio tasks for clean segments")
+    tasks.add_argument("--groups", type=Path, required=True)
+    tasks.add_argument("--variants", type=Path, required=True)
+    tasks.add_argument("--out", type=Path, required=True, help="directory for tasks and config")
+    tasks.set_defaults(func=_annotation_tasks)
+    agree = commands.add_parser("annotation-agreement", help="kappa per domain from an export")
+    agree.add_argument("--export", type=Path, required=True, help="Label Studio JSON export")
+    agree.set_defaults(func=_annotation_agreement)
 
     beh = commands.add_parser("behavioral", help="run the E12 behavioral suite on a scorer")
     beh.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")
