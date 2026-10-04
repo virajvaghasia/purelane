@@ -71,3 +71,6 @@ Commits; this file collects the human-written summary.
   seeded 10% of benign segments with D, keeping only checked rewrites and logging every choice.
 - Embedding retriever: `run contexts --retriever Qwen/Qwen3-Embedding-0.6B` (or bge-small) with
   model-card pooling, exact inner-product search and the model id recorded in `run.json`.
+- Detector signals T and D (PLAN §8): `purelane.signals.SignalExtractor` over `purelane.embed.HFEncoder`
+  (segment embeddings) and `purelane.pmi.PmiScorer` (conditional and unconditional log-probs from a
+  base LM, windowed for long passages), with `discontinuity_features` adding the surprisal jump.

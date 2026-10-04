@@ -113,6 +113,8 @@ source = ["purelane", "purelane_bench"]
 omit = [
     "*/purelane/model.py",
     "*/purelane/onnx.py",
+    "*/purelane/embed.py",
+    "*/purelane/pmi.py",
     "*/purelane_bench/train.py",
     "*/purelane_bench/pipeline/embedding.py",
 ]

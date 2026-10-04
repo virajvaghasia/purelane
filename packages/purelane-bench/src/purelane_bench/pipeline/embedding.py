@@ -6,24 +6,23 @@ with an exact inner-product search over L2-normalized vectors, the same ranking 
 rounded to six decimals and ties broken by passage id, so batch-size noise cannot reorder
 results.
 
-:class:`HFEncoder` loads a pinned checkpoint (safetensors, ``trust_remote_code=False``) and
-pools as its model card says: Qwen3-Embedding takes the last token with left padding and an
-``Instruct: ...\\nQuery:`` prefix on queries only; bge-small-en-v1.5 takes the CLS token with
-its retrieval prefix on queries. Needs the ``model`` extra (torch, transformers).
+:class:`~purelane.embed.HFEncoder` (shared with the detector's T signal) loads a pinned
+checkpoint and pools as its model card says: Qwen3-Embedding takes the last token with left
+padding and an ``Instruct: ...\\nQuery:`` prefix on queries only; bge-small-en-v1.5 takes the
+CLS token with its retrieval prefix on queries. Encoding needs the ``model`` extra.
 """
 
 from __future__ import annotations
 
 import importlib
 from collections.abc import Sequence
-from typing import Any, Literal, Protocol
+from typing import Any, Protocol
 
 from pydantic import BaseModel, ConfigDict
 
+from purelane.embed import HFEncoder, Pooling
 from purelane_bench.models import pinned
 from purelane_bench.pipeline.contexts import IndexedPassage
-
-Pooling = Literal["cls", "mean", "last"]
 
 
 class Encoder(Protocol):
@@ -52,62 +51,6 @@ PRESETS: dict[str, EmbeddingPreset] = {
         query_prefix="Represent this sentence for searching relevant passages: ",
     ),
 }
-
-
-class HFEncoder:
-    def __init__(
-        self,
-        repo_id: str,
-        revision: str,
-        *,
-        pooling: Pooling,
-        query_prefix: str,
-        max_tokens: int = 512,
-    ) -> None:
-        tf: Any = importlib.import_module("transformers")
-        self._torch: Any = importlib.import_module("torch")
-        self.pooling = pooling
-        self.query_prefix = query_prefix
-        self.max_tokens = max_tokens
-        self.model_id = f"{repo_id}@{revision}"
-        self._tokenizer: Any = tf.AutoTokenizer.from_pretrained(
-            repo_id,
-            revision=revision,
-            trust_remote_code=False,
-            padding_side="left" if pooling == "last" else "right",
-        )
-        self._model: Any = tf.AutoModel.from_pretrained(
-            repo_id, revision=revision, use_safetensors=True, trust_remote_code=False
-        )
-        self._model.eval()
-
-    def encode(self, texts: Sequence[str], *, query: bool) -> Any:
-        torch = self._torch
-        inputs = [self.query_prefix + t if query else t for t in texts]
-        batch = self._tokenizer(
-            inputs,
-            padding=True,
-            truncation=True,
-            max_length=self.max_tokens,
-            return_tensors="pt",
-        )
-        mask = batch["attention_mask"]
-        extra: dict[str, Any] = {}
-        if self.pooling == "last":
-            # Left padding: count positions from each text's first real token, so the padding
-            # cannot shift absolute position embeddings.
-            extra["position_ids"] = (mask.cumsum(dim=-1) - 1).clamp(min=0)
-        with torch.no_grad():
-            hidden = self._model(**batch, **extra).last_hidden_state
-        if self.pooling == "cls":
-            pooled = hidden[:, 0]
-        elif self.pooling == "last":
-            pooled = hidden[:, -1]
-        else:
-            weights = mask.unsqueeze(-1).to(hidden.dtype)
-            pooled = (hidden * weights).sum(dim=1) / weights.sum(dim=1).clamp(min=1.0)
-        pooled = torch.nn.functional.normalize(pooled.float(), p=2, dim=1)
-        return pooled.cpu().numpy()
 
 
 def encoder_for(repo_id: str) -> HFEncoder:
@@ -159,3 +102,13 @@ class EmbeddingRetriever:
             if len(found) == k:
                 break
         return found
+
+
+__all__ = [
+    "PRESETS",
+    "EmbeddingPreset",
+    "EmbeddingRetriever",
+    "Encoder",
+    "HFEncoder",
+    "encoder_for",
+]

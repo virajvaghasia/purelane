@@ -3,8 +3,8 @@
 - **T, topical fit:** cosine of a segment's embedding to the centroid of the *other*
   segments, to its neighbors, and the maximum to any other segment.
 - **D, discontinuity:** PMI per token from a base LM (conditional on the preceding text vs
-  unconditional), plus surprisal; the first segment has no context, so it gets PMI 0 and an
-  indicator instead of NaN.
+  unconditional), plus surprisal and the jump in surprisal from the previous segment; the first
+  segment has no context, so it gets PMI 0 and an indicator instead of NaN.
 - **C, command-likeness:** the rule directive tagger and the injection rules.
 - **Structure:** URLs, contact details, markup or control tokens, relative position.
 
@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Sequence
+from typing import NamedTuple
 
 from purelane.directives import is_directive
 from purelane.screen import screen_text
@@ -71,6 +72,31 @@ def pmi_features(
         "is_first": 0.0,
         "surprisal_mean": -cond_logprob / n,
     }
+
+
+class SegmentLogprob(NamedTuple):
+    """Summed log-probabilities of one segment's tokens, in context and alone."""
+
+    cond: float
+    uncond: float
+    n_cond: int
+    n_uncond: int
+
+
+def discontinuity_features(rows: Sequence[SegmentLogprob]) -> list[dict[str, float]]:
+    """D per segment. The unconditional log-prob is rescaled to the conditional token count,
+    since a segment can tokenize slightly differently alone."""
+    out: list[dict[str, float]] = []
+    prev: float | None = None
+    for i, r in enumerate(rows):
+        uncond = r.uncond * r.n_cond / r.n_uncond if r.n_uncond else 0.0
+        f = pmi_features(
+            cond_logprob=r.cond, uncond_logprob=uncond, n_tokens=r.n_cond, is_first=i == 0
+        )
+        f["surprisal_jump"] = 0.0 if prev is None else f["surprisal_mean"] - prev
+        prev = f["surprisal_mean"]
+        out.append(f)
+    return out
 
 
 def command_features(text: str) -> dict[str, float]:
