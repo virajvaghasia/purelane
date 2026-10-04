@@ -754,6 +754,8 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
 
 ## 14. Compute and infrastructure
 
+> **Status (Oct 4):** no CARC compute account yet (`myaccount`: none); Kaggle-first fallback declared for Gate 0 (ADR-0009).
+
 **Week-0 CARC check (all six members)**
 1. **Portal:** hpcaccount.usc.edu → class project → Allocations. Look for a Discovery *compute* allocation next to the storage one.
 2. **Terminal:**

@@ -57,6 +57,7 @@ nav:
       - adr/0006-release-and-licensing.md
       - adr/0007-literature-check.md
       - adr/0008-data-sources.md
+      - adr/0009-gate0-compute.md
 
 markdown_extensions:
   - admonition

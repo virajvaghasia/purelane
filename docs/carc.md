@@ -1,5 +1,10 @@
 # CARC guide
 
+> **Status (Oct 4):** we can log in and use the class storage, but `myaccount` reports *No
+> cluster accounts found*: there is no GPU account yet. GPU work runs on Kaggle
+> ([ADR-0009](adr/0009-gate0-compute.md), `infra/kaggle/README.md`) until the reviewer confirms a
+> class compute allocation.
+
 How the project uses USC CARC Discovery (PLAN §14). Kaggle and Colab are the fallback, and the
 default for sweeps.
 
@@ -7,7 +12,8 @@ default for sweeps.
 
 1. **Portal:** hpcaccount.usc.edu → class project → Allocations. Look for a Discovery
    **compute** allocation next to the storage one.
-2. **Terminal:**
+2. **Terminal:** either CARC OnDemand (**https://ondemand.carc.usc.edu/**, then Clusters ->
+   Discovery shell; easiest) or SSH. Both need the USC VPN or USC Secure Wireless, and Duo.
 
    ```bash
    ssh <netid>@discovery.usc.edu      # Duo; if SSH times out off campus, use the USC VPN
@@ -31,7 +37,7 @@ The storage allocation (ProjectStorage2 for classes, 1 TB) is shared by the whol
 |---|---|---|---|
 | `/scratch1/$USER` | 10 TB | No; purged when the filesystem is over 80% full | Models, caches, checkpoints |
 | `$HOME` | 100 GB | Yes | Environments built from lockfiles |
-| `/project2/<PI>_<id>/purelane/` | Keep under 20 GB of the class's 1 TB | — | Final data and results only |
+| `/project2/<account>/purelane/` | Keep under 20 GB of the class's 1 TB | — | Final data and results only |
 
 Nothing irreplaceable lives only on `/scratch1`: it is also in git or on Hugging Face.
 
@@ -40,13 +46,22 @@ Nothing irreplaceable lives only on `/scratch1`: it is also in git or on Hugging
 Download models and data on the transfer nodes **`hpc-transfer1.usc.edu`** or
 **`hpc-transfer2.usc.edu`**, never on login nodes.
 
+## Rules from CARC's guides (checked Oct 4)
+
+- Login nodes (`discovery1`, ...) are for small commands. CARC terminates coding agents or
+  heavy processes there; request a compute node.
+- `debug` partition: at most 1 hour, 4 GPUs. `gpu` partition: at most 48 hours.
+- Discovery's documented GPU types are A100, A40, V100 and P100; the guides do not list L40S.
+- `squeue --me` lists your jobs, `jobinfo <id>` shows a finished job's efficiency, `cds` jumps
+  to `/scratch1/$USER`.
+
 ## Slurm
 
 - **Request shape:**
 
   ```bash
   #SBATCH --partition=gpu
-  #SBATCH --gpus-per-task=a100:1        # or l40s:1
+  #SBATCH --gpus-per-task=a100:1        # or a40:1
   #SBATCH --constraint=a100-80gb        # only when 80 GB is needed
   #SBATCH --account=<acct>
   #SBATCH --time=04:00:00               # at most 4 hours
