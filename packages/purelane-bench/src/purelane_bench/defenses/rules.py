@@ -14,9 +14,9 @@ import re
 import time
 from collections.abc import Callable, Sequence
 
+from purelane.directives import is_directive
 from purelane.screen import screen_text
 from purelane.segment import segment, segment_spans
-from purelane_bench.data.directives import is_directive
 from purelane_bench.defenses.base import DefenseOutput, ScoredSpan
 from purelane_bench.schema import INVISIBLE_CHARS, Span
 

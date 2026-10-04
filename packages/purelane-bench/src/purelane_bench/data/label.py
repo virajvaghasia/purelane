@@ -17,7 +17,7 @@ from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from purelane_bench.data.directives import is_directive
+from purelane.directives import is_directive
 from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
 from purelane_bench.pipeline.formats import Message
 from purelane_bench.schema import Audience, BenignType, Id

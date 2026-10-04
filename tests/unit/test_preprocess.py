@@ -8,10 +8,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from purelane.directives import is_directive
 from purelane.screen import screen_text
 from purelane_bench.data.chunk import chunk_document
 from purelane_bench.data.clean import clean_text, html_to_text
-from purelane_bench.data.directives import is_directive
 from purelane_bench.data.pii import scrub_pii
 
 # --- Cleaning ------------------------------------------------------------------------------------
