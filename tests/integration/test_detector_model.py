@@ -89,3 +89,72 @@ def test_long_segments_score_as_the_max_over_windows(detector: Detector) -> None
 
 def test_empty_segment_list_scores_nothing(detector: Detector) -> None:
     assert DetectorScorer(detector).score([]) == []
+
+
+# --- T and D signals in the detector (PLAN §8) ---------------------------------------------
+
+TINY_LM = "trl-internal-testing/tiny-Qwen3ForCausalLM"
+TINY_LM_REV = "25bb9b8963688237e94750f6f3e48f1947d3c7a3"
+
+
+@pytest.fixture(scope="module")
+def full_detector() -> Detector:
+    from purelane.embed import HFEncoder
+    from purelane.pmi import PmiScorer
+    from purelane.signals import SignalExtractor
+
+    signals = SignalExtractor(
+        embedder=HFEncoder(TINY, REVISION, pooling="mean"),
+        pmi=PmiScorer(TINY_LM, TINY_LM_REV),
+    )
+    det = build_detector(TINY, REVISION, seed=0, signals=signals)
+    train_steps(det, PASSAGES, steps=5, lr=5e-3, seed=0)
+    return det
+
+
+def test_signals_widen_the_features_and_attributions(full_detector: Detector) -> None:
+    from purelane.model import FEATURE_NAMES
+    from purelane.signals import D_NAMES, T_NAMES
+
+    assert full_detector.feature_names == FEATURE_NAMES + T_NAMES + D_NAMES
+    (score, *_) = DetectorScorer(full_detector).score(PASSAGES[0][0])
+    assert set(score.attributions) == {
+        "encoder",
+        "command",
+        "structure",
+        "topical",
+        "discontinuity",
+    }
+
+
+def test_signal_checkpoint_reloads_its_adapters(full_detector: Detector, tmp_path: Path) -> None:
+    import json
+
+    save_detector(full_detector, tmp_path / "ckpt")
+    config = json.loads((tmp_path / "ckpt" / "detector.json").read_text(encoding="utf-8"))
+    assert config["signals"]["T"]["repo_id"] == TINY
+    assert config["signals"]["T"]["pooling"] == "mean"
+    assert config["signals"]["D"]["revision"] == TINY_LM_REV
+    reloaded = load_detector(tmp_path / "ckpt")
+    assert reloaded.feature_names == full_detector.feature_names
+    texts = PASSAGES[2][0]
+    assert [s.score for s in DetectorScorer(reloaded).score(texts)] == pytest.approx(
+        [s.score for s in DetectorScorer(full_detector).score(texts)], abs=1e-5
+    )
+    # Injected adapters must produce the features the checkpoint was trained with.
+    with pytest.raises(ValueError, match="features"):
+        load_detector(tmp_path / "ckpt", signals=full_detector.signals.__class__())
+
+
+def test_signal_checkpoint_exports_to_onnx(full_detector: Detector, tmp_path: Path) -> None:
+    pytest.importorskip("onnxruntime")
+    from purelane.onnx import OnnxScorer, export_onnx
+
+    save_detector(full_detector, tmp_path)
+    export_onnx(full_detector, tmp_path / "model.onnx")
+    onnx = OnnxScorer(tmp_path, signals=full_detector.signals)
+    texts = PASSAGES[3][0]
+    ours = DetectorScorer(full_detector).score(texts)
+    theirs = onnx.score(texts)
+    assert [s.score for s in theirs] == pytest.approx([s.score for s in ours], abs=1e-3)
+    assert set(theirs[0].attributions) == set(ours[0].attributions)

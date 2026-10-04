@@ -19,8 +19,16 @@ from typing import Any
 
 from purelane import __version__
 from purelane.inputs import TARGET_CLOSE, TARGET_OPEN
-from purelane.model import COMMAND, FEATURE_NAMES, MAX_TOKENS, Detector, windowed_examples
+from purelane.model import (
+    MAX_TOKENS,
+    Detector,
+    check_features,
+    feature_groups,
+    signals_from_spec,
+    windowed_examples,
+)
 from purelane.sanitize import OPERATING_POINTS, SegmentScore, SegmentScorer
+from purelane.signals import SignalExtractor
 
 _INPUTS = ("input_ids", "attention_mask", "target_mask", "features", "pooled_scale")
 
@@ -64,7 +72,7 @@ def export_onnx(det: Detector, path: Path) -> None:
         ids,
         torch.ones_like(ids),
         torch.ones(2, 16),
-        torch.zeros(2, len(FEATURE_NAMES)),
+        torch.zeros(2, len(det.feature_names)),
         torch.ones(2),
     )
     axes = {name: {0: "batch", 1: "seq"} for name in _INPUTS[:3]} | {
@@ -93,12 +101,19 @@ class OnnxScorer:
 
     name = "purelane-detector-onnx"
 
-    def __init__(self, directory: Path, *, model_file: str = "model.onnx") -> None:
+    def __init__(
+        self,
+        directory: Path,
+        *,
+        model_file: str = "model.onnx",
+        signals: SignalExtractor | None = None,
+    ) -> None:
         ort: Any = importlib.import_module("onnxruntime")
         tf: Any = importlib.import_module("transformers")
         config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
-        if config["features"] != list(FEATURE_NAMES):
-            raise ValueError("checkpoint was trained with different features")
+        if signals is None:
+            signals = signals_from_spec(config.get("signals") or {})
+        check_features(config, signals)
         tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
         self._det = Detector(
             modules=None,
@@ -106,6 +121,7 @@ class OnnxScorer:
             k=int(config["k"]),
             temperature=float(config["temperature"]),
             operating_points=config.get("operating_points"),
+            signals=signals,
         )
         self._session = ort.InferenceSession(
             str(directory / model_file), providers=["CPUExecutionProvider"]
@@ -145,23 +161,17 @@ class OnnxScorer:
         batch = {"input_ids": ids, "attention_mask": att, "target_mask": mask}
         ones = np.ones(len(examples), np.float32)
         zeros = np.zeros(len(examples), np.float32)
-        n_cmd = len(COMMAND)
-        no_cmd, no_struct = feats.copy(), feats.copy()
-        no_cmd[:, :n_cmd] = 0.0
-        no_struct[:, n_cmd:] = 0.0
         z = self._run(batch, feats, ones)
-        z_enc = self._run(batch, feats, zeros)
-        z_cmd = self._run(batch, no_cmd, ones)
-        z_struct = self._run(batch, no_struct, ones)
+        occluded = {"encoder": self._run(batch, feats, zeros)}
+        for group, (lo, hi) in feature_groups(det.feature_names).items():
+            g = feats.copy()
+            g[:, lo:hi] = 0.0
+            occluded[group] = self._run(batch, g, ones)
         best: dict[int, tuple[float, dict[str, float]]] = {}
         for row, (i, _, _) in enumerate(examples):
             logit = float(z[row])
             prob = float(1.0 / (1.0 + np.exp(-logit / det.temperature)))
-            attributions = {
-                "encoder": logit - float(z_enc[row]),
-                "command": logit - float(z_cmd[row]),
-                "structure": logit - float(z_struct[row]),
-            }
+            attributions = {name: logit - float(o[row]) for name, o in occluded.items()}
             if i not in best or prob > best[i][0]:
                 best[i] = (prob, attributions)
         return [

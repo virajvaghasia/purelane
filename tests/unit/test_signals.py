@@ -21,6 +21,9 @@ class AxisEmbedder:
         self.calls += 1
         return [[0.0, 1.0] if "zzz" in t else [1.0, 0.0] for t in texts]
 
+    def spec(self) -> dict[str, object]:
+        return {"kind": "axis"}
+
 
 class FixedPmi:
     def __init__(self, rows: Sequence[SegmentLogprob]) -> None:
@@ -32,6 +35,9 @@ class FixedPmi:
     ) -> list[SegmentLogprob]:
         self.seen.append((list(segments), None if separators is None else list(separators)))
         return self.rows[: len(segments)]
+
+    def spec(self) -> dict[str, object]:
+        return {"kind": "fixed"}
 
 
 ROWS = [
@@ -91,6 +97,12 @@ def test_extractor_rows_are_per_segment_and_ordered() -> None:
     assert first["d_is_first"] == 1.0
     assert emb.calls == 1
     assert pmi.seen == [(segments, ["", " ", "\n"])]
+
+
+def test_extractor_spec_names_each_adapter() -> None:
+    assert SignalExtractor().spec() == {}
+    both = SignalExtractor(embedder=AxisEmbedder(), pmi=FixedPmi(ROWS))
+    assert both.spec() == {"T": {"kind": "axis"}, "D": {"kind": "fixed"}}
 
 
 def test_extractor_without_signals_or_segments() -> None:

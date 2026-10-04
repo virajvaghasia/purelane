@@ -41,6 +41,9 @@ class PmiScorer:
         bos = self.tokenizer.bos_token_id
         self._start: int = int(bos if bos is not None else self.tokenizer.eos_token_id)
 
+    def spec(self) -> dict[str, object]:
+        return {"repo_id": self.repo_id, "revision": self.revision, "max_tokens": self.max_tokens}
+
     def _logprobs(self, rows: Sequence[Sequence[int]]) -> list[list[float]]:
         """Log-probability of each token of each row, given the start token and the row so far."""
         torch = self._torch

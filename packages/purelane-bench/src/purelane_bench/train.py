@@ -5,6 +5,10 @@
 - ``val_calib`` only for the temperature and the operating points, so no split is used for
   both training decisions and threshold selection (PLAN §4.8).
 
+Signal modes (PLAN §8 productization): ``none`` (C and structure only), ``fast`` (plus T from
+bge-small-en-v1.5) and ``full`` (plus T from Qwen3-Embedding-0.6B and D from Qwen3-0.6B-Base),
+each at its pinned revision.
+
 Writes the checkpoint (safetensors, offline-loadable) and ``train_report.json`` with the
 config, per-epoch losses and val_tune AUPRC, the temperature and the operating points. Needs
 the ``model`` extra.
@@ -15,10 +19,12 @@ from __future__ import annotations
 import math
 from collections.abc import Collection, Sequence
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from purelane.calibration import apply_temperature, choose_operating_points, fit_temperature
+from purelane.embed import HFEncoder
 from purelane.model import (
     build_detector,
     load_detector,
@@ -27,10 +33,41 @@ from purelane.model import (
     save_detector,
     train_epoch,
 )
+from purelane.pmi import PmiScorer
+from purelane.signals import SignalExtractor
 from purelane_bench.eval.metrics import INJECTED_LABELS, average_precision
+from purelane_bench.models import pinned
+from purelane_bench.pipeline.embedding import PRESETS
 from purelane_bench.schema import Group, Label, Variant
 
 Passage = tuple[list[str], list[int]]
+SignalMode = Literal["none", "fast", "full"]
+FAST_EMBEDDING = "BAAI/bge-small-en-v1.5"
+FULL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
+DISCONTINUITY_LM = "Qwen/Qwen3-0.6B-Base"
+
+
+def _encoder(repo_id: str) -> HFEncoder:
+    preset = PRESETS[repo_id]
+    return HFEncoder(
+        repo_id,
+        pinned(repo_id).revision,
+        pooling=preset.pooling,
+        query_prefix=preset.query_prefix,
+        max_tokens=preset.max_tokens,
+    )
+
+
+def signal_extractor(mode: str) -> SignalExtractor:
+    if mode == "none":
+        return SignalExtractor()
+    if mode == "fast":
+        return SignalExtractor(embedder=_encoder(FAST_EMBEDDING))
+    if mode == "full":
+        embedder = _encoder(FULL_EMBEDDING)
+        pmi = PmiScorer(DISCONTINUITY_LM, pinned(DISCONTINUITY_LM).revision)
+        return SignalExtractor(embedder=embedder, pmi=pmi)
+    raise ValueError(f"unknown signals mode {mode!r}; use none, fast or full")
 
 
 class TrainConfig(BaseModel):
@@ -44,6 +81,7 @@ class TrainConfig(BaseModel):
     seed: int = 0
     k: int = 2
     hidden: int = 256
+    signals: SignalMode = "none"
 
 
 class TrainReport(BaseModel):
@@ -82,8 +120,14 @@ def _benign_directives(
 
 
 def train_detector(
-    groups: Sequence[Group], variants: Sequence[Variant], config: TrainConfig, out: Path
+    groups: Sequence[Group],
+    variants: Sequence[Variant],
+    config: TrainConfig,
+    out: Path,
+    *,
+    signals: SignalExtractor | None = None,
 ) -> TrainReport:
+    """Train, select and calibrate; ``signals`` overrides the adapters of ``config.signals``."""
     data = {
         split: passages_for(groups, variants, {split})
         for split in ("train", "val_tune", "val_calib")
@@ -91,8 +135,15 @@ def train_detector(
     for split, rows in data.items():
         if not rows:
             raise ValueError(f"no {split} passages to train with")
+    if signals is None:
+        signals = signal_extractor(config.signals)
     det = build_detector(
-        config.base, config.revision, seed=config.seed, k=config.k, hidden=config.hidden
+        config.base,
+        config.revision,
+        seed=config.seed,
+        k=config.k,
+        hidden=config.hidden,
+        signals=signals,
     )
     optimizer = make_optimizer(det, config.lr)
     losses: list[float] = []
@@ -119,7 +170,7 @@ def train_detector(
             best, best_epoch = auprc, epoch
             save_detector(det, out)
 
-    det = load_detector(out)
+    det = load_detector(out, signals=signals)
     calib_logits: list[float] = []
     calib_labels: list[bool] = []
     for texts, labels in data["val_calib"]:

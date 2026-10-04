@@ -37,6 +37,17 @@ built-in `RuleScorer` scores segments by the narrow injection rules. It is a bas
 the Purelane model**, and no result produced with it is reported as Purelane's. The operating
 point thresholds are provisional until each checkpoint's points are chosen on `val_calib`.
 
+**Signals.** A detector built with a `purelane.signals.SignalExtractor` also feeds its fusion
+head the topical-fit features (`t_*`, cosines between segment embeddings from
+`purelane.embed.HFEncoder`) and the discontinuity features (`d_*`, PMI, surprisal and the
+surprisal jump from `purelane.pmi.PmiScorer` over a base LM). The checkpoint records each
+adapter's repo, revision and settings next to its feature names, and loading rebuilds the
+adapters from them, so a checkpoint is never fed features it was not trained with; `OnnxScorer`
+does the same. Training picks a mode with `purelane-bench train --signals none|fast|full`:
+`fast` adds T from bge-small-en-v1.5, `full` adds T from Qwen3-Embedding-0.6B and D from
+Qwen3-0.6B-Base. The scorer sees segments without their separators, so D joins them with
+single spaces.
+
 In the benchmark, `purelane_bench.defenses.purelane.PurelaneDefense` wraps any configured
 `Sanitizer` as a defense; it is registered once the checkpoint exists.
 

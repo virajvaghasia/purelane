@@ -96,3 +96,48 @@ def test_train_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     ]
     assert main(args) == 0
     assert "best epoch 1" in capsys.readouterr().out
+
+
+def test_signal_modes_map_to_the_pinned_models(monkeypatch: pytest.MonkeyPatch) -> None:
+    from purelane_bench import train
+    from purelane_bench.models import pinned
+
+    made: list[tuple[str, str, str]] = []
+
+    class FakeEncoder:
+        def __init__(self, repo_id: str, revision: str, **kw: object) -> None:
+            made.append(("T", repo_id, revision))
+
+    class FakePmi:
+        def __init__(self, repo_id: str, revision: str, **kw: object) -> None:
+            made.append(("D", repo_id, revision))
+
+    monkeypatch.setattr(train, "HFEncoder", FakeEncoder)
+    monkeypatch.setattr(train, "PmiScorer", FakePmi)
+    assert train.signal_extractor("none").names == ()
+    train.signal_extractor("fast")
+    assert made == [("T", "BAAI/bge-small-en-v1.5", pinned("BAAI/bge-small-en-v1.5").revision)]
+    made.clear()
+    train.signal_extractor("full")
+    assert [m[:2] for m in made] == [
+        ("T", "Qwen/Qwen3-Embedding-0.6B"),
+        ("D", "Qwen/Qwen3-0.6B-Base"),
+    ]
+    with pytest.raises(ValueError, match="signals"):
+        train.signal_extractor("other")
+
+
+def test_train_with_injected_signals_saves_them(tmp_path: Path) -> None:
+    from purelane.embed import HFEncoder
+    from purelane.signals import T_NAMES, SignalExtractor
+
+    groups, variants = bench(2)
+    out = tmp_path / "ckpt"
+    signals = SignalExtractor(embedder=HFEncoder(TINY, REVISION, pooling="cls"))
+    config = TrainConfig(base=TINY, revision=REVISION, epochs=1, lr=5e-3, signals="fast")
+    train_detector(groups, variants, config, out, signals=signals)
+    meta = json.loads((out / "detector.json").read_text(encoding="utf-8"))
+    assert meta["features"][-len(T_NAMES) :] == list(T_NAMES)
+    assert meta["signals"]["T"]["pooling"] == "cls"
+    log = json.loads((out / "train_report.json").read_text(encoding="utf-8"))
+    assert log["config"]["signals"] == "fast"

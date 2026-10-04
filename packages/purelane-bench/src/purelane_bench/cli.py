@@ -125,6 +125,7 @@ def _train(args: argparse.Namespace) -> int:
         lr=args.lr,
         batch_size=args.batch_size,
         seed=args.seed,
+        signals=args.signals,
     )
     groups_path: Path = args.groups
     variants_path: Path = args.variants
@@ -331,6 +332,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     train.add_argument("--lr", type=float, default=2e-5)
     train.add_argument("--batch-size", type=int, default=16)
     train.add_argument("--seed", type=int, default=0)
+    train.add_argument(
+        "--signals",
+        choices=["none", "fast", "full"],
+        default="none",
+        help="model-based signals: none, fast (T, bge-small) or full (T and D, Qwen3)",
+    )
     train.set_defaults(func=_train)
 
     tasks = commands.add_parser("annotation-tasks", help="Label Studio tasks for clean segments")

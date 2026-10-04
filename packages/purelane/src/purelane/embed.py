@@ -72,6 +72,15 @@ class HFEncoder:
         pooled = torch.nn.functional.normalize(pooled.float(), p=2, dim=1)
         return pooled.cpu().numpy()
 
+    def spec(self) -> dict[str, object]:
+        return {
+            "repo_id": self.repo_id,
+            "revision": self.revision,
+            "pooling": self.pooling,
+            "query_prefix": self.query_prefix,
+            "max_tokens": self.max_tokens,
+        }
+
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         """Segment embeddings as lists (the :class:`purelane.signals.Embedder` protocol)."""
         if not texts:

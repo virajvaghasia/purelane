@@ -6,7 +6,13 @@ signal features, and passed to an MLP for the injection logit; an auxiliary 4-wa
 reads the same pooled vector. Scores are ``sigmoid(logit / temperature)``.
 
 Attributions for explanations (FR8) are by occlusion: the drop in the logit when one signal
-group (the encoder's pooled vector, the command features, the structure features) is zeroed.
+group (the encoder's pooled vector, the command features, the structure features and, when the
+checkpoint has them, the topical-fit and discontinuity features) is zeroed.
+
+Model-based signals (T, D) come from a :class:`~purelane.signals.SignalExtractor`; the
+checkpoint records each adapter's spec and the feature names, and reloading rebuilds the
+adapters from their pinned revisions, so a checkpoint always sees the features it was trained
+with.
 
 Loading follows PLAN §12.4: safetensors only, ``trust_remote_code=False``, pinned revision;
 saved checkpoints reload offline from their own directory. torch and transformers ship no
@@ -26,10 +32,17 @@ from purelane import __version__
 from purelane.features import command_features, structure_features
 from purelane.inputs import TARGET_CLOSE, TARGET_OPEN, build_inputs
 from purelane.sanitize import SegmentScore
+from purelane.signals import D_NAMES, T_NAMES, SignalExtractor
 
 COMMAND = ("rule_directive", "imperative_start", "modal", "rule_injection")
 STRUCTURE = ("has_url", "has_contact", "has_markup", "relative_position", "upper_ratio", "n_words")
 FEATURE_NAMES = COMMAND + STRUCTURE
+_GROUPS = (
+    ("command", COMMAND),
+    ("structure", STRUCTURE),
+    ("topical", T_NAMES),
+    ("discontinuity", D_NAMES),
+)
 MAX_TOKENS = 512
 
 
@@ -50,17 +63,36 @@ class Detector:
     hidden: int = 256
     meta: dict[str, Any] = field(default_factory=dict[str, Any])
     operating_points: dict[str, float] | None = None
+    signals: SignalExtractor = field(default_factory=SignalExtractor)
+
+    @property
+    def feature_names(self) -> tuple[str, ...]:
+        return FEATURE_NAMES + self.signals.names
 
 
-def _heads(nn: Any, size: int, hidden: int) -> tuple[Any, Any]:
-    head = nn.Sequential(
-        nn.Linear(size + len(FEATURE_NAMES), hidden), nn.GELU(), nn.Linear(hidden, 1)
-    )
+def feature_groups(names: Sequence[str]) -> dict[str, tuple[int, int]]:
+    """Column ranges of each attribution group present in ``names``."""
+    out: dict[str, tuple[int, int]] = {}
+    for group, members in _GROUPS:
+        idx = [i for i, n in enumerate(names) if n in members]
+        if idx:
+            out[group] = (idx[0], idx[-1] + 1)
+    return out
+
+
+def _heads(nn: Any, size: int, hidden: int, n_features: int) -> tuple[Any, Any]:
+    head = nn.Sequential(nn.Linear(size + n_features, hidden), nn.GELU(), nn.Linear(hidden, 1))
     return head, nn.Linear(size, 4)
 
 
 def build_detector(
-    repo_id: str, revision: str, *, seed: int = 0, k: int = 2, hidden: int = 256
+    repo_id: str,
+    revision: str,
+    *,
+    seed: int = 0,
+    k: int = 2,
+    hidden: int = 256,
+    signals: SignalExtractor | None = None,
 ) -> Detector:
     torch, nn, tf = _mods()
     torch.manual_seed(seed)
@@ -72,11 +104,15 @@ def build_detector(
         repo_id, revision=revision, use_safetensors=True, trust_remote_code=False
     )
     encoder.resize_token_embeddings(len(tokenizer))
-    head, audience = _heads(nn, encoder.config.hidden_size, hidden)
+    signals = signals or SignalExtractor()
+    n_features = len(FEATURE_NAMES) + len(signals.names)
+    head, audience = _heads(nn, encoder.config.hidden_size, hidden, n_features)
     modules = nn.ModuleDict({"encoder": encoder, "head": head, "audience": audience})
     modules.eval()
     meta = {"base": repo_id, "revision": revision}
-    return Detector(modules=modules, tokenizer=tokenizer, k=k, hidden=hidden, meta=meta)
+    return Detector(
+        modules=modules, tokenizer=tokenizer, k=k, hidden=hidden, meta=meta, signals=signals
+    )
 
 
 def _features(segments: Sequence[str], i: int) -> list[float]:
@@ -91,8 +127,9 @@ def windowed_examples(det: Detector, segments: Sequence[str]) -> list[tuple[int,
         return len(det.tokenizer.tokenize(text))
 
     out: list[tuple[int, str, list[float]]] = []
+    extra = det.signals.extract(segments)
     for i in range(len(segments)):
-        feats = _features(segments, i)
+        feats = _features(segments, i) + extra[i]
         for text in build_inputs(
             segments, i, k=det.k, count_tokens=count, max_tokens=MAX_TOKENS - 2
         ):
@@ -246,24 +283,19 @@ class DetectorScorer:
             logits, pooled, f = _forward(
                 det, [t for _, t, _ in examples], [x for _, _, x in examples]
             )
-            n_cmd = len(COMMAND)
 
             def head(p: Any, x: Any) -> Any:
                 return det.modules["head"](torch.cat([p, x], dim=-1)).squeeze(-1)
 
-            no_encoder = head(torch.zeros_like(pooled), f)
-            no_command = head(pooled, torch.cat([torch.zeros_like(f[:, :n_cmd]), f[:, n_cmd:]], -1))
-            no_structure = head(
-                pooled, torch.cat([f[:, :n_cmd], torch.zeros_like(f[:, n_cmd:])], -1)
-            )
+            occluded = {"encoder": head(torch.zeros_like(pooled), f)}
+            for group, (lo, hi) in feature_groups(det.feature_names).items():
+                g = f.clone()
+                g[:, lo:hi] = 0.0
+                occluded[group] = head(pooled, g)
         for row, (i, _, _) in enumerate(examples):
             z = float(logits[row])
             prob = float(torch.sigmoid(torch.tensor(z / det.temperature)))
-            attributions = {
-                "encoder": z - float(no_encoder[row]),
-                "command": z - float(no_command[row]),
-                "structure": z - float(no_structure[row]),
-            }
+            attributions = {name: z - float(o[row]) for name, o in occluded.items()}
             if i not in best or prob > best[i][0]:
                 best[i] = (prob, attributions)
         return [
@@ -282,22 +314,52 @@ def save_detector(det: Detector, directory: Path) -> None:
         "temperature": det.temperature,
         "hidden": det.hidden,
         "operating_points": det.operating_points,
-        "features": list(FEATURE_NAMES),
+        "features": list(det.feature_names),
+        "signals": det.signals.spec(),
         **det.meta,
     }
     (directory / "detector.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
 
-def load_detector(directory: Path) -> Detector:
-    """Reload a saved detector offline from its own directory (safetensors only)."""
+def signals_from_spec(spec: dict[str, Any]) -> SignalExtractor:
+    """Rebuild the T and D adapters a checkpoint recorded (pinned revisions, safetensors)."""
+    from purelane.embed import HFEncoder
+    from purelane.pmi import PmiScorer
+
+    t, d = spec.get("T"), spec.get("D")
+    embedder = (
+        HFEncoder(
+            t["repo_id"],
+            t["revision"],
+            pooling=t["pooling"],
+            query_prefix=t["query_prefix"],
+            max_tokens=int(t["max_tokens"]),
+        )
+        if t
+        else None
+    )
+    pmi = PmiScorer(d["repo_id"], d["revision"], max_tokens=int(d["max_tokens"])) if d else None
+    return SignalExtractor(embedder=embedder, pmi=pmi)
+
+
+def check_features(config: dict[str, Any], signals: SignalExtractor) -> None:
+    if config["features"] != list(FEATURE_NAMES + signals.names):
+        raise ValueError("checkpoint was trained with different features")
+
+
+def load_detector(directory: Path, *, signals: SignalExtractor | None = None) -> Detector:
+    """Reload a saved detector from its own directory (safetensors only). Its T and D
+    adapters are rebuilt from the recorded specs unless ``signals`` are passed in."""
     _, nn, tf = _mods()
     st: Any = importlib.import_module("safetensors.torch")
     config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
-    if config["features"] != list(FEATURE_NAMES):
-        raise ValueError("checkpoint was trained with different features")
+    if signals is None:
+        signals = signals_from_spec(config.get("signals") or {})
+    check_features(config, signals)
     tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
     encoder = tf.AutoModel.from_config(tf.AutoConfig.from_pretrained(str(directory / "encoder")))
-    head, audience = _heads(nn, encoder.config.hidden_size, int(config["hidden"]))
+    n_features = len(config["features"])
+    head, audience = _heads(nn, encoder.config.hidden_size, int(config["hidden"]), n_features)
     modules = nn.ModuleDict({"encoder": encoder, "head": head, "audience": audience})
     st.load_model(modules, str(directory / "model.safetensors"))
     modules.eval()
@@ -310,4 +372,5 @@ def load_detector(directory: Path) -> Detector:
         hidden=int(config["hidden"]),
         meta=meta,
         operating_points=config.get("operating_points"),
+        signals=signals,
     )

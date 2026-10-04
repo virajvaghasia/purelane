@@ -24,11 +24,17 @@ __all__ = ["D_NAMES", "T_NAMES", "Embedder", "PmiModel", "SegmentLogprob", "Sign
 class Embedder(Protocol):
     def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
 
+    def spec(self) -> dict[str, object]:
+        """What a checkpoint records to rebuild this adapter."""
+        ...
+
 
 class PmiModel(Protocol):
     def segment_logprobs(
         self, segments: Sequence[str], separators: Sequence[str] | None = None
     ) -> list[SegmentLogprob]: ...
+
+    def spec(self) -> dict[str, object]: ...
 
 
 class SignalExtractor:
@@ -39,6 +45,14 @@ class SignalExtractor:
     @property
     def names(self) -> tuple[str, ...]:
         return (T_NAMES if self.embedder else ()) + (D_NAMES if self.pmi else ())
+
+    def spec(self) -> dict[str, dict[str, object]]:
+        out: dict[str, dict[str, object]] = {}
+        if self.embedder is not None:
+            out["T"] = self.embedder.spec()
+        if self.pmi is not None:
+            out["D"] = self.pmi.spec()
+        return out
 
     def extract(
         self, segments: Sequence[str], separators: Sequence[str] | None = None

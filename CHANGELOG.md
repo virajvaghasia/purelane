@@ -74,3 +74,6 @@ Commits; this file collects the human-written summary.
 - Detector signals T and D (PLAN §8): `purelane.signals.SignalExtractor` over `purelane.embed.HFEncoder`
   (segment embeddings) and `purelane.pmi.PmiScorer` (conditional and unconditional log-probs from a
   base LM, windowed for long passages), with `discontinuity_features` adding the surprisal jump.
+- The detector takes T and D signals: checkpoints record their adapters and feature names and
+  rebuild them on load (PyTorch and ONNX), attributions gain `topical` and `discontinuity`, and
+  `purelane-bench train --signals none|fast|full` picks the pinned models.
