@@ -85,3 +85,7 @@ def test_long_segments_score_as_the_max_over_windows(detector: Detector) -> None
     long = " ".join(f"word{i}" for i in range(1500)) + "."
     (score,) = DetectorScorer(detector).score([long])
     assert 0.0 <= score.score <= 1.0
+
+
+def test_empty_segment_list_scores_nothing(detector: Detector) -> None:
+    assert DetectorScorer(detector).score([]) == []

@@ -60,3 +60,5 @@ Commits; this file collects the human-written summary.
 - Behavioral suite (E12): MFT, INV and DIR cases with targets, and `purelane-bench behavioral`.
 - Annotation tooling: versioned Label Studio config, task builder, export converter, per-domain
   kappa and D-versus-human agreement.
+- ONNX fast mode (`purelane.onnx`, `purelane[onnx]`): export, int8 dynamic quantization,
+  `OnnxScorer` on onnxruntime and numpy, parity tests against PyTorch.

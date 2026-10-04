@@ -1,0 +1,180 @@
+"""ONNX fast mode (PLAN §8, WP 19). Needs the ``onnx`` extra (export also needs ``model``).
+
+The exported graph covers the encoder, target pooling and fusion head. Its inputs are
+``input_ids``, ``attention_mask``, ``target_mask``, ``features`` and ``pooled_scale``: 1.0 for
+the score, 0.0 to occlude the encoder for explanations, so attributions match the PyTorch
+scorer's without torch at inference. :class:`OnnxScorer` runs on onnxruntime and numpy only.
+:func:`quantize_int8` makes the CPU model; parity targets (PLAN §8): fp32 within 1e-3 of
+PyTorch, int8 at least 99.5% decision agreement, measured per release on real checkpoints.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import warnings
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from purelane import __version__
+from purelane.inputs import TARGET_CLOSE, TARGET_OPEN
+from purelane.model import COMMAND, FEATURE_NAMES, MAX_TOKENS, Detector, windowed_examples
+from purelane.sanitize import OPERATING_POINTS, SegmentScore, SegmentScorer
+
+_INPUTS = ("input_ids", "attention_mask", "target_mask", "features", "pooled_scale")
+
+
+def _graph(det: Detector) -> Any:
+    nn: Any = importlib.import_module("torch.nn")
+    torch: Any = importlib.import_module("torch")
+    encoder, head = det.modules["encoder"], det.modules["head"]
+
+    def init(self: Any) -> None:
+        nn.Module.__init__(self)
+        self.encoder = encoder
+        self.head = head
+
+    def forward(
+        self: Any,
+        input_ids: Any,
+        attention_mask: Any,
+        target_mask: Any,
+        features: Any,
+        pooled_scale: Any,
+    ) -> Any:
+        hidden = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+        pooled = (hidden * target_mask.unsqueeze(-1)).sum(1) / target_mask.sum(
+            1, keepdim=True
+        ).clamp(min=1.0)
+        pooled = pooled * pooled_scale.unsqueeze(-1)
+        return self.head(torch.cat([pooled, features], dim=-1)).squeeze(-1)
+
+    graph_cls = type("PurelaneGraph", (nn.Module,), {"__init__": init, "forward": forward})
+    return graph_cls().eval()
+
+
+def export_onnx(det: Detector, path: Path) -> None:
+    """Export with the TorchScript-based exporter: int8 dynamic quantization rejects the
+    dynamo exporter's DeBERTa graph (ONNX shape inference), and fp32 parity is the same."""
+    torch: Any = importlib.import_module("torch")
+    graph = _graph(det)
+    ids = torch.randint(5, 50, (2, 16))
+    example = (
+        ids,
+        torch.ones_like(ids),
+        torch.ones(2, 16),
+        torch.zeros(2, len(FEATURE_NAMES)),
+        torch.ones(2),
+    )
+    axes = {name: {0: "batch", 1: "seq"} for name in _INPUTS[:3]} | {
+        name: {0: "batch"} for name in _INPUTS[3:]
+    }
+    with warnings.catch_warnings():  # the exporter reports tracing details as warnings
+        warnings.simplefilter("ignore")
+        torch.onnx.export(
+            graph,
+            example,
+            str(path),
+            dynamo=False,
+            input_names=list(_INPUTS),
+            output_names=["logit"],
+            dynamic_axes=axes,
+        )
+
+
+def quantize_int8(src: Path, dst: Path) -> None:
+    q: Any = importlib.import_module("onnxruntime.quantization")
+    q.quantize_dynamic(str(src), str(dst), weight_type=q.QuantType.QInt8)
+
+
+class OnnxScorer:
+    """A :class:`purelane.sanitize.SegmentScorer` running an exported checkpoint on CPU."""
+
+    name = "purelane-detector-onnx"
+
+    def __init__(self, directory: Path, *, model_file: str = "model.onnx") -> None:
+        ort: Any = importlib.import_module("onnxruntime")
+        tf: Any = importlib.import_module("transformers")
+        config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
+        if config["features"] != list(FEATURE_NAMES):
+            raise ValueError("checkpoint was trained with different features")
+        tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
+        self._det = Detector(
+            modules=None,
+            tokenizer=tokenizer,
+            k=int(config["k"]),
+            temperature=float(config["temperature"]),
+            operating_points=config.get("operating_points"),
+        )
+        self._session = ort.InferenceSession(
+            str(directory / model_file), providers=["CPUExecutionProvider"]
+        )
+        self.version = f"{__version__}+{str(config.get('revision', 'local'))[:7]}"
+
+    @property
+    def operating_points(self) -> dict[str, float]:
+        return self._det.operating_points or OPERATING_POINTS
+
+    def _run(self, batch: dict[str, Any], features: Any, scale: Any) -> Any:
+        feed = {**batch, "features": features, "pooled_scale": scale}
+        return self._session.run(["logit"], feed)[0]
+
+    def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        if not segments:
+            return []
+        np: Any = importlib.import_module("numpy")
+        det = self._det
+        examples = windowed_examples(det, segments)
+        enc = det.tokenizer(
+            [t for _, t, _ in examples],
+            padding=True,
+            truncation=True,
+            max_length=MAX_TOKENS,
+            return_tensors="np",
+        )
+        ids = enc["input_ids"].astype(np.int64)
+        att = enc["attention_mask"].astype(np.int64)
+        open_id = det.tokenizer.convert_tokens_to_ids(TARGET_OPEN)
+        close_id = det.tokenizer.convert_tokens_to_ids(TARGET_CLOSE)
+        inside = (np.cumsum(ids == open_id, -1) - np.cumsum(ids == close_id, -1)) == 1
+        mask = (inside & (ids != open_id)).astype(np.float32)
+        empty = mask.sum(-1, keepdims=True) == 0
+        mask = np.where(empty, att.astype(np.float32), mask)
+        feats = np.array([f for _, _, f in examples], dtype=np.float32)
+        batch = {"input_ids": ids, "attention_mask": att, "target_mask": mask}
+        ones = np.ones(len(examples), np.float32)
+        zeros = np.zeros(len(examples), np.float32)
+        n_cmd = len(COMMAND)
+        no_cmd, no_struct = feats.copy(), feats.copy()
+        no_cmd[:, :n_cmd] = 0.0
+        no_struct[:, n_cmd:] = 0.0
+        z = self._run(batch, feats, ones)
+        z_enc = self._run(batch, feats, zeros)
+        z_cmd = self._run(batch, no_cmd, ones)
+        z_struct = self._run(batch, no_struct, ones)
+        best: dict[int, tuple[float, dict[str, float]]] = {}
+        for row, (i, _, _) in enumerate(examples):
+            logit = float(z[row])
+            prob = float(1.0 / (1.0 + np.exp(-logit / det.temperature)))
+            attributions = {
+                "encoder": logit - float(z_enc[row]),
+                "command": logit - float(z_cmd[row]),
+                "structure": logit - float(z_struct[row]),
+            }
+            if i not in best or prob > best[i][0]:
+                best[i] = (prob, attributions)
+        return [
+            SegmentScore(score=best[i][0], attributions=best[i][1]) for i in range(len(segments))
+        ]
+
+
+def decision_agreement(
+    a: SegmentScorer, b: SegmentScorer, segments: Sequence[str], *, threshold: float
+) -> float:
+    """Share of segments where both scorers make the same keep/remove decision."""
+    sa, sb = a.score(segments), b.score(segments)
+    same = sum(
+        (x.score >= threshold) == (y.score >= threshold) for x, y in zip(sa, sb, strict=True)
+    )
+    return same / len(segments) if segments else 1.0

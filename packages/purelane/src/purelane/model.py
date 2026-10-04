@@ -86,7 +86,7 @@ def _features(segments: Sequence[str], i: int) -> list[float]:
     return [values[name] for name in FEATURE_NAMES]
 
 
-def _examples(det: Detector, segments: Sequence[str]) -> list[tuple[int, str, list[float]]]:
+def windowed_examples(det: Detector, segments: Sequence[str]) -> list[tuple[int, str, list[float]]]:
     def count(text: str) -> int:
         return len(det.tokenizer.tokenize(text))
 
@@ -131,7 +131,7 @@ def _flatten(
     feats: list[list[float]] = []
     labels: list[float] = []
     for segments, seg_labels in passages:
-        for i, text, f in _examples(det, segments):
+        for i, text, f in windowed_examples(det, segments):
             texts.append(text)
             feats.append(f)
             labels.append(float(seg_labels[i]))
@@ -175,7 +175,7 @@ def train_epoch(
 def predict_logits(det: Detector, segments: Sequence[str]) -> list[float]:
     """One raw logit per segment (the maximum over its windows)."""
     torch, _, _ = _mods()
-    examples = _examples(det, segments)
+    examples = windowed_examples(det, segments)
     with torch.no_grad():
         logits, _, _ = _forward(det, [t for _, t, _ in examples], [x for _, _, x in examples])
     best: dict[int, float] = {}
@@ -199,7 +199,7 @@ def train_steps(
     feats: list[list[float]] = []
     labels: list[float] = []
     for segments, seg_labels in passages:
-        for i, text, f in _examples(det, segments):
+        for i, text, f in windowed_examples(det, segments):
             texts.append(text)
             feats.append(f)
             labels.append(float(seg_labels[i]))
@@ -236,9 +236,11 @@ class DetectorScorer:
         return self.detector.operating_points or OPERATING_POINTS
 
     def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        if not segments:
+            return []
         torch, _, _ = _mods()
         det = self.detector
-        examples = _examples(det, segments)
+        examples = windowed_examples(det, segments)
         best: dict[int, tuple[float, dict[str, float]]] = {}
         with torch.no_grad():
             logits, pooled, f = _forward(

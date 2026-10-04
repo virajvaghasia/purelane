@@ -29,6 +29,11 @@ model = [
     "torch>=2.8",
     "transformers>=4.56",
 ]
+onnx = [
+    "onnx>=1.19",
+    "onnxruntime>=1.23",
+    "onnxscript>=0.5",
+]
 
 [build-system]
 requires = ["hatchling>=1.26"]
