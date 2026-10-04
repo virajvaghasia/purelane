@@ -92,3 +92,18 @@ would have to come from archive.org.
    verified license, and add the GSA TTS Handbook (2021, public domain) to the policy domain.
 
 These change PLAN §4.1, so they need an ADR before WP 05 ingests data.
+
+## Loading
+
+Each source has a loader in `purelane_bench/data/sources/` (`registry.LOADERS`, tested to cover
+every entry of `sources.json`). Download on a CARC transfer node (PLAN §14), record
+`download_date` and `sha256` in the manifest, then:
+
+```bash
+purelane-bench load-source wikibooks downloads/enwikibooks-20211201-pages-articles.xml.bz2 --out docs/wikibooks.jsonl
+purelane-bench ingest --docs docs/wikibooks.jsonl --out candidates/wikibooks.jsonl --report reports/wikibooks.json
+```
+
+The Parquet sources (LexGLUE, READMEs, NQ, Wikipedia) and the XML dumps (Stack Exchange,
+Wikibooks) need the `data` extra (`pyarrow`, `defusedxml`); XML is always parsed with
+`defusedxml`.

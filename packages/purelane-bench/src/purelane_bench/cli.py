@@ -2,6 +2,7 @@
 
 - ``validate``: groups and variants JSONL against schema v1 and the build invariants
 - ``validate-stage``: one pipeline stage file against its format
+- ``load-source``: one downloaded source to SourceDoc JSONL (WP 05)
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
@@ -96,6 +97,19 @@ def _ingest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load_source(args: argparse.Namespace) -> int:
+    from purelane_bench.data.sources.registry import LOADERS, source_info
+
+    source_id: str = args.source_id
+    path: Path = args.path
+    manifest: Path = args.manifest
+    out: Path = args.out
+    docs = list(LOADERS[source_id](path, source_info(manifest, source_id)))
+    write_jsonl(out, docs)
+    print(f"{len(docs)} documents from {source_id}")
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -138,6 +152,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     stage.add_argument("format", choices=sorted(ALL_FORMATS), help="which stage or side file")
     stage.add_argument("file", type=Path, help="JSONL file")
     stage.set_defaults(func=_validate_stage)
+
+    load = commands.add_parser(
+        "load-source", help="read one downloaded source into SourceDoc JSONL"
+    )
+    load.add_argument("source_id", help="source id from data/manifests/sources.json")
+    load.add_argument("path", type=Path, help="the downloaded file or directory")
+    load.add_argument("--manifest", type=Path, default=Path("data/manifests/sources.json"))
+    load.add_argument("--out", type=Path, required=True, help="SourceDoc JSONL to write")
+    load.set_defaults(func=_load_source)
 
     ing = commands.add_parser("ingest", help="source documents to candidate passages (WP 05)")
     ing.add_argument("--docs", type=Path, required=True, help="SourceDoc JSONL")

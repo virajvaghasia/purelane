@@ -16,6 +16,12 @@ dependencies = ["pydantic>=2.9"]
 [project.scripts]
 purelane-bench = "purelane_bench.cli:main"
 
+[project.optional-dependencies]
+data = [
+    "defusedxml>=0.7.1",
+    "pyarrow>=21",
+]
+
 [build-system]
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
