@@ -40,7 +40,7 @@ test:
 
 # Tiny-model integration tests (needs the model extra: uv sync --all-packages --all-extras)
 test-integration:
-    uv run pytest -q -m integration tests/integration --cov=purelane.model --cov-config=/dev/null --cov-branch --cov-report=term-missing
+    uv run pytest -q -m integration tests/integration --cov=purelane.model --cov=purelane_bench.train --cov-config=/dev/null --cov-branch --cov-report=term-missing
 
 # Quick loop: stop at the first failure, skip slow and integration tests
 test-fast:

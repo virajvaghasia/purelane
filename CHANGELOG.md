@@ -55,3 +55,5 @@ Commits; this file collects the human-written summary.
 - Detector network (`purelane.model`, `purelane[model]`): DeBERTa encoder with target pooling,
   signal fusion and an audience head; training steps, occlusion attributions, safetensors
   save/load, and a CI integration job on a tiny random DeBERTa.
+- `purelane-bench train`: mini-batch training on `train`, early stopping on `val_tune` AUPRC,
+  temperature and operating points fitted on `val_calib`, saved with the checkpoint.

@@ -109,7 +109,7 @@ filterwarnings = [
 branch = true
 source = ["purelane", "purelane_bench"]
 # Needs torch (the `model` extra): measured by the CI integration job instead.
-omit = ["*/purelane/model.py"]
+omit = ["*/purelane/model.py", "*/purelane_bench/train.py"]
 
 [tool.coverage.report]
 fail_under = 85

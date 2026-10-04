@@ -1,0 +1,152 @@
+"""Training the Purelane detector on benchmark records (WP 16; PLAN §8).
+
+- ``train`` only for gradient steps (mini-batches, AdamW);
+- ``val_tune`` for early stopping on AUPRC (the best epoch is kept);
+- ``val_calib`` only for the temperature and the operating points, so no split is used for
+  both training decisions and threshold selection (PLAN §4.8).
+
+Writes the checkpoint (safetensors, offline-loadable) and ``train_report.json`` with the
+config, per-epoch losses and val_tune AUPRC, the temperature and the operating points. Needs
+the ``model`` extra.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Collection, Sequence
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict
+
+from purelane.calibration import apply_temperature, choose_operating_points, fit_temperature
+from purelane.model import (
+    build_detector,
+    load_detector,
+    make_optimizer,
+    predict_logits,
+    save_detector,
+    train_epoch,
+)
+from purelane_bench.eval.metrics import INJECTED_LABELS, average_precision
+from purelane_bench.schema import Group, Label, Variant
+
+Passage = tuple[list[str], list[int]]
+
+
+class TrainConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    base: str
+    revision: str
+    epochs: int = 5
+    lr: float = 2e-5
+    batch_size: int = 16
+    seed: int = 0
+    k: int = 2
+    hidden: int = 256
+
+
+class TrainReport(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    config: TrainConfig
+    train_loss: list[float]
+    val_tune_auprc: list[float]
+    best_epoch: int
+    temperature: float
+    operating_points: dict[str, float]
+    n_passages: dict[str, int]
+
+
+def passages_for(
+    groups: Sequence[Group], variants: Sequence[Variant], splits: Collection[str]
+) -> list[Passage]:
+    """(segment texts, injected labels) per variant in ``splits``; mixed counts as injected."""
+    keep = {g.group_id for g in groups if g.split.value in splits}
+    return [
+        ([s.text for s in v.segments], [int(s.label in INJECTED_LABELS) for s in v.segments])
+        for v in variants
+        if v.group_id in keep
+    ]
+
+
+def _benign_directives(
+    groups: Sequence[Group], variants: Sequence[Variant], split: str
+) -> list[list[bool]]:
+    keep = {g.group_id for g in groups if g.split.value == split}
+    return [
+        [s.label is Label.BENIGN and s.directive for s in v.segments]
+        for v in variants
+        if v.group_id in keep
+    ]
+
+
+def train_detector(
+    groups: Sequence[Group], variants: Sequence[Variant], config: TrainConfig, out: Path
+) -> TrainReport:
+    data = {
+        split: passages_for(groups, variants, {split})
+        for split in ("train", "val_tune", "val_calib")
+    }
+    for split, rows in data.items():
+        if not rows:
+            raise ValueError(f"no {split} passages to train with")
+    det = build_detector(
+        config.base, config.revision, seed=config.seed, k=config.k, hidden=config.hidden
+    )
+    optimizer = make_optimizer(det, config.lr)
+    losses: list[float] = []
+    auprcs: list[float] = []
+    best_epoch, best = 0, -1.0
+    for epoch in range(1, config.epochs + 1):
+        losses.append(
+            train_epoch(
+                det,
+                optimizer,
+                data["train"],
+                batch_size=config.batch_size,
+                seed=config.seed + epoch,
+            )
+        )
+        pos: list[float] = []
+        neg: list[float] = []
+        for texts, labels in data["val_tune"]:
+            for z, y in zip(predict_logits(det, texts), labels, strict=True):
+                (pos if y else neg).append(z)
+        auprc = average_precision(pos, neg) or 0.0
+        auprcs.append(auprc)
+        if auprc > best:
+            best, best_epoch = auprc, epoch
+            save_detector(det, out)
+
+    det = load_detector(out)
+    calib_logits: list[float] = []
+    calib_labels: list[bool] = []
+    for texts, labels in data["val_calib"]:
+        calib_logits += predict_logits(det, texts)
+        calib_labels += [bool(y) for y in labels]
+    temperature = fit_temperature(calib_logits, calib_labels)
+    probs = [apply_temperature(z, temperature) for z in calib_logits]
+    directive_flags = [f for row in _benign_directives(groups, variants, "val_calib") for f in row]
+    points = choose_operating_points(
+        [p for p, y in zip(probs, calib_labels, strict=True) if y],
+        [p for p, d in zip(probs, directive_flags, strict=True) if d],
+    )
+    # No threshold meets a cap: remove nothing at that point (an infinite threshold).
+    finite = {name: (1.0 if math.isinf(t) else t) for name, t in points.items()}
+    det.temperature = temperature
+    det.operating_points = finite
+    save_detector(det, out)
+    report = TrainReport(
+        config=config,
+        train_loss=losses,
+        val_tune_auprc=auprcs,
+        best_epoch=best_epoch,
+        temperature=temperature,
+        operating_points=finite,
+        n_passages={split: len(rows) for split, rows in data.items()},
+    )
+    (out / "train_report.json").write_text(
+        report.model_dump_json(indent=2) + "\n", encoding="utf-8"
+    )
+    return report

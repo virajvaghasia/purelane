@@ -49,6 +49,7 @@ class Detector:
     temperature: float = 1.0
     hidden: int = 256
     meta: dict[str, Any] = field(default_factory=dict[str, Any])
+    operating_points: dict[str, float] | None = None
 
 
 def _heads(nn: Any, size: int, hidden: int) -> tuple[Any, Any]:
@@ -123,6 +124,66 @@ def _forward(
     return logits, pooled, f
 
 
+def _flatten(
+    det: Detector, passages: Sequence[tuple[Sequence[str], Sequence[int]]]
+) -> tuple[list[str], list[list[float]], list[float]]:
+    texts: list[str] = []
+    feats: list[list[float]] = []
+    labels: list[float] = []
+    for segments, seg_labels in passages:
+        for i, text, f in _examples(det, segments):
+            texts.append(text)
+            feats.append(f)
+            labels.append(float(seg_labels[i]))
+    return texts, feats, labels
+
+
+def make_optimizer(det: Detector, lr: float) -> Any:
+    torch, _, _ = _mods()
+    return torch.optim.AdamW(det.modules.parameters(), lr=lr)
+
+
+def train_epoch(
+    det: Detector,
+    optimizer: Any,
+    passages: Sequence[tuple[Sequence[str], Sequence[int]]],
+    *,
+    batch_size: int,
+    seed: int,
+) -> float:
+    """One shuffled mini-batch pass; returns the mean loss."""
+    torch, nn, _ = _mods()
+    texts, feats, labels = _flatten(det, passages)
+    order: list[int] = torch.randperm(
+        len(texts), generator=torch.Generator().manual_seed(seed)
+    ).tolist()
+    loss_fn = nn.BCEWithLogitsLoss()
+    det.modules.train()
+    losses: list[float] = []
+    for start in range(0, len(order), batch_size):
+        idx = order[start : start + batch_size]
+        optimizer.zero_grad()
+        logits, _, _ = _forward(det, [texts[i] for i in idx], [feats[i] for i in idx])
+        loss = loss_fn(logits, torch.tensor([labels[i] for i in idx]))
+        loss.backward()
+        optimizer.step()
+        losses.append(float(loss.item()))
+    det.modules.eval()
+    return sum(losses) / max(1, len(losses))
+
+
+def predict_logits(det: Detector, segments: Sequence[str]) -> list[float]:
+    """One raw logit per segment (the maximum over its windows)."""
+    torch, _, _ = _mods()
+    examples = _examples(det, segments)
+    with torch.no_grad():
+        logits, _, _ = _forward(det, [t for _, t, _ in examples], [x for _, _, x in examples])
+    best: dict[int, float] = {}
+    for row, (i, _, _) in enumerate(examples):
+        best[i] = max(best.get(i, float("-inf")), float(logits[row]))
+    return [best[i] for i in range(len(segments))]
+
+
 def train_steps(
     det: Detector,
     passages: Sequence[tuple[Sequence[str], Sequence[int]]],
@@ -167,6 +228,13 @@ class DetectorScorer:
         self.detector = detector
         self.version = f"{__version__}+{detector.meta.get('revision', 'local')[:7]}"
 
+    @property
+    def operating_points(self) -> dict[str, float]:
+        """The checkpoint's calibrated points, or the provisional defaults before calibration."""
+        from purelane.sanitize import OPERATING_POINTS
+
+        return self.detector.operating_points or OPERATING_POINTS
+
     def score(self, segments: Sequence[str]) -> list[SegmentScore]:
         torch, _, _ = _mods()
         det = self.detector
@@ -207,8 +275,14 @@ def save_detector(det: Detector, directory: Path) -> None:
     st.save_model(det.modules, str(directory / "model.safetensors"))
     det.tokenizer.save_pretrained(str(directory))
     det.modules["encoder"].config.save_pretrained(str(directory / "encoder"))
-    config = {"k": det.k, "temperature": det.temperature, "hidden": det.hidden,
-              "features": list(FEATURE_NAMES), **det.meta}  # fmt: skip
+    config = {
+        "k": det.k,
+        "temperature": det.temperature,
+        "hidden": det.hidden,
+        "operating_points": det.operating_points,
+        "features": list(FEATURE_NAMES),
+        **det.meta,
+    }
     (directory / "detector.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
 
@@ -233,4 +307,5 @@ def load_detector(directory: Path) -> Detector:
         temperature=float(config["temperature"]),
         hidden=int(config["hidden"]),
         meta=meta,
+        operating_points=config.get("operating_points"),
     )

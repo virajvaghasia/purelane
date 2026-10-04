@@ -5,6 +5,7 @@
 - ``load-source``: one downloaded source to SourceDoc JSONL (WP 05)
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
+- ``train``: train and calibrate the detector (WP 16)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
 
@@ -110,6 +111,27 @@ def _load_source(args: argparse.Namespace) -> int:
     return 0
 
 
+def _train(args: argparse.Namespace) -> int:
+    from purelane_bench.train import TrainConfig, train_detector
+
+    config = TrainConfig(
+        base=args.base,
+        revision=args.revision,
+        epochs=args.epochs,
+        lr=args.lr,
+        batch_size=args.batch_size,
+        seed=args.seed,
+    )
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
+    out: Path = args.out
+    report = train_detector(
+        read_jsonl(groups_path, Group), read_jsonl(variants_path, Variant), config, out
+    )
+    print(f"best epoch {report.best_epoch}; temperature {report.temperature:.3f}; saved to {out}")
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -178,6 +200,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     split.add_argument("--recipe-dev", type=int, default=50, help="recipe_dev groups (first run)")
     split.add_argument("--pilot", type=Path, help="file of pilot group ids (pinned to train/val)")
     split.set_defaults(func=_split)
+
+    train = commands.add_parser("train", help="train the detector (needs the model extra)")
+    train.add_argument("--groups", type=Path, required=True)
+    train.add_argument("--variants", type=Path, required=True)
+    train.add_argument("--base", default="microsoft/deberta-v3-base", help="pinned encoder repo")
+    train.add_argument("--revision", default="de19fe7db5162df5f3d8f0b41321c0267288fd74")
+    train.add_argument("--out", type=Path, required=True, help="checkpoint directory")
+    train.add_argument("--epochs", type=int, default=5)
+    train.add_argument("--lr", type=float, default=2e-5)
+    train.add_argument("--batch-size", type=int, default=16)
+    train.add_argument("--seed", type=int, default=0)
+    train.set_defaults(func=_train)
 
     add_run_commands(commands)
 
