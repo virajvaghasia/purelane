@@ -5,9 +5,9 @@ fallback (PLAN §5, §12.5, §14). The CARC guide is [`docs/carc.md`](../docs/ca
 
 | Path | What it holds | Status |
 |---|---|---|
-| `envs/` | One lockfile per isolated environment: `core`, `gen`, `piarena` | `core.lock` is generated from `uv.lock`; `gen` and `piarena` are pinned at Gate 0 (WP 03) |
+| `envs/` | One lockfile per isolated environment: `core`, `gen`, `piarena` | all three locked; `core.lock` is regenerated from `uv.lock` |
 | `slurm/` | Job templates: GPU smoke test, generation, training sweep array | templates; stage commands land with the pipeline (WP 11) |
-| `apptainer/` | Image definitions built from the lockfiles | base images are pinned by digest at Gate 0 |
+| `apptainer/` | Image definitions built from the lockfiles | base images pinned by digest |
 
 No stage imports code from another environment, and nothing here holds a secret, an account
 name or a personal path. Pass the Slurm account on the command line:

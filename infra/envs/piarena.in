@@ -1,5 +1,29 @@
-# Baseline environment (PLAN §5, §7): PIArena and the official baseline repositories.
-# Pin each one to a commit at Gate 0 (WP 03) and record it in ADR-0003, for example:
-#   piarena @ git+https://github.com/<owner>/<repo>@<commit-sha>
+# Baseline environment (PLAN §5, §7): PIArena and the official baseline repositories, pinned at
+# Gate 0 (ADR-0003). PIArena's package declares no dependencies, so its requirements.txt at the
+# pinned commit is listed here, with vLLM held to the gen environment's version.
 # Repos licensed CC BY-NC 4.0 or GPL-3.0 (DataFilter, AttentionTracker, InstructDetector) run
-# from their own checkouts here and are never copied into the Apache-2.0 packages.
+# from their own checkouts in this environment and are never copied into our packages.
+piarena @ git+https://github.com/sleeepeer/PIArena@8bd7a89e4a88d64b8354d9aa80a684923be6b795
+vllm==0.30.0
+transformers
+torch
+torchvision
+torchaudio
+openai
+scipy
+numpy
+rich
+datasets
+scikit-learn
+fuzzywuzzy
+rouge
+accelerate
+huggingface-hub
+jieba
+levenshtein
+spacy
+fschat[model_worker,webui]
+bitsandbytes
+google-generativeai
+google-genai
+anthropic

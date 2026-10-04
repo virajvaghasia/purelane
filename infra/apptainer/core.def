@@ -1,9 +1,9 @@
 # Core environment image: purelane + purelane-bench from the locked environment (PLAN §12.5).
 # Build on CARC from the repository root:
 #   apptainer build "$PL_IMAGES/core.sif" infra/apptainer/core.def
-# TODO(Gate 0, WP 03): pin the base image by digest (python:3.11-slim@sha256:...).
+# Base image pinned by digest at Gate 0 (ADR-0003): python:3.11-slim as of 2026-10-03.
 Bootstrap: docker
-From: python:3.11-slim
+From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e487b
 
 %files
     pyproject.toml /opt/purelane/pyproject.toml

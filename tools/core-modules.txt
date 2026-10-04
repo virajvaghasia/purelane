@@ -5,3 +5,4 @@
 */purelane_bench/data/dedup.py
 */purelane_bench/defenses/base.py
 */purelane_bench/pipeline/formats.py
+*/purelane_bench/models.py

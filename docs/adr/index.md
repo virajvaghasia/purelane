@@ -8,7 +8,7 @@ one of its open items; a new ADR replaces it.
 |---|---|---|
 | [0001](0001-name-and-scope.md) | Name and scope | Accepted (trademark search open) |
 | [0002](0002-split-policy.md) | Split policy | Accepted |
-| [0003](0003-model-lineup.md) | Model lineup | Accepted (revisions pinned at Gate 0) |
+| [0003](0003-model-lineup.md) | Model lineup | Accepted; revisions pinned Oct 3 |
 | [0004](0004-staged-pipeline-and-environments.md) | Staged pipeline and isolated environments | Accepted |
 | [0005](0005-metrics-and-hypotheses.md) | Metrics, hypotheses and statistics | Accepted (frozen Nov 4) |
 | [0006](0006-release-and-licensing.md) | Release and licensing | Accepted (policy to confirm) |

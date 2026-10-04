@@ -1,3 +1,3 @@
-# Generation environment: vLLM only (PLAN §5). Pin the exact version at Gate 0 (WP 03);
-# Qwen3.5's hybrid architecture needs a recent release, so check its model card first.
-vllm
+# Generation environment: vLLM only (PLAN §5). Pinned at Gate 0 (ADR-0003); 0.30.0 registers
+# every generator, D and judge architecture (Llama, Qwen3, Qwen3.5, Mistral3, Gemma4, GptOss).
+vllm==0.30.0
