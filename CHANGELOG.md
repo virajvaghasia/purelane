@@ -52,3 +52,6 @@ Commits; this file collects the human-written summary.
   smoke-tested in CI.
 - Benchmark build (`purelane_bench.build`): groups and clean variants from candidates, the split
   manifest, labels and questions, with an injector hook; model card, dataset card and datasheet.
+- Detector network (`purelane.model`, `purelane[model]`): DeBERTa encoder with target pooling,
+  signal fusion and an audience head; training steps, occlusion attributions, safetensors
+  save/load, and a CI integration job on a tiny random DeBERTa.

@@ -38,6 +38,10 @@ test:
     uv run --locked pytest --cov --cov-report=term --cov-report=xml
     tools/check-core-coverage.sh
 
+# Tiny-model integration tests (needs the model extra: uv sync --all-packages --all-extras)
+test-integration:
+    uv run pytest -q -m integration tests/integration --cov=purelane.model --cov-config=/dev/null --cov-branch --cov-report=term-missing
+
 # Quick loop: stop at the first failure, skip slow and integration tests
 test-fast:
     uv run --locked pytest -x -q -m "not slow and not integration"

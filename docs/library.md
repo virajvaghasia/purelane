@@ -28,7 +28,8 @@ purelane sanitize doc.txt --action mask --operating-point strict
 | FR9 | actions `remove`, `mask` (`[removed]`) and `flag` (text unchanged, decisions reported) |
 | FR10 | `mode="auto"` picks full mode on a GPU and fast mode otherwise, with one warning; the mode is in every result |
 
-**Scorers.** `Sanitizer` takes any `SegmentScorer`. The trained Purelane detector arrives with
+**Scorers.** `Sanitizer` takes any `SegmentScorer`. `purelane.model.DetectorScorer` (the
+`model` extra) wraps a trained detector network; checkpoints save and reload as safetensors. The trained Purelane detector arrives with
 WP 16, and `Sanitizer.from_pretrained` raises a clear error until it exists. Until then the
 built-in `RuleScorer` scores segments by the narrow injection rules. It is a baseline, **not
 the Purelane model**, and no result produced with it is reported as Purelane's. The operating

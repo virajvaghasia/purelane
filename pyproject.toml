@@ -15,6 +15,13 @@ members = ["packages/*"]
 [tool.uv.sources]
 purelane = { workspace = true }
 purelane-bench = { workspace = true }
+# Linux takes CPU-only torch (CI, CPU images); GPU environments install from infra/envs.
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [
@@ -92,11 +99,17 @@ markers = [
     "slow: takes more than a few seconds; skipped by `just test-fast`",
     "integration: runs pipeline stages with tiny models; skipped by `just test-fast`",
 ]
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # transformers' DeBERTa code calls torch.jit.script, deprecated in torch 2.14 (upstream).
+    "ignore:`torch.jit.script` is deprecated:FutureWarning",
+]
 
 [tool.coverage.run]
 branch = true
 source = ["purelane", "purelane_bench"]
+# Needs torch (the `model` extra): measured by the CI integration job instead.
+omit = ["*/purelane/model.py"]
 
 [tool.coverage.report]
 fail_under = 85
