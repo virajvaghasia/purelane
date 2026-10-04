@@ -50,3 +50,5 @@ Commits; this file collects the human-written summary.
 - REST service (`purelane serve`, `purelane[serve]`): `/v1/sanitize` with 413 limits, health,
   readiness, Prometheus metrics, request ids and JSON access logs; CPU Docker image built and
   smoke-tested in CI.
+- Benchmark build (`purelane_bench.build`): groups and clean variants from candidates, the split
+  manifest, labels and questions, with an injector hook; model card, dataset card and datasheet.

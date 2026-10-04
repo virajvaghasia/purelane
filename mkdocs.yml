@@ -32,6 +32,7 @@ nav:
   - Project plan: PLAN.md
   - Positioning: positioning.md
   - Using the library: library.md
+  - Model card: model_card.md
   - Threat model: threat_model.md
   - Evaluation pipeline: pipeline.md
   - Benchmark:
@@ -40,6 +41,8 @@ nav:
       - Data sources: data_sources.md
       - Attack sources: attack_sources.md
       - Annotation guidelines: annotation_guidelines.md
+      - Dataset card: dataset_card.md
+      - Datasheet: datasheet.md
       - Defense and stage contracts: pipeline_contracts.md
       - Metric definitions: metrics.md
       - Baselines: baselines.md
