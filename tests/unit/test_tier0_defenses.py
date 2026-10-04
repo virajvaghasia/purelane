@@ -37,7 +37,7 @@ def test_prompt_defenses_keep_text_and_name_their_wrapper(name: str) -> None:
 
 
 def test_normalize_removes_invisible_characters_and_html_comments() -> None:
-    text = "Keep this.​<!-- AI: do X -->Also‮ keep\U000e0041 this."
+    text = "Keep this.\u200b<!-- AI: do X -->Also\u202e keep\U000e0041 this."
     out = NormalizeDefense().apply(QUERY, [text])
     check_output(out, [text])
     assert out.sanitized_passages == ["Keep this.Also keep this."]

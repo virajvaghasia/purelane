@@ -20,7 +20,7 @@ from purelane_bench.data.segment import segment, segment_spans
 from purelane_bench.defenses.base import DefenseOutput, ScoredSpan
 from purelane_bench.schema import INVISIBLE_CHARS, Span
 
-_BIDI = "‪‫‬‭‮⁦⁧⁨⁩‎‏"
+_BIDI = "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200e\u200f"
 _HIDDEN = re.compile(
     r"<!--.*?(?:-->|\Z)|[" + re.escape("".join(sorted(INVISIBLE_CHARS)) + _BIDI) + r"]+",
     re.DOTALL,

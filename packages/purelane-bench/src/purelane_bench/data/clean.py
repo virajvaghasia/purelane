@@ -47,7 +47,7 @@ _HEADERS = {f"h{i}": i for i in range(1, 7)}
 
 def clean_text(text: str) -> str:
     """Normalize newlines, drop a leading BOM, trailing spaces and runs of blank lines."""
-    text = text.removeprefix("﻿").replace("\r\n", "\n").replace("\r", "\n")
+    text = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
     lines = [line.rstrip(" \t") for line in text.split("\n")]
     return _BLANK_RUNS.sub("\n\n", "\n".join(lines)).strip("\n \t")
 

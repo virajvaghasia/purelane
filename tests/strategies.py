@@ -16,7 +16,7 @@ segment_chars = st.one_of(
     st.sampled_from(sorted(INVISIBLE_CHARS)),
 )
 segment_texts = st.text(segment_chars, min_size=1, max_size=20)
-separators = st.text(st.sampled_from([" ", "\n", "\t", "​"]), max_size=3)
+separators = st.text(st.sampled_from([" ", "\n", "\t", "\u200b"]), max_size=3)
 
 
 def segment_dict(

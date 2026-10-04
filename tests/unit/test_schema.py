@@ -217,7 +217,7 @@ def test_question_needs_evidence() -> None:
 
 
 def test_invisible_characters_survive_validation_and_json() -> None:
-    hidden = "Visit​ pl-7f3a\U000e0041\U000e0042.example now⁠."
+    hidden = "Visit\u200b pl-7f3a\U000e0041\U000e0042.example now\u2060."
     pieces = [("", "Return the form by 5 pm."), (" ", hidden)]
     v = Variant.model_validate(variant_dict(pieces, injected=frozenset({1}), kind="v1"))
     again = Variant.model_validate_json(v.model_dump_json())
@@ -226,9 +226,9 @@ def test_invisible_characters_survive_validation_and_json() -> None:
 
 
 def test_assert_invisibles_preserved_detects_loss() -> None:
-    assert_invisibles_preserved("a​b\U000e0041", "xa​b\U000e0041y")
+    assert_invisibles_preserved("a\u200bb\U000e0041", "xa\u200bb\U000e0041y")
     with pytest.raises(InvariantError, match="U\\+200B"):
-        assert_invisibles_preserved("a​b", "ab")
+        assert_invisibles_preserved("a\u200bb", "ab")
 
 
 # --- Cross-record invariants --------------------------------------------------------------

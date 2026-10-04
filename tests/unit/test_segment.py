@@ -10,7 +10,7 @@ from hypothesis import strategies as st
 
 from purelane_bench.data.segment import segment
 
-INVISIBLE = ["​", "⁠", "\U000e0041"]
+INVISIBLE = ["\u200b", "\u2060", "\U000e0041"]
 
 
 def texts(text: str) -> list[str]:
@@ -81,7 +81,7 @@ def test_empty_and_blank_text() -> None:
 
 
 def test_invisible_characters_stay_inside_segments() -> None:
-    doc = "Visit​ here\U000e0041. Next⁠ one."
+    doc = "Visit\u200b here\U000e0041. Next\u2060 one."
     joined = "".join(sep + t for sep, t in segment(doc))
     assert joined == doc
 

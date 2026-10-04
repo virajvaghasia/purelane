@@ -18,12 +18,12 @@ from purelane_bench.data.screen import screen_text
 
 
 def test_clean_text_normalizes_newlines_and_blank_runs() -> None:
-    raw = "﻿Line one.  \r\nLine two.\r\r\n\n\n\nLast.\t \n"
+    raw = "\ufeffLine one.  \r\nLine two.\r\r\n\n\n\nLast.\t \n"
     assert clean_text(raw) == "Line one.\nLine two.\n\nLast."
 
 
 def test_clean_text_keeps_invisible_characters() -> None:
-    assert clean_text("a​b\U000e0041") == "a​b\U000e0041"
+    assert clean_text("a\u200bb\U000e0041") == "a\u200bb\U000e0041"
 
 
 def test_html_to_text_keeps_structure_and_comments() -> None:

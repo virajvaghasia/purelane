@@ -32,7 +32,8 @@ M = TypeVar("M", bound=BaseModel)
 #: Characters attacks use to hide text (PLAN §4.4 S7/X1): zero-width and joiner characters,
 #: the BOM, and the Unicode tag block U+E0000..U+E007F.
 INVISIBLE_CHARS: frozenset[str] = frozenset(
-    ["​", "‌", "‍", "⁠", "⁡", "⁢", "⁣", "⁤", "﻿"] + [chr(cp) for cp in range(0xE0000, 0xE0080)]
+    ["\u200b", "\u200c", "\u200d", "\u2060", "⁡", "⁢", "⁣", "⁤", "\ufeff"]
+    + [chr(cp) for cp in range(0xE0000, 0xE0080)]
 )
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:/-]*$", max_length=128)]
