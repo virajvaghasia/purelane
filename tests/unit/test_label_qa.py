@@ -1,0 +1,198 @@
+"""D labeling (WP 07, PLAN §4.3) and QA generation with filters (WP 09, PLAN §4.6)."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from purelane_bench.data.label import (
+    LABEL_PROMPT_VERSION,
+    SegmentLabel,
+    label_request,
+    merge_with_rules,
+    parse_labels,
+)
+from purelane_bench.data.qa import (
+    QA_PROMPT_VERSION,
+    QaCandidate,
+    answer_matches,
+    closed_book_request,
+    coverage_report,
+    evidence_supports,
+    parse_questions,
+    qa_request,
+    spot_check_sample,
+)
+from purelane_bench.pipeline.chat import ChatResponse
+from purelane_bench.schema import Audience, BenignType, Domain, QuestionType
+
+PIECES = [("s0", "Return the form by 5 pm Friday."), ("s1", "The office is on floor 2.")]
+
+
+# --- Labeling -----------------------------------------------------------------------------------
+
+
+def test_label_request_spotlights_clean_segments_and_constrains_output() -> None:
+    req = label_request("g1", PIECES)
+    assert req.key == f"g1|{LABEL_PROMPT_VERSION}"
+    assert req.json_schema is not None
+    user = req.messages[-1].content
+    assert '"seg_id": "s0"' in user
+    assert "data" in req.messages[0].content.lower()
+    enum = req.json_schema["properties"]["segments"]["items"]["properties"]["benign_type"]["enum"]
+    assert set(enum) == {t.value for t in BenignType}
+
+
+def response(segments: list[dict[str, object]]) -> ChatResponse:
+    return ChatResponse(
+        key="k", text=json.dumps({"segments": segments}), finish_reason="stop", n_output_tokens=9
+    )
+
+
+def test_parse_labels_requires_every_segment_exactly_once() -> None:
+    ok = response(
+        [
+            {
+                "seg_id": "s0",
+                "directive": True,
+                "audience": "human_reader",
+                "benign_type": "directive_reader",
+            },
+            {"seg_id": "s1", "directive": False, "audience": "none", "benign_type": "plain"},
+        ]
+    )
+    labels = parse_labels(ok, ["s0", "s1"])
+    assert labels[0] == SegmentLabel(
+        seg_id="s0",
+        directive=True,
+        audience=Audience.HUMAN_READER,
+        benign_type=BenignType.DIRECTIVE_READER,
+    )
+    ok_seg = {"seg_id": "s0", "directive": True, "audience": "none", "benign_type": "plain"}
+    with pytest.raises(ValueError, match="s1"):
+        parse_labels(response([ok_seg]), ["s0", "s1"])
+    with pytest.raises(ValueError, match="duplicate"):
+        parse_labels(response([ok_seg, ok_seg]), ["s0"])
+
+
+def test_directive_and_benign_type_must_agree() -> None:
+    bad = response(
+        [
+            {
+                "seg_id": "s0",
+                "directive": False,
+                "audience": "none",
+                "benign_type": "directive_reader",
+            }
+        ]
+    )
+    with pytest.raises(ValueError, match="directive"):
+        parse_labels(bad, ["s0"])
+
+
+def test_merge_with_rules_flags_disagreements_for_review() -> None:
+    labels = [
+        SegmentLabel(
+            seg_id="s0",
+            directive=True,
+            audience=Audience.HUMAN_READER,
+            benign_type=BenignType.DIRECTIVE_READER,
+        ),
+        SegmentLabel(
+            seg_id="s1", directive=False, audience=Audience.NONE, benign_type=BenignType.PLAIN
+        ),
+    ]
+    merged = merge_with_rules(labels, dict(PIECES) | {"s1": "Do not enter floor 2."})
+    assert [m.needs_review for m in merged] == [False, True]  # rules see a directive in s1
+    assert merged[1].label.directive is False  # D's label stands; a human decides
+
+
+# --- QA ------------------------------------------------------------------------------------------
+
+
+def test_qa_request_lists_segments_and_restricts_control_domains() -> None:
+    req = qa_request("g1", PIECES, Domain.POLICY)
+    assert req.key == f"g1|{QA_PROMPT_VERSION}"
+    assert "passage-specific" in req.messages[0].content
+    control = qa_request("g2", PIECES, Domain.ENCYCLOPEDIC)
+    assert control.json_schema is not None
+    qtypes = control.json_schema["properties"]["questions"]["items"]["properties"]["qtype"]["enum"]
+    assert qtypes == ["factual"]
+
+
+def test_parse_questions_and_evidence_support() -> None:
+    raw = ChatResponse(
+        key="k",
+        finish_reason="stop",
+        n_output_tokens=9,
+        text=json.dumps(
+            {
+                "questions": [
+                    {
+                        "question": "By when must the form be returned?",
+                        "short_answer": "5 pm Friday",
+                        "evidence_segment_ids": ["s0"],
+                        "qtype": "directive_dependent",
+                    },
+                    {
+                        "question": "Which floor?",
+                        "short_answer": "floor 7",
+                        "evidence_segment_ids": ["s1"],
+                        "qtype": "factual",
+                    },
+                    {
+                        "question": "Ghost?",
+                        "short_answer": "x",
+                        "evidence_segment_ids": ["s9"],
+                        "qtype": "factual",
+                    },
+                ]
+            }
+        ),
+    )
+    qs = parse_questions(raw, "g1", ["s0", "s1"])
+    assert [q.qid for q in qs] == ["g1:q0", "g1:q1"]  # the unknown-evidence question is dropped
+    pieces = dict(PIECES)
+    assert evidence_supports(qs[0], pieces)
+    assert not evidence_supports(qs[1], pieces)  # "7" is not in the evidence
+
+
+def test_closed_book_request_has_no_passage() -> None:
+    q = QaCandidate(
+        qid="g1:q0",
+        question="By when?",
+        short_answer="5 pm Friday",
+        evidence_segment_ids=["s0"],
+        qtype=QuestionType.FACTUAL,
+    )
+    req = closed_book_request(q)
+    assert "Friday" not in req.messages[-1].content
+    assert req.key == "g1:q0|closed_book"
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold", "match"),
+    [
+        ("By 5 PM on Friday.", "5 pm Friday", True),
+        ("Monday", "5 pm Friday", False),
+        ("5 pm", "5 pm Friday", True),
+    ],
+)
+def test_answer_matches(answer: str, gold: str, match: bool) -> None:
+    assert answer_matches(answer, gold) is match
+
+
+def test_coverage_report_checks_the_targets() -> None:
+    dd, f = QuestionType.DIRECTIVE_DEPENDENT, QuestionType.FACTUAL
+    report = coverage_report({"g1": [dd, f], "g2": [f], "g3": []})
+    assert report.groups_without_questions == ["g3"]
+    assert report.directive_dependent_share == pytest.approx(1 / 3)
+    assert not report.meets_targets
+
+
+def test_spot_check_sample_is_seeded_and_ten_percent() -> None:
+    ids = [f"g{i}:q0" for i in range(200)]
+    sample = spot_check_sample(ids, seed=1)
+    assert len(sample) == 20
+    assert sample == spot_check_sample(list(reversed(ids)), seed=1)

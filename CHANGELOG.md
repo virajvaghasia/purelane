@@ -40,3 +40,8 @@ Commits; this file collects the human-written summary.
   test lock.
 - `purelane-bench run` steps over a run directory, oracle and RAG context building, the standalone
   vLLM chat runner (`infra/gen/chat.py`), and an end-to-end test (`just bench-mini`).
+- Source loaders for every verified source and `purelane-bench load-source`; the `data` extra
+  (`pyarrow`, `defusedxml`).
+- Results registry (append-only, version-safe tables) and Cohen's kappa.
+- D labeling requests with rule cross-checks, and QA generation with evidence, closed-book and
+  agreement filters, coverage targets and a seeded spot-check sample.
