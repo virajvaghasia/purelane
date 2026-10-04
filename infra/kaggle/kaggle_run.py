@@ -19,11 +19,17 @@ from pathlib import Path
 from typing import Any
 
 
-def find_job_dir(root: Path) -> Path:
-    found = sorted(root.glob("*/job.json")) + sorted(root.glob("*/*/job.json"))
+def find_job_dir(root: Path, max_depth: int = 5) -> Path:
+    """The attached dataset's folder: Kaggle mounts datasets at varying depths under root."""
+    found = sorted(
+        p.parent for p in root.rglob("job.json") if len(p.relative_to(root).parts) <= max_depth
+    )
     if not found:
-        raise FileNotFoundError(f"no job.json under {root}; attach the job dataset")
-    return found[0].parent
+        mounted = sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_dir())[:20]
+        raise FileNotFoundError(
+            f"no job.json under {root}; attach the job dataset. Mounted: {mounted or 'nothing'}"
+        )
+    return found[0]
 
 
 def commands(job: dict[str, Any], job_dir: Path, work: Path, venv: Path) -> list[list[str]]:

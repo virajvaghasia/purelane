@@ -118,3 +118,18 @@ def test_runner_without_a_job_is_an_error(tmp_path: Path) -> None:
 
 def test_hf_token_is_optional_outside_kaggle() -> None:
     assert load("kaggle_run").hf_token() is None
+
+
+def test_runner_finds_datasets_mounted_under_owner_folders(tmp_path: Path) -> None:
+    run = load("kaggle_run")
+    nested = tmp_path / "datasets" / "virajmv" / "pl-job-data"
+    nested.mkdir(parents=True)
+    (nested / "job.json").write_text("{}", encoding="utf-8")
+    assert run.find_job_dir(tmp_path) == nested
+
+
+def test_missing_job_error_lists_what_is_mounted(tmp_path: Path) -> None:
+    run = load("kaggle_run")
+    (tmp_path / "some-other-dataset").mkdir()
+    with pytest.raises(FileNotFoundError, match="some-other-dataset"):
+        run.find_job_dir(tmp_path)
