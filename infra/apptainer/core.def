@@ -1,5 +1,6 @@
 # Core environment image: purelane + purelane-bench from the locked environment (PLAN §12.5).
-# Build on CARC from the repository root:
+# Build from the repository root where `apptainer build` works (CARC does not document whether
+# users can build on Discovery; otherwise build elsewhere and copy the .sif to /scratch1):
 #   apptainer build "$PL_IMAGES/core.sif" infra/apptainer/core.def
 # Base image pinned by digest at Gate 0 (ADR-0003): python:3.11-slim as of 2026-10-03.
 Bootstrap: docker

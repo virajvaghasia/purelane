@@ -11,7 +11,7 @@ export UV_CACHE_DIR="${PL_SCRATCH}/uv-cache"
 export APPTAINER_CACHEDIR="${PL_SCRATCH}/apptainer-cache"
 export PL_IMAGES="${PL_IMAGES:-${PL_SCRATCH}/images}"
 
-# Compute nodes run offline: models are downloaded beforehand on hpc-transfer1/2.usc.edu,
+# Compute nodes have no internet: models are downloaded beforehand on hpc-transfer1.usc.edu,
 # and W&B syncs after the job (PLAN §12.5, NFR6).
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
@@ -19,6 +19,11 @@ export WANDB_MODE=offline
 export WANDB_DIR="${PL_SCRATCH}/wandb"
 
 mkdir -p "$HF_HOME" "$UV_CACHE_DIR" "$APPTAINER_CACHEDIR" "$PL_IMAGES" "$WANDB_DIR"
+
+# Apptainer is a module on Discovery, and only /home1 and /tmp are mounted automatically, so
+# scratch and the project directory are bound explicitly (docs/carc_reference.md).
+module load apptainer
+export APPTAINER_BIND="/scratch1/${USER},/project2/<account>"
 
 # One line of provenance per job, for the results registry.
 echo "job=${SLURM_JOB_ID:-local} name=${SLURM_JOB_NAME:-none} node=$(hostname)" \

@@ -772,19 +772,19 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
 
 **Storage**
 - **`/scratch1/$USER`** (10 TB, no backup, purged when the filesystem is over 80% full): models, cache, checkpoints.
-- **`$HOME`** (100 GB, backed up): environments built from lockfiles.
+- **`$HOME`** (100 GB, two-week partial snapshots): environments built from lockfiles.
 - **Our `/project2` group directory** (under 20 GB of the 1 TB class quota): final data and results only.
 - Nothing irreplaceable lives only on `/scratch1`: it is also in git or on HF.
 
-**Downloads** happen on `hpc-transfer1/2.usc.edu`, never on login nodes.
+**Downloads** happen on the transfer node `hpc-transfer1.usc.edu` (compute nodes have no internet); see `docs/carc_reference.md`.
 
 **Slurm**
-- Request: `--partition=gpu --gpus-per-task=a100:1|l40s:1 [--constraint=a100-80gb] --account=<acct> --time≤4h`.
+- Request: `--partition=gpu --gpus-per-task=a100:1|l40s:1 [--constraint=a100-80gb] --account=<acct> --time≤4h` (4 h is our limit; CARC allows 48 h).
 - Use `debug` for smoke tests and job arrays for sweeps. Every job checkpoints and resumes.
 
 **Queue contention.** Other groups will crowd the GPU queue before deadlines. M1 GPU runs finish by **Oct 17**, and M2 test runs by **Nov 8**.
 
-**SU budget (estimates; A100/A40 = 480 SU per GPU-hour; check the L40S rate)**
+**SU budget (estimates; L40S/A100/A40 = 480 SU per GPU-hour)**
 
 | Workload | GPU-hours |
 |---|---|

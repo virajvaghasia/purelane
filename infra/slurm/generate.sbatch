@@ -15,5 +15,10 @@
 source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
 : "${PL_CONFIG:?set PL_CONFIG to the run config}"
 
+# CARC's vLLM example: spawn workers, skip the FlashInfer sampler, and give each job its own port.
+export VLLM_WORKER_MULTIPROC_METHOD=spawn
+export VLLM_USE_FLASHINFER_SAMPLER=0
+export VLLM_PORT=$((20000 + SLURM_JOB_ID % 20000))
+
 echo "would run: purelane-bench run --stage generate --config $PL_CONFIG (WP 11)" >&2
 exit 1

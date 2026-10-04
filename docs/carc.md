@@ -35,26 +35,29 @@ The storage allocation (ProjectStorage2 for classes, 1 TB) is shared by the whol
 
 ## Storage
 
-| Location | Size | Backed up | Use for |
+| Location | Size | Backups | Use for |
 |---|---|---|---|
 | `/scratch1/$USER` | 10 TB | No; purged when the filesystem is over 80% full | Models, caches, checkpoints |
-| `$HOME` | 100 GB | Yes | Environments built from lockfiles |
-| `/project2/<account>/purelane/` | Keep under 20 GB of the class's 1 TB | — | Final data and results only |
+| `$HOME` | 100 GB | Two-week snapshots (partial) | Environments built from lockfiles |
+| `/project2/<account>/purelane/` | Keep under 20 GB of the class's 1 TB | Two-week snapshots (partial) | Final data and results only |
 
 Nothing irreplaceable lives only on `/scratch1`: it is also in git or on Hugging Face.
 
 ## Downloads
 
-Download models and data from a **data transfer node**, never a login node: in OnDemand,
-choose the Data Transfer shell (Clusters menu). For large transfers CARC recommends Globus;
-OnDemand's browser upload and download are for small files only (scripts, logs).
+Compute nodes have no internet, so everything is downloaded before a job runs. Large
+downloads (models, datasets) go on the transfer node **`hpc-transfer1.usc.edu`** or the
+OnDemand Data Transfer shell; login nodes are limited to 4 cores and 32 GB, so keep only small
+fetches there. Globus is CARC's tool for very large transfers, and OnDemand's browser upload and
+download are for small files only (scripts, logs). Details: [CARC reference](carc_reference.md).
 
 ## Rules from CARC's guides (checked Oct 4)
 
 - Login nodes (`discovery1`, ...) are for small commands. CARC terminates coding agents or
   heavy processes there; request a compute node.
 - `debug` partition: at most 1 hour, 4 GPUs. `gpu` partition: at most 48 hours.
-- Discovery's documented GPU types are A100, A40, V100 and P100; the guides do not list L40S.
+- Discovery's GPU types: L40S, A100 (40 or 80 GB), A40, V100 and P100. Prefer `l40s`, `a40` or
+  `a100`; V100 and P100 are older (the P100 cannot run our vLLM version).
 - **Coding agents** (Claude Code, Codex) may run only on a compute node and from `/scratch` or
   `/project`, never on a login node or from `/home`; CARC's harness is pre-installed. The agent
   sends file contents and command output to its provider, so never point one at raw Enron mail
@@ -68,10 +71,10 @@ OnDemand's browser upload and download are for small files only (scripts, logs).
 
   ```bash
   #SBATCH --partition=gpu
-  #SBATCH --gpus-per-task=a100:1        # or a40:1
+  #SBATCH --gpus-per-task=l40s:1        # or a40:1, a100:1
   #SBATCH --constraint=a100-80gb        # only when 80 GB is needed
   #SBATCH --account=<acct>
-  #SBATCH --time=04:00:00               # at most 4 hours
+  #SBATCH --time=04:00:00               # our limit: 4 h per job (CARC allows 48 h on gpu)
   ```
 
 - **Job names:** `pl-<stage>`, for example `pl-generate` or `pl-train`.
@@ -94,8 +97,8 @@ Other groups crowd the GPU queue before deadlines, so:
 
 ## SU budget
 
-Estimates. A100 and A40 cost 8 SU per minute (480 SU per GPU-hour); the L40S rate is still to
-**check**.
+Estimates. L40S, A100 and A40 cost 8 SU per minute (480 SU per GPU-hour); V100 and P100 cost
+4 SU per minute.
 
 | Workload | GPU-hours |
 |---|---|

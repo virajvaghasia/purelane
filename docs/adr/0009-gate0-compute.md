@@ -46,7 +46,9 @@ vLLM, G1 only and oracle mode only for M1 if capacity is short.
 CARC's allocation guide lists a **"Class"** Discovery compute allocation (600,000 SU, free),
 requested by "faculty teaching classes"; the project currently holds only the class storage
 allocation. Students and reviewers cannot add it, so the request to the reviewer is specifically for the
-project owner to request the Class compute allocation for project `<account>`. CARC's paid
+project owner to request the Class compute allocation for project `<account>`, and then to add
+each student to that allocation (Allocation Detail -> Add Users); access usually works within
+one business day (`docs/carc_reference.md`). CARC's paid
 Topanga AI service is excluded by the $0 rule.
 
 ## Open items

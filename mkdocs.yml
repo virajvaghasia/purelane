@@ -46,7 +46,9 @@ nav:
       - Defense and stage contracts: pipeline_contracts.md
       - Metric definitions: metrics.md
       - Baselines: baselines.md
-  - Compute (CARC): carc.md
+  - Compute:
+      - CARC guide: carc.md
+      - CARC reference: carc_reference.md
   - Decisions:
       - adr/index.md
       - adr/0001-name-and-scope.md

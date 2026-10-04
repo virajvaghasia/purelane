@@ -4,7 +4,7 @@
 #SBATCH --job-name=pl-smoke
 #SBATCH --partition=debug
 #SBATCH --ntasks=1
-#SBATCH --gpus-per-task=1
+#SBATCH --gpus-per-task=a40:1        # debug nodes also have P100s, which vLLM cannot use
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=00:10:00
