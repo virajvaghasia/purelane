@@ -70,3 +70,18 @@ slice cannot look like a perfect score.
 - **Multiple comparisons:** Holm correction within each table family. "Significant" means the
   Holm-adjusted p-value is below 0.05 (PLAN §9).
 - Seeds are fixed for every resampling, so a rerun gives the same interval.
+
+## Reporting
+
+Tables and figures are built only from the results registry (`results/registry.jsonl`), never
+from hand-typed numbers:
+
+```bash
+purelane-bench report --metrics asr_strict,bdrr,clean_utility --split val_calib --format markdown
+purelane-bench report --format latex --frontier figures/frontier.png --frontier-axes asr_strict,clean_utility
+```
+
+Each cell is `value [CI low, CI high]` (or the value alone without a CI, `n/a` when absent), and
+every table ends with the experiment ids and benchmark version it came from. Tables refuse to
+mix benchmark versions. Frontier plots mark the Pareto front: methods that no other method beats
+on both lower attack success and higher utility. Plots need the `figures` extra (matplotlib).

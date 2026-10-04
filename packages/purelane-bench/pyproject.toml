@@ -21,6 +21,9 @@ data = [
     "defusedxml>=0.7.1",
     "pyarrow>=21",
 ]
+figures = [
+    "matplotlib>=3.10",
+]
 
 [build-system]
 requires = ["hatchling>=1.26"]

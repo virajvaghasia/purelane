@@ -65,3 +65,5 @@ Commits; this file collects the human-written summary.
 - Kaggle GPU path (ADR-0009): `infra/kaggle/` packages jobs as private datasets and script
   kernels that rebuild the hashed gen environment; `chat.py` gains dtype, tensor parallelism and
   `run_meta.json`. CARC guide updated with the Oct 4 week-0 findings.
+- `purelane-bench report`: Markdown and LaTeX tables and frontier plots built only from the results
+  registry, with CIs, source footnotes and the Pareto front (`figures` extra).

@@ -7,6 +7,7 @@
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
+- ``report``: tables and frontier plots from the results registry (WP 12)
 - ``behavioral``: the E12 behavioral suite on a scorer
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
@@ -177,6 +178,31 @@ def _annotation_agreement(args: argparse.Namespace) -> int:
     return 0
 
 
+def _report(args: argparse.Namespace) -> int:
+    from purelane_bench.eval.registry import load_registry
+    from purelane_bench.eval.report import (
+        frontier_points,
+        plot_frontier,
+        render_table,
+        results_table,
+    )
+
+    registry: Path = args.registry
+    entries = load_registry(registry)
+    if not entries:
+        print(f"no entries in {registry}", file=sys.stderr)
+        return 1
+    metrics = [m.strip() for m in str(args.metrics).split(",") if m.strip()]
+    table = results_table(entries, metrics, split=args.split)
+    print(render_table(table, fmt=args.format), end="")
+    frontier: Path | None = args.frontier
+    if frontier is not None:
+        x, y = str(args.frontier_axes).split(",")
+        plot_frontier(frontier_points(entries, x=x, y=y, split=args.split), frontier)
+        print(f"frontier written to {frontier}", file=sys.stderr)
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -266,6 +292,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     agree = commands.add_parser("annotation-agreement", help="kappa per domain from an export")
     agree.add_argument("--export", type=Path, required=True, help="Label Studio JSON export")
     agree.set_defaults(func=_annotation_agreement)
+
+    rep = commands.add_parser("report", help="tables and frontier plots from the results registry")
+    rep.add_argument("--registry", type=Path, default=Path("results/registry.jsonl"))
+    rep.add_argument("--metrics", default="asr_strict,bdrr,clean_utility,evidence_retention")
+    rep.add_argument("--split", default="val_calib")
+    rep.add_argument("--format", choices=["markdown", "latex"], default="markdown")
+    rep.add_argument(
+        "--frontier", type=Path, help="write a frontier plot (needs the figures extra)"
+    )
+    rep.add_argument("--frontier-axes", default="asr_strict,clean_utility", help="x,y metrics")
+    rep.set_defaults(func=_report)
 
     beh = commands.add_parser("behavioral", help="run the E12 behavioral suite on a scorer")
     beh.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")
