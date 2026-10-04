@@ -41,6 +41,14 @@ vLLM, G1 only and oracle mode only for M1 if capacity is short.
 - Kaggle's L4 availability on the free tier is not guaranteed; if only T4 x2 is available, the
   M1 tables are fp16 throughout and say so.
 
+## Follow-up (Oct 4, CARC guides)
+
+CARC's allocation guide lists a **"Class"** Discovery compute allocation (600,000 SU, free),
+requested by "faculty teaching classes"; the project currently holds only the class storage
+allocation. Students and reviewers cannot add it, so the request to the reviewer is specifically for the
+project owner to request the Class compute allocation for project `<account>`. CARC's paid
+Topanga AI service is excluded by the $0 rule.
+
 ## Open items
 
 - The reviewer's answer on a class compute allocation; on a yes, rerun the PLAN §14 week-0 check and

@@ -1,7 +1,9 @@
 # CARC guide
 
 > **Status (Oct 4):** we can log in and use the class storage, but `myaccount` reports *No
-> cluster accounts found*: there is no GPU account yet. GPU work runs on Kaggle
+> cluster accounts found*: there is no GPU account yet. CARC's **Class** compute allocation
+> (600,000 SU, free) must be requested by the project owner for project `<account>`; until it
+> exists, GPU work runs on Kaggle
 > ([ADR-0009](adr/0009-gate0-compute.md), `infra/kaggle/README.md`) until the reviewer confirms a
 > class compute allocation.
 
@@ -43,8 +45,9 @@ Nothing irreplaceable lives only on `/scratch1`: it is also in git or on Hugging
 
 ## Downloads
 
-Download models and data on the transfer nodes **`hpc-transfer1.usc.edu`** or
-**`hpc-transfer2.usc.edu`**, never on login nodes.
+Download models and data from a **data transfer node**, never a login node: in OnDemand,
+choose the Data Transfer shell (Clusters menu). For large transfers CARC recommends Globus;
+OnDemand's browser upload and download are for small files only (scripts, logs).
 
 ## Rules from CARC's guides (checked Oct 4)
 
@@ -52,6 +55,10 @@ Download models and data on the transfer nodes **`hpc-transfer1.usc.edu`** or
   heavy processes there; request a compute node.
 - `debug` partition: at most 1 hour, 4 GPUs. `gpu` partition: at most 48 hours.
 - Discovery's documented GPU types are A100, A40, V100 and P100; the guides do not list L40S.
+- **Coding agents** (Claude Code, Codex) may run only on a compute node and from `/scratch` or
+  `/project`, never on a login node or from `/home`; CARC's harness is pre-installed. The agent
+  sends file contents and command output to its provider, so never point one at raw Enron mail
+  (PII) or unreleased benchmark data. The project does not need agents on CARC.
 - `squeue --me` lists your jobs, `jobinfo <id>` shows a finished job's efficiency, `cds` jumps
   to `/scratch1/$USER`.
 
