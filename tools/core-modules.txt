@@ -14,3 +14,6 @@
 */purelane_bench/pipeline/score.py
 */purelane/sanitize.py
 */purelane_bench/build.py
+*/purelane/features.py
+*/purelane/inputs.py
+*/purelane/calibration.py
