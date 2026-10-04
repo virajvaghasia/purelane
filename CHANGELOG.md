@@ -47,3 +47,6 @@ Commits; this file collects the human-written summary.
   agreement filters, coverage targets and a seeded spot-check sample.
 - `purelane` library API (FR1-FR10): `Sanitizer` with operating points, remove/mask/flag actions,
   auto mode, the `RuleScorer` baseline, the `purelane sanitize` CLI, and a benchmark adapter.
+- REST service (`purelane serve`, `purelane[serve]`): `/v1/sanitize` with 413 limits, health,
+  readiness, Prometheus metrics, request ids and JSON access logs; CPU Docker image built and
+  smoke-tested in CI.

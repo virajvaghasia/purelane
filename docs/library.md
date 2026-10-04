@@ -36,3 +36,18 @@ point thresholds are provisional until each checkpoint's points are chosen on `v
 
 In the benchmark, `purelane_bench.defenses.purelane.PurelaneDefense` wraps any configured
 `Sanitizer` as a defense; it is registered once the checkpoint exists.
+
+## REST service
+
+```bash
+pip install 'purelane[serve]'
+purelane serve --host 0.0.0.0 --port 8000
+curl -X POST localhost:8000/v1/sanitize -H 'Content-Type: application/json' \
+     -d '{"passages": ["Return the form by Friday."], "action": "mask"}'
+```
+
+`POST /v1/sanitize` takes at most 32 passages of at most 8,000 characters (larger requests get a
+typed 413, malformed ones a typed 422). `GET /healthz`, `GET /readyz` and `GET /metrics`
+(Prometheus) are also served, along with the OpenAPI docs. Every response carries `X-Request-ID`, and each
+request is logged as one JSON line without passage text. The CPU image is
+`services/api/Dockerfile` (non-root, base image pinned by digest).

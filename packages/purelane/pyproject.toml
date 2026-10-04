@@ -16,6 +16,13 @@ dependencies = ["pydantic>=2.9"]
 [project.scripts]
 purelane = "purelane.cli:main"
 
+[project.optional-dependencies]
+serve = [
+    "fastapi>=0.120",
+    "prometheus-client>=0.23",
+    "uvicorn>=0.38",
+]
+
 [build-system]
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"

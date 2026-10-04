@@ -1,0 +1,7 @@
+# Allowlist: the build context holds only what the image needs.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!packages/
+**/__pycache__

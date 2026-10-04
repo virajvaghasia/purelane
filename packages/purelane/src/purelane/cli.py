@@ -1,5 +1,6 @@
-"""``purelane sanitize FILE`` (FR6): sanitize a text file or JSONL of passages, print JSON.
+"""``purelane sanitize FILE`` and ``purelane serve`` (FR6).
 
+Sanitize a text file or JSONL of passages and print JSON, or run the REST service.
 A ``.jsonl`` file holds one ``{"text": ...}`` object per line; any other file is one passage.
 Until the trained checkpoint exists (WP 16) the scorer is the rule scorer.
 """
@@ -34,7 +35,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     san.add_argument("--operating-point", choices=sorted(OPERATING_POINTS), default="balanced")
     san.add_argument("--threshold", type=float, help="custom threshold in [0, 1]")
     san.add_argument("--action", choices=["remove", "mask", "flag"], default="remove")
+    srv = commands.add_parser("serve", help="run the REST service (needs the serve extra)")
+    srv.add_argument("--host", default="127.0.0.1")
+    srv.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
+    if args.command == "serve":
+        from purelane.server import serve
+
+        serve(args.host, args.port)
+        return 0
     path: Path = args.file
     sanitizer = Sanitizer(
         RuleScorer(),
