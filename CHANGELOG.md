@@ -45,3 +45,5 @@ Commits; this file collects the human-written summary.
 - Results registry (append-only, version-safe tables) and Cohen's kappa.
 - D labeling requests with rule cross-checks, and QA generation with evidence, closed-book and
   agreement filters, coverage targets and a seeded spot-check sample.
+- `purelane` library API (FR1-FR10): `Sanitizer` with operating points, remove/mask/flag actions,
+  auto mode, the `RuleScorer` baseline, the `purelane sanitize` CLI, and a benchmark adapter.

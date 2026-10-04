@@ -12,3 +12,4 @@
 */purelane/segment.py
 */purelane_bench/eval/goal_check.py
 */purelane_bench/pipeline/score.py
+*/purelane/sanitize.py

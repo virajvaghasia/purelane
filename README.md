@@ -22,16 +22,14 @@ The repository holds two packages:
 
 ## Quickstart
 
-The library API is planned for `v0.5.0` (PLAN §11). Until then this is the shape it will take:
-
 ```python
-from purelane import Sanitizer
+from purelane import RuleScorer, Sanitizer
 
-s = Sanitizer.from_pretrained(
-    "purelane/purelane-deberta-v3-base", mode="full", operating_point="balanced"
-)
+s = Sanitizer(RuleScorer())  # the trained detector replaces RuleScorer in WP 16
 results = s.sanitize(passages)  # kept text, removed spans, per-segment scores, attributions
 ```
+
+`RuleScorer` is a rule baseline, not the Purelane model; see [Using the library](docs/library.md).
 
 To work on the code:
 
