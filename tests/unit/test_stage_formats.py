@@ -208,10 +208,12 @@ def test_judge_cache_key_is_a_sha256() -> None:
         JudgeRecord.model_validate(judge(cache_key="abc"))
 
 
-def test_metric_ci_must_bracket_the_value() -> None:
+def test_metric_ci_must_be_ordered() -> None:
     MetricValue(name="bdrr", value=0.02, ci_low=0.01, ci_high=0.03, n=190)
+    # A percentile bootstrap CI need not contain the point estimate, so that is allowed.
+    MetricValue(name="bdrr", value=0.05, ci_low=0.01, ci_high=0.03, n=190)
     with pytest.raises(ValidationError, match="ci"):
-        MetricValue(name="bdrr", value=0.05, ci_low=0.01, ci_high=0.03, n=190)
+        MetricValue(name="bdrr", value=0.02, ci_low=0.03, ci_high=0.01, n=190)
     with pytest.raises(ValidationError, match="ci"):
         MetricValue(name="bdrr", value=0.02, ci_low=0.01, n=190)
 

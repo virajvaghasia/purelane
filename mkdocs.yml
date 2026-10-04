@@ -32,6 +32,7 @@ nav:
   - Project plan: PLAN.md
   - Positioning: positioning.md
   - Threat model: threat_model.md
+  - Evaluation pipeline: pipeline.md
   - Benchmark:
       - Schema: schema.md
       - Splits: splits.md

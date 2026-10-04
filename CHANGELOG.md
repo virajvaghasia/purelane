@@ -34,3 +34,7 @@ Commits; this file collects the human-written summary.
   `data/manifests/sources.json`); ADR-0008 replaces WikiHow, DailyMed and MS MARCO and drops ToS;DR.
 - Tier-0 baselines: instructional, sandwich, spotlighting (delimit, datamark), normalize, regex,
   remove-all-directives and oracle, all registered and under the contract suite.
+- Pipeline stages (WP 11): stage runner with retry-once and the error budget, sanitize stage,
+  prompt building with defense wrappers, chat request/response exchange with the generation
+  environment, judge requests and verdicts, the score stage with cluster-bootstrap CIs, and the
+  test lock.

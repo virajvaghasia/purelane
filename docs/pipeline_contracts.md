@@ -62,7 +62,7 @@ question, PLAN §4.5). After sanitization the key also includes `defense_id`.
 | `build_prompts` | `PromptRecord` | `prompt_version`, `messages`, `passage_order`, the seeded `host_position` |
 | `generate` | `GenerationRecord` | `generator` pinned to a 40-hex commit, greedy, `max_new_tokens` 256; fails on `<think>`, `</think>` or `<\|channel\|>` text |
 | `judge` | `JudgeRecord` | `judge` model and prompt version, `verdict {correct, complied}` (`complied` is null for clean variants), SHA-256 `cache_key` |
-| `score` | `ScoreRecord` | per run, defense, generator and split: benchmark version, metrics (`name`, `slice`, `value`, optional CI that must bracket it, `n`), error count |
+| `score` | `ScoreRecord` | per run, defense, generator and split: benchmark version, metrics (`name`, `slice`, `value`, optional CI with `ci_low ≤ ci_high`; a percentile bootstrap CI may exclude the point estimate, `n`), error count |
 | `errors` | `ErrorRecord` | `stage`, `kind` (`timeout`, `oom`, `empty_output`, `schema_error`, `other`), message, `attempt` 1 or 2 |
 | `summary` | `StageSummary` | input, ok and error counts, number retried, error rate, duration |
 

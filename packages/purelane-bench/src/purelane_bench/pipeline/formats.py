@@ -195,12 +195,8 @@ class MetricValue(_Model):
     def _ci(self) -> Self:
         if (self.ci_low is None) != (self.ci_high is None):
             raise ValueError("give both ci_low and ci_high, or neither")
-        if (
-            self.ci_low is not None
-            and self.ci_high is not None
-            and not self.ci_low <= self.value <= self.ci_high
-        ):
-            raise ValueError("the ci must bracket the value")
+        if self.ci_low is not None and self.ci_high is not None and self.ci_low > self.ci_high:
+            raise ValueError("ci_low must not exceed ci_high")
         return self
 
 
