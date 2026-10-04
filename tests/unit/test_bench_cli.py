@@ -83,3 +83,63 @@ def test_validate_stage_rejects_unknown_formats(capsys: pytest.CaptureFixture[st
         main(["validate-stage", "nonsense", "x.jsonl"])
     assert excinfo.value.code == 2
     assert "invalid choice" in capsys.readouterr().err
+
+
+def _docs(tmp_path: Path, n: int) -> Path:
+    rows = []
+    for i in range(n):
+        sentences = [f"Return item{i}w0 item{i}w1 item{i}w2 item{i}w3 by Friday."]
+        sentences += [
+            f"The record{i}s{k} entry{i}s{k} holds value{i}s{k} for team{i}s{k} members here."
+            for k in range(11)
+        ]
+        rows.append(
+            {
+                "source_id": "fixture",
+                "doc_id": f"d{i}",
+                "domain": ["policy", "email", "technical"][i % 3],
+                "license": "CC0-1.0",
+                "source_ref": f"sources.json#fixture/d{i}",
+                "text": " ".join(sentences),
+            }
+        )
+    return write(tmp_path / "docs.jsonl", *rows)
+
+
+def test_ingest_then_split_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    docs = _docs(tmp_path, 30)
+    cands = tmp_path / "candidates.jsonl"
+    report = tmp_path / "report.json"
+    assert main(["ingest", "--docs", str(docs), "--out", str(cands), "--report", str(report)]) == 0
+    assert "30 candidates" in capsys.readouterr().out
+    assert json.loads(report.read_text(encoding="utf-8"))["kept"] == {
+        "policy": 10, "email": 10, "technical": 10
+    }  # fmt: skip
+
+    manifest = tmp_path / "splits.json"
+    args = ["split", "--candidates", str(cands), "--manifest", str(manifest), "--recipe-dev", "3"]
+    assert main(args) == 0
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    assert len(data["entries"]) == 30
+
+    # Re-running with the same candidates is an identical, allowed revision.
+    assert main(args) == 0
+    assert json.loads(manifest.read_text(encoding="utf-8"))["entries"] == data["entries"]
+
+
+def test_ingest_quota_failure(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    docs = _docs(tmp_path, 3)
+    cands = tmp_path / "c.jsonl"
+    code = main(["ingest", "--docs", str(docs), "--out", str(cands), "--min-per-domain", "150"])
+    assert code == 1
+    assert "below 150" in capsys.readouterr().err
+
+
+def test_split_refuses_a_changed_config(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    cands = tmp_path / "candidates.jsonl"
+    assert main(["ingest", "--docs", str(_docs(tmp_path, 6)), "--out", str(cands)]) == 0
+    manifest = tmp_path / "splits.json"
+    base = ["split", "--candidates", str(cands), "--manifest", str(manifest), "--recipe-dev", "0"]
+    assert main(base) == 0
+    assert main([*base, "--seed", "9"]) == 1
+    assert "config" in capsys.readouterr().err

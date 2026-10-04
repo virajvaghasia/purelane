@@ -1,18 +1,50 @@
-"""Command-line interface: ``purelane-bench <command>``."""
+"""Command-line interface: ``purelane-bench <command>``.
+
+- ``validate``: groups and variants JSONL against schema v1 and the build invariants
+- ``validate-stage``: one pipeline stage file against its format
+- ``ingest``: source documents JSONL to candidate passages (WP 05)
+- ``split``: candidate passages to the append-only split manifest (WP 06)
+"""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from purelane_bench import __version__
+from purelane_bench.data.ingest import (
+    Candidate,
+    QuotaError,
+    SourceDoc,
+    check_quotas,
+    ingest,
+    to_split_candidates,
+)
 from purelane_bench.pipeline.formats import FORMATS
-from purelane_bench.schema import Group, InvariantError, Variant, check_benchmark, read_jsonl
+from purelane_bench.schema import (
+    Group,
+    InvariantError,
+    Variant,
+    check_benchmark,
+    read_jsonl,
+    write_jsonl,
+)
+from purelane_bench.splits import (
+    SplitConfig,
+    SplitError,
+    assign_splits,
+    group_splits,
+    load_manifest,
+    save_manifest,
+)
 
 
-def _validate(groups_path: Path, variants_path: Path) -> int:
+def _validate(args: argparse.Namespace) -> int:
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
     try:
         groups = read_jsonl(groups_path, Group)
         variants = read_jsonl(variants_path, Variant)
@@ -28,7 +60,9 @@ def _validate(groups_path: Path, variants_path: Path) -> int:
     return 0
 
 
-def _validate_stage(fmt: str, path: Path) -> int:
+def _validate_stage(args: argparse.Namespace) -> int:
+    fmt: str = args.format
+    path: Path = args.file
     try:
         records = read_jsonl(path, FORMATS[fmt])
     except ValueError as exc:
@@ -38,28 +72,88 @@ def _validate_stage(fmt: str, path: Path) -> int:
     return 0
 
 
+def _ingest(args: argparse.Namespace) -> int:
+    docs_path: Path = args.docs
+    out: Path = args.out
+    report_path: Path | None = args.report
+    minimum: int | None = args.min_per_domain
+    result = ingest(read_jsonl(docs_path, SourceDoc))
+    write_jsonl(out, result.candidates)
+    if report_path is not None:
+        report_path.write_text(result.report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(f"{len(result.candidates)} candidates from {result.report.documents} documents")
+    if minimum is not None:
+        try:
+            check_quotas(result.report.kept, minimum=minimum)
+        except QuotaError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+    return 0
+
+
+def _split(args: argparse.Namespace) -> int:
+    cands_path: Path = args.candidates
+    manifest_path: Path = args.manifest
+    pilot_path: Path | None = args.pilot
+    config = SplitConfig(seed=args.seed, recipe_dev_groups=args.recipe_dev)
+    pilot = set(pilot_path.read_text(encoding="utf-8").split()) if pilot_path else set[str]()
+    candidates = to_split_candidates(read_jsonl(cands_path, Candidate), pilot=pilot)
+    try:
+        previous = load_manifest(manifest_path) if manifest_path.exists() else None
+        manifest = assign_splits(candidates, config, previous=previous)
+        if previous is not None and manifest.entries == previous.entries:
+            print("no new groups; manifest unchanged")
+            return 0
+        save_manifest(manifest_path, manifest)
+    except SplitError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    counts: dict[str, int] = {}
+    for split in group_splits(manifest).values():
+        counts[split] = counts.get(split, 0) + 1
+    print(json.dumps(dict(sorted(counts.items()))))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="purelane-bench", description=__doc__)
+    parser = argparse.ArgumentParser(prog="purelane-bench", description="Purelane-Bench CLI.")
     parser.add_argument("--version", action="version", version=f"purelane-bench {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
+
     validate = commands.add_parser(
         "validate", help="check groups and variants JSONL against schema v1 and the invariants"
     )
     validate.add_argument("--groups", type=Path, required=True, help="groups JSONL file")
     validate.add_argument("--variants", type=Path, required=True, help="variants JSONL file")
+    validate.set_defaults(func=_validate)
+
     stage = commands.add_parser(
         "validate-stage", help="check a pipeline stage JSONL file against its format"
     )
     stage.add_argument("format", choices=sorted(FORMATS), help="which stage or side file")
     stage.add_argument("file", type=Path, help="JSONL file")
+    stage.set_defaults(func=_validate_stage)
+
+    ing = commands.add_parser("ingest", help="source documents to candidate passages (WP 05)")
+    ing.add_argument("--docs", type=Path, required=True, help="SourceDoc JSONL")
+    ing.add_argument("--out", type=Path, required=True, help="candidates JSONL to write")
+    ing.add_argument("--report", type=Path, help="ingest report JSON to write")
+    ing.add_argument(
+        "--min-per-domain", type=int, help="fail if an in-domain domain has fewer groups"
+    )
+    ing.set_defaults(func=_ingest)
+
+    split = commands.add_parser("split", help="candidates to the append-only split manifest")
+    split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")
+    split.add_argument("--manifest", type=Path, required=True, help="splits.json to create/extend")
+    split.add_argument("--seed", type=int, default=0)
+    split.add_argument("--recipe-dev", type=int, default=50, help="recipe_dev groups (first run)")
+    split.add_argument("--pilot", type=Path, help="file of pilot group ids (pinned to train/val)")
+    split.set_defaults(func=_split)
+
     args = parser.parse_args(argv)
-    if args.command == "validate-stage":
-        fmt: str = args.format
-        file: Path = args.file
-        return _validate_stage(fmt, file)
-    groups_path: Path = args.groups
-    variants_path: Path = args.variants
-    return _validate(groups_path, variants_path)
+    handler: Callable[[argparse.Namespace], int] = args.func
+    return handler(args)
 
 
 if __name__ == "__main__":  # pragma: no cover

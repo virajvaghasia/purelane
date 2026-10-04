@@ -9,3 +9,4 @@
 */purelane_bench/eval/metrics.py
 */purelane_bench/eval/align.py
 */purelane_bench/eval/stats.py
+*/purelane_bench/data/segment.py
