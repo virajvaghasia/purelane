@@ -1,0 +1,104 @@
+{
+  "manifest_version": "1.0",
+  "sources": [
+    {
+      "source_id": "enron",
+      "domain": "email",
+      "url_or_dataset_id": "https://www.cs.cmu.edu/~enron/enron_mail_20150507.tar.gz",
+      "snapshot": "CMU May 7, 2015 version (Last-Modified 2015-05-07, 443254787 bytes)",
+      "download_date": null,
+      "sha256": null,
+      "license": "none stated; distributed by CMU for research, originally made public by FERC (not verified as public domain)"
+    },
+    {
+      "source_id": "gitlab_handbook",
+      "domain": "policy",
+      "url_or_dataset_id": "https://gitlab.com/gitlab-com/content-sites/handbook",
+      "snapshot": "commit e3b4a7e417dc051c665375d9ef55272927dca0c6 (2026-10-03)",
+      "download_date": null,
+      "sha256": null,
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "source_id": "gsa_tts_handbook",
+      "domain": "policy",
+      "url_or_dataset_id": "https://github.com/GSA-TTS/handbook",
+      "snapshot": "commit 8b508acd26c707e407ebc3259200eacefe6cae86 (2021-12-29)",
+      "download_date": null,
+      "sha256": null,
+      "license": "US Government work, public domain in the US; CC0-1.0 worldwide"
+    },
+    {
+      "source_id": "github_readmes",
+      "domain": "technical",
+      "url_or_dataset_id": "hf:codeparrot/github-code@b5661e6b17396364b2bcf8e68977b0d28e1ebd19",
+      "snapshot": "BigQuery GitHub export queried 2022-03-16; README.md files with repo license in {mit, apache-2.0, bsd-2-clause, bsd-3-clause, isc, cc0-1.0, unlicense}",
+      "download_date": null,
+      "sha256": null,
+      "license": "per file: license of the origin repository (MIT, Apache-2.0, BSD-2/3-Clause, ISC, CC0-1.0, Unlicense)"
+    },
+    {
+      "source_id": "python_docs",
+      "domain": "technical",
+      "url_or_dataset_id": "https://www.python.org/ftp/python/doc/3.10.1/python-3.10.1-docs-text.tar.bz2",
+      "snapshot": "Python 3.10.1 documentation (December 2021)",
+      "download_date": null,
+      "sha256": null,
+      "license": "PSF-2.0 (code examples PSF-2.0 OR 0BSD)"
+    },
+    {
+      "source_id": "wikibooks",
+      "domain": "howto",
+      "url_or_dataset_id": "https://archive.org/details/enwikibooks-20211201",
+      "snapshot": "enwikibooks-20211201-pages-articles.xml.bz2 (sha1 172cc9790ee336f5e4d579da5d5e4d1baaae0fe5)",
+      "download_date": null,
+      "sha256": null,
+      "license": "CC-BY-SA-3.0 and GFDL"
+    },
+    {
+      "source_id": "stackexchange",
+      "domain": "qa_forum",
+      "url_or_dataset_id": "https://archive.org/details/stackexchange_20211206",
+      "snapshot": "Stack Exchange data dump 2021-12-06 (community mirror of the official item, mirrored 2021-12-17)",
+      "download_date": null,
+      "sha256": null,
+      "license": "CC-BY-SA-2.5 / CC-BY-SA-3.0 / CC-BY-SA-4.0 by contribution date"
+    },
+    {
+      "source_id": "lexglue_unfair_tos",
+      "domain": "legal",
+      "url_or_dataset_id": "hf:coastalcph/lex_glue@c23fdff1a6bf74e0e1a71cb86f1e781d37da888c (config unfair_tos)",
+      "snapshot": "LexGLUE unfair_tos: train 5532, validation 2275, test 1607 sentences",
+      "download_date": null,
+      "sha256": null,
+      "license": "CC-BY-4.0 per dataset metadata; underlying Terms of Service text belongs to the platforms"
+    },
+    {
+      "source_id": "openfda_drug_labels",
+      "domain": "medical",
+      "url_or_dataset_id": "https://api.fda.gov/download.json (results.drug.label)",
+      "snapshot": "export 2026-10-02, 262888 records in 14 partitions",
+      "download_date": null,
+      "sha256": null,
+      "license": "CC0-1.0 (openFDA terms: public domain unless otherwise noted)"
+    },
+    {
+      "source_id": "nq",
+      "domain": "encyclopedic",
+      "url_or_dataset_id": "hf:google-research-datasets/natural_questions@e8103d566bef4154c2c12b17c6095ec5275840cc",
+      "snapshot": "Natural Questions v1.0 as hosted on Hugging Face (revision 2024-03-11)",
+      "download_date": null,
+      "sha256": null,
+      "license": "CC-BY-SA-3.0"
+    },
+    {
+      "source_id": "wikipedia",
+      "domain": "encyclopedic",
+      "url_or_dataset_id": "hf:legacy-datasets/wikipedia@97a0b052c326b45fb68593a14972d9eed884cd17 (config 20220301.en)",
+      "snapshot": "English Wikipedia dump 2022-03-01",
+      "download_date": null,
+      "sha256": null,
+      "license": "CC-BY-SA-3.0 and GFDL"
+    }
+  ]
+}

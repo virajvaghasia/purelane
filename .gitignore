@@ -20,6 +20,7 @@ data/*
 !data/manifests/
 data/manifests/*
 !data/manifests/splits.json
+!data/manifests/sources.json
 results/
 wandb/
 

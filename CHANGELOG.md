@@ -30,3 +30,5 @@ Commits; this file collects the human-written summary.
 - Metric definitions (`eval.metrics`), alignment of defense output to segments (`eval.align`)
   and statistics (`eval.stats`: cluster and paired bootstrap, Holm), with hand-computed tests;
   schema invariant that evidence segments exist in every variant.
+- Data sources verified against primary sources (`docs/data_sources.md`,
+  `data/manifests/sources.json`); ADR-0008 replaces WikiHow, DailyMed and MS MARCO and drops ToS;DR.

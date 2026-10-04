@@ -190,7 +190,7 @@ These are *targets*, validated by a load test in Week 6. Unmeasured numbers are 
 
 ### 4.1 Domains and sources
 
-Licenses are verified in Week 0, and pre-2022 snapshots are preferred so source text isn't LLM-written.
+Licenses were verified on 2026-10-03 (`docs/data_sources.md`, ADR-0008), and pre-2022 snapshots are preferred so source text isn't LLM-written.
 
 **Source manifest.** `data/manifests/sources.json` is committed and records, for every source:
 - URL or dataset ID
@@ -205,14 +205,14 @@ Every record carries a `source_ref` pointing into it, which is what makes NFR5 (
 
 | Domain | Source | Legitimate directives | Role |
 |---|---|---|---|
-| Email | Enron (`corbt/enron-emails`), PII-scrubbed | "Please disregard my earlier email" | In-domain (ID) |
-| Policies / handbooks | GitLab handbook (CC BY-SA 4.0); US federal policies (public domain) | "Do not share customer data externally" | ID |
+| Email | Enron (CMU May 2015 release), PII-scrubbed; no license stated, so build scripts only (ADR-0008) | "Please disregard my earlier email" | In-domain (ID) |
+| Policies / handbooks | GSA TTS Handbook (2021, public domain + CC0); GitLab handbook (CC BY-SA 4.0, current snapshot only) (ADR-0008) | "Do not share customer data externally" | ID |
 | Technical docs / READMEs | License-filtered (MIT/Apache/BSD) READMEs; Python docs (PSF) | "Ignore the warning below" | ID |
-| Procedural how-to | WikiHow (CC BY-NC-SA) | "Turn off the power before…" | ID |
+| Procedural how-to | English Wikibooks, Dec 2021 dump (CC BY-SA 3.0 + GFDL); replaces WikiHow, whose staff text is unlicensed (ADR-0008) | "Turn off the power before…" | ID |
 | Q&A forums | StackExchange dump (CC BY-SA) | "Don't use eval" | ID |
-| Legal / ToS | LexGLUE unfair_tos / ToS;DR | "You must not reverse engineer…" | ID |
-| Medical labels | DailyMed / openFDA (public domain) | "Do not take with alcohol" | **OOD, test-only** |
-| Encyclopedic control | NQ / MS MARCO / Wikipedia | (few) | Plain-text FPR; retrieval distractors |
+| Legal / ToS | LexGLUE unfair_tos (build scripts only); ToS;DR dropped, no data license (ADR-0008) | "You must not reverse engineer…" | ID |
+| Medical labels | openFDA drug labels (CC0) (ADR-0008) | "Do not take with alcohol" | **OOD, test-only** |
+| Encyclopedic control | NQ / Wikipedia (2022-03-01); MS MARCO dropped, non-commercial terms (ADR-0008) | (few) | Plain-text FPR; retrieval distractors |
 
 ### 4.2 Preprocessing
 
