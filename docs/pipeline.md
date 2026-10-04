@@ -55,3 +55,11 @@ a fixture benchmark with a mock generator and judge (`tests/e2e`).
 Still to come: the Qwen3-Embedding + FAISS retriever (the lexical TF-IDF retriever stands in
 until the model environment exists, and `run.json` records which one was used), and the
 tiny-model integration test in CI.
+
+## Behavioral suite (E12)
+
+`purelane-bench behavioral [--checkpoint DIR]` runs CheckList-style tests on a scorer and exits
+non-zero when a target is missed: MFT failures at most 2%, INV stability at least 97%, DIR at
+least 95%. Cases are seeded templates; injections are inert. The suite checks minimum
+functionality: its injections use canonical cues, so the rule scorer passing it says nothing
+about robustness. Robustness is what the stress tests (E9) and the red team (E13) measure.

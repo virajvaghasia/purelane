@@ -57,3 +57,4 @@ Commits; this file collects the human-written summary.
   save/load, and a CI integration job on a tiny random DeBERTa.
 - `purelane-bench train`: mini-batch training on `train`, early stopping on `val_tune` AUPRC,
   temperature and operating points fitted on `val_calib`, saved with the checkpoint.
+- Behavioral suite (E12): MFT, INV and DIR cases with targets, and `purelane-bench behavioral`.

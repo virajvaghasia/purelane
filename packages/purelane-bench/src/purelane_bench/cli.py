@@ -6,6 +6,7 @@
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
+- ``behavioral``: the E12 behavioral suite on a scorer
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
 
@@ -132,6 +133,23 @@ def _train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _behavioral(args: argparse.Namespace) -> int:
+    from purelane.sanitize import RuleScorer, SegmentScorer
+    from purelane_bench.behavioral import run_suite
+
+    checkpoint: Path | None = args.checkpoint
+    scorer: SegmentScorer
+    if checkpoint is None:
+        scorer = RuleScorer()
+    else:  # pragma: no cover - needs the model extra; exercised in the integration job
+        from purelane.model import DetectorScorer, load_detector
+
+        scorer = DetectorScorer(load_detector(checkpoint))
+    report = run_suite(scorer, threshold=args.threshold, seed=args.seed)
+    print(report.model_dump_json(indent=2, exclude={"failures"}))
+    return 0 if report.passed else 1
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -212,6 +230,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     train.add_argument("--batch-size", type=int, default=16)
     train.add_argument("--seed", type=int, default=0)
     train.set_defaults(func=_train)
+
+    beh = commands.add_parser("behavioral", help="run the E12 behavioral suite on a scorer")
+    beh.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")
+    beh.add_argument("--threshold", type=float, default=0.5)
+    beh.add_argument("--seed", type=int, default=0)
+    beh.set_defaults(func=_behavioral)
 
     add_run_commands(commands)
 
