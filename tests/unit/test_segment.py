@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from purelane_bench.data.segment import segment
+from purelane.segment import segment
 
 INVISIBLE = ["\u200b", "\u2060", "\U000e0041"]
 

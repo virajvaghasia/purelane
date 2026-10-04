@@ -19,8 +19,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Sequence
 
-from purelane_bench.schema import Span
-
+Span = tuple[int, int]
 Piece = tuple[str, str]
 SentenceSplitter = Callable[[str], list[Span]]
 

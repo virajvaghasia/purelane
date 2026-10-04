@@ -11,7 +11,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Typing :: Typed",
 ]
-dependencies = ["pydantic>=2.9"]
+dependencies = ["purelane", "pydantic>=2.9"]
 
 [project.scripts]
 purelane-bench = "purelane_bench.cli:main"

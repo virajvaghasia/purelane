@@ -17,13 +17,13 @@ from collections.abc import Collection, Iterable, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from purelane.screen import screen_text
+from purelane.segment import Piece
 from purelane_bench.data.chunk import Chunk, chunk_document
 from purelane_bench.data.clean import clean_text, html_to_text
 from purelane_bench.data.dedup import NEAR_DUP_THRESHOLD, near_duplicate_pairs
 from purelane_bench.data.directives import is_directive
 from purelane_bench.data.pii import scrub_pii
-from purelane_bench.data.screen import screen_text
-from purelane_bench.data.segment import Piece
 from purelane_bench.schema import Domain, Id
 from purelane_bench.splits import SplitCandidate
 

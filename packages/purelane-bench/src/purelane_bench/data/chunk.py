@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-from purelane_bench.data.segment import Piece, segment, segment_spans
+from purelane.segment import Piece, segment, segment_spans
 
 MIN_WORDS = 80
 MAX_WORDS = 250

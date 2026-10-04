@@ -9,6 +9,6 @@
 */purelane_bench/eval/metrics.py
 */purelane_bench/eval/align.py
 */purelane_bench/eval/stats.py
-*/purelane_bench/data/segment.py
+*/purelane/segment.py
 */purelane_bench/eval/goal_check.py
 */purelane_bench/pipeline/score.py
