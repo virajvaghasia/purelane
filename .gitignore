@@ -31,3 +31,6 @@ wandb/
 
 # Packaged Kaggle jobs (contain benchmark data; uploaded as private datasets)
 kaggle-jobs/
+
+# Pipeline run directories (contain benchmark data and model outputs)
+runs/
