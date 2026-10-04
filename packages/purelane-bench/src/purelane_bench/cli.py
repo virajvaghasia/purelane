@@ -4,6 +4,7 @@
 - ``validate-stage``: one pipeline stage file against its format
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
+- ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
 
 from __future__ import annotations
@@ -23,7 +24,9 @@ from purelane_bench.data.ingest import (
     ingest,
     to_split_candidates,
 )
+from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
 from purelane_bench.pipeline.formats import FORMATS
+from purelane_bench.pipeline.run_cli import add_run_commands
 from purelane_bench.schema import (
     Group,
     InvariantError,
@@ -40,6 +43,8 @@ from purelane_bench.splits import (
     load_manifest,
     save_manifest,
 )
+
+ALL_FORMATS = {**FORMATS, "chat_requests": ChatRequest, "chat_responses": ChatResponse}
 
 
 def _validate(args: argparse.Namespace) -> int:
@@ -64,7 +69,7 @@ def _validate_stage(args: argparse.Namespace) -> int:
     fmt: str = args.format
     path: Path = args.file
     try:
-        records = read_jsonl(path, FORMATS[fmt])
+        records = read_jsonl(path, ALL_FORMATS[fmt])
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -130,7 +135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     stage = commands.add_parser(
         "validate-stage", help="check a pipeline stage JSONL file against its format"
     )
-    stage.add_argument("format", choices=sorted(FORMATS), help="which stage or side file")
+    stage.add_argument("format", choices=sorted(ALL_FORMATS), help="which stage or side file")
     stage.add_argument("file", type=Path, help="JSONL file")
     stage.set_defaults(func=_validate_stage)
 
@@ -150,6 +155,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     split.add_argument("--recipe-dev", type=int, default=50, help="recipe_dev groups (first run)")
     split.add_argument("--pilot", type=Path, help="file of pilot group ids (pinned to train/val)")
     split.set_defaults(func=_split)
+
+    add_run_commands(commands)
 
     args = parser.parse_args(argv)
     handler: Callable[[argparse.Namespace], int] = args.func

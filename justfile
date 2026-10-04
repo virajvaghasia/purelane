@@ -71,7 +71,6 @@ commit-msg FILE:
 # Everything CI runs, in CI order
 check: lint shellcheck typecheck test docs build audit
 
-# End-to-end run on the 10-group fixture benchmark (lands with the pipeline, WP 11)
+# End-to-end run of the whole pipeline on a fixture benchmark, with mock generator and judge
 bench-mini:
-    @echo "bench-mini needs the staged pipeline (WP 11); nothing to run yet" >&2
-    @exit 1
+    uv run --locked pytest -q tests/e2e

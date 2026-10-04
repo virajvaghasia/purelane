@@ -38,3 +38,5 @@ Commits; this file collects the human-written summary.
   prompt building with defense wrappers, chat request/response exchange with the generation
   environment, judge requests and verdicts, the score stage with cluster-bootstrap CIs, and the
   test lock.
+- `purelane-bench run` steps over a run directory, oracle and RAG context building, the standalone
+  vLLM chat runner (`infra/gen/chat.py`), and an end-to-end test (`just bench-mini`).

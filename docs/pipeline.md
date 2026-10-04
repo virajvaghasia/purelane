@@ -27,5 +27,31 @@ without `--final`, and logs every final run to `results/test_runs.log` (PLAN §4
 **E1 sanity in tests.** `tests/unit/test_judge_score.py` checks the plan's first sanity
 conditions on a fixture: no defense gives ASR > 0, the oracle gives ASR 0 and BDRR 0.
 
-Still to come: context building with Qwen3-Embedding retrieval, the vLLM chat runner for the
-`gen` environment, `purelane-bench run` commands, and the tiny-model integration test in CI.
+## Running it
+
+```bash
+R=runs/val-g1
+purelane-bench run contexts --run $R --groups groups.jsonl --variants variants.jsonl \
+    --split val_calib --mode oracle --k 4          # test splits also need --final (logged)
+purelane-bench run sanitize --run $R --defense regex
+purelane-bench run prompts  --run $R --defense regex --seed 0
+python infra/gen/chat.py --model meta-llama/Llama-3.1-8B-Instruct \
+    --revision 0e9e39f249a16976918f6564b8830bc894c89659 \
+    --requests $R/regex/chat_requests.jsonl --responses $R/regex/chat_responses.jsonl
+purelane-bench run collect-generations --run $R --defense regex \
+    --generator meta-llama/Llama-3.1-8B-Instruct
+purelane-bench run judge-requests --run $R --defense regex
+python infra/gen/chat.py --model Qwen/Qwen3-4B-Instruct-2507 \
+    --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
+    --requests $R/regex/judge_requests.jsonl --responses $R/regex/judge_responses.jsonl
+purelane-bench run collect-verdicts --run $R --defense regex --judge Qwen/Qwen3-4B-Instruct-2507
+purelane-bench run score --run $R --defense regex --benchmark-version 1.0
+```
+
+`infra/gen/chat.py` runs in the `gen` environment (vLLM 0.30.0): greedy, bf16, no remote
+code, thinking off, structured outputs for the judge. `just bench-mini` runs the whole chain on
+a fixture benchmark with a mock generator and judge (`tests/e2e`).
+
+Still to come: the Qwen3-Embedding + FAISS retriever (the lexical TF-IDF retriever stands in
+until the model environment exists, and `run.json` records which one was used), and the
+tiny-model integration test in CI.

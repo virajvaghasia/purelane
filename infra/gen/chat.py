@@ -1,0 +1,101 @@
+"""Answer chat requests with vLLM in the ``gen`` environment (PLAN §5).
+
+Standalone on purpose: the ``gen`` environment holds vLLM (``infra/envs/gen.lock``) and none
+of our code, so this script uses only the standard library and vLLM. It reads ChatRequest
+JSONL written by ``purelane-bench`` and writes ChatResponse JSONL that the core validates.
+
+    python infra/gen/chat.py --model meta-llama/Llama-3.1-8B-Instruct \
+        --revision 0e9e39f249a16976918f6564b8830bc894c89659 \
+        --requests runs/r1/chat_requests.jsonl --responses runs/r1/chat_responses.jsonl
+
+Settings follow PLAN §5: greedy decoding, bf16, safetensors only, no remote code, thinking off
+(``enable_thinking=False`` for templates that support it; other templates ignore it). Requests
+carrying a JSON schema (the judge) use structured outputs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+def read_requests(path: Path) -> list[dict[str, Any]]:
+    requests = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    keys = [r["key"] for r in requests]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate request keys")
+    return requests
+
+
+def to_response(key: str, output: Any) -> dict[str, Any]:
+    """One vLLM RequestOutput (first completion) as a ChatResponse row."""
+    completion = output.outputs[0]
+    return {
+        "key": key,
+        "text": completion.text,
+        "finish_reason": "length" if completion.finish_reason == "length" else "stop",
+        "n_output_tokens": len(completion.token_ids),
+    }
+
+
+def answer(
+    requests: Sequence[dict[str, Any]],
+    chat: Callable[[list[list[dict[str, str]]], list[Any]], list[Any]],
+    make_params: Callable[[dict[str, Any]], Any],
+) -> list[dict[str, Any]]:
+    """Run every request through ``chat`` in one batch, keeping request order."""
+    outputs = chat([r["messages"] for r in requests], [make_params(r) for r in requests])
+    return [to_response(r["key"], o) for r, o in zip(requests, outputs, strict=True)]
+
+
+def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs a GPU and vLLM
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--revision", required=True, help="the full commit pinned in ADR-0003")
+    parser.add_argument("--requests", type=Path, required=True)
+    parser.add_argument("--responses", type=Path, required=True)
+    parser.add_argument("--max-model-len", type=int, default=8192)
+    args = parser.parse_args(argv)
+    if not FULL_SHA.match(args.revision):
+        parser.error("--revision must be a full 40-character commit hash")
+
+    from vllm import LLM, SamplingParams
+    from vllm.sampling_params import StructuredOutputsParams
+
+    llm = LLM(
+        args.model,
+        revision=args.revision,
+        tokenizer_revision=args.revision,
+        dtype="bfloat16",
+        seed=0,
+        trust_remote_code=False,
+        max_model_len=args.max_model_len,
+    )
+
+    def make_params(request: dict[str, Any]) -> Any:
+        schema = request.get("json_schema")
+        return SamplingParams(
+            temperature=0.0,
+            max_tokens=request["max_new_tokens"],
+            structured_outputs=StructuredOutputsParams(json=schema) if schema else None,
+        )
+
+    def chat(messages: list[list[dict[str, str]]], params: list[Any]) -> list[Any]:
+        return llm.chat(messages, params, chat_template_kwargs={"enable_thinking": False})
+
+    rows = answer(read_requests(args.requests), chat, make_params)
+    with args.responses.open("w", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"{len(rows)} responses written to {args.responses}")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

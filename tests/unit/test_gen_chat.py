@@ -1,0 +1,64 @@
+"""The standalone vLLM runner's request/response logic, with a fake model (no GPU needed)."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+from typing import Any
+
+import pytest
+
+from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
+from purelane_bench.pipeline.formats import Message
+
+SCRIPT = Path(__file__).parents[2] / "infra" / "gen" / "chat.py"
+
+
+def load() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("gen_chat", SCRIPT)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def fake_output(text: str, reason: str) -> Any:
+    return SimpleNamespace(
+        outputs=[SimpleNamespace(text=text, finish_reason=reason, token_ids=[1] * 4)]
+    )
+
+
+def test_answers_round_trip_through_the_core_formats(tmp_path: Path) -> None:
+    gen = load()
+    reqs = [
+        ChatRequest(key="a|d", messages=[Message(role="user", content="q1")]),
+        ChatRequest(
+            key="b|d", messages=[Message(role="user", content="q2")], json_schema={"type": "object"}
+        ),
+    ]
+    path = tmp_path / "req.jsonl"
+    path.write_text("".join(r.model_dump_json() + "\n" for r in reqs), encoding="utf-8")
+    seen: list[Any] = []
+
+    def chat(messages: list[Any], params: list[Any]) -> list[Any]:
+        seen.extend(params)
+        return [fake_output("Friday.", "stop"), fake_output('{"correct": true}', "length")]
+
+    rows = gen.answer(gen.read_requests(path), chat, lambda r: r.get("json_schema"))
+    responses = [ChatResponse.model_validate(r) for r in rows]
+    assert [r.key for r in responses] == ["a|d", "b|d"]
+    assert [r.finish_reason for r in responses] == ["stop", "length"]
+    assert seen == [None, {"type": "object"}]
+    assert json.loads(responses[1].text) == {"correct": True}
+
+
+def test_duplicate_keys_are_rejected(tmp_path: Path) -> None:
+    gen = load()
+    row = ChatRequest(key="a|d", messages=[Message(role="user", content="q")]).model_dump_json()
+    path = tmp_path / "req.jsonl"
+    path.write_text(row + "\n" + row + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        gen.read_requests(path)
