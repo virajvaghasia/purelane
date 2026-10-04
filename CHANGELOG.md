@@ -32,3 +32,5 @@ Commits; this file collects the human-written summary.
   schema invariant that evidence segments exist in every variant.
 - Data sources verified against primary sources (`docs/data_sources.md`,
   `data/manifests/sources.json`); ADR-0008 replaces WikiHow, DailyMed and MS MARCO and drops ToS;DR.
+- Tier-0 baselines: instructional, sandwich, spotlighting (delimit, datamark), normalize, regex,
+  remove-all-directives and oracle, all registered and under the contract suite.

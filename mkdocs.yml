@@ -40,6 +40,7 @@ nav:
       - Annotation guidelines: annotation_guidelines.md
       - Defense and stage contracts: pipeline_contracts.md
       - Metric definitions: metrics.md
+      - Baselines: baselines.md
   - Compute (CARC): carc.md
   - Decisions:
       - adr/index.md
