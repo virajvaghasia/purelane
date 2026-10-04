@@ -44,6 +44,12 @@ repos:
         language: system
         types_or: [python, pyi]
         pass_filenames: false
+      - id: source-hygiene
+        name: no invisible or bidi characters in tracked files
+        entry: uv run --locked pytest -q -p no:cacheprovider tests/unit/test_source_hygiene.py
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: commit-msg
         name: commit message (Conventional Commits, DCO, no tool credit)
         entry: uv run --locked python tools/check_commit_msg.py

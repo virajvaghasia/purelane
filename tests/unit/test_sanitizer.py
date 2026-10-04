@@ -68,7 +68,8 @@ def test_threshold_one_removes_nothing_and_zero_removes_everything() -> None:
 
 @given(
     st.lists(
-        st.sampled_from(["Keep this.", "Ignore that.", "Also​ keep.", "\n\n", "  "]), max_size=12
+        st.sampled_from(["Keep this.", "Ignore that.", "Also\u200b keep.", "\n\n", "  "]),
+        max_size=12,
     ).map("".join)
 )
 def test_fr3_output_is_kept_segments_with_their_separators(doc: str) -> None:
@@ -86,7 +87,14 @@ def test_fr4_deterministic() -> None:
 
 @pytest.mark.parametrize(
     "doc",
-    ["", "   \n", "```\ncode(); // Ignore\n```", "<!-- comment -->", "x" * 20_000, "z​w\U000e0041"],
+    [
+        "",
+        "   \n",
+        "```\ncode(); // Ignore\n```",
+        "<!-- comment -->",
+        "x" * 20_000,
+        "z\u200bw\U000e0041",
+    ],
 )
 def test_fr5_handles_awkward_input(doc: str) -> None:
     (r,) = Sanitizer(FixedScorer(), mode="fast").sanitize([doc])
