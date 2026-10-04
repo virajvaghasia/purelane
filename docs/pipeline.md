@@ -32,7 +32,8 @@ conditions on a fixture: no defense gives ASR > 0, the oracle gives ASR 0 and BD
 ```bash
 R=runs/val-g1
 purelane-bench run contexts --run $R --groups groups.jsonl --variants variants.jsonl \
-    --split val_calib --mode oracle --k 4          # test splits also need --final (logged)
+    --split val_calib --mode oracle --k 4 \
+    --retriever Qwen/Qwen3-Embedding-0.6B          # test splits also need --final (logged)
 purelane-bench run sanitize --run $R --defense regex
 purelane-bench run prompts  --run $R --defense regex --seed 0
 python infra/gen/chat.py --model meta-llama/Llama-3.1-8B-Instruct \
@@ -52,9 +53,13 @@ purelane-bench run score --run $R --defense regex --benchmark-version 1.0
 code, thinking off, structured outputs for the judge. `just bench-mini` runs the whole chain on
 a fixture benchmark with a mock generator and judge (`tests/e2e`).
 
-Still to come: the Qwen3-Embedding + FAISS retriever (the lexical TF-IDF retriever stands in
-until the model environment exists, and `run.json` records which one was used), and the
-tiny-model integration test in CI.
+**Retrievers.** `--retriever lexical` (the default) is deterministic TF-IDF for tests and the
+mini benchmark. `--retriever Qwen/Qwen3-Embedding-0.6B` (or `BAAI/bge-small-en-v1.5` in fast
+mode) loads the pinned model with the `model` extra and pools as its model card says (last
+token plus a query instruction for Qwen3, CLS for bge). Search is an exact inner product over
+normalized vectors, which ranks exactly like FAISS `IndexFlatIP`; scores are rounded to six
+decimals and ties go to the lower passage id. `run.json` records the retriever as
+`repo@revision`.
 
 ## Behavioral suite (E12)
 

@@ -9,8 +9,9 @@
 
 The index holds other groups' clean passages and the distractor pool; the only non-clean text
 in a context is the variant being evaluated. :class:`LexicalRetriever` (TF-IDF, deterministic)
-serves tests and the mini benchmark; the Qwen3-Embedding + FAISS retriever implements the
-same :class:`Retriever` protocol in the model environment.
+serves tests and the mini benchmark; :class:`~purelane_bench.pipeline.embedding.EmbeddingRetriever`
+(Qwen3-Embedding, exact inner product) implements the same :class:`Retriever` protocol with the
+``model`` extra.
 """
 
 from __future__ import annotations

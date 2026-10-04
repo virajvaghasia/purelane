@@ -14,7 +14,7 @@ import pytest
 
 from purelane_bench.cli import main
 from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
-from purelane_bench.pipeline.formats import ScoreRecord
+from purelane_bench.pipeline.formats import ContextRecord, ScoreRecord
 from purelane_bench.schema import read_jsonl
 from strategies import group_dict, variant_dict
 
@@ -176,3 +176,41 @@ def test_unknown_defense_is_rejected(tmp_path: Path) -> None:
     assert main([*args, "--split", "val_calib", "--k", "1"]) == 0
     with pytest.raises(SystemExit, match="unknown defense"):
         main(["run", "sanitize", "--run", str(run), "--defense", "nope"])
+
+
+def test_contexts_with_an_embedding_retriever(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    np = pytest.importorskip("numpy")
+    from collections.abc import Sequence
+
+    from purelane_bench.pipeline import embedding
+
+    class HashEncoder:
+        model_id = "fake/encoder@0"
+
+        def encode(self, texts: Sequence[str], *, query: bool) -> object:
+            rows = np.zeros((len(texts), 64), dtype=np.float32)
+            for i, text in enumerate(texts):
+                for word in text.lower().split():
+                    rows[i, sum(map(ord, word)) % 64] += 1.0
+            return rows / np.maximum(np.linalg.norm(rows, axis=1, keepdims=True), 1e-9)
+
+    asked: list[str] = []
+
+    def fake_encoder_for(repo_id: str) -> HashEncoder:
+        asked.append(repo_id)
+        return HashEncoder()
+
+    monkeypatch.setattr(embedding, "encoder_for", fake_encoder_for)
+    groups, variants = write_benchmark(tmp_path)
+    run = tmp_path / "runs" / "dense"
+    args = ["run", "contexts", "--run", str(run), "--groups", str(groups)]
+    args += ["--variants", str(variants), "--split", "val_calib", "--k", "2"]
+    assert main([*args, "--retriever", "BAAI/bge-small-en-v1.5"]) == 0
+    assert asked == ["BAAI/bge-small-en-v1.5"]
+    meta = json.loads((run / "run.json").read_text(encoding="utf-8"))
+    assert meta["retriever"] == "fake/encoder@0"
+    contexts = read_jsonl(run / "contexts.jsonl", ContextRecord)
+    assert contexts
+    assert all(len(c.passages) == 3 for c in contexts)

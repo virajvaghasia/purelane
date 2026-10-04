@@ -27,7 +27,13 @@ from purelane_bench.defenses.base import Defense
 from purelane_bench.defenses.oracle import OracleDefense
 from purelane_bench.models import model_ref
 from purelane_bench.pipeline.chat import ChatRequest, ChatResponse, collect_generations
-from purelane_bench.pipeline.contexts import IndexedPassage, LexicalRetriever, build_contexts
+from purelane_bench.pipeline.contexts import (
+    IndexedPassage,
+    LexicalRetriever,
+    Retriever,
+    build_contexts,
+)
+from purelane_bench.pipeline.embedding import PRESETS as EMBEDDING_PRESETS
 from purelane_bench.pipeline.formats import (
     ContextRecord,
     ErrorRecord,
@@ -122,9 +128,15 @@ def _contexts(args: argparse.Namespace) -> int:
     in_split = [g for g in groups if g.split is split]
     infos = instance_infos(in_split, [v for v in variants if v.split is split])
     mode: Literal["oracle", "rag"] = args.mode
-    built = build_contexts(
-        infos, variants, LexicalRetriever(index), run_id=run.name, mode=mode, k=args.k
-    )
+    retriever: Retriever
+    if args.retriever == "lexical":
+        retriever, retriever_id = LexicalRetriever(index), "lexical-tfidf"
+    else:
+        from purelane_bench.pipeline import embedding
+
+        dense = embedding.EmbeddingRetriever(index, embedding.encoder_for(args.retriever))
+        retriever, retriever_id = dense, dense.model_id
+    built = build_contexts(infos, variants, retriever, run_id=run.name, mode=mode, k=args.k)
     run.mkdir(parents=True, exist_ok=True)
     write_jsonl(run / "groups.jsonl", groups)
     write_jsonl(run / "variants.jsonl", variants)
@@ -133,7 +145,7 @@ def _contexts(args: argparse.Namespace) -> int:
         "split": split.value,
         "mode": mode,
         "k": args.k,
-        "retriever": "lexical-tfidf",
+        "retriever": retriever_id,
         "recall_at_k": built.recall_at_k,
         "misses": built.misses,
     }
@@ -254,6 +266,12 @@ def add_run_commands(commands: Any) -> None:
     ctx.add_argument("--lock-log", type=Path, default=DEFAULT_LOG)
     ctx.add_argument("--mode", choices=["oracle", "rag"], default="oracle")
     ctx.add_argument("--k", type=int, default=4, help="distractors (oracle) or top-k (rag)")
+    ctx.add_argument(
+        "--retriever",
+        choices=["lexical", *sorted(EMBEDDING_PRESETS)],
+        default="lexical",
+        help="TF-IDF (tests, mini benchmark) or a pinned embedding model (model extra)",
+    )
     ctx.set_defaults(func=_contexts)
 
     step("sanitize", "run a defense on every context", bench=True).set_defaults(func=_sanitize)

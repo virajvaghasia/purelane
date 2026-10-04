@@ -69,3 +69,5 @@ Commits; this file collects the human-written summary.
   registry, with CIs, source footnotes and the Pareto front (`figures` extra).
 - Paraphrased-benign controls (PLAN §4.7): `paraphrase-requests` and `paraphrase-apply` rewrite a
   seeded 10% of benign segments with D, keeping only checked rewrites and logging every choice.
+- Embedding retriever: `run contexts --retriever Qwen/Qwen3-Embedding-0.6B` (or bge-small) with
+  model-card pooling, exact inner-product search and the model id recorded in `run.json`.
