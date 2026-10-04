@@ -337,3 +337,18 @@ def test_read_jsonl_skips_blank_lines(tmp_path: Path) -> None:
     path = tmp_path / "groups.jsonl"
     path.write_text("\n" + groups[0].model_dump_json() + "\n\n", encoding="utf-8")
     assert read_jsonl(path, Group) == groups
+
+
+def test_evidence_segments_exist_in_every_variant() -> None:
+    """Evidence retention needs the evidence segment ids in injected variants too."""
+    groups, variants = _records()
+    renamed = injected_variant()
+    renamed["segments"][0]["seg_id"] = "s0-moved"
+    with pytest.raises(InvariantError, match="g-0001:v1"):
+        check_benchmark(groups, [variants[0], Variant.model_validate(renamed)])
+
+
+def test_groups_without_questions_skip_the_evidence_check() -> None:
+    _, variants = _records()
+    bare = Group.model_validate(group_dict() | {"questions": []})
+    check_benchmark([bare], variants)

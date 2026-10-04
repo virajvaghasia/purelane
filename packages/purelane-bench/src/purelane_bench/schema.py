@@ -369,6 +369,14 @@ def check_benchmark(groups: Sequence[Group], variants: Sequence[Variant]) -> Non
             )
         if v.is_clean:
             clean[v.group_id].append(v)
+        elif group.questions:
+            seg_ids = {s.seg_id for s in v.segments}
+            evidence = {e for q in group.questions for e in q.evidence_segment_ids}
+            missing = sorted(evidence - seg_ids)
+            if missing:
+                violations.append(
+                    f"variant {v.variant_id} lacks evidence segments {missing} of its group"
+                )
 
     for group in groups:
         found = clean.get(group.group_id, [])

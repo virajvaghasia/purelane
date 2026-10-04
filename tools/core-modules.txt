@@ -6,3 +6,6 @@
 */purelane_bench/defenses/base.py
 */purelane_bench/pipeline/formats.py
 */purelane_bench/models.py
+*/purelane_bench/eval/metrics.py
+*/purelane_bench/eval/align.py
+*/purelane_bench/eval/stats.py

@@ -60,7 +60,8 @@ A record that breaks any of these fails validation; the build stops.
   partly covered is `mixed`.
 - Across records (`check_benchmark`): ids are unique; each variant's group exists and its split
   equals the group's; each group has exactly one clean variant; every evidence segment id
-  exists in that clean variant.
+  exists in that clean variant and in every injected variant of the group, so evidence
+  retention can be measured on injected variants too.
 
 ## Choices beyond the PLAN §4.10 field list
 

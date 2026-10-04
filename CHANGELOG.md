@@ -27,3 +27,6 @@ Commits; this file collects the human-written summary.
   the retry-once error budget and stage joins; `purelane-bench validate-stage`.
 - Gate 0 pins: `purelane_bench.models` (every model at an exact revision, safetensors only),
   hashed `gen` and `piarena` locks, Apptainer base images by digest, and model citations.
+- Metric definitions (`eval.metrics`), alignment of defense output to segments (`eval.align`)
+  and statistics (`eval.stats`: cluster and paired bootstrap, Holm), with hand-computed tests;
+  schema invariant that evidence segments exist in every variant.
