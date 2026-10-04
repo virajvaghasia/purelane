@@ -67,3 +67,5 @@ Commits; this file collects the human-written summary.
   `run_meta.json`. CARC guide updated with the Oct 4 week-0 findings.
 - `purelane-bench report`: Markdown and LaTeX tables and frontier plots built only from the results
   registry, with CIs, source footnotes and the Pareto front (`figures` extra).
+- Paraphrased-benign controls (PLAN §4.7): `paraphrase-requests` and `paraphrase-apply` rewrite a
+  seeded 10% of benign segments with D, keeping only checked rewrites and logging every choice.

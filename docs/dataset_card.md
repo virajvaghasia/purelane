@@ -27,6 +27,21 @@ Extraction and cleaning; PII scrubbing in the email domain (placeholder tokens, 
 check); segmentation; 80-250-word chunks; exact and near (Jaccard 0.8) deduplication; rule and
 model screening of originals; at least one directive per in-domain passage (PLAN §4.2).
 
+**Paraphrased-benign controls (PLAN §4.7).** Before any variant exists, a seeded 10% of
+benign segments (at least four words, in every split) are rewritten by D, so that "written by
+an LLM" does not predict "injected". A rewrite is kept only if it changes the wording, stays one
+segment, keeps its length in bounds and copies every URL, email address, phone number, number
+and PII placeholder exactly; otherwise the original stays. Rewritten passages are then labeled
+like any other. `paraphrases.jsonl` records every selected segment (`group_id`, `seg_id`,
+accepted or the reason it was rejected), so results can be sliced on it.
+
+```bash
+purelane-bench paraphrase-requests --candidates candidates.jsonl --out chat_requests.jsonl
+# run infra/gen/chat.py with D on chat_requests.jsonl -> chat_responses.jsonl
+purelane-bench paraphrase-apply --candidates candidates.jsonl --responses chat_responses.jsonl \
+  --out candidates.paraphrased.jsonl --log paraphrases.jsonl
+```
+
 ## Annotation
 
 D labels clean text only; rule cross-checks flag disagreements; humans double-annotate 100

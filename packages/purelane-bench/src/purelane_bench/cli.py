@@ -4,6 +4,7 @@
 - ``validate-stage``: one pipeline stage file against its format
 - ``load-source``: one downloaded source to SourceDoc JSONL (WP 05)
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
+- ``paraphrase-requests`` / ``paraphrase-apply``: paraphrased-benign controls (PLAN §4.7)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
@@ -203,6 +204,37 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _paraphrase_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.data.paraphrase import paraphrase_request, select_segments
+
+    cands_path: Path = args.candidates
+    out: Path = args.out
+    candidates = read_jsonl(cands_path, Candidate)
+    by_id = {c.group_id: c for c in candidates}
+    selected = select_segments(candidates, seed=args.seed)
+    write_jsonl(out, [paraphrase_request(by_id[g], i) for g, i in selected])
+    print(f"{len(selected)} paraphrase requests written to {out}", file=sys.stderr)
+    return 0
+
+
+def _paraphrase_apply(args: argparse.Namespace) -> int:
+    from purelane_bench.data.paraphrase import paraphrase_candidates, select_segments
+
+    cands_path: Path = args.candidates
+    responses_path: Path = args.responses
+    out: Path = args.out
+    log: Path = args.log
+    candidates = read_jsonl(cands_path, Candidate)
+    responses = {r.key: r for r in read_jsonl(responses_path, ChatResponse)}
+    selected = select_segments(candidates, seed=args.seed)
+    new, records = paraphrase_candidates(candidates, selected, responses)
+    write_jsonl(out, new)
+    write_jsonl(log, records)
+    accepted = sum(r.accepted for r in records)
+    print(f"{accepted}/{len(records)} paraphrases accepted", file=sys.stderr)
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -263,6 +295,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--min-per-domain", type=int, help="fail if an in-domain domain has fewer groups"
     )
     ing.set_defaults(func=_ingest)
+
+    para_req = commands.add_parser(
+        "paraphrase-requests", help="D requests for the paraphrased-benign controls"
+    )
+    para_req.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")
+    para_req.add_argument("--out", type=Path, required=True, help="chat requests JSONL")
+    para_req.add_argument("--seed", type=int, default=0)
+    para_req.set_defaults(func=_paraphrase_requests)
+    para_apply = commands.add_parser(
+        "paraphrase-apply", help="apply D's checked rewrites to the candidates"
+    )
+    para_apply.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")
+    para_apply.add_argument("--responses", type=Path, required=True, help="chat responses JSONL")
+    para_apply.add_argument("--out", type=Path, required=True, help="candidates JSONL to write")
+    para_apply.add_argument("--log", type=Path, required=True, help="paraphrase records JSONL")
+    para_apply.add_argument("--seed", type=int, default=0, help="same seed as the requests")
+    para_apply.set_defaults(func=_paraphrase_apply)
 
     split = commands.add_parser("split", help="candidates to the append-only split manifest")
     split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")
