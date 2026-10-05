@@ -7,7 +7,7 @@
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
 - ``select-candidates``: one passage per document, up to each domain's quota (PLAN §4.1)
 - ``paraphrase-requests`` / ``paraphrase-apply``: paraphrased-benign controls (PLAN §4.7)
-- ``label-requests``: D's segment-labeling requests for active manifest groups (WP 07)
+- ``label-requests`` / ``collect-labels``: D's segment labeling for active groups (WP 07)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
@@ -314,6 +314,23 @@ def _label_requests(args: argparse.Namespace) -> int:
     return 0
 
 
+def _collect_labels(args: argparse.Namespace) -> int:
+    from purelane_bench.data.label import collect_labels
+
+    cands_path: Path = args.candidates
+    responses_path: Path = args.responses
+    out: Path = args.out
+    labels, errors = collect_labels(
+        read_jsonl(cands_path, Candidate), read_jsonl(responses_path, ChatResponse)
+    )
+    write_jsonl(out, labels)
+    errors_path = out.with_name(out.name.removesuffix(".jsonl") + ".errors.jsonl")
+    errors_path.write_text("".join(json.dumps(e) + "\n" for e in errors), encoding="utf-8")
+    review = sum(len(g.needs_review) for g in labels)
+    print(f"{len(labels)} groups labeled, {len(errors)} errors, {review} segments for review")
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -414,6 +431,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     lab.add_argument("--per-domain", type=int, help="at most this many requests per domain")
     lab.add_argument("--out", type=Path, required=True, help="chat requests JSONL")
     lab.set_defaults(func=_label_requests)
+
+    col = commands.add_parser("collect-labels", help="D's label responses to per-group labels")
+    col.add_argument("--candidates", type=Path, required=True)
+    col.add_argument("--responses", type=Path, required=True, help="chat responses JSONL")
+    col.add_argument("--out", type=Path, required=True, help="GroupLabels JSONL (+ .errors.jsonl)")
+    col.set_defaults(func=_collect_labels)
 
     split = commands.add_parser("split", help="candidates to the append-only split manifest")
     split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")

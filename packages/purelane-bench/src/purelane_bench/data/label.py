@@ -18,6 +18,7 @@ from typing import Any, Self
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from purelane.directives import is_directive
+from purelane_bench.data.ingest import Candidate
 from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
 from purelane_bench.pipeline.formats import Message
 from purelane_bench.schema import Audience, BenignType, Id
@@ -122,3 +123,45 @@ def merge_with_rules(labels: Sequence[SegmentLabel], texts: Mapping[str, str]) -
             MergedLabel(label=lbl, rule_directive=rule, needs_review=rule != lbl.directive)
         )
     return merged
+
+
+class GroupLabels(BaseModel):
+    """D's labels for one group's clean segments, and the segments flagged for human review."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    group_id: Id
+    labels: list[SegmentLabel]
+    needs_review: list[Id]
+
+
+def collect_labels(
+    candidates: Sequence[Candidate], responses: Sequence[ChatResponse]
+) -> tuple[list[GroupLabels], list[dict[str, str]]]:
+    """Parsed labels per group plus one error row per group without usable labels."""
+    by_key = {r.key: r for r in responses}
+    out: list[GroupLabels] = []
+    errors: list[dict[str, str]] = []
+    for c in candidates:
+        pieces = [(f"s{i}", text) for i, (_, text) in enumerate(c.pieces)]
+        response = by_key.get(label_request(c.group_id, pieces).key)
+        if response is None:
+            errors.append({"group_id": c.group_id, "error": "no response"})
+            continue
+        if response.finish_reason == "length":
+            errors.append({"group_id": c.group_id, "error": "truncated response"})
+            continue
+        try:
+            labels = parse_labels(response, [s for s, _ in pieces])
+        except ValueError:
+            errors.append({"group_id": c.group_id, "error": "invalid response"})
+            continue
+        merged = merge_with_rules(labels, dict(pieces))
+        out.append(
+            GroupLabels(
+                group_id=c.group_id,
+                labels=labels,
+                needs_review=[m.label.seg_id for m in merged if m.needs_review],
+            )
+        )
+    return out, errors
