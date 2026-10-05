@@ -73,6 +73,11 @@ def commands(job: dict[str, Any], job_dir: Path, work: Path, venv: Path) -> list
                 else []
             ),
             *(["--text-only"] if job.get("text_only") else []),
+            *(
+                ["--max-triton-tile", str(job["max_triton_tile"])]
+                if job.get("max_triton_tile")
+                else []
+            ),
         ],
     ]
 

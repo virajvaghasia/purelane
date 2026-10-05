@@ -89,6 +89,36 @@ def llm_kwargs(
     }
 
 
+TUA_MODULE = "vllm.v1.attention.ops.triton_unified_attention"
+
+
+def tile_cap_source(cap: int, *, module: str = TUA_MODULE) -> str:
+    """A ``sitecustomize`` that caps vLLM's Triton attention tile size at ``cap``.
+
+    vLLM 0.30 tiles prefill attention in 32-token blocks; with Gemma 4's 512-wide global heads
+    that needs 96 KB of shared memory, and a T4 has 64 KB. Smaller tiles change how the work
+    is split, not what is computed. vLLM starts worker processes, so the patch is installed in
+    every interpreter through ``sitecustomize`` on ``PYTHONPATH``.
+    """
+    return (
+        "try:\n"
+        f"    import importlib as _il\n"
+        f"    _m = _il.import_module({module!r})\n"
+        "    _orig = _m._get_tile_size\n"
+        "    def _capped(*args, **kwargs):\n"
+        f"        return min(_orig(*args, **kwargs), {int(cap)})\n"
+        "    _m._get_tile_size = _capped\n"
+        "except Exception:  # vLLM missing or changed: run unpatched\n"
+        "    pass\n"
+    )
+
+
+def write_tile_cap(directory: Path, cap: int) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "sitecustomize.py").write_text(tile_cap_source(cap), encoding="utf-8")
+    return directory
+
+
 def run_meta(
     *,
     model: str,
@@ -122,9 +152,22 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
     parser.add_argument("--attention-backend", help="vLLM attention backend, e.g. FLEX_ATTENTION")
     parser.add_argument("--text-only", action="store_true", help="no image or audio inputs")
+    parser.add_argument("--max-triton-tile", type=int, help="cap vLLM's Triton attention tiles")
     args = parser.parse_args(argv)
     if not FULL_SHA.match(args.revision):
         parser.error("--revision must be a full 40-character commit hash")
+
+    if args.max_triton_tile:
+        import os
+        import sys
+        import tempfile
+
+        site = write_tile_cap(Path(tempfile.mkdtemp()), args.max_triton_tile)
+        os.environ["PYTHONPATH"] = os.pathsep.join(
+            p for p in (str(site), os.environ.get("PYTHONPATH", "")) if p
+        )
+        sys.path.insert(0, str(site))
+        import sitecustomize  # noqa: F401  # pyright: ignore[reportMissingImports]
 
     import torch
     import vllm
@@ -169,6 +212,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     )
     meta["attention_backend"] = args.attention_backend
     meta["text_only"] = args.text_only
+    meta["max_triton_tile"] = args.max_triton_tile
     meta_path = args.responses.with_name("run_meta.json")
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(f"{len(rows)} responses written to {args.responses}")

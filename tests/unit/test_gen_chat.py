@@ -118,3 +118,30 @@ def test_attention_backend_and_text_only_are_optional_engine_settings() -> None:
     )
     assert tuned["attention_config"] == {"backend": "FLEX_ATTENTION"}
     assert tuned["limit_mm_per_prompt"] == {"image": 0, "audio": 0}
+
+
+def test_tile_cap_patch_lowers_vllm_triton_tiles(tmp_path: Path) -> None:
+    import sys
+    import types
+
+    gen = load()
+    fake = types.ModuleType("fake_tua")
+
+    def get_tile_size(
+        head_size: int, sliding_window: int, element_size: int, is_prefill: bool
+    ) -> int:
+        return 32 if is_prefill else 16
+
+    fake._get_tile_size = get_tile_size  # type: ignore[attr-defined]
+    sys.modules["fake_tua"] = fake
+    try:
+        code = gen.tile_cap_source(16, module="fake_tua")
+        exec(compile(code, "sitecustomize.py", "exec"), {})  # noqa: S102 - our own patch text
+        patched = fake._get_tile_size  # type: ignore[attr-defined]
+        assert patched(512, 0, 2, True) == 16
+        assert patched(512, 0, 2, False) == 16
+    finally:
+        del sys.modules["fake_tua"]
+    site = gen.write_tile_cap(tmp_path, 16)
+    assert (site / "sitecustomize.py").read_text(encoding="utf-8") == gen.tile_cap_source(16)
+    assert "triton_unified_attention" in gen.tile_cap_source(16)

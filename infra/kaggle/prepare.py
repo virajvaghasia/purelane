@@ -58,6 +58,7 @@ def prepare_job(
     max_model_len: int = 8192,
     attention_backend: str | None = None,
     text_only: bool = False,
+    max_triton_tile: int | None = None,
 ) -> tuple[Path, Path]:
     if not FULL_SHA.match(revision):
         raise ValueError("revision must be the full 40-character commit pinned in ADR-0003")
@@ -80,6 +81,7 @@ def prepare_job(
             "max_model_len": max_model_len,
             "attention_backend": attention_backend,
             "text_only": text_only,
+            "max_triton_tile": max_triton_tile,
         },
     )
     dataset_id = f"{username}/{name}-data"
@@ -117,6 +119,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - thin C
     parser.add_argument("--max-model-len", type=int, default=8192)
     parser.add_argument("--attention-backend", help="vLLM attention backend, e.g. FLEX_ATTENTION")
     parser.add_argument("--text-only", action="store_true", help="no image or audio inputs")
+    parser.add_argument("--max-triton-tile", type=int, help="cap vLLM's Triton attention tiles")
     parser.add_argument("--out", type=Path, default=Path("kaggle-jobs"))
     args = parser.parse_args(argv)
     data, kernel = prepare_job(
@@ -130,6 +133,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - thin C
         max_model_len=args.max_model_len,
         attention_backend=args.attention_backend,
         text_only=args.text_only,
+        max_triton_tile=args.max_triton_tile,
     )
     print(f"dataset: {data}\nkernel:  {kernel}")
     return 0

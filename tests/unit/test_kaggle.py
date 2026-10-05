@@ -102,6 +102,7 @@ def test_engine_options_flow_into_the_job_and_the_command(tmp_path: Path) -> Non
         accelerator="NvidiaTeslaT4",
         attention_backend="FLEX_ATTENTION",
         text_only=True,
+        max_triton_tile=16,
     )
     job = json.loads((data / "job.json").read_text(encoding="utf-8"))
     assert job["attention_backend"] == "FLEX_ATTENTION"
@@ -109,6 +110,7 @@ def test_engine_options_flow_into_the_job_and_the_command(tmp_path: Path) -> Non
     chat = run.commands(job, data, tmp_path / "work", tmp_path / "venv")[-1]
     assert chat[chat.index("--attention-backend") + 1] == "FLEX_ATTENTION"
     assert "--text-only" in chat
+    assert chat[chat.index("--max-triton-tile") + 1] == "16"
 
 
 def test_runner_finds_the_job_and_plans_the_locked_install(tmp_path: Path) -> None:
