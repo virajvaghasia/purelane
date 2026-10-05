@@ -38,8 +38,8 @@ vLLM, G1 only and oracle mode only for M1 if capacity is short.
 - PLAN §19's pivot applies if Kaggle capacity runs short before M1: G1 only, oracle mode only.
 - Gated models (Llama 3.1, Prompt Guard 2) need each member's Hugging Face token as a Kaggle
   secret (`HF_TOKEN`), attached to the kernel once in the Kaggle editor.
-- Kaggle's L4 availability on the free tier is not guaranteed; if only T4 x2 is available, the
-  M1 tables are fp16 throughout and say so.
+- Kaggle's L4 is not available to us (Oct 5 follow-up), so Kaggle runs are T4 x2 and the M1
+  tables are fp16 throughout and say so.
 
 ## Follow-up (Oct 4, CARC guides)
 
@@ -50,6 +50,25 @@ project owner to request the Class compute allocation for project `<account>`, a
 each student to that allocation (Allocation Detail -> Add Users); access usually works within
 one business day (`docs/carc_reference.md`). CARC's paid
 Topanga AI service is excluded by the $0 rule.
+
+## Follow-up (Oct 5, D on Kaggle)
+
+D (Gemma 4 31B) cannot run on Kaggle's free GPUs with our pinned vLLM 0.30.0:
+
+- bf16 31B needs about 62 GB; 2xT4 has 32 GB. Google's quantization-aware-trained 4-bit build
+  (`gemma-4-31B-it-qat-w4a16-ct@52f3f65`, about 17 GB) loads on 2xT4, and vLLM's Marlin 4-bit
+  kernel runs there.
+- Attention does not: Gemma 4's global layers have 512-wide heads, and every vLLM attention
+  kernel tried needs 96 KB of shared memory per block, against the T4's 64 KB. The Triton
+  backend (default), FlexAttention, and the Triton backend with prefill tiles capped at 16
+  tokens all failed at engine start-up with the same 96 KB requirement. FlashInfer is disabled
+  on the T4 (SM75) in this vLLM.
+- An `NvidiaL4` kernel ran on CPU without a GPU: Kaggle ignored the shape, so the L4 is not
+  available to us and `infra/kaggle/prepare.py` no longer offers it.
+
+Generators (Qwen3/Llama, 128-wide heads) are not affected: the Qwen3-4B smoke run passed on
+2xT4. The D steps (labeling, QA, paraphrases) need either a CARC A100/L40S/A40, or a D that
+fits a T4, which changes ADR-0003's lineup and needs its own ADR.
 
 ## Open items
 
