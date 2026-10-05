@@ -26,5 +26,9 @@ exact head (`[CLS]` state, no pooler), refuses unknown tensors, truncates at 512
 downloads only safetensors, JSON and the SentencePiece model (ADR-0010); its adapted code is
 credited in `NOTICE`. Guards are registered once their weights are in the model environment.
 
-Still to come in Tier 0: ProtectAI-v2 and Prompt Guard 2 through the same `GuardDefense`, and
-the zero-shot LLM sanitizer (G2).
+`purelane_bench.defenses.hf_guard.HFGuardClassifier` loads the stock guards, ProtectAI-v2
+(`INJECTION` label) and Prompt Guard 2 (`LABEL_1` per Meta's model card; the gated config is
+checked at first load and a missing label is refused), at their pinned revisions without
+pickles or remote code.
+
+Still to come in Tier 0: the zero-shot LLM sanitizer (G2).

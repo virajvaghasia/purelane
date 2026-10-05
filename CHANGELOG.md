@@ -85,3 +85,4 @@ Commits; this file collects the human-written summary.
   baseline, and a red-team tab that logs attempts and refuses non-reserved domains and numbers.
 - Guards as Tier-0 removal defenses (`GuardDefense`) and a PIGuard loader that reproduces its exact
   head without remote code (ADR-0010); NOTICE credits the adapted MIT code.
+- ProtectAI-v2 and Prompt Guard 2 loaders (`HFGuardClassifier`) for `GuardDefense`.
