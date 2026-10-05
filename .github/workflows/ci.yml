@@ -181,7 +181,7 @@ jobs:
       - name: pip-audit (known CVEs)
         run: uv run pip-audit --skip-editable --progress-spinner off
       - name: bandit
-        run: uv run bandit -q -r packages/purelane/src packages/purelane-bench/src tools
+        run: uv run bandit -q -r packages/purelane/src packages/purelane-bench/src tools apps
       - name: License allowlist
         run: tools/check-licenses.sh
 

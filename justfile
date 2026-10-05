@@ -61,7 +61,7 @@ build:
 # Dependency CVEs, static security checks and the license allowlist
 audit:
     uv run --locked pip-audit --skip-editable --progress-spinner off
-    uv run --locked bandit -q -r packages/purelane/src packages/purelane-bench/src tools
+    uv run --locked bandit -q -r packages/purelane/src packages/purelane-bench/src tools apps
     tools/check-licenses.sh
 
 # Scan the git history for secrets (needs a local gitleaks binary)

@@ -81,3 +81,5 @@ Commits; this file collects the human-written summary.
   audience head (`--audience-weight`, default 0.3); `predict_audience` reads the head.
 - Fast mode runs without PyTorch: `export_onnx` exports the T encoder to `embedder/` and the
   checkpoint loads it as `OnnxEncoder` (parity with PyTorch within 1e-4 for cls, mean and last pooling).
+- Demo (`apps/demo`, WP 23): highlighted removals with reasons, Purelane vs the remove-all-directives
+  baseline, and a red-team tab that logs attempts and refuses non-reserved domains and numbers.

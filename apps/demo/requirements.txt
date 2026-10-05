@@ -1,0 +1,5 @@
+# Hugging Face Space (CPU, fast mode). The checkpoint is attached at release (January 2027).
+gradio==6.29.1
+onnxruntime>=1.23
+transformers>=4.56
+purelane
