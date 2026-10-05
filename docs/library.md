@@ -57,6 +57,24 @@ checkpoint runs on GPU.
 In the benchmark, `purelane_bench.defenses.purelane.PurelaneDefense` wraps any configured
 `Sanitizer` as a defense; it is registered once the checkpoint exists.
 
+## Framework integrations
+
+```python
+# pip install 'purelane[langchain]'
+from purelane.integrations.langchain import PurelaneTransformer
+clean_docs = PurelaneTransformer(sanitizer).transform_documents(retrieved_docs)
+
+# pip install 'purelane[llamaindex]'
+from purelane.integrations.llamaindex import PurelanePostprocessor
+engine = index.as_query_engine(node_postprocessors=[PurelanePostprocessor(sanitizer=sanitizer)])
+```
+
+Both copy their inputs, keep scores and metadata, and record what was removed:
+`metadata["purelane"]` (removed spans, model, mode) on LangChain documents, and
+`purelane_removed_spans` / `purelane_model` on LlamaIndex nodes, excluded from the text sent to
+the LLM and the embedder. `drop_empty=True` leaves out documents whose every segment was
+removed. Neither uses the query: Purelane is query-independent.
+
 ## REST service
 
 ```bash

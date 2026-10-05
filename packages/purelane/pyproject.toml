@@ -34,6 +34,12 @@ onnx = [
     "onnxruntime>=1.23",
     "onnxscript>=0.5",
 ]
+langchain = [
+    "langchain-core>=1.6",
+]
+llamaindex = [
+    "llama-index-core>=0.14",
+]
 
 [build-system]
 requires = ["hatchling>=1.26"]

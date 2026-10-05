@@ -90,3 +90,5 @@ Commits; this file collects the human-written summary.
   llm_sanitizer` over the gen environment's responses.
 - PIArena adapter (WP 17): `infra/piarena/run_defense.py` in env-piarena and `piarena-<defense>`
   defenses in `run sanitize`, keyed by (question, passage) with the PIArena commit recorded.
+- LangChain `PurelaneTransformer` and LlamaIndex `PurelanePostprocessor` (`purelane[langchain]`,
+  `purelane[llamaindex]`); CI audits and license-checks every optional extra.

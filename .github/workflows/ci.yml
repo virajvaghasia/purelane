@@ -32,7 +32,8 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           enable-cache: true
-      - run: uv sync
+      # The integrations subclass LangChain and LlamaIndex classes, so strict pyright needs them.
+      - run: uv sync --all-packages --extra langchain --extra llamaindex
       - name: ruff check
         run: uv run ruff check --output-format=github .
       - name: ruff format
@@ -83,7 +84,7 @@ jobs:
       - name: Tiny-model tests with an 85% coverage gate on the model code
         run: |
           uv run pytest -q -m integration tests/integration \
-            --cov=purelane.model --cov=purelane.onnx --cov=purelane.embed --cov=purelane.pmi --cov=purelane_bench.train --cov=purelane_bench.pipeline.embedding --cov=purelane_bench.defenses.piguard --cov=purelane_bench.defenses.hf_guard --cov-config=/dev/null --cov-branch --cov-fail-under=85
+            --cov=purelane.model --cov=purelane.onnx --cov=purelane.integrations --cov=purelane.embed --cov=purelane.pmi --cov=purelane_bench.train --cov=purelane_bench.pipeline.embedding --cov=purelane_bench.defenses.piguard --cov=purelane_bench.defenses.hf_guard --cov-config=/dev/null --cov-branch --cov-fail-under=85
 
   commits:
     name: Commit messages
@@ -177,7 +178,8 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           enable-cache: true
-      - run: uv sync
+      # Every optional extra is audited and license-checked, not only the core install.
+      - run: uv sync --all-packages --all-extras
       - name: pip-audit (known CVEs)
         run: uv run pip-audit --skip-editable --progress-spinner off
       - name: bandit

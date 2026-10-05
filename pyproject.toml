@@ -115,6 +115,7 @@ omit = [
     "*/purelane/onnx.py",
     "*/purelane/embed.py",
     "*/purelane/pmi.py",
+    "*/purelane/integrations/*",
     "*/purelane_bench/train.py",
     "*/purelane_bench/pipeline/embedding.py",
     "*/purelane_bench/defenses/piguard.py",
