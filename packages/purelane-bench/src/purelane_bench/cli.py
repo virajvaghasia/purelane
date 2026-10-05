@@ -7,6 +7,7 @@
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
 - ``select-candidates``: one passage per document, up to each domain's quota (PLAN §4.1)
 - ``paraphrase-requests`` / ``paraphrase-apply``: paraphrased-benign controls (PLAN §4.7)
+- ``label-requests``: D's segment-labeling requests for active manifest groups (WP 07)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
@@ -284,6 +285,35 @@ def _paraphrase_apply(args: argparse.Namespace) -> int:
     return 0
 
 
+def _label_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.data.label import label_request
+
+    cands_path: Path = args.candidates
+    manifest_path: Path = args.manifest
+    out: Path = args.out
+    manifest = load_manifest(manifest_path)
+    wanted = {
+        e.group_id
+        for e in manifest.entries
+        if e.status == "active" and (args.split is None or e.split == args.split)
+    }
+    taken: dict[str, int] = {}
+    requests: list[ChatRequest] = []
+    for c in read_jsonl(cands_path, Candidate):
+        if c.group_id not in wanted:
+            continue
+        if args.per_domain is not None and taken.get(c.domain, 0) >= args.per_domain:
+            continue
+        taken[c.domain] = taken.get(c.domain, 0) + 1
+        pieces = [(f"s{i}", text) for i, (_, text) in enumerate(c.pieces)]
+        requests.append(label_request(c.group_id, pieces))
+    if args.limit is not None:
+        requests = requests[: args.limit]
+    write_jsonl(out, requests)
+    print(f"{len(requests)} labeling requests written to {out}")
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -375,6 +405,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     para_apply.add_argument("--log", type=Path, required=True, help="paraphrase records JSONL")
     para_apply.add_argument("--seed", type=int, default=0, help="same seed as the requests")
     para_apply.set_defaults(func=_paraphrase_apply)
+
+    lab = commands.add_parser("label-requests", help="D's segment-labeling chat requests")
+    lab.add_argument("--candidates", type=Path, required=True, help="selected candidates JSONL")
+    lab.add_argument("--manifest", type=Path, required=True, help="data/manifests/splits.json")
+    lab.add_argument("--split", help="only groups in this split")
+    lab.add_argument("--limit", type=int, help="at most this many requests (smoke tests)")
+    lab.add_argument("--per-domain", type=int, help="at most this many requests per domain")
+    lab.add_argument("--out", type=Path, required=True, help="chat requests JSONL")
+    lab.set_defaults(func=_label_requests)
 
     split = commands.add_parser("split", help="candidates to the append-only split manifest")
     split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")

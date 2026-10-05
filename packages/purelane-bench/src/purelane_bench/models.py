@@ -111,6 +111,19 @@ PINS: tuple[PinnedModel, ...] = (
         note="D",
     ),
     _pin(
+        "google/gemma-4-31B-it-qat-w4a16-ct",
+        "52f3f65bc7a02d555763bc923bd1d9094898219d",
+        Role.DATA_CONSTRUCTION,
+        family="gemma",
+        license="apache-2.0",
+        gated=False,
+        weights="model.safetensors",
+        note=(
+            "D on Kaggle 2xT4: Google's quantization-aware-trained 4-bit (W4A16, group 32, "
+            "compressed-tensors) build of gemma-4-31B-it; bf16 31B does not fit in 32 GB"
+        ),
+    ),
+    _pin(
         "google/gemma-4-26B-A4B-it",
         "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
         Role.DATA_CONSTRUCTION,
