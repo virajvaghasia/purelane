@@ -40,9 +40,15 @@ leak test data. These decisions apply to every baseline row we report.
    `allow_patterns=["*.safetensors", "*.json", "tokenizer*", "*.jinja"]` at pinned revisions;
    loaders run with `trust_remote_code=False` where the architecture allows, otherwise only in
    `env-piarena`. DataFilter (CC BY-NC 4.0) and PIArena's copy of it stay in `env-piarena`.
-7. **Environment gaps to close** in `infra/envs/piarena.lock`: spaCy `en_core_web_sm` for
-   PromptLocate, and a check that PISanitizer's attention code runs on our transformers
-   version (tested upstream on 4.56.2).
+7. **Environment gaps** in `infra/envs/piarena.lock`:
+   - spaCy `en_core_web_sm` 3.8.0 (MIT), which PromptLocate loads, is now pinned by release
+     URL and SHA-256 (closed Oct 5).
+   - PISanitizer was tested upstream on transformers 4.56.2; our lock has 5.18.0. Every
+     transformers internal its attention code uses (`modeling_llama.apply_rotary_pos_emb` and
+     `repeat_kv`, `model.model.rotary_emb`, `self_attn.head_dim`, `num_key_value_groups`,
+     `input_layernorm`, `q_proj`/`k_proj`) exists in 5.18.0 and gives the expected shapes on a
+     small Llama on CPU (checked Oct 5). A GPU run of the defense itself is still pending,
+     since its code places tensors on `cuda:0`.
 
 ## Consequences
 

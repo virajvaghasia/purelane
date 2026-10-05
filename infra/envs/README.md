@@ -13,3 +13,5 @@ Each pipeline stage runs in one of three environments, and no stage imports code
 target Linux x86_64 with Python 3.12 and carry hashes, so `uv pip sync --require-hashes` installs
 exactly these files. Baselines that load pickle checkpoints or need remote code run
 only in `piarena` (PLAN §7).
+The spaCy model PromptLocate needs (`en_core_web_sm`) is not on PyPI, so `piarena.in` pins its
+release wheel by URL and hash (ADR-0010).
