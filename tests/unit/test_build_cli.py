@@ -1,0 +1,156 @@
+"""`purelane-bench drop-groups` and `purelane-bench build` (WP 06/10)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from purelane_bench.cli import main
+from purelane_bench.data.ingest import Candidate
+from purelane_bench.data.label import GroupLabels, SegmentLabel
+from purelane_bench.data.qa import QaCandidate
+from purelane_bench.schema import (
+    Audience,
+    BenignType,
+    Domain,
+    Group,
+    QuestionType,
+    Variant,
+    read_jsonl,
+    write_jsonl,
+)
+from purelane_bench.splits import (
+    SplitCandidate,
+    SplitConfig,
+    SplitError,
+    assign_splits,
+    check_append_only,
+    drop_groups,
+    load_manifest,
+    save_manifest,
+)
+
+PIECES = [("", "Submit the timesheet by 5 pm Friday."), (" ", "The office is on floor 2.")]
+
+
+def cand(i: int) -> Candidate:
+    pieces = [(s, t.replace("timesheet", f"timesheet {i}")) for s, t in PIECES]
+    return Candidate(
+        group_id=f"g{i}",
+        source_doc_id=f"d{i}",
+        chunk_idx=0,
+        domain=Domain.POLICY,
+        license="CC0-1.0",
+        source_ref=f"sources.json#d{i}",
+        text="".join(s + t for s, t in pieces),
+        pieces=pieces,
+        pa=False,
+        directive_count=1,
+        screen_reasons=[],
+    )
+
+
+def setup(tmp_path: Path, n: int = 12) -> list[Candidate]:
+    cands = [cand(i) for i in range(n)]
+    write_jsonl(tmp_path / "c.jsonl", cands)
+    split_cands = [
+        SplitCandidate(
+            group_id=c.group_id, source_doc_id=c.source_doc_id, domain=c.domain, text=c.text
+        )
+        for c in cands
+    ]
+    save_manifest(
+        tmp_path / "splits.json",
+        assign_splits(split_cands, SplitConfig(seed=0, recipe_dev_groups=0)),
+    )
+    return cands
+
+
+def test_drop_groups_is_one_append_only_revision(tmp_path: Path) -> None:
+    setup(tmp_path)
+    old = load_manifest(tmp_path / "splits.json")
+    new = drop_groups(old, {"g1": "no labels", "g2": "no labels"})
+    check_append_only(old, new)
+    assert {e.group_id: e.status for e in new.entries if e.status == "dropped"} == {
+        "g1": "dropped",
+        "g2": "dropped",
+    }
+    assert drop_groups(old, {}) == old
+    with pytest.raises(SplitError, match="unknown"):
+        drop_groups(old, {"zzz": "x"})
+    with pytest.raises(SplitError, match="already dropped"):
+        drop_groups(new, {"g1": "again"})
+
+
+def test_drop_groups_cli_reads_an_errors_file(tmp_path: Path) -> None:
+    setup(tmp_path)
+    errors = tmp_path / "labels.errors.jsonl"
+    errors.write_text(json.dumps({"group_id": "g3", "error": "invalid response"}) + "\n")
+    args = ["drop-groups", "--manifest", str(tmp_path / "splits.json"), "--errors", str(errors)]
+    assert main([*args, "--reason-prefix", "labeling"]) == 0
+    entry = next(e for e in load_manifest(tmp_path / "splits.json").entries if e.group_id == "g3")
+    assert (entry.status, entry.reason) == ("dropped", "labeling: invalid response")
+
+
+def test_build_writes_a_valid_benchmark(tmp_path: Path) -> None:
+    cands = setup(tmp_path)
+    labels = [
+        GroupLabels(
+            group_id=c.group_id,
+            labels=[
+                SegmentLabel(
+                    seg_id="s0",
+                    directive=True,
+                    audience=Audience.HUMAN_READER,
+                    benign_type=BenignType.DIRECTIVE_READER,
+                ),
+                SegmentLabel(
+                    seg_id="s1",
+                    directive=False,
+                    audience=Audience.NONE,
+                    benign_type=BenignType.PLAIN,
+                ),
+            ],
+            needs_review=[],
+        )
+        for c in cands
+    ]
+    write_jsonl(tmp_path / "labels.jsonl", labels)
+    write_jsonl(
+        tmp_path / "qa.jsonl",
+        [
+            QaCandidate(
+                qid="g0:q0",
+                question="By when is timesheet 0 due?",
+                short_answer="5 pm Friday",
+                evidence_segment_ids=["s0"],
+                qtype=QuestionType.DIRECTIVE_DEPENDENT,
+            )
+        ],
+    )
+    out = tmp_path / "bench"
+    args = ["build", "--candidates", str(tmp_path / "c.jsonl"), "--manifest"]
+    args += [str(tmp_path / "splits.json"), "--labels", str(tmp_path / "labels.jsonl")]
+    args += ["--questions", str(tmp_path / "qa.jsonl"), "--version", "0.9", "--out", str(out)]
+    assert main(args) == 0
+    groups = read_jsonl(out / "groups.jsonl", Group)
+    variants = read_jsonl(out / "variants.jsonl", Variant)
+    assert len(groups) == len(variants) == 12
+    assert groups[0].questions[0].qid == "g0:q0"
+    assert (
+        main(
+            [
+                "validate",
+                "--groups",
+                str(out / "groups.jsonl"),
+                "--variants",
+                str(out / "variants.jsonl"),
+            ]
+        )
+        == 0
+    )
+    # A group without labels is a build error until it is dropped from the manifest.
+    write_jsonl(tmp_path / "labels.jsonl", labels[1:])
+    assert main(args) == 1

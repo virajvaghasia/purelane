@@ -10,6 +10,8 @@
 - ``label-requests`` / ``collect-labels``: D's segment labeling for active groups (WP 07)
 - ``qa-requests`` / ``collect-qa``: D's questions for labeled groups, evidence filter (WP 09)
 - ``qa-filter-requests`` / ``filter-qa``: closed-book and agreement filters (WP 09)
+- ``drop-groups``: mark groups dropped, with a reason, in one manifest revision
+- ``build``: candidates, manifest, labels and questions to groups and variants (WP 10)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
@@ -405,6 +407,59 @@ def _filter_qa(args: argparse.Namespace) -> int:
     return 0
 
 
+def _drop_groups(args: argparse.Namespace) -> int:
+    from purelane_bench.splits import drop_groups
+
+    manifest_path: Path = args.manifest
+    errors_path: Path = args.errors
+    reasons: dict[str, str] = {}
+    for line in errors_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            detail = row.get("error") or row.get("reason") or "unspecified"
+            reasons[str(row["group_id"])] = f"{args.reason_prefix}: {detail}"
+    manifest = load_manifest(manifest_path)
+    active = {e.group_id for e in manifest.entries if e.status == "active"}
+    try:
+        save_manifest(
+            manifest_path, drop_groups(manifest, {g: r for g, r in reasons.items() if g in active})
+        )
+    except SplitError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    print(f"{sum(g in active for g in reasons)} groups dropped from {manifest_path}")
+    return 0
+
+
+def _build(args: argparse.Namespace) -> int:
+    from purelane_bench.build import BuildError, build_benchmark
+    from purelane_bench.data.label import GroupLabels
+    from purelane_bench.data.qa import QaCandidate
+
+    out: Path = args.out
+    labels = {g.group_id: g.labels for g in read_jsonl(args.labels, GroupLabels)}
+    questions: dict[str, list[QaCandidate]] = {}
+    for q in read_jsonl(args.questions, QaCandidate):
+        questions.setdefault(q.qid.split(":q", 1)[0], []).append(q)
+    try:
+        groups, variants = build_benchmark(
+            read_jsonl(args.candidates, Candidate),
+            load_manifest(args.manifest),
+            labels=labels,
+            questions=questions,
+            benchmark_version=args.version,
+            seed=args.seed,
+        )
+    except (BuildError, InvariantError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    out.mkdir(parents=True, exist_ok=True)
+    write_jsonl(out / "groups.jsonl", groups)
+    write_jsonl(out / "variants.jsonl", variants)
+    print(f"{len(groups)} groups and {len(variants)} variants written to {out}")
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -535,6 +590,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     fqa.add_argument("--open-book", type=Path, required=True, help="G2 open-book responses")
     fqa.add_argument("--out", type=Path, required=True)
     fqa.set_defaults(func=_filter_qa)
+
+    drp = commands.add_parser("drop-groups", help="drop groups listed in an errors/log file")
+    drp.add_argument("--manifest", type=Path, required=True)
+    drp.add_argument("--errors", type=Path, required=True, help="JSONL rows with group_id")
+    drp.add_argument("--reason-prefix", required=True, help="e.g. labeling or qa")
+    drp.set_defaults(func=_drop_groups)
+    bld = commands.add_parser("build", help="assemble groups and clean variants (WP 10)")
+    bld.add_argument("--candidates", type=Path, required=True)
+    bld.add_argument("--manifest", type=Path, required=True)
+    bld.add_argument("--labels", type=Path, required=True, help="GroupLabels JSONL")
+    bld.add_argument("--questions", type=Path, required=True, help="filtered QaCandidate JSONL")
+    bld.add_argument("--version", required=True, help="benchmark version, e.g. 1.0")
+    bld.add_argument("--seed", type=int, default=0)
+    bld.add_argument("--out", type=Path, required=True, help="directory for the JSONL files")
+    bld.set_defaults(func=_build)
 
     split = commands.add_parser("split", help="candidates to the append-only split manifest")
     split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")

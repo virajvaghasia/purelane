@@ -398,6 +398,24 @@ def drop_group(manifest: SplitManifest, group_id: str, reason: str) -> SplitMani
     raise SplitError(f"unknown group {group_id}")
 
 
+def drop_groups(manifest: SplitManifest, reasons: Mapping[str, str]) -> SplitManifest:
+    """One new revision with every group in ``reasons`` dropped (none: the same manifest)."""
+    if not reasons:
+        return manifest
+    entries = list(manifest.entries)
+    index = {e.group_id: i for i, e in enumerate(entries)}
+    for group_id, reason in sorted(reasons.items()):
+        if group_id not in index:
+            raise SplitError(f"unknown group {group_id}")
+        e = entries[index[group_id]]
+        if e.status == "dropped":
+            raise SplitError(f"group {group_id} is already dropped")
+        entries[index[group_id]] = ManifestEntry.model_validate(
+            e.model_dump() | {"status": "dropped", "reason": reason}
+        )
+    return manifest.model_copy(update={"entries": entries, "parent_sha256": manifest.sha256()})
+
+
 def check_append_only(old: SplitManifest, new: SplitManifest) -> None:
     """Raise :class:`SplitError` unless ``new`` is ``old`` or a valid successor of it."""
     if new == old:
