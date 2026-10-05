@@ -48,6 +48,12 @@ does the same. Training picks a mode with `purelane-bench train --signals none|f
 Qwen3-0.6B-Base. The scorer sees segments without their separators, so D joins them with
 single spaces.
 
+**Fast mode without PyTorch.** `export_onnx` also exports a checkpoint's T encoder (pooling
+and normalization included) to `embedder/` beside `model.onnx` and points `detector.json` at
+it. `OnnxScorer` then needs only onnxruntime, numpy and the tokenizer; a test scores a fast
+checkpoint in a fresh interpreter with `torch` blocked. D stays on PyTorch, since the full
+checkpoint runs on GPU.
+
 In the benchmark, `purelane_bench.defenses.purelane.PurelaneDefense` wraps any configured
 `Sanitizer` as a defense; it is registered once the checkpoint exists.
 

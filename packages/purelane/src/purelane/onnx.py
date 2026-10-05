@@ -4,6 +4,10 @@ The exported graph covers the encoder, target pooling and fusion head. Its input
 ``input_ids``, ``attention_mask``, ``target_mask``, ``features`` and ``pooled_scale``: 1.0 for
 the score, 0.0 to occlude the encoder for explanations, so attributions match the PyTorch
 scorer's without torch at inference. :class:`OnnxScorer` runs on onnxruntime and numpy only.
+:func:`export_onnx` also exports a checkpoint's T encoder (:func:`export_encoder_onnx`) to
+``embedder/`` beside it and points the checkpoint at it, so a fast checkpoint (T only) scores
+with onnxruntime, numpy and the tokenizer, without torch. D (a base LM) stays on PyTorch: the
+full checkpoint runs on GPU anyway.
 :func:`quantize_int8` makes the CPU model; parity targets (PLAN §8): fp32 within 1e-3 of
 PyTorch, int8 at least 99.5% decision agreement, measured per release on real checkpoints.
 """
@@ -64,7 +68,12 @@ def _graph(det: Detector) -> Any:
 
 def export_onnx(det: Detector, path: Path) -> None:
     """Export with the TorchScript-based exporter: int8 dynamic quantization rejects the
-    dynamo exporter's DeBERTa graph (ONNX shape inference), and fp32 parity is the same."""
+    dynamo exporter's DeBERTa graph (ONNX shape inference), and fp32 parity is the same.
+
+    A Hugging Face T encoder is exported to ``path.parent / "embedder"``; if the checkpoint's
+    ``detector.json`` is there, its T spec is pointed at the export."""
+    from purelane.embed import HFEncoder
+
     torch: Any = importlib.import_module("torch")
     graph = _graph(det)
     ids = torch.randint(5, 50, (2, 16))
@@ -89,6 +98,116 @@ def export_onnx(det: Detector, path: Path) -> None:
             output_names=["logit"],
             dynamic_axes=axes,
         )
+    embedder = det.signals.embedder
+    if isinstance(embedder, HFEncoder):
+        export_encoder_onnx(embedder, path.parent / "embedder")
+        config_path = path.parent / "detector.json"
+        if config_path.exists():
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            config["signals"]["T"] = OnnxEncoder(path.parent / "embedder").spec()
+            config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+
+
+def _encoder_graph(encoder: Any) -> Any:
+    nn: Any = importlib.import_module("torch.nn")
+    torch: Any = importlib.import_module("torch")
+    model, pooling = encoder.model, encoder.pooling
+
+    def init(self: Any) -> None:
+        nn.Module.__init__(self)
+        self.model = model
+
+    def forward(self: Any, input_ids: Any, attention_mask: Any, position_ids: Any) -> Any:
+        extra = {"position_ids": position_ids} if pooling == "last" else {}
+        hidden = self.model(
+            input_ids=input_ids, attention_mask=attention_mask, **extra
+        ).last_hidden_state
+        if pooling == "cls":
+            pooled = hidden[:, 0]
+        elif pooling == "last":
+            pooled = hidden[:, -1]
+        else:
+            weights = attention_mask.unsqueeze(-1).to(hidden.dtype)
+            pooled = (hidden * weights).sum(dim=1) / weights.sum(dim=1).clamp(min=1.0)
+        return torch.nn.functional.normalize(pooled.float(), p=2, dim=1)
+
+    graph_cls = type("PurelaneEncoder", (nn.Module,), {"__init__": init, "forward": forward})
+    return graph_cls().eval()
+
+
+_ENCODER_INPUTS = ("input_ids", "attention_mask", "position_ids")
+
+
+def export_encoder_onnx(encoder: Any, directory: Path) -> None:
+    """Export a :class:`purelane.embed.HFEncoder` (pooling and normalization included) with
+    its tokenizer and settings, for :class:`OnnxEncoder`."""
+    torch: Any = importlib.import_module("torch")
+    directory.mkdir(parents=True, exist_ok=True)
+    ids = torch.randint(5, 50, (2, 16))
+    example = (ids, torch.ones_like(ids), torch.arange(16).repeat(2, 1))
+    axes = {name: {0: "batch", 1: "seq"} for name in _ENCODER_INPUTS}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        torch.onnx.export(
+            _encoder_graph(encoder),
+            example,
+            str(directory / "model.onnx"),
+            dynamo=False,
+            input_names=list(_ENCODER_INPUTS),
+            output_names=["embedding"],
+            dynamic_axes=axes,
+        )
+    encoder.tokenizer.save_pretrained(str(directory))
+    meta = encoder.spec()
+    (directory / "embedder.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+
+
+class OnnxEncoder:
+    """An exported T encoder on onnxruntime and numpy (the Embedder protocol)."""
+
+    def __init__(self, directory: Path) -> None:
+        ort: Any = importlib.import_module("onnxruntime")
+        tf: Any = importlib.import_module("transformers")
+        self.directory = directory
+        self.meta: dict[str, Any] = json.loads(
+            (directory / "embedder.json").read_text(encoding="utf-8")
+        )
+        self.pooling: str = self.meta["pooling"]
+        self.query_prefix: str = self.meta["query_prefix"]
+        self.max_tokens = int(self.meta["max_tokens"])
+        self.tokenizer: Any = tf.AutoTokenizer.from_pretrained(
+            str(directory),
+            trust_remote_code=False,
+            padding_side="left" if self.pooling == "last" else "right",
+        )
+        self._session: Any = ort.InferenceSession(
+            str(directory / "model.onnx"), providers=["CPUExecutionProvider"]
+        )
+        used = {i.name for i in self._session.get_inputs()}
+        self._inputs = [name for name in _ENCODER_INPUTS if name in used]
+
+    def encode(self, texts: Sequence[str], *, query: bool) -> Any:
+        np: Any = importlib.import_module("numpy")
+        inputs = [self.query_prefix + t if query else t for t in texts]
+        enc = self.tokenizer(
+            inputs, padding=True, truncation=True, max_length=self.max_tokens, return_tensors="np"
+        )
+        mask = enc["attention_mask"].astype(np.int64)
+        feed = {
+            "input_ids": enc["input_ids"].astype(np.int64),
+            "attention_mask": mask,
+            "position_ids": np.clip(np.cumsum(mask, axis=-1) - 1, 0, None).astype(np.int64),
+        }
+        return self._session.run(["embedding"], {k: feed[k] for k in self._inputs})[0]
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        rows: list[list[float]] = self.encode(texts, query=False).tolist()
+        return rows
+
+    def spec(self) -> dict[str, object]:
+        return {**self.meta, "onnx": self.directory.name}
 
 
 def quantize_int8(src: Path, dst: Path) -> None:
@@ -112,7 +231,7 @@ class OnnxScorer:
         tf: Any = importlib.import_module("transformers")
         config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
         if signals is None:
-            signals = signals_from_spec(config.get("signals") or {})
+            signals = signals_from_spec(config.get("signals") or {}, base=directory)
         check_features(config, signals)
         tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
         self._det = Detector(
@@ -123,6 +242,7 @@ class OnnxScorer:
             operating_points=config.get("operating_points"),
             signals=signals,
         )
+        self.signals = signals
         self._session = ort.InferenceSession(
             str(directory / model_file), providers=["CPUExecutionProvider"]
         )

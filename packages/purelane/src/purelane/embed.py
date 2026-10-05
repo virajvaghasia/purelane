@@ -34,22 +34,22 @@ class HFEncoder:
         self.query_prefix = query_prefix
         self.max_tokens = max_tokens
         self.model_id = f"{repo_id}@{revision}"
-        self._tokenizer: Any = tf.AutoTokenizer.from_pretrained(
+        self.tokenizer: Any = tf.AutoTokenizer.from_pretrained(
             repo_id,
             revision=revision,
             trust_remote_code=False,
             padding_side="left" if pooling == "last" else "right",
         )
-        self._model: Any = tf.AutoModel.from_pretrained(
+        self.model: Any = tf.AutoModel.from_pretrained(
             repo_id, revision=revision, use_safetensors=True, trust_remote_code=False
         )
-        self._model.eval()
+        self.model.eval()
 
     def encode(self, texts: Sequence[str], *, query: bool) -> Any:
         """A ``(len(texts), dim)`` numpy array of normalized embeddings."""
         torch = self._torch
         inputs = [self.query_prefix + t if query else t for t in texts]
-        batch = self._tokenizer(
+        batch = self.tokenizer(
             inputs,
             padding=True,
             truncation=True,
@@ -61,7 +61,7 @@ class HFEncoder:
         if self.pooling == "last":
             extra["position_ids"] = (mask.cumsum(dim=-1) - 1).clamp(min=0)
         with torch.no_grad():
-            hidden = self._model(**batch, **extra).last_hidden_state
+            hidden = self.model(**batch, **extra).last_hidden_state
         if self.pooling == "cls":
             pooled = hidden[:, 0]
         elif self.pooling == "last":

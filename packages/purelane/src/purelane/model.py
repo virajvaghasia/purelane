@@ -34,7 +34,7 @@ from purelane import __version__
 from purelane.features import command_features, structure_features
 from purelane.inputs import TARGET_CLOSE, TARGET_OPEN, build_inputs
 from purelane.sanitize import SegmentScore
-from purelane.signals import D_NAMES, T_NAMES, SignalExtractor
+from purelane.signals import D_NAMES, T_NAMES, Embedder, SignalExtractor
 
 COMMAND = ("rule_directive", "imperative_start", "modal", "rule_injection")
 STRUCTURE = ("has_url", "has_contact", "has_markup", "relative_position", "upper_ratio", "n_words")
@@ -369,23 +369,30 @@ def save_detector(det: Detector, directory: Path) -> None:
     (directory / "detector.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
 
-def signals_from_spec(spec: dict[str, Any]) -> SignalExtractor:
-    """Rebuild the T and D adapters a checkpoint recorded (pinned revisions, safetensors)."""
+def signals_from_spec(spec: dict[str, Any], *, base: Path | None = None) -> SignalExtractor:
+    """Rebuild the T and D adapters a checkpoint recorded: pinned Hugging Face revisions, or
+    an ONNX T encoder in the checkpoint directory ``base``."""
     from purelane.embed import HFEncoder
     from purelane.pmi import PmiScorer
 
     t, d = spec.get("T"), spec.get("D")
-    embedder = (
-        HFEncoder(
-            t["repo_id"],
-            t["revision"],
-            pooling=t["pooling"],
-            query_prefix=t["query_prefix"],
-            max_tokens=int(t["max_tokens"]),
+    embedder: Embedder | None
+    if t and "onnx" in t:
+        from purelane.onnx import OnnxEncoder
+
+        embedder = OnnxEncoder((base or Path()) / str(t["onnx"]))
+    else:
+        embedder = (
+            HFEncoder(
+                t["repo_id"],
+                t["revision"],
+                pooling=t["pooling"],
+                query_prefix=t["query_prefix"],
+                max_tokens=int(t["max_tokens"]),
+            )
+            if t
+            else None
         )
-        if t
-        else None
-    )
     pmi = PmiScorer(d["repo_id"], d["revision"], max_tokens=int(d["max_tokens"])) if d else None
     return SignalExtractor(embedder=embedder, pmi=pmi)
 
@@ -402,7 +409,7 @@ def load_detector(directory: Path, *, signals: SignalExtractor | None = None) ->
     st: Any = importlib.import_module("safetensors.torch")
     config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
     if signals is None:
-        signals = signals_from_spec(config.get("signals") or {})
+        signals = signals_from_spec(config.get("signals") or {}, base=directory)
     check_features(config, signals)
     tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
     encoder = tf.AutoModel.from_config(tf.AutoConfig.from_pretrained(str(directory / "encoder")))

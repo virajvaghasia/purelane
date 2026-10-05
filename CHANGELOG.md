@@ -79,3 +79,5 @@ Commits; this file collects the human-written summary.
   `purelane-bench train --signals none|fast|full` picks the pinned models.
 - Training uses the PLAN §8 loss: class-weighted BCE (`balance_classes`) plus λ·CE on the
   audience head (`--audience-weight`, default 0.3); `predict_audience` reads the head.
+- Fast mode runs without PyTorch: `export_onnx` exports the T encoder to `embedder/` and the
+  checkpoint loads it as `OnnxEncoder` (parity with PyTorch within 1e-4 for cls, mean and last pooling).
