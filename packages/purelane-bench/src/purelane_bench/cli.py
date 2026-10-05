@@ -3,7 +3,9 @@
 - ``validate``: groups and variants JSONL against schema v1 and the build invariants
 - ``validate-stage``: one pipeline stage file against its format
 - ``load-source``: one downloaded source to SourceDoc JSONL (WP 05)
+- ``sample-docs``: a seeded per-source sample of source documents (WP 05)
 - ``ingest``: source documents JSONL to candidate passages (WP 05)
+- ``select-candidates``: one passage per document, up to each domain's quota (PLAN §4.1)
 - ``paraphrase-requests`` / ``paraphrase-apply``: paraphrased-benign controls (PLAN §4.7)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
@@ -18,7 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 
 from purelane_bench import __version__
@@ -80,6 +82,51 @@ def _validate_stage(args: argparse.Namespace) -> int:
         print(str(exc), file=sys.stderr)
         return 1
     print(f"{fmt}: {len(records)} records: OK")
+    return 0
+
+
+def _iter_docs(paths: Sequence[Path]) -> Iterator[SourceDoc]:
+    for path in paths:
+        with path.open(encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    yield SourceDoc.model_validate_json(line)
+
+
+def _sample_docs(args: argparse.Namespace) -> int:
+    from purelane_bench.data.sample import sample_docs
+
+    out: Path = args.out
+    docs = sample_docs(_iter_docs(args.docs), per_source=args.per_source, seed=args.seed)
+    write_jsonl(out, docs)
+    print(f"{len(docs)} documents sampled to {out}")
+    return 0
+
+
+def _select_candidates(args: argparse.Namespace) -> int:
+    from purelane_bench.data.sample import DEFAULT_PER_DOC, DEFAULT_QUOTAS, select_candidates
+    from purelane_bench.schema import Domain
+
+    quotas = dict(DEFAULT_QUOTAS)
+    if args.quota:
+        quotas = {}
+        for item in args.quota:
+            name, _, value = str(item).partition("=")
+            try:
+                quotas[Domain(name)] = int(value)
+            except ValueError:
+                print(f"bad quota {item!r}; use <domain>=<count>", file=sys.stderr)
+                return 2
+    cands_path: Path = args.candidates
+    out: Path = args.out
+    picked = select_candidates(
+        read_jsonl(cands_path, Candidate), quotas, seed=args.seed, per_doc=DEFAULT_PER_DOC
+    )
+    write_jsonl(out, picked)
+    counts: dict[str, int] = {}
+    for c in picked:
+        counts[c.domain.value] = counts.get(c.domain.value, 0) + 1
+    print(json.dumps(dict(sorted(counts.items()))))
     return 0
 
 
@@ -288,6 +335,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     load.add_argument("--manifest", type=Path, default=Path("data/manifests/sources.json"))
     load.add_argument("--out", type=Path, required=True, help="SourceDoc JSONL to write")
     load.set_defaults(func=_load_source)
+
+    samp = commands.add_parser("sample-docs", help="a seeded per-source document sample")
+    samp.add_argument("--docs", type=Path, nargs="+", required=True, help="SourceDoc JSONL files")
+    samp.add_argument("--per-source", type=int, required=True)
+    samp.add_argument("--seed", type=int, default=0)
+    samp.add_argument("--out", type=Path, required=True)
+    samp.set_defaults(func=_sample_docs)
+
+    sel = commands.add_parser("select-candidates", help="one passage per document, up to quotas")
+    sel.add_argument("--candidates", type=Path, required=True)
+    sel.add_argument("--quota", nargs="+", help="<domain>=<count> (default: PLAN §4.1 + 30%%)")
+    sel.add_argument("--seed", type=int, default=0)
+    sel.add_argument("--out", type=Path, required=True)
+    sel.set_defaults(func=_select_candidates)
 
     ing = commands.add_parser("ingest", help="source documents to candidate passages (WP 05)")
     ing.add_argument("--docs", type=Path, required=True, help="SourceDoc JSONL")

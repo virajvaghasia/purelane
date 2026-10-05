@@ -1,6 +1,7 @@
 """Parquet-based loaders: LexGLUE UNFAIR-ToS, GitHub READMEs, Natural Questions, Wikipedia.
 
-Fixtures are tiny synthetic Parquet files with the upstream column layouts.
+Fixtures are tiny synthetic Parquet files with the upstream column layouts and directory
+layouts, as checked against the pinned Hugging Face snapshots on 2026-10-05.
 """
 
 from __future__ import annotations
@@ -28,52 +29,53 @@ def write(path: Path, rows: list[dict[str, Any]]) -> Path:
     return path
 
 
-def test_lexglue_groups_sentences_by_split_file(tmp_path: Path) -> None:
+def test_lexglue_joins_consecutive_sentences_into_blocks(tmp_path: Path) -> None:
     root = tmp_path / "unfair_tos"
     write(
         root / "train-00000-of-00001.parquet",
-        [{"text": "You must not copy.", "labels": [1]}, {"text": "We may update.", "labels": []}],
+        [{"text": f"Users must not do thing {i}.", "labels": []} for i in range(5)],
     )
     write(root / "test-00000-of-00001.parquet", [{"text": "Users agree.", "labels": []}])
     info = SourceInfo(source_id="lexglue_unfair_tos", domain=Domain.LEGAL, license="CC-BY-4.0")
-    docs = list(load_lexglue_unfair_tos(root, info))
-    assert [d.doc_id for d in docs] == ["test/0", "train/0", "train/1"]
-    assert docs[1].text == "You must not copy."
+    # The snapshot root (holding unfair_tos/) and the config directory both work.
+    for given in (tmp_path, root):
+        docs = list(load_lexglue_unfair_tos(given, info, block=2))
+        assert [d.doc_id for d in docs] == ["test/0", "train/0", "train/1", "train/2"]
+        assert docs[1].text == "Users must not do thing 0. Users must not do thing 1."
+        assert docs[3].text == "Users must not do thing 4."
+    (whole,) = [d for d in load_lexglue_unfair_tos(root, info) if d.doc_id == "train/0"]
+    assert whole.text.count("Users must not") == 5  # default blocks hold 200 sentences
 
 
 def test_github_readmes_keep_only_allowed_licenses(tmp_path: Path) -> None:
     rows = [
         {
-            "code": "# Tool\nRun `make` first.",
+            "content": "# Tool\nRun `make` first.",
             "repo_name": "a/tool",
             "path": "README.md",
-            "language": "Markdown",
             "license": "mit",
-            "size": 30,
+            "size": "30",
         },
         {
-            "code": "# Lib\nDo not use eval.",
+            "content": "# Lib\nDo not use eval.",
             "repo_name": "b/lib",
             "path": "docs/README.md",
-            "language": "Markdown",
             "license": "gpl-3.0",
-            "size": 20,
+            "size": "20",
         },
         {
-            "code": "print(1)",
+            "content": "print(1)",
             "repo_name": "c/x",
             "path": "main.py",
-            "language": "Python",
             "license": "mit",
-            "size": 8,
+            "size": "8",
         },
         {
-            "code": "# Other\nText.",
+            "content": "# Other\nText.",
             "repo_name": "d/y",
             "path": "README.rst",
-            "language": "Text",
             "license": "apache-2.0",
-            "size": 9,
+            "size": "9",
         },
     ]
     write(tmp_path / "data" / "train-00000-of-00002.parquet", rows)
@@ -104,6 +106,18 @@ def test_natural_questions_rebuild_text_from_non_html_tokens(tmp_path: Path) -> 
     (d,) = load_natural_questions(tmp_path, info)
     assert d.doc_id == "42"
     assert d.text == "Tea\n\nTea is a drink ."
+
+
+def test_natural_questions_read_the_dev_split_too(tmp_path: Path) -> None:
+    doc = {
+        "title": "T",
+        "url": "u",
+        "html": "",
+        "tokens": {"token": ["x"], "is_html": [False], "start_byte": [0], "end_byte": [1]},
+    }
+    write(tmp_path / "dev" / "validation-00000-of-00007.parquet", [{"id": "9", "document": doc}])
+    info = SourceInfo(source_id="nq", domain=Domain.ENCYCLOPEDIC, license="CC-BY-SA-3.0")
+    assert [d.doc_id for d in load_natural_questions(tmp_path, info)] == ["9"]
 
 
 def test_natural_questions_deduplicate_documents(tmp_path: Path) -> None:

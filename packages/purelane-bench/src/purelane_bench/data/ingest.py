@@ -11,6 +11,7 @@ drops them. The control (encyclopedic) and OOD (medical) domains need no directi
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections import Counter
 from collections.abc import Collection, Iterable, Sequence
@@ -81,9 +82,17 @@ class IngestResult(_Model):
     report: IngestReport
 
 
+MAX_DOC_ID = 100  # leaves room for "-<chunk>" within the schema's 128-character ids
+
+
 def _safe_id(raw: str) -> str:
+    """A schema-safe id; long ones keep a prefix plus a hash of the full id, so they stay unique."""
     cleaned = _UNSAFE_ID.sub("_", raw)
-    return cleaned if cleaned[:1].isalnum() else f"x{cleaned}"
+    cleaned = cleaned if cleaned[:1].isalnum() else f"x{cleaned}"
+    if len(cleaned) <= MAX_DOC_ID:
+        return cleaned
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+    return f"{cleaned[: MAX_DOC_ID - 13]}-{digest}"
 
 
 def _normalized(text: str) -> str:

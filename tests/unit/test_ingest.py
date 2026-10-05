@@ -117,3 +117,15 @@ def test_ingest_is_deterministic() -> None:
         return (c.model_dump_json() for c in ingest(docs).candidates)
 
     assert list(run()) == list(run())
+
+
+def test_long_document_ids_are_shortened_with_a_hash() -> None:
+    long_a = "repo/" + "deep/" * 40 + "README.md"
+    long_b = "repo/" + "deep/" * 40 + "readme.MD"
+    result = ingest([doc(long_a, para("a")), doc(long_b, para("b"))])
+    ids = [c.group_id for c in result.candidates]
+    assert len(ids) == 2
+    assert len(set(ids)) == 2
+    assert all(len(i) <= 128 for i in ids)
+    assert all(i.startswith("fixture-repo_deep") or i.startswith("fixture-repo/deep") for i in ids)
+    assert all(c.group_id == f"{c.source_doc_id}-0" for c in result.candidates)
