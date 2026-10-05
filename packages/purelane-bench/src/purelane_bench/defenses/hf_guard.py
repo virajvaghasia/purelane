@@ -21,8 +21,9 @@ from purelane_bench.models import pinned
 MAX_TOKENS = 512
 _PATTERNS = ["model.safetensors", "*.json", "spm.model"]
 
-# Guard id -> (repo, injection label). Prompt Guard 2's label follows Meta's model card
-# (LABEL_1 is malicious); the gated config is checked when it is first loaded.
+# Guard id -> (repo, injection label). Prompt Guard 2's config.json (checked 2026-10-05 at the
+# pinned revision) names no labels, so transformers calls them LABEL_0 and LABEL_1; Meta's model
+# card defines label 1 as malicious.
 GUARDS: dict[str, tuple[str, str]] = {
     "protectai-v2": ("protectai/deberta-v3-base-prompt-injection-v2", "INJECTION"),
     "prompt-guard-2": ("meta-llama/Llama-Prompt-Guard-2-86M", "LABEL_1"),

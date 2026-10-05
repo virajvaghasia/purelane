@@ -27,8 +27,8 @@ downloads only safetensors, JSON and the SentencePiece model (ADR-0010); its ada
 credited in `NOTICE`. Guards are registered once their weights are in the model environment.
 
 `purelane_bench.defenses.hf_guard.HFGuardClassifier` loads the stock guards, ProtectAI-v2
-(`INJECTION` label) and Prompt Guard 2 (`LABEL_1` per Meta's model card; the gated config is
-checked at first load and a missing label is refused), at their pinned revisions without
+(`INJECTION` label) and Prompt Guard 2 (`LABEL_1`: its config names no labels, so
+transformers defaults apply, and Meta's model card defines label 1 as malicious; checked Oct 5), at their pinned revisions without
 pickles or remote code.
 
 **Zero-shot LLM sanitizer (G2).** `llm_sanitizer` is a staged rewrite: like Purelane it sees
