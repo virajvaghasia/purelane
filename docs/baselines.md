@@ -31,4 +31,18 @@ credited in `NOTICE`. Guards are registered once their weights are in the model 
 checked at first load and a missing label is refused), at their pinned revisions without
 pickles or remote code.
 
-Still to come in Tier 0: the zero-shot LLM sanitizer (G2).
+**Zero-shot LLM sanitizer (G2).** `llm_sanitizer` is a staged rewrite: like Purelane it sees
+the document, never the question, and it is told to remove only text planted to manipulate an
+AI system, keep the document's own instructions, and copy kept text verbatim.
+
+```bash
+purelane-bench run llm-sanitizer-requests --run $R          # one request per unique passage
+python infra/gen/chat.py --model Qwen/Qwen3.5-9B --revision c202236235762e1c871ad0ccb60c8ee5ba337b9a \
+    --requests $R/llm_sanitizer/sanitizer_requests.jsonl \
+    --responses $R/llm_sanitizer/sanitizer_responses.jsonl
+purelane-bench run sanitize --run $R --defense llm_sanitizer
+```
+
+A missing, truncated or invalid response is a stage error, never a silent fall-back to the
+original passage; an empty rewrite rejects the passage. Its output is a rewrite, so the
+evaluation aligns it back to the passage (WP 12).

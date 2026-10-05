@@ -86,3 +86,5 @@ Commits; this file collects the human-written summary.
 - Guards as Tier-0 removal defenses (`GuardDefense`) and a PIGuard loader that reproduces its exact
   head without remote code (ADR-0010); NOTICE credits the adapted MIT code.
 - ProtectAI-v2 and Prompt Guard 2 loaders (`HFGuardClassifier`) for `GuardDefense`.
+- Zero-shot LLM sanitizer baseline (G2): `run llm-sanitizer-requests`, then `run sanitize --defense
+  llm_sanitizer` over the gen environment's responses.

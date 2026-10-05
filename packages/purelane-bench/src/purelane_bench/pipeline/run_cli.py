@@ -22,7 +22,7 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel
 
-from purelane_bench.defenses import REGISTRY
+from purelane_bench.defenses import REGISTRY, llm_sanitizer
 from purelane_bench.defenses.base import Defense
 from purelane_bench.defenses.oracle import OracleDefense
 from purelane_bench.models import model_ref
@@ -157,9 +157,23 @@ def _contexts(args: argparse.Namespace) -> int:
 def _defense(args: argparse.Namespace) -> Defense:
     if args.defense == "oracle":
         return OracleDefense.from_variants(_benchmark(args)[1])
+    if args.defense == llm_sanitizer.NAME:
+        responses = Path(args.run) / llm_sanitizer.NAME / "sanitizer_responses.jsonl"
+        return llm_sanitizer.LLMSanitizerDefense(read_jsonl(responses, ChatResponse))
     if args.defense not in REGISTRY:
         raise SystemExit(f"unknown defense {args.defense}; known: {', '.join(sorted(REGISTRY))}")
     return REGISTRY[args.defense]()
+
+
+def _llm_sanitizer_requests(args: argparse.Namespace) -> int:
+    run: Path = args.run
+    contexts = read_jsonl(run / "contexts.jsonl", ContextRecord)
+    requests = llm_sanitizer.sanitizer_requests(p.text for c in contexts for p in c.passages)
+    out = run / llm_sanitizer.NAME
+    out.mkdir(parents=True, exist_ok=True)
+    write_jsonl(out / "sanitizer_requests.jsonl", requests)
+    print(f"{len(requests)} sanitizer requests; run them with G2 into sanitizer_responses.jsonl")
+    return 0
 
 
 def _sanitize(args: argparse.Namespace) -> int:
@@ -274,6 +288,11 @@ def add_run_commands(commands: Any) -> None:
     )
     ctx.set_defaults(func=_contexts)
 
+    step(
+        "llm-sanitizer-requests",
+        "chat requests for the zero-shot LLM sanitizer (G2), one per unique passage",
+        defense=False,
+    ).set_defaults(func=_llm_sanitizer_requests)
     step("sanitize", "run a defense on every context", bench=True).set_defaults(func=_sanitize)
     p = step("prompts", "build prompts and chat requests")
     p.add_argument("--seed", type=int, default=0)
