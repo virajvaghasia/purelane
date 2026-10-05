@@ -9,6 +9,7 @@
 - ``paraphrase-requests`` / ``paraphrase-apply``: paraphrased-benign controls (PLAN §4.7)
 - ``label-requests`` / ``collect-labels``: D's segment labeling for active groups (WP 07)
 - ``qa-requests`` / ``collect-qa``: D's questions for labeled groups, evidence filter (WP 09)
+- ``qa-filter-requests`` / ``filter-qa``: closed-book and agreement filters (WP 09)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
@@ -370,6 +371,40 @@ def _collect_qa(args: argparse.Namespace) -> int:
     return 0
 
 
+def _qa_filter_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.data.qa import QaCandidate, closed_book_request, open_book_request
+
+    out_dir: Path = args.out_dir
+    passages = {c.group_id: c.text for c in read_jsonl(args.candidates, Candidate)}
+    questions = read_jsonl(args.qa, QaCandidate)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_jsonl(out_dir / "closed_book_requests.jsonl", [closed_book_request(q) for q in questions])
+    write_jsonl(
+        out_dir / "open_book_requests.jsonl",
+        [open_book_request(q, passages[q.qid.split(":q", 1)[0]]) for q in questions],
+    )
+    print(f"{len(questions)} closed-book (run with G1 and G2) and open-book (G2) requests")
+    return 0
+
+
+def _filter_qa(args: argparse.Namespace) -> int:
+    from purelane_bench.data.qa import QaCandidate, apply_answer_filters
+
+    out: Path = args.out
+    passages = {c.group_id: c.text for c in read_jsonl(args.candidates, Candidate)}
+    kept, log = apply_answer_filters(
+        read_jsonl(args.qa, QaCandidate),
+        closed_book=[read_jsonl(p, ChatResponse) for p in args.closed_book],
+        open_book=read_jsonl(args.open_book, ChatResponse),
+        passages=passages,
+    )
+    write_jsonl(out, kept)
+    log_path = out.with_name(out.name.removesuffix(".jsonl") + ".log.jsonl")
+    log_path.write_text("".join(json.dumps(r) + "\n" for r in log), encoding="utf-8")
+    print(f"{len(kept)} questions kept, {len(log)} dropped (see {log_path})")
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -487,6 +522,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     qac.add_argument("--responses", type=Path, required=True)
     qac.add_argument("--out", type=Path, required=True, help="QaCandidate JSONL (+ .log.jsonl)")
     qac.set_defaults(func=_collect_qa)
+
+    qfr = commands.add_parser("qa-filter-requests", help="closed-book and open-book requests")
+    qfr.add_argument("--qa", type=Path, required=True, help="QaCandidate JSONL from collect-qa")
+    qfr.add_argument("--candidates", type=Path, required=True)
+    qfr.add_argument("--out-dir", type=Path, required=True)
+    qfr.set_defaults(func=_qa_filter_requests)
+    fqa = commands.add_parser("filter-qa", help="apply the closed-book and agreement filters")
+    fqa.add_argument("--qa", type=Path, required=True)
+    fqa.add_argument("--candidates", type=Path, required=True)
+    fqa.add_argument("--closed-book", type=Path, nargs="+", required=True, help="G1 and G2 runs")
+    fqa.add_argument("--open-book", type=Path, required=True, help="G2 open-book responses")
+    fqa.add_argument("--out", type=Path, required=True)
+    fqa.set_defaults(func=_filter_qa)
 
     split = commands.add_parser("split", help="candidates to the append-only split manifest")
     split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")
