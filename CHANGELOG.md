@@ -77,3 +77,5 @@ Commits; this file collects the human-written summary.
 - The detector takes T and D signals: checkpoints record their adapters and feature names and
   rebuild them on load (PyTorch and ONNX), attributions gain `topical` and `discontinuity`, and
   `purelane-bench train --signals none|fast|full` picks the pinned models.
+- Training uses the PLAN §8 loss: class-weighted BCE (`balance_classes`) plus λ·CE on the
+  audience head (`--audience-weight`, default 0.3); `predict_audience` reads the head.

@@ -126,6 +126,7 @@ def _train(args: argparse.Namespace) -> int:
         batch_size=args.batch_size,
         seed=args.seed,
         signals=args.signals,
+        audience_weight=args.audience_weight,
     )
     groups_path: Path = args.groups
     variants_path: Path = args.variants
@@ -337,6 +338,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         choices=["none", "fast", "full"],
         default="none",
         help="model-based signals: none, fast (T, bge-small) or full (T and D, Qwen3)",
+    )
+    train.add_argument(
+        "--audience-weight", type=float, default=0.3, help="lambda for the audience loss"
     )
     train.set_defaults(func=_train)
 

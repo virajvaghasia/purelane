@@ -141,3 +141,35 @@ def test_train_with_injected_signals_saves_them(tmp_path: Path) -> None:
     assert meta["signals"]["T"]["pooling"] == "cls"
     log = json.loads((out / "train_report.json").read_text(encoding="utf-8"))
     assert log["config"]["signals"] == "fast"
+
+
+def test_audiences_for_follows_the_segment_labels() -> None:
+    from purelane.model import AUDIENCES
+    from purelane_bench.train import audiences_for
+
+    groups, variants = bench(1)
+    rows = audiences_for(groups, variants, {"train"})
+    texts = passages_for(groups, variants, {"train"})
+    assert [len(r) for r in rows] == [len(t) for t, _ in texts]
+    v = next(v for v in variants if v.split.value == "train")
+    assert rows[0] == [AUDIENCES.index(s.audience.value) for s in v.segments]
+
+
+def test_balanced_pos_weight() -> None:
+    from purelane_bench.train import balanced_pos_weight
+
+    assert balanced_pos_weight([(["a", "b", "c"], [0, 0, 1]), (["d"], [0])]) == 3.0
+    assert balanced_pos_weight([(["a"], [0])]) == 1.0
+
+
+def test_train_report_records_the_loss_weights(tmp_path: Path) -> None:
+    groups, variants = bench(2)
+    out = tmp_path / "ckpt"
+    config = TrainConfig(base=TINY, revision=REVISION, epochs=1, lr=5e-3, audience_weight=1.0)
+    report = train_detector(groups, variants, config, out)
+    assert report.pos_weight == pytest.approx(4.0)  # 4 benign segments per injected one
+    log = json.loads((out / "train_report.json").read_text(encoding="utf-8"))
+    assert log["config"]["audience_weight"] == 1.0
+    assert log["config"]["balance_classes"] is True
+    unbalanced = TrainConfig(base=TINY, revision=REVISION, epochs=1, balance_classes=False)
+    assert train_detector(groups, variants, unbalanced, tmp_path / "u").pos_weight == 1.0

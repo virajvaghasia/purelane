@@ -9,6 +9,10 @@ Signal modes (PLAN §8 productization): ``none`` (C and structure only), ``fast`
 bge-small-en-v1.5) and ``full`` (plus T from Qwen3-Embedding-0.6B and D from Qwen3-0.6B-Base),
 each at its pinned revision.
 
+Loss (PLAN §8): BCE on the injection logit, with injected segments weighted by the train
+split's negative-to-positive ratio (``balance_classes``), plus ``audience_weight`` (λ) times
+the audience head's cross-entropy against each segment's audience label.
+
 Writes the checkpoint (safetensors, offline-loadable) and ``train_report.json`` with the
 config, per-epoch losses and val_tune AUPRC, the temperature and the operating points. Needs
 the ``model`` extra.
@@ -26,6 +30,7 @@ from pydantic import BaseModel, ConfigDict
 from purelane.calibration import apply_temperature, choose_operating_points, fit_temperature
 from purelane.embed import HFEncoder
 from purelane.model import (
+    AUDIENCES,
     build_detector,
     load_detector,
     make_optimizer,
@@ -82,6 +87,8 @@ class TrainConfig(BaseModel):
     k: int = 2
     hidden: int = 256
     signals: SignalMode = "none"
+    audience_weight: float = 0.3
+    balance_classes: bool = True
 
 
 class TrainReport(BaseModel):
@@ -91,6 +98,7 @@ class TrainReport(BaseModel):
     train_loss: list[float]
     val_tune_auprc: list[float]
     best_epoch: int
+    pos_weight: float
     temperature: float
     operating_points: dict[str, float]
     n_passages: dict[str, int]
@@ -106,6 +114,25 @@ def passages_for(
         for v in variants
         if v.group_id in keep
     ]
+
+
+def audiences_for(
+    groups: Sequence[Group], variants: Sequence[Variant], splits: Collection[str]
+) -> list[list[int]]:
+    """Audience indices (into :data:`purelane.model.AUDIENCES`), aligned with passages_for."""
+    keep = {g.group_id for g in groups if g.split.value in splits}
+    return [
+        [AUDIENCES.index(s.audience.value) for s in v.segments]
+        for v in variants
+        if v.group_id in keep
+    ]
+
+
+def balanced_pos_weight(passages: Sequence[Passage]) -> float:
+    """Negatives per positive in ``passages`` (1.0 when there are no positives)."""
+    labels = [y for _, ys in passages for y in ys]
+    pos = sum(labels)
+    return (len(labels) - pos) / pos if pos else 1.0
 
 
 def _benign_directives(
@@ -135,6 +162,8 @@ def train_detector(
     for split, rows in data.items():
         if not rows:
             raise ValueError(f"no {split} passages to train with")
+    audiences = audiences_for(groups, variants, {"train"})
+    pos_weight = balanced_pos_weight(data["train"]) if config.balance_classes else 1.0
     if signals is None:
         signals = signal_extractor(config.signals)
     det = build_detector(
@@ -157,6 +186,9 @@ def train_detector(
                 data["train"],
                 batch_size=config.batch_size,
                 seed=config.seed + epoch,
+                audiences=audiences,
+                audience_weight=config.audience_weight,
+                pos_weight=pos_weight,
             )
         )
         pos: list[float] = []
@@ -193,6 +225,7 @@ def train_detector(
         train_loss=losses,
         val_tune_auprc=auprcs,
         best_epoch=best_epoch,
+        pos_weight=pos_weight,
         temperature=temperature,
         operating_points=finite,
         n_passages={split: len(rows) for split, rows in data.items()},

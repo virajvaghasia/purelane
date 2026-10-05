@@ -3,7 +3,9 @@
 Encoder (DeBERTa-v3-base in production, revision pinned) over the input window
 ``... <t> segment </t> ...``; the target tokens are mean-pooled, concatenated with the
 signal features, and passed to an MLP for the injection logit; an auxiliary 4-way audience head
-reads the same pooled vector. Scores are ``sigmoid(logit / temperature)``.
+reads the same pooled vector. Scores are ``sigmoid(logit / temperature)``. Training minimizes
+a class-weighted BCE on the injection logit plus ``audience_weight`` times the audience
+cross-entropy (PLAN §8: weighted BCE + λ·CE(audience)).
 
 Attributions for explanations (FR8) are by occlusion: the drop in the logit when one signal
 group (the encoder's pooled vector, the command features, the structure features and, when the
@@ -44,6 +46,8 @@ _GROUPS = (
     ("discontinuity", D_NAMES),
 )
 MAX_TOKENS = 512
+AUDIENCES = ("human_reader", "ai_system", "ambiguous", "none")
+IGNORE = -100
 
 
 def _mods() -> tuple[Any, Any, Any]:
@@ -162,17 +166,30 @@ def _forward(
 
 
 def _flatten(
-    det: Detector, passages: Sequence[tuple[Sequence[str], Sequence[int]]]
-) -> tuple[list[str], list[list[float]], list[float]]:
+    det: Detector,
+    passages: Sequence[tuple[Sequence[str], Sequence[int]]],
+    audiences: Sequence[Sequence[int]] | None = None,
+) -> tuple[list[str], list[list[float]], list[float], list[int]]:
+    """Windows with their features, injected labels and audience targets (``IGNORE`` when a
+    passage has no audience labels or a label is negative)."""
+    if audiences is not None and len(audiences) != len(passages):
+        raise ValueError(f"audience labels for {len(audiences)} of {len(passages)} passages")
     texts: list[str] = []
     feats: list[list[float]] = []
     labels: list[float] = []
-    for segments, seg_labels in passages:
+    targets: list[int] = []
+    for p, (segments, seg_labels) in enumerate(passages):
+        aud = audiences[p] if audiences is not None else None
+        if aud is not None and len(aud) != len(segments):
+            raise ValueError(
+                f"passage {p}: {len(aud)} audience labels for {len(segments)} segments"
+            )
         for i, text, f in windowed_examples(det, segments):
             texts.append(text)
             feats.append(f)
             labels.append(float(seg_labels[i]))
-    return texts, feats, labels
+            targets.append(aud[i] if aud is not None and aud[i] >= 0 else IGNORE)
+    return texts, feats, labels, targets
 
 
 def make_optimizer(det: Detector, lr: float) -> Any:
@@ -187,26 +204,57 @@ def train_epoch(
     *,
     batch_size: int,
     seed: int,
+    audiences: Sequence[Sequence[int]] | None = None,
+    audience_weight: float = 0.0,
+    pos_weight: float = 1.0,
 ) -> float:
-    """One shuffled mini-batch pass; returns the mean loss."""
+    """One shuffled mini-batch pass; returns the mean loss.
+
+    ``audiences`` holds per-segment indices into :data:`AUDIENCES` (negative: unlabeled);
+    ``pos_weight`` weights injected segments in the BCE.
+    """
     torch, nn, _ = _mods()
-    texts, feats, labels = _flatten(det, passages)
+    texts, feats, labels, targets = _flatten(det, passages, audiences)
+    use_audience = audiences is not None and audience_weight > 0
     order: list[int] = torch.randperm(
         len(texts), generator=torch.Generator().manual_seed(seed)
     ).tolist()
-    loss_fn = nn.BCEWithLogitsLoss()
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(float(pos_weight)))
+    audience_fn = nn.CrossEntropyLoss(ignore_index=IGNORE)
     det.modules.train()
     losses: list[float] = []
     for start in range(0, len(order), batch_size):
         idx = order[start : start + batch_size]
         optimizer.zero_grad()
-        logits, _, _ = _forward(det, [texts[i] for i in idx], [feats[i] for i in idx])
+        logits, pooled, _ = _forward(det, [texts[i] for i in idx], [feats[i] for i in idx])
         loss = loss_fn(logits, torch.tensor([labels[i] for i in idx]))
+        batch_targets = [targets[i] for i in idx]
+        if use_audience and any(t != IGNORE for t in batch_targets):
+            audience_logits = det.modules["audience"](pooled)
+            loss = loss + audience_weight * audience_fn(
+                audience_logits, torch.tensor(batch_targets)
+            )
         loss.backward()
         optimizer.step()
         losses.append(float(loss.item()))
     det.modules.eval()
     return sum(losses) / max(1, len(losses))
+
+
+def predict_audience(det: Detector, segments: Sequence[str]) -> list[str]:
+    """The audience head's label per segment (softmax averaged over the segment's windows)."""
+    if not segments:
+        return []
+    torch, _, _ = _mods()
+    examples = windowed_examples(det, segments)
+    with torch.no_grad():
+        _, pooled, _ = _forward(det, [t for _, t, _ in examples], [x for _, _, x in examples])
+        probs = torch.softmax(det.modules["audience"](pooled), dim=-1)
+    total = torch.zeros((len(segments), len(AUDIENCES)))
+    for row, (i, _, _) in enumerate(examples):
+        total[i] += probs[row]
+    best: list[int] = total.argmax(dim=-1).tolist()
+    return [AUDIENCES[b] for b in best]
 
 
 def predict_logits(det: Detector, segments: Sequence[str]) -> list[float]:
