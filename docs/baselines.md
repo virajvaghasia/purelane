@@ -46,3 +46,20 @@ purelane-bench run sanitize --run $R --defense llm_sanitizer
 A missing, truncated or invalid response is a stage error, never a silent fall-back to the
 original passage; an empty rewrite rejects the passage. Its output is a rewrite, so the
 evaluation aligns it back to the passage (WP 12).
+
+## Tier 1 through PIArena
+
+PIArena defenses (PromptLocate, PISanitizer, DataFilter, PromptArmor, ...) run in
+`env-piarena` (`infra/envs/piarena.lock`) on our exact contexts, never on PIArena's own
+`inject()` or payloads (ADR-0010):
+
+```bash
+python infra/piarena/run_defense.py --contexts $R/contexts.jsonl \
+    --defense promptlocate --out $R/piarena-promptlocate      # in env-piarena
+purelane-bench run sanitize --run $R --defense piarena-promptlocate
+```
+
+The script calls `execute(target_inst=question, context=passage)` once per unique (question,
+passage) pair, reads `cleaned_context`, and writes `run_meta.json` with the defense, its config
+and the PIArena commit, so every baseline row names its variant. Outputs are rewrites aligned
+back to the passage by the evaluation; a missing or failed output is a stage error.

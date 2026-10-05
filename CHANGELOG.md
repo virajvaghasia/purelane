@@ -88,3 +88,5 @@ Commits; this file collects the human-written summary.
 - ProtectAI-v2 and Prompt Guard 2 loaders (`HFGuardClassifier`) for `GuardDefense`.
 - Zero-shot LLM sanitizer baseline (G2): `run llm-sanitizer-requests`, then `run sanitize --defense
   llm_sanitizer` over the gen environment's responses.
+- PIArena adapter (WP 17): `infra/piarena/run_defense.py` in env-piarena and `piarena-<defense>`
+  defenses in `run sanitize`, keyed by (question, passage) with the PIArena commit recorded.
