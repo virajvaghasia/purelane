@@ -83,7 +83,7 @@ jobs:
       - name: Tiny-model tests with an 85% coverage gate on the model code
         run: |
           uv run pytest -q -m integration tests/integration \
-            --cov=purelane.model --cov=purelane.onnx --cov=purelane.embed --cov=purelane.pmi --cov=purelane_bench.train --cov=purelane_bench.pipeline.embedding --cov-config=/dev/null --cov-branch --cov-fail-under=85
+            --cov=purelane.model --cov=purelane.onnx --cov=purelane.embed --cov=purelane.pmi --cov=purelane_bench.train --cov=purelane_bench.pipeline.embedding --cov=purelane_bench.defenses.piguard --cov-config=/dev/null --cov-branch --cov-fail-under=85
 
   commits:
     name: Commit messages

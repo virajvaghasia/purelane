@@ -117,6 +117,7 @@ omit = [
     "*/purelane/pmi.py",
     "*/purelane_bench/train.py",
     "*/purelane_bench/pipeline/embedding.py",
+    "*/purelane_bench/defenses/piguard.py",
     # Gradio wiring only; its logic (views.py) is unit-tested.
     "*/apps/demo/app.py",
 ]

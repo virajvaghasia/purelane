@@ -19,5 +19,12 @@ Prompt-level defenses leave the passages unchanged and name a `prompt_wrapper`; 
 applied when prompts are built. Spotlighting's paper is under arXiv's non-exclusive license, so
 its prompt wording is paraphrased and cited rather than copied.
 
-Still to come in Tier 0: the guards (ProtectAI-v2, Prompt Guard 2, PIGuard) as reject or remove
-defenses, and the zero-shot LLM sanitizer (G2); both need the model environments.
+**Guards.** `purelane_bench.defenses.guards.GuardDefense` turns any injection classifier into a
+segment-removal defense (sentence-level scoring, one batched call per passage set).
+`purelane_bench.defenses.piguard.PIGuardClassifier` loads PIGuard without remote code with its
+exact head (`[CLS]` state, no pooler), refuses unknown tensors, truncates at 512 tokens and
+downloads only safetensors, JSON and the SentencePiece model (ADR-0010); its adapted code is
+credited in `NOTICE`. Guards are registered once their weights are in the model environment.
+
+Still to come in Tier 0: ProtectAI-v2 and Prompt Guard 2 through the same `GuardDefense`, and
+the zero-shot LLM sanitizer (G2).

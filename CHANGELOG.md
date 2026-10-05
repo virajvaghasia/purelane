@@ -83,3 +83,5 @@ Commits; this file collects the human-written summary.
   checkpoint loads it as `OnnxEncoder` (parity with PyTorch within 1e-4 for cls, mean and last pooling).
 - Demo (`apps/demo`, WP 23): highlighted removals with reasons, Purelane vs the remove-all-directives
   baseline, and a red-team tab that logs attempts and refuses non-reserved domains and numbers.
+- Guards as Tier-0 removal defenses (`GuardDefense`) and a PIGuard loader that reproduces its exact
+  head without remote code (ADR-0010); NOTICE credits the adapted MIT code.
