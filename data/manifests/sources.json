@@ -7,8 +7,8 @@
       "url_or_dataset_id": "https://www.cs.cmu.edu/~enron/enron_mail_20150507.tar.gz",
       "snapshot": "CMU May 7, 2015 version (Last-Modified 2015-05-07, 443254787 bytes)",
       "subset": "the whole tarball",
-      "download_date": null,
-      "sha256": null,
+      "download_date": "2026-10-05",
+      "sha256": "b3da1b3fe0369ec3140bb4fbce94702c33b7da810ec15d718b3fadf5cd748ca7",
       "license": "none stated; distributed by CMU for research, originally made public by FERC (not verified as public domain)"
     },
     {
@@ -96,7 +96,7 @@
       "domain": "encyclopedic",
       "url_or_dataset_id": "hf:google-research-datasets/natural_questions@e8103d566bef4154c2c12b17c6095ec5275840cc",
       "snapshot": "Natural Questions v1.0 as hosted on Hugging Face (revision 2024-03-11)",
-      "subset": "dev/validation-00000-of-00007.parquet only",
+      "subset": "dev/validation-00000-of-00007.parquet downloaded; not used for passages in benchmark v1.0, because its token-joined text (spaces before punctuation, `` '' quotes, reference lists) is a surface cue; Wikipedia supplies the encyclopedic control",
       "download_date": "2026-10-05",
       "sha256": "64975d992a44be484d673cef35dda0b94158bd87406114495bb8f550e5361272",
       "license": "CC-BY-SA-3.0"

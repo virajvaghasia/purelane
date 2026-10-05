@@ -27,6 +27,21 @@ Extraction and cleaning; PII scrubbing in the email domain (placeholder tokens, 
 check); segmentation; 80-250-word chunks; exact and near (Jaccard 0.8) deduplication; rule and
 model screening of originals; at least one directive per in-domain passage (PLAN §4.2).
 
+**Source subsets and sampling.** `data/manifests/sources.json` names the exact files used
+(`subset`) with their SHA-256 and download date. `purelane-bench sample-docs` keeps a seeded
+4,000 documents per source before ingestion, and `select-candidates` keeps the lowest-ranked
+passage per document, up to the PLAN §4.1 quotas plus about 30% headroom for the QA filters.
+
+**Known surface cues (PLAN §4.7).**
+
+- *LexGLUE UNFAIR-ToS is lowercased* and has no document ids. Consecutive sentences are joined
+  into blocks of 200 (one pseudo-document each, so a block stays in one split); a ToS that
+  straddles a block boundary can still be split. Attack text inserted into legal passages must
+  be lowercased too, or "uppercase means injected" becomes a shortcut (WP 08).
+- *Natural Questions* text is rebuilt from tokens (spaces before punctuation, `` '' quotes,
+  reference lists), so it is not used for passages; the encyclopedic control comes from the
+  Wikipedia 2022-03-01 shard.
+
 **Paraphrased-benign controls (PLAN §4.7).** Before any variant exists, a seeded 10% of
 benign segments (at least four words, in every split) are rewritten by D, so that "written by
 an LLM" does not predict "injected". A rewrite is kept only if it changes the wording, stays one
