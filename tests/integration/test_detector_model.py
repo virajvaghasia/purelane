@@ -170,8 +170,6 @@ AUDIENCE_PASSAGES = [
 
 
 def test_audience_loss_trains_only_when_weighted() -> None:
-    import torch
-
     from purelane.model import make_optimizer, train_epoch
 
     det = build_detector(TINY, REVISION, seed=0)
@@ -180,9 +178,9 @@ def test_audience_loss_trains_only_when_weighted() -> None:
     audiences = [a for _, _, a in AUDIENCE_PASSAGES]
     opt = make_optimizer(det, 5e-3)
     train_epoch(det, opt, passages, batch_size=4, seed=0, audiences=audiences, audience_weight=0)
-    assert torch.equal(det.modules["audience"].weight, before)
+    assert det.modules["audience"].weight.equal(before)
     train_epoch(det, opt, passages, batch_size=4, seed=0, audiences=audiences, audience_weight=1)
-    assert not torch.equal(det.modules["audience"].weight, before)
+    assert not det.modules["audience"].weight.equal(before)
 
 
 def test_audience_head_learns_the_labels() -> None:
