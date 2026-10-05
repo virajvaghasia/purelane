@@ -15,3 +15,4 @@ one of its open items; a new ADR replaces it.
 | [0007](0007-literature-check.md) | Literature check, plan corrections and the design changes they force | Accepted |
 | [0008](0008-data-sources.md) | Data sources after the license check | Accepted |
 | [0009](0009-gate0-compute.md) | Gate 0 compute: no CARC GPU account yet, Kaggle-first fallback | Accepted (revisit on reviewer answer) |
+| [0010](0010-baseline-fidelity.md) | Baseline fidelity after reading the baselines' code | Accepted |

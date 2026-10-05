@@ -31,6 +31,7 @@ nav:
   - Home: index.md
   - Project plan: PLAN.md
   - Positioning: positioning.md
+  - Related work: related_work.md
   - Using the library: library.md
   - Model card: model_card.md
   - Threat model: threat_model.md
@@ -60,6 +61,7 @@ nav:
       - adr/0007-literature-check.md
       - adr/0008-data-sources.md
       - adr/0009-gate0-compute.md
+      - adr/0010-baseline-fidelity.md
 
 markdown_extensions:
   - admonition
