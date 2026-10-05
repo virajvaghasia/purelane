@@ -92,3 +92,5 @@ Commits; this file collects the human-written summary.
   defenses in `run sanitize`, keyed by (question, passage) with the PIArena commit recorded.
 - LangChain `PurelaneTransformer` and LlamaIndex `PurelanePostprocessor` (`purelane[langchain]`,
   `purelane[llamaindex]`); CI audits and license-checks every optional extra.
+- E11 tooling: `purelane-bench latency` (p50/p95/p99, passages/s, peak RSS, git SHA) and a Locust
+  file for `POST /v1/sanitize`.

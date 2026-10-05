@@ -89,3 +89,22 @@ typed 413, malformed ones a typed 422). `GET /healthz`, `GET /readyz` and `GET /
 (Prometheus) are also served, along with the OpenAPI docs. Every response carries `X-Request-ID`, and each
 request is logged as one JSON line without passage text. The CPU image is
 `services/api/Dockerfile` (non-root, base image pinned by digest).
+
+## Efficiency measurements (E11)
+
+NFR1 is stated per request of 5 passages (at most 1,500 tokens): fast mode p95 <= 1 s on CPU,
+full mode p95 <= 150 ms on a GPU.
+
+```bash
+# in-process: nearest-rank p50/p95/p99, passages per second, peak RSS
+purelane-bench latency --passages data/selected.jsonl --checkpoint ckpt/fast \
+    --requests 200 --warmup 10 --out runs/e11/latency.json
+# over HTTP, against a running `purelane serve`
+PURELANE_PASSAGES=data/selected.jsonl uv run --with locust==2.46.7 locust \
+    -f services/api/load/locustfile.py --host http://localhost:8000 \
+    --headless -u 10 -r 2 -t 2m --csv runs/e11/locust
+```
+
+The latency report records the git SHA, platform and Python version next to the numbers.
+Without `--checkpoint` it times the rule scorer, which measures the pipeline's own overhead
+(segmentation, decisions), not the Purelane model.

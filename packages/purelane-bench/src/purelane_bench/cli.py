@@ -17,6 +17,7 @@
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
 - ``report``: tables and frontier plots from the results registry (WP 12)
 - ``behavioral``: the E12 behavioral suite on a scorer
+- ``latency``: E11 latency, throughput and memory of the sanitizer (NFR1-NFR3)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
 
@@ -460,6 +461,52 @@ def _build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _latency(args: argparse.Namespace) -> int:
+    import platform
+    import subprocess  # nosec B404 - fixed git command
+
+    from purelane.sanitize import RuleScorer, Sanitizer, SegmentScorer
+    from purelane_bench.eval.latency import batches, measure
+
+    passages_path: Path = args.passages
+    out: Path = args.out
+    texts = [
+        str(json.loads(line)["text"])
+        for line in passages_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    checkpoint: Path | None = args.checkpoint
+    scorer: SegmentScorer = RuleScorer()
+    if checkpoint is not None:
+        from purelane.onnx import OnnxScorer
+
+        scorer = OnnxScorer(checkpoint)
+    requests = batches(texts, per_request=args.per_request, n_requests=args.requests)
+    report = measure(Sanitizer(scorer, mode="fast"), requests, warmup=args.warmup)
+    try:
+        sha = subprocess.run(  # nosec B603 B607
+            ["git", "rev-parse", "HEAD"],  # noqa: S607
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        sha = "unknown"
+    record = report.model_dump() | {
+        "git_sha": sha,
+        "passages_file": str(passages_path),
+        "platform": platform.platform(),
+        "processor": platform.processor(),
+        "python": platform.python_version(),
+    }
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"p50 {report.p50_ms:.1f} ms, p95 {report.p95_ms:.1f} ms, "
+        f"{report.passages_per_s:.1f} passages/s, peak RSS {report.peak_rss_mb:.0f} MB"
+    )
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -660,6 +707,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     beh.add_argument("--threshold", type=float, default=0.5)
     beh.add_argument("--seed", type=int, default=0)
     beh.set_defaults(func=_behavioral)
+
+    lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
+    lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
+    lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
+    lat.add_argument("--requests", type=int, default=200)
+    lat.add_argument("--per-request", type=int, default=5, help="NFR1: 5 passages per request")
+    lat.add_argument("--warmup", type=int, default=10)
+    lat.add_argument("--out", type=Path, required=True, help="report JSON")
+    lat.set_defaults(func=_latency)
 
     add_run_commands(commands)
 
