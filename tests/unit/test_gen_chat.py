@@ -100,3 +100,21 @@ def test_run_meta_records_platform_and_precision(tmp_path: Path) -> None:
         "n_requests": 3,
         "decoding": "greedy",
     }
+
+
+def test_attention_backend_and_text_only_are_optional_engine_settings() -> None:
+    gen = load()
+    base: dict[str, Any] = {
+        "model": "org/m",
+        "revision": "a" * 40,
+        "dtype": "float16",
+        "tensor_parallel_size": 2,
+    }
+    plain = gen.llm_kwargs(**base, max_model_len=4096)
+    assert "attention_config" not in plain
+    assert "limit_mm_per_prompt" not in plain
+    tuned = gen.llm_kwargs(
+        **base, max_model_len=4096, attention_backend="FLEX_ATTENTION", text_only=True
+    )
+    assert tuned["attention_config"] == {"backend": "FLEX_ATTENTION"}
+    assert tuned["limit_mm_per_prompt"] == {"image": 0, "audio": 0}

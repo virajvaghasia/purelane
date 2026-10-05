@@ -57,10 +57,27 @@ def answer(
 
 
 def llm_kwargs(
-    *, model: str, revision: str, dtype: str, tensor_parallel_size: int, max_model_len: int
+    *,
+    model: str,
+    revision: str,
+    dtype: str,
+    tensor_parallel_size: int,
+    max_model_len: int,
+    attention_backend: str | None = None,
+    text_only: bool = False,
 ) -> dict[str, Any]:
-    """Arguments for ``vllm.LLM``: pinned revision for weights and tokenizer, no remote code."""
-    return {
+    """Arguments for ``vllm.LLM``: pinned revision for weights and tokenizer, no remote code.
+
+    ``attention_backend`` overrides vLLM's choice (Gemma 4's 512-wide global heads overflow the
+    default Triton kernel's shared memory on a T4); ``text_only`` stops vLLM reserving memory
+    for image and audio inputs of multimodal checkpoints.
+    """
+    extra: dict[str, Any] = {}
+    if attention_backend:
+        extra["attention_config"] = {"backend": attention_backend}
+    if text_only:
+        extra["limit_mm_per_prompt"] = {"image": 0, "audio": 0}
+    return extra | {
         "model": model,
         "revision": revision,
         "tokenizer_revision": revision,
@@ -103,6 +120,8 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     parser.add_argument("--max-model-len", type=int, default=8192)
     parser.add_argument("--dtype", choices=["bfloat16", "float16"], default="bfloat16")
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
+    parser.add_argument("--attention-backend", help="vLLM attention backend, e.g. FLEX_ATTENTION")
+    parser.add_argument("--text-only", action="store_true", help="no image or audio inputs")
     args = parser.parse_args(argv)
     if not FULL_SHA.match(args.revision):
         parser.error("--revision must be a full 40-character commit hash")
@@ -118,6 +137,8 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
         dtype=args.dtype,
         tensor_parallel_size=args.tensor_parallel_size,
         max_model_len=args.max_model_len,
+        attention_backend=args.attention_backend,
+        text_only=args.text_only,
     )
     llm = LLM(**settings)
 
@@ -146,6 +167,8 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
         vllm_version=vllm.__version__,
         n_requests=len(requests),
     )
+    meta["attention_backend"] = args.attention_backend
+    meta["text_only"] = args.text_only
     meta_path = args.responses.with_name("run_meta.json")
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(f"{len(rows)} responses written to {args.responses}")

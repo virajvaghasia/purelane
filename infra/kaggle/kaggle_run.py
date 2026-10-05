@@ -67,6 +67,12 @@ def commands(job: dict[str, Any], job_dir: Path, work: Path, venv: Path) -> list
             str(job["tensor_parallel_size"]),
             "--max-model-len",
             str(job["max_model_len"]),
+            *(
+                ["--attention-backend", str(job["attention_backend"])]
+                if job.get("attention_backend")
+                else []
+            ),
+            *(["--text-only"] if job.get("text_only") else []),
         ],
     ]
 

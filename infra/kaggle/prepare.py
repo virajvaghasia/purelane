@@ -27,8 +27,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+# Kaggle's GPU shapes this account can use. An NvidiaL4 kernel ran on CPU without a GPU on
+# 2026-10-05 (the shape was silently ignored), so only the two T4s are offered.
 PLATFORMS: dict[str, tuple[str, int]] = {
-    "NvidiaL4": ("bfloat16", 1),
     "NvidiaTeslaT4": ("float16", 2),
 }
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -55,6 +56,8 @@ def prepare_job(
     requests: Path,
     accelerator: str,
     max_model_len: int = 8192,
+    attention_backend: str | None = None,
+    text_only: bool = False,
 ) -> tuple[Path, Path]:
     if not FULL_SHA.match(revision):
         raise ValueError("revision must be the full 40-character commit pinned in ADR-0003")
@@ -75,6 +78,8 @@ def prepare_job(
             "dtype": dtype,
             "tensor_parallel_size": tp,
             "max_model_len": max_model_len,
+            "attention_backend": attention_backend,
+            "text_only": text_only,
         },
     )
     dataset_id = f"{username}/{name}-data"
@@ -108,8 +113,10 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - thin C
     parser.add_argument("--model", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--requests", type=Path, required=True)
-    parser.add_argument("--accelerator", choices=sorted(PLATFORMS), default="NvidiaL4")
+    parser.add_argument("--accelerator", choices=sorted(PLATFORMS), default="NvidiaTeslaT4")
     parser.add_argument("--max-model-len", type=int, default=8192)
+    parser.add_argument("--attention-backend", help="vLLM attention backend, e.g. FLEX_ATTENTION")
+    parser.add_argument("--text-only", action="store_true", help="no image or audio inputs")
     parser.add_argument("--out", type=Path, default=Path("kaggle-jobs"))
     args = parser.parse_args(argv)
     data, kernel = prepare_job(
@@ -121,6 +128,8 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - thin C
         requests=args.requests,
         accelerator=args.accelerator,
         max_model_len=args.max_model_len,
+        attention_backend=args.attention_backend,
+        text_only=args.text_only,
     )
     print(f"dataset: {data}\nkernel:  {kernel}")
     return 0

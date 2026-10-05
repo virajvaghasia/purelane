@@ -38,10 +38,7 @@ def test_slugs_follow_kaggle_rules() -> None:
         prepare.slug("ab")
 
 
-@pytest.mark.parametrize(
-    ("accelerator", "dtype", "tp"),
-    [("NvidiaL4", "bfloat16", 1), ("NvidiaTeslaT4", "float16", 2)],
-)
+@pytest.mark.parametrize(("accelerator", "dtype", "tp"), [("NvidiaTeslaT4", "float16", 2)])
 def test_prepare_job_builds_a_private_dataset_and_gpu_kernel(
     tmp_path: Path, accelerator: str, dtype: str, tp: int
 ) -> None:
@@ -82,8 +79,36 @@ def test_prepare_job_refuses_unpinned_models(tmp_path: Path) -> None:
             model="org/m",
             revision="main",
             requests=requests_file(tmp_path),
-            accelerator="NvidiaL4",
+            accelerator="NvidiaTeslaT4",
         )
+
+
+def test_l4_is_not_offered(tmp_path: Path) -> None:
+    # Kaggle ran an NvidiaL4 kernel on CPU without a GPU (2026-10-05), so it is refused.
+    prepare = load("prepare")
+    assert "NvidiaL4" not in prepare.PLATFORMS
+
+
+def test_engine_options_flow_into_the_job_and_the_command(tmp_path: Path) -> None:
+    prepare = load("prepare")
+    run = load("kaggle_run")
+    data, _ = prepare.prepare_job(
+        out=tmp_path / "jobs",
+        username="virajv",
+        job="pl-label",
+        model="org/m",
+        revision=SHA,
+        requests=requests_file(tmp_path),
+        accelerator="NvidiaTeslaT4",
+        attention_backend="FLEX_ATTENTION",
+        text_only=True,
+    )
+    job = json.loads((data / "job.json").read_text(encoding="utf-8"))
+    assert job["attention_backend"] == "FLEX_ATTENTION"
+    assert job["text_only"] is True
+    chat = run.commands(job, data, tmp_path / "work", tmp_path / "venv")[-1]
+    assert chat[chat.index("--attention-backend") + 1] == "FLEX_ATTENTION"
+    assert "--text-only" in chat
 
 
 def test_runner_finds_the_job_and_plans_the_locked_install(tmp_path: Path) -> None:

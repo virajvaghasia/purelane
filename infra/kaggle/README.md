@@ -22,11 +22,11 @@ private by default.
 # 1. Build the requests locally (see docs/pipeline.md)
 purelane-bench run prompts --run runs/val-g1 --defense regex
 
-# 2. Package them (L4 = bf16; NvidiaTeslaT4 = fp16 on two T4s)
+# 2. Package them (NvidiaTeslaT4 = fp16 on two T4s; Kaggle ignored the L4 shape on Oct 5)
 python infra/kaggle/prepare.py --username <kaggle-user> --job pl-gen-g1-regex \
     --model meta-llama/Llama-3.1-8B-Instruct \
     --revision 0e9e39f249a16976918f6564b8830bc894c89659 \
-    --requests runs/val-g1/regex/chat_requests.jsonl --accelerator NvidiaL4
+    --requests runs/val-g1/regex/chat_requests.jsonl --accelerator NvidiaTeslaT4
 
 # 3. Upload the data (private) and start the job
 uvx kaggle datasets create -p kaggle-jobs/pl-gen-g1-regex-data
