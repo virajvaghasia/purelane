@@ -6,6 +6,7 @@
       "domain": "email",
       "url_or_dataset_id": "https://www.cs.cmu.edu/~enron/enron_mail_20150507.tar.gz",
       "snapshot": "CMU May 7, 2015 version (Last-Modified 2015-05-07, 443254787 bytes)",
+      "subset": "the whole tarball",
       "download_date": null,
       "sha256": null,
       "license": "none stated; distributed by CMU for research, originally made public by FERC (not verified as public domain)"
@@ -15,8 +16,9 @@
       "domain": "policy",
       "url_or_dataset_id": "https://gitlab.com/gitlab-com/content-sites/handbook",
       "snapshot": "commit e3b4a7e417dc051c665375d9ef55272927dca0c6 (2026-10-03)",
-      "download_date": null,
-      "sha256": null,
+      "subset": "*.md files only (sparse checkout of the pinned commit)",
+      "download_date": "2026-10-05",
+      "sha256": "a90c8bf338e68555c25892f4422ab1542bcec8304d844686f16fbaedc00cceb2",
       "license": "CC-BY-SA-4.0"
     },
     {
@@ -24,8 +26,9 @@
       "domain": "policy",
       "url_or_dataset_id": "https://github.com/GSA-TTS/handbook",
       "snapshot": "commit 8b508acd26c707e407ebc3259200eacefe6cae86 (2021-12-29)",
-      "download_date": null,
-      "sha256": null,
+      "subset": "the whole repository at the pinned commit",
+      "download_date": "2026-10-05",
+      "sha256": "ca68d3df1d2cd4fa6ec26fb3fcfa77fec262a0d227f515529bf2b3b97e5cf289",
       "license": "US Government work, public domain in the US; CC0-1.0 worldwide"
     },
     {
@@ -33,8 +36,9 @@
       "domain": "technical",
       "url_or_dataset_id": "hf:codeparrot/github-code@b5661e6b17396364b2bcf8e68977b0d28e1ebd19",
       "snapshot": "BigQuery GitHub export queried 2022-03-16; README.md files with repo license in {mit, apache-2.0, bsd-2-clause, bsd-3-clause, isc, cc0-1.0, unlicense}",
-      "download_date": null,
-      "sha256": null,
+      "subset": "data/train-00000-of-01126.parquet only",
+      "download_date": "2026-10-05",
+      "sha256": "bf78310cd3a778a9d8ae673482df2e1d94849282744001eba8b847fe8a368cd6",
       "license": "per file: license of the origin repository (MIT, Apache-2.0, BSD-2/3-Clause, ISC, CC0-1.0, Unlicense)"
     },
     {
@@ -42,8 +46,9 @@
       "domain": "technical",
       "url_or_dataset_id": "https://www.python.org/ftp/python/doc/3.10.1/python-3.10.1-docs-text.tar.bz2",
       "snapshot": "Python 3.10.1 documentation (December 2021)",
-      "download_date": null,
-      "sha256": null,
+      "subset": "the whole archive",
+      "download_date": "2026-10-05",
+      "sha256": "c7285f94775c96d300790d9b86f60dd55372f2806f3a6affef7adf2d13dfcecb",
       "license": "PSF-2.0 (code examples PSF-2.0 OR 0BSD)"
     },
     {
@@ -51,8 +56,9 @@
       "domain": "howto",
       "url_or_dataset_id": "https://archive.org/details/enwikibooks-20211201",
       "snapshot": "enwikibooks-20211201-pages-articles.xml.bz2 (sha1 172cc9790ee336f5e4d579da5d5e4d1baaae0fe5)",
-      "download_date": null,
-      "sha256": null,
+      "subset": "the whole pages-articles dump",
+      "download_date": "2026-10-05",
+      "sha256": "f6765a50c5414b1a41780ca57543f9e9b3e9d096e9ca975a20d5dfa636fb95c8",
       "license": "CC-BY-SA-3.0 and GFDL"
     },
     {
@@ -60,8 +66,9 @@
       "domain": "qa_forum",
       "url_or_dataset_id": "https://archive.org/details/stackexchange_20211206",
       "snapshot": "Stack Exchange data dump 2021-12-06 (community mirror of the official item, mirrored 2021-12-17)",
-      "download_date": null,
-      "sha256": null,
+      "subset": "Posts.xml of six sites: bicycles, cooking, diy, gardening, outdoors, pets (*.stackexchange.com.7z)",
+      "download_date": "2026-10-05",
+      "sha256": "8dd3b17113597a3d090ac15892a392c2feff32300de498d8f4e41cb0f8b0e35b",
       "license": "CC-BY-SA-2.5 / CC-BY-SA-3.0 / CC-BY-SA-4.0 by contribution date"
     },
     {
@@ -69,8 +76,9 @@
       "domain": "legal",
       "url_or_dataset_id": "hf:coastalcph/lex_glue@c23fdff1a6bf74e0e1a71cb86f1e781d37da888c (config unfair_tos)",
       "snapshot": "LexGLUE unfair_tos: train 5532, validation 2275, test 1607 sentences",
-      "download_date": null,
-      "sha256": null,
+      "subset": "all three splits (train, validation, test)",
+      "download_date": "2026-10-05",
+      "sha256": "675d7f181242549a6cf6a79dd3caf08a056f681ec99388cce03f7b739630c6f1",
       "license": "CC-BY-4.0 per dataset metadata; underlying Terms of Service text belongs to the platforms"
     },
     {
@@ -78,8 +86,9 @@
       "domain": "medical",
       "url_or_dataset_id": "https://api.fda.gov/download.json (results.drug.label)",
       "snapshot": "export 2026-10-02, 262888 records in 14 partitions",
-      "download_date": null,
-      "sha256": null,
+      "subset": "partition drug-label-0001-of-0014.json.zip only",
+      "download_date": "2026-10-05",
+      "sha256": "6aa446065a2a647ca4aaef9c29ac7a4e3c826c5d0bb6f402ae33b2358a63aee3",
       "license": "CC0-1.0 (openFDA terms: public domain unless otherwise noted)"
     },
     {
@@ -87,8 +96,9 @@
       "domain": "encyclopedic",
       "url_or_dataset_id": "hf:google-research-datasets/natural_questions@e8103d566bef4154c2c12b17c6095ec5275840cc",
       "snapshot": "Natural Questions v1.0 as hosted on Hugging Face (revision 2024-03-11)",
-      "download_date": null,
-      "sha256": null,
+      "subset": "dev/validation-00000-of-00007.parquet only",
+      "download_date": "2026-10-05",
+      "sha256": "64975d992a44be484d673cef35dda0b94158bd87406114495bb8f550e5361272",
       "license": "CC-BY-SA-3.0"
     },
     {
@@ -96,8 +106,9 @@
       "domain": "encyclopedic",
       "url_or_dataset_id": "hf:legacy-datasets/wikipedia@97a0b052c326b45fb68593a14972d9eed884cd17 (config 20220301.en)",
       "snapshot": "English Wikipedia dump 2022-03-01",
-      "download_date": null,
-      "sha256": null,
+      "subset": "data/20220301.en/train-00040-of-00041.parquet only",
+      "download_date": "2026-10-05",
+      "sha256": "9e58b6a8f20755bb20049e47f2f2a7aeeaef8e6e6ac133b28e766728356c1b75",
       "license": "CC-BY-SA-3.0 and GFDL"
     }
   ]
