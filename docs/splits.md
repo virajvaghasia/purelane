@@ -53,6 +53,39 @@ through `purelane_bench.rng.seeded_rng`.
   `load_manifest` refuses a file whose content doesn't match its hash.
 - The split config cannot change between revisions.
 
+## The v1.0 build (2026-10-05)
+
+The first manifest was built from the eleven downloaded sources (`data/manifests/sources.json`,
+NQ excluded from passages), with seed 0 throughout:
+
+```bash
+purelane-bench load-source <source_id> data/raw/<file or dir> --out data/docs/<source_id>.jsonl
+purelane-bench sample-docs --docs data/docs/*.jsonl  # all but nq.jsonl \
+    --per-source 4000 --seed 0 --out data/sampled_docs.jsonl          # 28,313 documents
+purelane-bench ingest --docs data/sampled_docs.jsonl --out data/candidates.jsonl \
+    --report data/ingest_report.json --min-per-domain 150               # 52,844 candidates
+purelane-bench select-candidates --candidates data/candidates.jsonl --seed 0 \
+    --out data/selected.jsonl                                           # 1,897 groups
+purelane-bench split --candidates data/selected.jsonl \
+    --manifest data/manifests/splits.json --seed 0 --recipe-dev 50
+```
+
+| Domain | train | val_tune | val_calib | test | recipe_dev | test_ood |
+|---|---|---|---|---|---|---|
+| email | 169 | 22 | 15 | 36 | 8 | 0 |
+| policy | 169 | 22 | 15 | 36 | 8 | 0 |
+| technical | 169 | 22 | 15 | 36 | 8 | 0 |
+| howto | 169 | 22 | 15 | 36 | 8 | 0 |
+| qa_forum | 169 | 22 | 15 | 36 | 8 | 0 |
+| legal | 120 | 16 | 10 | 26 | 5 | 0 |
+| encyclopedic | 101 | 13 | 9 | 22 | 5 | 0 |
+| medical | 0 | 0 | 0 | 0 | 0 | 320 |
+
+1,897 groups in 1,752 clusters. Legal has 177 groups, all that LexGLUE yields (its 9,414
+sentences in 49 blocks), which is above the 150 minimum but below the ~190 target. No pilot
+groups were pinned, because the pilot annotation had not run. Groups that later fail the QA
+filters (WP 09) are dropped with a reason, never removed or reassigned.
+
 ## Attack assets
 
 `split_assets` splits templates and payloads independently of the groups, per style and kind,

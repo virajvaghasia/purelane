@@ -35,7 +35,7 @@ DEFAULT_QUOTAS: dict[Domain, int] = {
 }
 
 
-DEFAULT_PER_DOC: dict[Domain, int] = {Domain.LEGAL: 6}
+DEFAULT_PER_DOC: dict[Domain, int] = {Domain.LEGAL: 20}
 
 
 def _rank(seed: int, *parts: str) -> str:
