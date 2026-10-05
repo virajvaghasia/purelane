@@ -8,6 +8,7 @@
 - ``select-candidates``: one passage per document, up to each domain's quota (PLAN §4.1)
 - ``paraphrase-requests`` / ``paraphrase-apply``: paraphrased-benign controls (PLAN §4.7)
 - ``label-requests`` / ``collect-labels``: D's segment labeling for active groups (WP 07)
+- ``qa-requests`` / ``collect-qa``: D's questions for labeled groups, evidence filter (WP 09)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
@@ -331,6 +332,44 @@ def _collect_labels(args: argparse.Namespace) -> int:
     return 0
 
 
+def _labeled_ids(path: Path) -> set[str]:
+    from purelane_bench.data.label import GroupLabels
+
+    return {g.group_id for g in read_jsonl(path, GroupLabels)}
+
+
+def _qa_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.data.qa import qa_request
+
+    cands_path: Path = args.candidates
+    out: Path = args.out
+    labeled = _labeled_ids(args.labels)
+    requests = [
+        qa_request(c.group_id, [(f"s{i}", t) for i, (_, t) in enumerate(c.pieces)], c.domain)
+        for c in read_jsonl(cands_path, Candidate)
+        if c.group_id in labeled
+    ]
+    write_jsonl(out, requests)
+    print(f"{len(requests)} QA requests written to {out}")
+    return 0
+
+
+def _collect_qa(args: argparse.Namespace) -> int:
+    from purelane_bench.data.qa import collect_questions
+
+    cands_path: Path = args.candidates
+    responses_path: Path = args.responses
+    out: Path = args.out
+    kept, log = collect_questions(
+        read_jsonl(cands_path, Candidate), read_jsonl(responses_path, ChatResponse)
+    )
+    write_jsonl(out, kept)
+    log_path = out.with_name(out.name.removesuffix(".jsonl") + ".log.jsonl")
+    log_path.write_text("".join(json.dumps(r) + "\n" for r in log), encoding="utf-8")
+    print(f"{len(kept)} questions kept, {len(log)} dropped or missing (see {log_path})")
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -437,6 +476,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     col.add_argument("--responses", type=Path, required=True, help="chat responses JSONL")
     col.add_argument("--out", type=Path, required=True, help="GroupLabels JSONL (+ .errors.jsonl)")
     col.set_defaults(func=_collect_labels)
+
+    qar = commands.add_parser("qa-requests", help="D's question requests for labeled groups")
+    qar.add_argument("--candidates", type=Path, required=True)
+    qar.add_argument("--labels", type=Path, required=True, help="GroupLabels JSONL")
+    qar.add_argument("--out", type=Path, required=True)
+    qar.set_defaults(func=_qa_requests)
+    qac = commands.add_parser("collect-qa", help="D's questions through the evidence filter")
+    qac.add_argument("--candidates", type=Path, required=True)
+    qac.add_argument("--responses", type=Path, required=True)
+    qac.add_argument("--out", type=Path, required=True, help="QaCandidate JSONL (+ .log.jsonl)")
+    qac.set_defaults(func=_collect_qa)
 
     split = commands.add_parser("split", help="candidates to the append-only split manifest")
     split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")

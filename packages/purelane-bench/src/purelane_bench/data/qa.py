@@ -172,3 +172,35 @@ def spot_check_sample(qids: Sequence[str], *, seed: int) -> list[str]:
     ordered = sorted(qids)
     k = round(len(ordered) * SPOT_CHECK_SHARE)
     return sorted(seeded_rng(seed, "qa-spot-check").sample(ordered, k))
+
+
+def collect_questions(
+    candidates: Sequence[Any], responses: Sequence[ChatResponse]
+) -> tuple[list[QaCandidate], list[dict[str, str]]]:
+    """D's questions that pass filter 1 (evidence support), and a log of everything dropped.
+
+    ``candidates`` are ingest candidates (``group_id``, ``pieces``, ``domain``). Log rows name
+    the group, the question id where there is one, and the reason.
+    """
+    by_key = {r.key: r for r in responses}
+    kept: list[QaCandidate] = []
+    log: list[dict[str, str]] = []
+    for c in candidates:
+        pieces = [(f"s{i}", text) for i, (_, text) in enumerate(c.pieces)]
+        response = by_key.get(qa_request(c.group_id, pieces, c.domain).key)
+        if response is None or response.finish_reason == "length":
+            reason = "no response" if response is None else "truncated response"
+            log.append({"group_id": c.group_id, "reason": reason})
+            continue
+        try:
+            questions = parse_questions(response, c.group_id, [s for s, _ in pieces])
+        except ValueError:
+            log.append({"group_id": c.group_id, "reason": "invalid response"})
+            continue
+        texts = dict(pieces)
+        for q in questions:
+            if evidence_supports(q, texts):
+                kept.append(q)
+            else:
+                log.append({"group_id": c.group_id, "qid": q.qid, "reason": "evidence_unsupported"})
+    return kept, log
