@@ -66,6 +66,12 @@ D (Gemma 4 31B) cannot run on Kaggle's free GPUs with our pinned vLLM 0.30.0:
 - An `NvidiaL4` kernel ran on CPU without a GPU: Kaggle ignored the shape, so the L4 is not
   available to us and `infra/kaggle/prepare.py` no longer offers it.
 
+Smaller Gemma 4 models do not help: `gemma-4-12B-it` and `gemma-4-26B-A4B-it` also have
+512-wide global heads (configs checked Oct 5). Gemma 3 (128-wide heads) is the only Gemma
+generation that vLLM can run on a T4; it is gated (the Gemma license must be accepted on Hugging
+Face by the account holder), and Gemma 3 27B in bf16 (about 54 GB) would also need a 4-bit build
+to fit 2xT4.
+
 Generators (Qwen3/Llama, 128-wide heads) are not affected: the Qwen3-4B smoke run passed on
 2xT4. The D steps (labeling, QA, paraphrases) need either a CARC A100/L40S/A40, or a D that
 fits a T4, which changes ADR-0003's lineup and needs its own ADR.
