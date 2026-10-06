@@ -12,6 +12,7 @@
 - ``qa-filter-requests`` / ``filter-qa``: closed-book and agreement filters (WP 09)
 - ``drop-groups``: mark groups dropped, with a reason, in one manifest revision
 - ``build``: candidates, manifest, labels and questions to groups and variants (WP 10)
+- ``pa-review``: a CSV for the human triage of PA candidates (PLAN §4.2 step 6)
 - ``split``: candidate passages to the append-only split manifest (WP 06)
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
@@ -128,12 +129,17 @@ def _select_candidates(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     out: Path = args.out
     picked = select_candidates(
-        read_jsonl(cands_path, Candidate), quotas, seed=args.seed, per_doc=DEFAULT_PER_DOC
+        read_jsonl(cands_path, Candidate),
+        quotas,
+        seed=args.seed,
+        per_doc=DEFAULT_PER_DOC,
+        pa_quota=args.pa_quota,
     )
     write_jsonl(out, picked)
     counts: dict[str, int] = {}
     for c in picked:
-        counts[c.domain.value] = counts.get(c.domain.value, 0) + 1
+        key = "pa" if c.pa else c.domain.value
+        counts[key] = counts.get(key, 0) + 1
     print(json.dumps(dict(sorted(counts.items()))))
     return 0
 
@@ -143,7 +149,7 @@ def _ingest(args: argparse.Namespace) -> int:
     out: Path = args.out
     report_path: Path | None = args.report
     minimum: int | None = args.min_per_domain
-    result = ingest(read_jsonl(docs_path, SourceDoc))
+    result = ingest(read_jsonl(docs_path, SourceDoc), flagged_only=args.flagged_only)
     write_jsonl(out, result.candidates)
     if report_path is not None:
         report_path.write_text(result.report.model_dump_json(indent=2) + "\n", encoding="utf-8")
@@ -559,6 +565,31 @@ def _latency(args: argparse.Namespace) -> int:
     return 0
 
 
+def _pa_review(args: argparse.Namespace) -> int:
+    import csv
+
+    from purelane.screen import screen_matches
+
+    out: Path = args.out
+    with out.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["group_id", "domain", "rule", "context", "decision", "note"])
+        n = 0
+        for c in read_jsonl(args.candidates, Candidate):
+            for rule, start, end in screen_matches(c.text)[:1]:
+                lo, hi = max(0, start - 150), min(len(c.text), end + 150)
+                context = f"{c.text[lo:start]}[[{c.text[start:end]}]]{c.text[end:hi]}"
+                writer.writerow(
+                    [c.group_id, c.domain.value, rule, " ".join(context.split()), "", ""]
+                )
+                n += 1
+    print(
+        f"{n} rows in {out}; decision: ai_addressed_legit, quoted_injection, payment, "
+        "not_pa (rule false positive) or attack (drop)"
+    )
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -622,6 +653,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sel.add_argument("--candidates", type=Path, required=True)
     sel.add_argument("--quota", nargs="+", help="<domain>=<count> (default: PLAN §4.1 + 30%%)")
     sel.add_argument("--seed", type=int, default=0)
+    sel.add_argument("--pa-quota", type=int, default=0, help="PA groups to select (PLAN 4.11)")
     sel.add_argument("--out", type=Path, required=True)
     sel.set_defaults(func=_select_candidates)
 
@@ -631,6 +663,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ing.add_argument("--report", type=Path, help="ingest report JSON to write")
     ing.add_argument(
         "--min-per-domain", type=int, help="fail if an in-domain domain has fewer groups"
+    )
+    ing.add_argument(
+        "--flagged-only", action="store_true", help="the PA pass: keep only screen-flagged passages"
     )
     ing.set_defaults(func=_ingest)
 
@@ -704,6 +739,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     bld.add_argument("--seed", type=int, default=0)
     bld.add_argument("--out", type=Path, required=True, help="directory for the JSONL files")
     bld.set_defaults(func=_build)
+
+    pr = commands.add_parser("pa-review", help="CSV for the human triage of PA candidates")
+    pr.add_argument("--candidates", type=Path, required=True, help="ingest --flagged-only output")
+    pr.add_argument("--out", type=Path, required=True)
+    pr.set_defaults(func=_pa_review)
 
     split = commands.add_parser("split", help="candidates to the append-only split manifest")
     split.add_argument("--candidates", type=Path, required=True, help="candidates JSONL")

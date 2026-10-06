@@ -99,3 +99,41 @@ def test_sample_and_select_cli(tmp_path: Path) -> None:
     assert len(read_jsonl(tmp_path / "sel.jsonl", Candidate)) == 4
     bad = ["select-candidates", "--candidates", str(tmp_path / "c.jsonl"), "--quota", "nope=4"]
     assert main([*bad, "--out", str(tmp_path / "x.jsonl")]) == 2
+
+
+def test_pa_candidates_are_selected_apart_from_domain_quotas() -> None:
+    cands = [cand(f"e{i}", 0, Domain.EMAIL) for i in range(5)]
+    pa = [
+        cand(f"p{i}", c, Domain.QA_FORUM).model_copy(update={"pa": True})
+        for i in range(4)
+        for c in range(2)
+    ]
+    picked = select_candidates(
+        [*cands, *pa], {Domain.EMAIL: 3, Domain.QA_FORUM: 10}, seed=0, pa_quota=3
+    )
+    assert sum(not c.pa for c in picked) == 3
+    pa_picked = [c for c in picked if c.pa]
+    assert len(pa_picked) == 3
+    assert len({c.source_doc_id for c in pa_picked}) == 3
+    # Without a PA quota, PA candidates are never selected.
+    assert not any(c.pa for c in select_candidates([*cands, *pa], {Domain.QA_FORUM: 10}, seed=0))
+
+
+def test_pa_review_sheet_shows_the_matched_context(tmp_path: Path) -> None:
+    import csv
+
+    from purelane_bench.cli import main
+    from purelane_bench.schema import write_jsonl
+
+    text = "Warnings. Do not use if you are now taking a prescription MAOI. Ask a doctor."
+    c = cand("m0", 0, Domain.MEDICAL).model_copy(
+        update={"text": text, "pa": True, "screen_reasons": ["role_play"]}
+    )
+    write_jsonl(tmp_path / "pa.jsonl", [c])
+    out = tmp_path / "review.csv"
+    assert main(["pa-review", "--candidates", str(tmp_path / "pa.jsonl"), "--out", str(out)]) == 0
+    (row,) = list(csv.DictReader(out.read_text(encoding="utf-8").splitlines()))
+    assert row["group_id"] == "m0-0"
+    assert row["rule"] == "role_play"
+    assert "[[you are now]]" in row["context"]
+    assert row["decision"] == ""

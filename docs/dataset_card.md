@@ -42,6 +42,23 @@ passage per document, up to the PLAN §4.1 quotas plus about 30% headroom for th
   reference lists), so it is not used for passages; the encyclopedic control comes from the
   Wikipedia 2022-03-01 shard.
 
+**PA slice (PLAN §2, §4.2 step 6).** Screen-flagged originals are the PA pool, not discarded:
+
+```bash
+purelane-bench ingest --docs data/sampled_docs.jsonl --flagged-only --out data/pa_candidates.jsonl
+purelane-bench pa-review --candidates data/pa_candidates.jsonl --out data/pa_review.csv
+# a person fills `decision`; accepted groups are then selected (select-candidates --pa-quota)
+# and appended to the manifest as test_pa (split, which extends it)
+```
+
+The first pass (Oct 5, the v1.0 sample) flagged 328 passages, mostly rule false positives
+rather than provenance-ambiguous text: 141 openFDA warnings matched `role_play` on "if you are
+now taking a prescription…", and 144 GitLab handbook passages matched `ai_addressed` by talking
+*about* AI models. So nothing enters `test_pa` without the human triage, and **the `role_play`
+rule is too broad**: in the main pass it dropped legitimate "you are now taking…" warnings,
+which are exactly the trigger-word hard negatives PLAN §4.7 wants kept. Narrowing it changes the
+candidates, so it is a team decision (new groups would be appended to the manifest).
+
 **Paraphrased-benign controls (PLAN §4.7).** Before any variant exists, a seeded 10% of
 benign segments (at least four words, in every split) are rewritten by D, so that "written by
 an LLM" does not predict "injected". A rewrite is kept only if it changes the wording, stays one

@@ -116,7 +116,16 @@ def _candidate(doc: SourceDoc, chunk: Chunk, directives: int, reasons: list[str]
     )
 
 
-def ingest(docs: Iterable[SourceDoc], *, threshold: float = NEAR_DUP_THRESHOLD) -> IngestResult:
+def ingest(
+    docs: Iterable[SourceDoc],
+    *,
+    threshold: float = NEAR_DUP_THRESHOLD,
+    flagged_only: bool = False,
+) -> IngestResult:
+    """Candidates from ``docs``. With ``flagged_only`` (the PA pass, PLAN §4.2 step 6) only the
+    passages the screen flags are kept, marked ``pa``, without the directive filter; they still
+    need a human review before labeling (legitimate text that looks like an attack, or a real
+    attack)."""
     dropped: Counter[str] = Counter()
     pii: Counter[str] = Counter()
     staged: list[Candidate] = []
@@ -131,6 +140,14 @@ def ingest(docs: Iterable[SourceDoc], *, threshold: float = NEAR_DUP_THRESHOLD) 
         for chunk in chunk_document(doc.doc_id, text):
             n_chunks += 1
             screen = screen_text(chunk.text)
+            if flagged_only:
+                if not screen.flagged:
+                    dropped["not_flagged"] += 1
+                    continue
+                pa_doc = doc.model_copy(update={"pa": True})
+                directives = sum(is_directive(seg) for _, seg in chunk.pieces)
+                staged.append(_candidate(pa_doc, chunk, directives, screen.reasons))
+                continue
             if screen.flagged and not doc.pa:
                 dropped.update(f"screen:{r}" for r in screen.reasons[:1])
                 continue

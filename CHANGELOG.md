@@ -101,3 +101,5 @@ Commits; this file collects the human-written summary.
   random-by-variant split of train and val, and reports held-out AUPRC, leak share and inflation.
 - NotInject (E7): `purelane-bench notinject` reports over-defense FPR overall, per subset and without
   the 48 prompts in PIGuard's validation set (ADR-0010).
+- PA slice tooling: `ingest --flagged-only`, `select-candidates --pa-quota`, `pa-review` (a triage CSV with
+  the matched rule in context) and `purelane.screen.screen_matches`.

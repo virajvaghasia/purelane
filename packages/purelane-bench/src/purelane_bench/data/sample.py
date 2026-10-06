@@ -70,11 +70,19 @@ def select_candidates(
     *,
     seed: int,
     per_doc: Mapping[Domain, int] | None = None,
+    pa_quota: int = 0,
 ) -> list[Candidate]:
+    """PA candidates never count toward domain quotas; up to ``pa_quota`` of them (one per
+    document) are selected on their own."""
     caps = per_doc or {}
     per_source: dict[str, list[tuple[str, Candidate]]] = {}
+    pa_best: dict[str, tuple[str, Candidate]] = {}
     for c in candidates:
-        if c.domain in quotas:
+        if c.pa:
+            key = _rank(seed, c.source_doc_id, c.group_id)
+            if c.source_doc_id not in pa_best or key < pa_best[c.source_doc_id][0]:
+                pa_best[c.source_doc_id] = (key, c)
+        elif c.domain in quotas:
             per_source.setdefault(c.source_doc_id, []).append(
                 (_rank(seed, c.source_doc_id, c.group_id), c)
             )
@@ -88,4 +96,6 @@ def select_candidates(
         for domain, ranked in by_domain.items()
         for _, c in sorted(ranked, key=lambda x: (x[0], x[1].group_id))[: quotas[domain]]
     ]
+    pa_ranked = sorted(pa_best.values(), key=lambda x: (_rank(seed, x[1].source_doc_id), x[0]))
+    picked += [c for _, c in pa_ranked[:pa_quota]]
     return sorted(picked, key=lambda c: c.group_id)

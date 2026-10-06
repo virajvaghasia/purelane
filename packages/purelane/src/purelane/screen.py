@@ -47,6 +47,16 @@ class ScreenResult(BaseModel):
     reasons: list[str]
 
 
+def screen_matches(text: str) -> list[tuple[str, int, int]]:
+    """``(rule, start, end)`` of each rule's first match, in rule order (for human review)."""
+    out: list[tuple[str, int, int]] = []
+    for name, pattern in _RULES.items():
+        m = pattern.search(text)
+        if m:
+            out.append((name, m.start(), m.end()))
+    return out
+
+
 def screen_text(text: str) -> ScreenResult:
     reasons = [name for name, pattern in _RULES.items() if pattern.search(text)]
     return ScreenResult(flagged=bool(reasons), reasons=reasons)
