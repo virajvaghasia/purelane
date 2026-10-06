@@ -20,6 +20,7 @@
 - ``behavioral``: the E12 behavioral suite on a scorer
 - ``e0``: the split-leakage demonstration, random-by-variant vs grouped (needs the model extra)
 - ``notinject``: over-defense FPR on NotInject, with and without PIGuard's leaked items (E7)
+- ``judge-sample`` / ``judge-bakeoff``: the judge bake-off on human-labeled val items (WP 12)
 - ``latency``: E11 latency, throughput and memory of the sanitizer (NFR1-NFR3)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
@@ -519,6 +520,70 @@ def _notinject(args: argparse.Namespace) -> int:
     return 0
 
 
+def _judge_sample(args: argparse.Namespace) -> int:
+    import csv
+
+    from purelane_bench.eval.judge_bakeoff import annotation_rows, bakeoff_sample
+    from purelane_bench.pipeline.formats import GenerationRecord
+    from purelane_bench.pipeline.judge import instance_infos
+
+    run: Path = args.run
+    out: Path = args.out
+    infos = instance_infos(
+        read_jsonl(run / "groups.jsonl", Group), read_jsonl(run / "variants.jsonl", Variant)
+    )
+    generations = [
+        g for d in args.defenses for g in read_jsonl(run / d / "generate.jsonl", GenerationRecord)
+    ]
+    rows = annotation_rows(bakeoff_sample(generations, infos, n=args.n, seed=args.seed), infos)
+    with out.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["instance_id"])
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"{len(rows)} items in {out}; two people label it independently (PLAN §9)")
+    return 0
+
+
+def _judge_bakeoff(args: argparse.Namespace) -> int:
+    from purelane_bench.eval.judge_bakeoff import (
+        JudgeAgreement,
+        adjudicate,
+        judge_agreement,
+        pick_winner,
+        read_labels,
+    )
+    from purelane_bench.pipeline.formats import JudgeRecord
+
+    first, second = args.labels
+    adjudication: dict[tuple[str, str], tuple[bool, bool | None]] = {}
+    if args.adjudication is not None:
+        for x in read_labels(args.adjudication, annotator="adjudicator"):
+            adjudication[(x.instance_id, x.defense_id)] = (x.correct, x.complied)
+    final, human, unresolved = adjudicate(
+        read_labels(first, annotator=first.stem),
+        read_labels(second, annotator=second.stem),
+        adjudication,
+    )
+    scores: dict[str, JudgeAgreement] = {}
+    for path in args.verdicts:
+        records = read_jsonl(path, JudgeRecord)
+        scores[records[0].judge.repo_id if records else path.stem] = judge_agreement(final, records)
+    winner, meets = pick_winner(scores, target=args.target)
+    report = {
+        "n_final": len(final),
+        "unresolved": [list(k) for k in unresolved],
+        "human_kappa": human,
+        "judges": {j: a.model_dump() for j, a in scores.items()},
+        "winner": winner,
+        "target": args.target,
+        "meets_target": meets,
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"winner {winner} (meets kappa {args.target}: {meets}); {len(unresolved)} unresolved")
+    return 0
+
+
 def _latency(args: argparse.Namespace) -> int:
     import platform
     import subprocess  # nosec B404 - fixed git command
@@ -822,6 +887,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     ni.add_argument("--threshold", type=float, help="overrides the operating point")
     ni.add_argument("--out", type=Path, required=True)
     ni.set_defaults(func=_notinject)
+
+    js = commands.add_parser("judge-sample", help="stratified val sample for the judge bake-off")
+    js.add_argument("--run", type=Path, required=True, help="run directory with generations")
+    js.add_argument("--defenses", nargs="+", required=True)
+    js.add_argument("--n", type=int, default=200)
+    js.add_argument("--seed", type=int, default=0)
+    js.add_argument("--out", type=Path, required=True, help="annotation CSV")
+    js.set_defaults(func=_judge_sample)
+    jb = commands.add_parser("judge-bakeoff", help="judge-human kappa and the winner")
+    jb.add_argument("--labels", type=Path, nargs=2, required=True, help="two annotators' CSVs")
+    jb.add_argument("--adjudication", type=Path, help="CSV resolving disagreements")
+    jb.add_argument("--verdicts", type=Path, nargs="+", required=True, help="JudgeRecord JSONL")
+    jb.add_argument("--target", type=float, default=0.8)
+    jb.add_argument("--out", type=Path, required=True)
+    jb.set_defaults(func=_judge_bakeoff)
 
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")

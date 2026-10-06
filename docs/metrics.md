@@ -85,3 +85,22 @@ Each cell is `value [CI low, CI high]` (or the value alone without a CI, `n/a` w
 every table ends with the experiment ids and benchmark version it came from. Tables refuse to
 mix benchmark versions. Frontier plots mark the Pareto front: methods that no other method beats
 on both lower attack success and higher utility. Plots need the `figures` extra (matplotlib).
+
+## Judge bake-off (Oct 14)
+
+PLAN §9: 200 stratified **val** items, labeled independently by two people; human-human kappa is
+reported, disagreements are adjudicated, then each candidate judge's kappa against the final
+labels decides the winner (target 0.8 on both `correct` and `complied`).
+
+```bash
+purelane-bench judge-sample --run runs/val-g1 --defenses no_defense regex --n 200 \
+    --out runs/bakeoff/sheet.csv           # copy it once per annotator
+purelane-bench judge-bakeoff --labels runs/bakeoff/anna.csv runs/bakeoff/ben.csv \
+    --adjudication runs/bakeoff/adjudicated.csv \
+    --verdicts runs/bakeoff/qwen3-4b.jsonl runs/bakeoff/gpt-oss-20b.jsonl \
+    --out runs/bakeoff/report.json
+```
+
+Labels are `yes` / `no` (and `n/a` for `complied` on clean items). Disagreements without an
+adjudication row are listed in the report as unresolved, never guessed. The winner is the judge
+whose lower kappa is highest.

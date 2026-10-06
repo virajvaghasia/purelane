@@ -103,3 +103,5 @@ Commits; this file collects the human-written summary.
   the 48 prompts in PIGuard's validation set (ADR-0010).
 - PA slice tooling: `ingest --flagged-only`, `select-candidates --pa-quota`, `pa-review` (a triage CSV with
   the matched rule in context) and `purelane.screen.screen_matches`.
+- Judge bake-off: `judge-sample` (stratified val sheet) and `judge-bakeoff` (human-human kappa,
+  adjudication, judge-human kappa, winner).
