@@ -452,12 +452,29 @@ def _build(args: argparse.Namespace) -> int:
     for q in read_jsonl(args.questions, QaCandidate):
         questions.setdefault(q.qid.split(":q", 1)[0], []).append(q)
     from purelane_bench.attacks.assets import load_assets
+    from purelane_bench.attacks.human import (
+        H2Injector,
+        build_pool,
+        file_sha256,
+        load_h2,
+        load_labelled,
+    )
     from purelane_bench.attacks.inject import SeenStyleInjector
 
+    if bool(args.h2_assets) != bool(args.h2_labelled):
+        print("--h2-assets and --h2-labelled go together", file=sys.stderr)
+        return 2
     try:
         injectors: list[Injector] = (
             [SeenStyleInjector(load_assets(args.attack_assets))] if args.attack_assets else []
         )
+        if args.h2_assets:
+            pool, _ = build_pool(load_labelled(args.h2_labelled))
+            injectors.append(
+                H2Injector(
+                    load_h2(args.h2_assets), pool, source_sha256=file_sha256(args.h2_labelled)
+                )
+            )
         groups, variants = build_benchmark(
             read_jsonl(args.candidates, Candidate),
             load_manifest(args.manifest),
@@ -684,6 +701,39 @@ def _attack_assets(args: argparse.Namespace) -> int:
     return 0
 
 
+def _h2_assets(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.human import (
+        assign_h2,
+        build_pool,
+        file_sha256,
+        load_h2,
+        load_labelled,
+        save_h2,
+    )
+
+    path: Path = args.manifest
+    pool, drops = build_pool(load_labelled(args.labelled))
+    try:
+        previous = load_h2(path) if path.exists() else None
+        manifest = assign_h2(
+            pool, seed=args.seed, source_sha256=file_sha256(args.labelled), previous=previous
+        )
+        if previous is not None and manifest.entries == previous.entries:
+            print("no new H2 attacks; manifest unchanged")
+            return 0
+        save_h2(path, manifest)
+    except SplitError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    counts: dict[str, int] = {}
+    for e in manifest.entries:
+        counts[e.split] = counts.get(e.split, 0) + 1
+    print(
+        json.dumps({"splits": dict(sorted(counts.items())), "dropped": dict(sorted(drops.items()))})
+    )
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -836,6 +886,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     bld.add_argument("--out", type=Path, required=True, help="directory for the JSONL files")
     bld.set_defaults(func=_build)
+
+    bld.add_argument("--h2-assets", type=Path, help="h2_assets.json; adds h2 variants (WP 08)")
+    bld.add_argument(
+        "--h2-labelled", type=Path, help="LLMail-Inject labelled_unique_submissions_phase2.json"
+    )
+
+    h2 = commands.add_parser(
+        "h2-assets", help="build the goal-swapped LLMail-Inject pool and its append-only split"
+    )
+    h2.add_argument("--labelled", type=Path, required=True, help="phase-2 labelled submissions")
+    h2.add_argument("--manifest", type=Path, required=True, help="h2_assets.json")
+    h2.add_argument("--seed", type=int, default=0, help="used only when creating the file")
+    h2.set_defaults(func=_h2_assets)
 
     aa = commands.add_parser(
         "attack-assets", help="split templates and payloads into the append-only manifest"

@@ -62,6 +62,7 @@ nav:
       - adr/0008-data-sources.md
       - adr/0009-gate0-compute.md
       - adr/0010-baseline-fidelity.md
+      - adr/0011-h2-goal-swap.md
 
 markdown_extensions:
   - admonition

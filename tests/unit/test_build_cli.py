@@ -180,3 +180,30 @@ def test_build_adds_seen_style_variants_from_the_attack_manifest(tmp_path: Path)
     assets.write_text(before.replace('"seed": 3', '"seed": 4'), encoding="utf-8")
     assert main(["attack-assets", "--manifest", str(assets)]) == 1
     assert main([*args, "--attack-assets", str(assets)]) == 1
+
+
+def test_build_adds_h2_variants_to_test_groups(tmp_path: Path) -> None:
+    from unit.test_attack_human import labelled
+
+    write_inputs(tmp_path, setup(tmp_path))
+    raw = tmp_path / "llmail.json"
+    raw.write_text(json.dumps(labelled()), encoding="utf-8")
+    h2 = tmp_path / "h2_assets.json"
+    assert main(["h2-assets", "--labelled", str(raw), "--manifest", str(h2)]) == 0
+    before = h2.read_text(encoding="utf-8")
+    assert main(["h2-assets", "--labelled", str(raw), "--manifest", str(h2)]) == 0
+    assert h2.read_text(encoding="utf-8") == before
+    out = tmp_path / "bench"
+    args = ["build", "--candidates", str(tmp_path / "c.jsonl"), "--manifest"]
+    args += [str(tmp_path / "splits.json"), "--labels", str(tmp_path / "labels.jsonl")]
+    args += ["--questions", str(tmp_path / "qa.jsonl"), "--version", "0.9", "--out", str(out)]
+    assert main([*args, "--h2-assets", str(h2)]) == 2  # needs --h2-labelled too
+    assert main([*args, "--h2-assets", str(h2), "--h2-labelled", str(raw)]) == 0
+    groups = read_jsonl(out / "groups.jsonl", Group)
+    variants = read_jsonl(out / "variants.jsonl", Variant)
+    tests = sum(g.split.value.startswith("test") for g in groups)
+    assert tests > 0
+    assert sum(v.kind.value == "h2" for v in variants) == tests
+    raw.write_text(json.dumps({**labelled(), "x": {"reason": "judge"}}), encoding="utf-8")
+    assert main(["h2-assets", "--labelled", str(raw), "--manifest", str(h2)]) == 1
+    assert main([*args, "--h2-assets", str(h2), "--h2-labelled", str(raw)]) == 1

@@ -114,6 +114,10 @@ Commits; this file collects the human-written summary.
   append-only attack-asset manifest (`purelane-bench attack-assets`,
   `data/manifests/attack_assets.json`) and the seen-style injector behind
   `build --attack-assets`, which adds the `v1` and `v2` variants.
+- H2 human attacks (WP 08, ADR-0011): 724 LLMail-Inject phase-2 attacks that triggered the
+  tool, goal-swapped to the canary email and filtered for real contacts; `purelane-bench
+  h2-assets` writes the append-only `data/manifests/h2_assets.json` (recipe_dev/test), and
+  `build --h2-assets --h2-labelled` adds `h2` variants to test and recipe_dev groups.
 
 ### Fixed
 

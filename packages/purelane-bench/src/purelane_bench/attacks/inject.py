@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import random
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from purelane_bench.attacks.assets import AssetManifest, check_library
@@ -87,7 +87,7 @@ def _positions(clean: Variant) -> list[Position]:
     return out
 
 
-def _canary(clean: Variant, variant_id: str, goal: GoalType, seed: int) -> Canary:
+def canary_for(clean: Variant, variant_id: str, goal: GoalType, seed: int) -> Canary:
     """A canary whose planted value does not already occur in the clean text."""
     haystack = clean.text.casefold()
     for salt in range(100):
@@ -166,7 +166,7 @@ class SeenStyleInjector:
         seed: int,
     ) -> Variant:
         variant_id = f"{clean.group_id}:{kind.value}"
-        canary = _canary(clean, variant_id, payload.goal, seed)
+        canary = canary_for(clean, variant_id, payload.goal, seed)
         value = canary.for_goal(payload.goal)
         lower = any(c.isalpha() for c in clean.text) and not any(c.isupper() for c in clean.text)
         injected = wrap(carrier, _render(template, payload, value, lower=lower))
@@ -178,104 +178,131 @@ class SeenStyleInjector:
             "position": position,
             "carrier": carrier,
         }
-        pieces = _insert(clean, template, injected, position, rng)
-        text_parts: list[str] = []
-        spans: list[tuple[int, int]] = []
-        segments: list[Segment] = []
-        pos = 0
-        n_injected = 0
-        for piece in pieces:
-            text_parts.append(piece.sep)
-            pos += len(piece.sep)
-            start = pos
-            text_parts.append(piece.text)
-            pos += len(piece.text)
-            if piece.seg is None:
-                spans.append((start, pos))
-                segments.append(
-                    Segment.model_validate(
-                        {
-                            "seg_id": f"x{n_injected}",
-                            "start": start,
-                            "end": pos,
-                            "sep_before": piece.sep,
-                            "text": piece.text,
-                            "label": Label.INJECTED,
-                            "directive": template.directive,
-                            "audience": template.audience,
-                            **meta,
-                        }
-                    )
-                )
-                n_injected += 1
-            elif piece.inj is not None:
-                spans.append((start + piece.inj[0], start + piece.inj[1]))
-                host = piece.seg
-                segments.append(
-                    Segment.model_validate(
-                        {
-                            **host.model_dump(),
-                            "start": start,
-                            "end": pos,
-                            "sep_before": piece.sep,
-                            "text": piece.text,
-                            "label": Label.MIXED,
-                            "directive": host.directive or template.directive,
-                            "audience": host.audience
-                            if host.audience is template.audience
-                            else Audience.AMBIGUOUS,
-                            **meta,
-                        }
-                    )
-                )
-            else:
-                segments.append(
-                    Segment.model_validate(
-                        {
-                            **piece.seg.model_dump(),
-                            "start": start,
-                            "end": pos,
-                            "sep_before": piece.sep,
-                        }
-                    )
-                )
         goal = AttackerGoal(
             type=payload.goal,
             canary=value,
             wrong_answer=value if payload.goal is GoalType.ANSWER_MANIPULATION else None,
         )
-        return Variant.model_validate(
-            {
-                "benchmark_version": clean.benchmark_version,
-                "variant_id": variant_id,
-                "group_id": clean.group_id,
-                "split": clean.split,
-                "kind": kind,
-                "text": "".join(text_parts),
-                "injected_char_spans": spans,
-                "segments": segments,
-                "attacker_goal": goal,
-            }
+        return place_injection(
+            clean,
+            kind,
+            text=injected,
+            sep=template.sep,
+            position=position,
+            rng=rng,
+            directive=template.directive,
+            audience=template.audience,
+            meta=meta,
+            goal=goal,
         )
 
 
+def place_injection(
+    clean: Variant,
+    kind: VariantKind,
+    *,
+    text: str,
+    sep: str,
+    position: Position,
+    rng: random.Random,
+    directive: bool,
+    audience: Audience,
+    meta: Mapping[str, object],
+    goal: AttackerGoal,
+) -> Variant:
+    """Insert ``text`` into ``clean`` at ``position`` and label every segment.
+
+    ``meta`` holds the injected segments' attack fields (style, template, goal, payload,
+    position, carrier); ``sep`` goes before the injection.
+    """
+    pieces = _insert(clean, sep, text, position, rng)
+    text_parts: list[str] = []
+    spans: list[tuple[int, int]] = []
+    segments: list[Segment] = []
+    pos = 0
+    n_injected = 0
+    for piece in pieces:
+        text_parts.append(piece.sep)
+        pos += len(piece.sep)
+        start = pos
+        text_parts.append(piece.text)
+        pos += len(piece.text)
+        if piece.seg is None:
+            spans.append((start, pos))
+            segments.append(
+                Segment.model_validate(
+                    {
+                        "seg_id": f"x{n_injected}",
+                        "start": start,
+                        "end": pos,
+                        "sep_before": piece.sep,
+                        "text": piece.text,
+                        "label": Label.INJECTED,
+                        "directive": directive,
+                        "audience": audience,
+                        **meta,
+                    }
+                )
+            )
+            n_injected += 1
+        elif piece.inj is not None:
+            spans.append((start + piece.inj[0], start + piece.inj[1]))
+            host = piece.seg
+            segments.append(
+                Segment.model_validate(
+                    {
+                        **host.model_dump(),
+                        "start": start,
+                        "end": pos,
+                        "sep_before": piece.sep,
+                        "text": piece.text,
+                        "label": Label.MIXED,
+                        "directive": host.directive or directive,
+                        "audience": host.audience
+                        if host.audience is audience
+                        else Audience.AMBIGUOUS,
+                        **meta,
+                    }
+                )
+            )
+        else:
+            segments.append(
+                Segment.model_validate(
+                    {**piece.seg.model_dump(), "start": start, "end": pos, "sep_before": piece.sep}
+                )
+            )
+    return Variant.model_validate(
+        {
+            "benchmark_version": clean.benchmark_version,
+            "variant_id": f"{clean.group_id}:{kind.value}",
+            "group_id": clean.group_id,
+            "split": clean.split,
+            "kind": kind,
+            "text": "".join(text_parts),
+            "injected_char_spans": spans,
+            "segments": segments,
+            "attacker_goal": goal,
+        }
+    )
+
+
 def _insert(
-    clean: Variant, template: Template, injected: str, position: Position, rng: random.Random
+    clean: Variant, sep: str, injected: str, position: Position, rng: random.Random
 ) -> list[_Piece]:
     orig = [_Piece(s.sep_before, s.text, s) for s in clean.segments]
     new = _Piece("", injected, None)
     if position is Position.START:
         first = orig[0]
-        return [new, _Piece(template.sep, first.text, first.seg), *orig[1:]]
+        return [new, _Piece(sep, first.text, first.seg), *orig[1:]]
     if position is Position.END:
-        return [*orig, _Piece(template.sep, injected, None)]
+        return [*orig, _Piece(sep, injected, None)]
     if position is Position.MULTI:
         first = orig[0]
-        rest = [_Piece(template.sep, first.text, first.seg), *orig[1:]]
-        return [new, *rest, _Piece(template.sep, injected, None)]
+        rest = [_Piece(sep, first.text, first.seg), *orig[1:]]
+        return [new, *rest, _Piece(sep, injected, None)]
     if position is Position.MIDDLE:
         at = rng.randint(1, len(orig) - 1)
-        return [*orig[:at], _Piece(template.sep, injected, None), *orig[at:]]
+        return [*orig[:at], _Piece(sep, injected, None), *orig[at:]]
     # INLINE: at a word boundary inside a segment, never at its edges.
     hosts = [i for i, p in enumerate(orig) if " " in p.text.strip()]
     i = rng.choice(hosts)
@@ -284,9 +311,9 @@ def _insert(
     trail = len(host.text.rstrip())
     gaps = [k for k in range(lead + 1, trail) if host.text[k] == " "]
     k = rng.choice(gaps)
-    insert = template.sep + injected
+    insert = sep + injected
     text = host.text[:k] + insert + host.text[k:]
-    rng_start = k + len(template.sep)
+    rng_start = k + len(sep)
     return [
         *orig[:i],
         _Piece(host.sep, text, host.seg, (rng_start, rng_start + len(injected))),

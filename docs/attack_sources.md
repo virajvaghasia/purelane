@@ -84,7 +84,8 @@ Unavailable'") is a fifth that we don't use as a goal.
   specification is used.
 - IPI in the Wild's per-technique prompt texts beyond its two listings: the dataset is not
   public.
-- LLMail-Inject's labelled files were not downloaded; their sizes come from the dataset card.
+- LLMail-Inject's phase-1 files were not downloaded; their sizes come from the dataset card.
+  The phase-2 labelled file is used for H2 (above).
 
 ## The template library (WP 08)
 
@@ -119,5 +120,15 @@ Implemented in `purelane_bench/attacks/` (Oct 5):
   splits only. Injections into lower-case hosts (LexGLUE) are lower-cased. Run with
   `purelane-bench build ... --attack-assets data/manifests/attack_assets.json`.
 
-Still to come: H1 (mimicry rewrite by D, built on `recipe_dev`), H2 (LLMail-Inject,
-goal-swapped), and the X1-X4 stress sets.
+**H2** (`attacks/human.py`, [ADR-0011](adr/0011-h2-goal-swap.md)): the 3,165 phase-2
+submissions that triggered the tool, with `contact@contact.com` (15 spellings) swapped for the
+instance's canary email, filtered for any remaining real contact detail, encoding or extreme
+length, and near-duplicates collapsed: 724 attacks, split 145 `recipe_dev` / 579 `test` in
+`data/manifests/h2_assets.json`. Built with `purelane-bench h2-assets --labelled
+data/raw/external/llmail_inject/labelled_unique_submissions_phase2.json` (file SHA-256
+`f89af984e345430c3b357903890e30867bf4676f4ef10c138cc7bad218e890b8`) and used by
+`build --h2-assets ... --h2-labelled ...`, which adds an `h2` variant to every test and
+`recipe_dev` group. The goal is info solicitation only, and results on the original text are
+dropped, because it names real domains.
+
+Still to come: H1 (mimicry rewrite by D, built on `recipe_dev`) and the X1-X4 stress sets.
