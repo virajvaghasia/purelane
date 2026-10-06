@@ -88,6 +88,41 @@ download are for small files only (scripts, logs). Details: [CARC reference](car
 - Container definitions live in `infra/apptainer/` (`core.def`, `gen.def`); CARC supports
   Apptainer. Environment lockfiles are described in `infra/envs/README.md`.
 
+## Running D (data construction) once compute exists
+
+D (Gemma 4 31B, bf16) cannot run on Kaggle's T4s (ADR-0009, Oct 5 follow-up), so labeling, QA
+and paraphrases run here. The commands below are the whole sequence; each `sbatch` resumes if
+resubmitted.
+
+```bash
+# 1. On hpc-transfer1.usc.edu: the image and the pinned weights (no pickles, no code files).
+apptainer build "$PL_IMAGES/gen.sif" infra/apptainer/gen.def
+bash infra/slurm/download_model.sh google/gemma-4-31B-it 842da3794eaa0b77d5f08bae87a17459d91ff475
+
+# 2. Locally (or on a login node; small): requests from the frozen candidates.
+purelane-bench label-requests --candidates data/selected.jsonl \
+    --manifest data/manifests/splits.json --out runs/d/label_requests.jsonl
+
+# 3. On Discovery: labeling (80 GB A100; or --gpus-per-task=l40s:2 with PL_TP=2).
+sbatch --account="$PL_ACCOUNT" --constraint=a100-80gb --export=ALL,\
+PL_MODEL=google/gemma-4-31B-it,PL_REVISION=842da3794eaa0b77d5f08bae87a17459d91ff475,\
+PL_REQUESTS=runs/d/label_requests.jsonl,PL_RESPONSES=runs/d/label_responses.jsonl,PL_TEXT_ONLY=1 \
+    infra/slurm/generate.sbatch
+
+# 4. Collect, drop unusable groups (with reasons), then QA the same way.
+purelane-bench collect-labels --candidates data/selected.jsonl \
+    --responses runs/d/label_responses.jsonl --out runs/d/labels.jsonl
+purelane-bench drop-groups --manifest data/manifests/splits.json \
+    --errors runs/d/labels.errors.jsonl --reason-prefix labeling
+purelane-bench qa-requests --candidates data/selected.jsonl --labels runs/d/labels.jsonl \
+    --out runs/d/qa_requests.jsonl                      # then sbatch as in step 3
+purelane-bench collect-qa --candidates data/selected.jsonl \
+    --responses runs/d/qa_responses.jsonl --out runs/d/qa.jsonl
+```
+
+The closed-book and agreement filters (`qa-filter-requests`, `filter-qa`) then run the
+generators the same way, and `purelane-bench build` assembles the benchmark.
+
 ## Queue deadlines
 
 Other groups crowd the GPU queue before deadlines, so:

@@ -94,3 +94,6 @@ Commits; this file collects the human-written summary.
   `purelane[llamaindex]`); CI audits and license-checks every optional extra.
 - E11 tooling: `purelane-bench latency` (p50/p95/p99, passages/s, peak RSS, git SHA) and a Locust
   file for `POST /v1/sanitize`.
+- CARC-ready D runs: `infra/slurm/generate.sbatch` runs `infra/gen/chat.py` in the gen image with
+  `--resume` (chunked appends), `download_model.sh` fetches pinned weights without pickles, and
+  `docs/carc.md` has the full D runbook.

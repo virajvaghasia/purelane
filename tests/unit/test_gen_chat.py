@@ -145,3 +145,32 @@ def test_tile_cap_patch_lowers_vllm_triton_tiles(tmp_path: Path) -> None:
     site = gen.write_tile_cap(tmp_path, 16)
     assert (site / "sitecustomize.py").read_text(encoding="utf-8") == gen.tile_cap_source(16)
     assert "triton_unified_attention" in gen.tile_cap_source(16)
+
+
+def test_pending_skips_answered_keys(tmp_path: Path) -> None:
+    gen = load()
+    requests = [{"key": k, "messages": [], "max_new_tokens": 4} for k in ("a", "b", "c")]
+    responses = tmp_path / "responses.jsonl"
+    assert [r["key"] for r in gen.pending(requests, responses)] == ["a", "b", "c"]
+    responses.write_text(
+        json.dumps({"key": "b", "text": "x", "finish_reason": "stop", "n_output_tokens": 1})
+        + "\n"
+        + '{"key": "a", "text": "trunc',  # a partial last line from a killed job
+        encoding="utf-8",
+    )
+    assert [r["key"] for r in gen.pending(requests, responses)] == ["a", "c"]
+    # The partial line is dropped so appended rows stay valid JSONL.
+    assert responses.read_text(encoding="utf-8").count("\n") == 1
+    assert json.loads(responses.read_text(encoding="utf-8").splitlines()[0])["key"] == "b"
+
+
+def test_run_in_chunks_writes_after_each_chunk() -> None:
+    gen = load()
+    requests = [{"key": str(i), "messages": [], "max_new_tokens": 4} for i in range(5)]
+    written: list[list[str]] = []
+
+    def answer(chunk: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [{"key": r["key"]} for r in chunk]
+
+    gen.run_in_chunks(requests, answer, lambda rows: written.append([r["key"] for r in rows]), 2)
+    assert written == [["0", "1"], ["2", "3"], ["4"]]

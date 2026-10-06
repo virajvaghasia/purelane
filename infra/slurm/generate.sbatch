@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# vLLM generation for one stage shard (PLAN §5). Template: the stage command lands with the
-# pipeline (WP 11). Checkpoints and resumes, so a preempted job can be resubmitted as is.
-#   sbatch --account="$PL_ACCOUNT" --export=ALL,PL_CONFIG=research/configs/<run>.yaml \
+# vLLM chat generation in the pinned gen image (PLAN §5): D's labeling, QA and paraphrase
+# requests, generator answers and judge verdicts all go through infra/gen/chat.py.
+# Resumable: --resume skips keys already in the responses file, so a preempted or timed-out
+# job is resubmitted as is. Models must already be in $HF_HOME (download_model.sh).
+#
+#   sbatch --account="$PL_ACCOUNT" \
+#     --export=ALL,PL_MODEL=google/gemma-4-31B-it,PL_REVISION=<pin>,PL_REQUESTS=<in>,PL_RESPONSES=<out> \
 #     infra/slurm/generate.sbatch
+#
+# Gemma 4 31B in bf16 needs about 62 GB: add --constraint=a100-80gb, or request two L40S/A40
+# GPUs (--gpus-per-task=l40s:2) with PL_TP=2.
 #SBATCH --job-name=pl-generate
 #SBATCH --partition=gpu
 #SBATCH --ntasks=1
@@ -13,12 +20,22 @@
 #SBATCH --output=pl-generate-%j.out
 
 source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
-: "${PL_CONFIG:?set PL_CONFIG to the run config}"
+: "${PL_MODEL:?set PL_MODEL to the pinned repo id}"
+: "${PL_REVISION:?set PL_REVISION to the pinned 40-character commit}"
+: "${PL_REQUESTS:?set PL_REQUESTS to the chat requests JSONL}"
+: "${PL_RESPONSES:?set PL_RESPONSES to the chat responses JSONL}"
 
 # CARC's vLLM example: spawn workers, skip the FlashInfer sampler, and give each job its own port.
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export VLLM_PORT=$((20000 + SLURM_JOB_ID % 20000))
 
-echo "would run: purelane-bench run --stage generate --config $PL_CONFIG (WP 11)" >&2
-exit 1
+extra=()
+if [[ -n "${PL_TEXT_ONLY:-}" ]]; then extra+=(--text-only); fi
+
+nvidia-smi
+apptainer exec --nv "$PL_IMAGES/gen.sif" python "$SLURM_SUBMIT_DIR/infra/gen/chat.py" \
+  --model "$PL_MODEL" --revision "$PL_REVISION" \
+  --requests "$PL_REQUESTS" --responses "$PL_RESPONSES" \
+  --dtype "${PL_DTYPE:-bfloat16}" --tensor-parallel-size "${PL_TP:-1}" \
+  --max-model-len "${PL_MAX_LEN:-8192}" --resume "${extra[@]}"

@@ -35,6 +35,35 @@ def read_requests(path: Path) -> list[dict[str, Any]]:
     return requests
 
 
+def pending(requests: Sequence[dict[str, Any]], responses: Path) -> list[dict[str, Any]]:
+    """Requests not yet answered in ``responses``. A partial last line (a killed job) is cut
+    off so that appended rows stay valid JSONL."""
+    if not responses.exists():
+        return list(requests)
+    done: set[str] = set()
+    good: list[str] = []
+    for line in responses.read_text(encoding="utf-8").splitlines():
+        try:
+            done.add(json.loads(line)["key"])
+        except (json.JSONDecodeError, KeyError):
+            continue
+        good.append(line)
+    responses.write_text("".join(f"{line}\n" for line in good), encoding="utf-8")
+    return [r for r in requests if r["key"] not in done]
+
+
+def run_in_chunks(
+    requests: Sequence[dict[str, Any]],
+    answer_chunk: Callable[[list[dict[str, Any]]], list[dict[str, Any]]],
+    sink: Callable[[list[dict[str, Any]]], None],
+    size: int,
+) -> None:
+    """Answer ``requests`` ``size`` at a time and hand each chunk's rows to ``sink`` at once,
+    so a killed job loses at most one chunk (``--resume`` picks up from there)."""
+    for start in range(0, len(requests), size):
+        sink(answer_chunk(list(requests[start : start + size])))
+
+
 def to_response(key: str, output: Any) -> dict[str, Any]:
     """One vLLM RequestOutput (first completion) as a ChatResponse row."""
     completion = output.outputs[0]
@@ -153,6 +182,10 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     parser.add_argument("--attention-backend", help="vLLM attention backend, e.g. FLEX_ATTENTION")
     parser.add_argument("--text-only", action="store_true", help="no image or audio inputs")
     parser.add_argument("--max-triton-tile", type=int, help="cap vLLM's Triton attention tiles")
+    parser.add_argument(
+        "--resume", action="store_true", help="skip keys already in --responses and append"
+    )
+    parser.add_argument("--chunk-size", type=int, default=512, help="requests per write")
     args = parser.parse_args(argv)
     if not FULL_SHA.match(args.revision):
         parser.error("--revision must be a full 40-character commit hash")
@@ -197,10 +230,17 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
         return llm.chat(messages, params, chat_template_kwargs={"enable_thinking": False})
 
     requests = read_requests(args.requests)
-    rows = answer(requests, chat, make_params)
-    with args.responses.open("w", encoding="utf-8") as fh:
-        for row in rows:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    if args.resume:
+        requests = pending(requests, args.responses)
+    if not args.resume:
+        args.responses.write_text("", encoding="utf-8")
+
+    def sink(rows: list[dict[str, Any]]) -> None:
+        with args.responses.open("a", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    run_in_chunks(requests, lambda chunk: answer(chunk, chat, make_params), sink, args.chunk_size)
     meta = run_meta(
         model=args.model,
         revision=args.revision,
@@ -215,7 +255,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     meta["max_triton_tile"] = args.max_triton_tile
     meta_path = args.responses.with_name("run_meta.json")
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(rows)} responses written to {args.responses}")
+    print(f"{len(requests)} responses written to {args.responses}")
     return 0
 
 
