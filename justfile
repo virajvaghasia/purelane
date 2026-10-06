@@ -60,7 +60,7 @@ build:
 
 # Dependency CVEs, static security checks and the license allowlist
 audit:
-    uv run --locked pip-audit --skip-editable --progress-spinner off
+    uv run --locked pip-audit --skip-editable --progress-spinner off --ignore-vuln PYSEC-2026-3740 --ignore-vuln GHSA-8mgp-746c-j5xp
     uv run --locked bandit -q -r packages/purelane/src packages/purelane-bench/src tools apps
     tools/check-licenses.sh
 

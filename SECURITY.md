@@ -39,3 +39,13 @@ vulnerability. Report those as a regular issue with the passage, and use reserve
 - CI runs `pip-audit`, `bandit`, gitleaks and a license allowlist on every pull request, and
   needs no secrets. Third-party GitHub Actions are pinned by commit SHA.
 - Dependabot proposes dependency and Action updates weekly.
+
+## Accepted advisories
+
+`pip-audit` runs over every optional extra. An advisory is ignored only when it has no fixed
+release, does not reach code Purelane uses, and is listed here with a review date; the ignore
+names that advisory alone, so any other finding still fails CI.
+
+| Advisory | Package | Why it does not affect Purelane | Review |
+|---|---|---|---|
+| PYSEC-2026-3740 / GHSA-8mgp-746c-j5xp / CVE-2026-81726 | nltk <= 3.10.3 (latest; no fix) | Path traversal in nltk's model-artifact loaders (TransitionParser, AveragedPerceptron, PerceptronTagger, maxent parameters) that bypasses nltk's own path sandbox. nltk is only a transitive dependency of `llama-index-core` in the optional `purelane[llamaindex]` extra; Purelane never calls those loaders or loads nltk artifacts from caller-controlled paths. | When nltk ships a fix (Dependabot), or 2026-11-15 |
