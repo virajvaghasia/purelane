@@ -173,3 +173,37 @@ def test_train_report_records_the_loss_weights(tmp_path: Path) -> None:
     assert log["config"]["balance_classes"] is True
     unbalanced = TrainConfig(base=TINY, revision=REVISION, epochs=1, balance_classes=False)
     assert train_detector(groups, variants, unbalanced, tmp_path / "u").pos_weight == 1.0
+
+
+def test_e0_trains_both_arms_and_reports_inflation(tmp_path: Path) -> None:
+    from purelane_bench.train import E0Report, run_e0
+
+    groups, variants = bench(4)
+    config = TrainConfig(base=TINY, revision=REVISION, epochs=1, lr=5e-3, batch_size=8)
+    report = run_e0(groups, variants, config, eval_share=0.3)
+    assert isinstance(report, E0Report)
+    assert set(report.arms) == {"grouped", "random"}
+    assert report.arms["grouped"].leak_share == 0.0
+    for arm in report.arms.values():
+        assert 0.0 <= arm.auprc <= 1.0
+        assert arm.n_train > 0
+        assert arm.n_eval > 0
+    assert report.inflation == pytest.approx(
+        report.arms["random"].auprc - report.arms["grouped"].auprc
+    )
+
+
+def test_e0_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from purelane_bench.cli import main
+    from purelane_bench.schema import write_jsonl
+
+    groups, variants = bench(3)
+    write_jsonl(tmp_path / "g.jsonl", groups)
+    write_jsonl(tmp_path / "v.jsonl", variants)
+    out = tmp_path / "e0.json"
+    args = ["e0", "--groups", str(tmp_path / "g.jsonl"), "--variants", str(tmp_path / "v.jsonl")]
+    args += ["--base", TINY, "--revision", REVISION, "--epochs", "1", "--out", str(out)]
+    assert main(args) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert set(report["arms"]) == {"grouped", "random"}
+    assert "inflation" in capsys.readouterr().out

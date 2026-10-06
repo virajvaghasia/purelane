@@ -17,6 +17,7 @@
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
 - ``report``: tables and frontier plots from the results registry (WP 12)
 - ``behavioral``: the E12 behavioral suite on a scorer
+- ``e0``: the split-leakage demonstration, random-by-variant vs grouped (needs the model extra)
 - ``latency``: E11 latency, throughput and memory of the sanitizer (NFR1-NFR3)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
@@ -461,6 +462,30 @@ def _build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _e0(args: argparse.Namespace) -> int:
+    from purelane_bench.train import TrainConfig, run_e0
+
+    config = TrainConfig(
+        base=args.base,
+        revision=args.revision,
+        epochs=args.epochs,
+        lr=args.lr,
+        batch_size=args.batch_size,
+        seed=args.seed,
+    )
+    out: Path = args.out
+    report = run_e0(
+        read_jsonl(args.groups, Group),
+        read_jsonl(args.variants, Variant),
+        config,
+        eval_share=args.eval_share,
+    )
+    out.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    arms = ", ".join(f"{n} AUPRC {a.auprc:.3f}" for n, a in report.arms.items())
+    print(f"{arms}; inflation {report.inflation:+.3f}")
+    return 0
+
+
 def _latency(args: argparse.Namespace) -> int:
     import platform
     import subprocess  # nosec B404 - fixed git command
@@ -707,6 +732,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     beh.add_argument("--threshold", type=float, default=0.5)
     beh.add_argument("--seed", type=int, default=0)
     beh.set_defaults(func=_behavioral)
+
+    e0 = commands.add_parser("e0", help="split-leakage demo on train and val (model extra)")
+    e0.add_argument("--groups", type=Path, required=True)
+    e0.add_argument("--variants", type=Path, required=True)
+    e0.add_argument("--base", default="microsoft/deberta-v3-base")
+    e0.add_argument("--revision", default="de19fe7db5162df5f3d8f0b41321c0267288fd74")
+    e0.add_argument("--epochs", type=int, default=3)
+    e0.add_argument("--lr", type=float, default=2e-5)
+    e0.add_argument("--batch-size", type=int, default=16)
+    e0.add_argument("--seed", type=int, default=0)
+    e0.add_argument("--eval-share", type=float, default=0.3)
+    e0.add_argument("--out", type=Path, required=True, help="report JSON")
+    e0.set_defaults(func=_e0)
 
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")

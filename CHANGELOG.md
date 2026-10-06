@@ -97,3 +97,5 @@ Commits; this file collects the human-written summary.
 - CARC-ready D runs: `infra/slurm/generate.sbatch` runs `infra/gen/chat.py` in the gen image with
   `--resume` (chunked appends), `download_model.sh` fetches pinned weights without pickles, and
   `docs/carc.md` has the full D runbook.
+- E0 split-leakage demonstration: `purelane-bench e0` trains the same detector on a grouped and a
+  random-by-variant split of train and val, and reports held-out AUPRC, leak share and inflation.

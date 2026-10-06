@@ -234,3 +234,93 @@ def train_detector(
         report.model_dump_json(indent=2) + "\n", encoding="utf-8"
     )
     return report
+
+
+class E0ArmResult(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    auprc: float
+    leak_share: float
+    n_train: int
+    n_eval: int
+
+
+class E0Report(BaseModel):
+    """E0 (PLAN §0.1 row 7): held-out AUPRC per arm; ``inflation`` = random - grouped."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    config: TrainConfig
+    eval_share: float
+    arms: dict[str, E0ArmResult]
+    inflation: float
+
+
+def run_e0(
+    groups: Sequence[Group],
+    variants: Sequence[Variant],
+    config: TrainConfig,
+    *,
+    eval_share: float = 0.3,
+    signals: SignalExtractor | None = None,
+) -> E0Report:
+    """Train the same detector configuration on each E0 arm and score its held-out variants."""
+    from purelane_bench.eval.e0 import e0_arms
+
+    by_id = {v.variant_id: v for v in variants}
+    extractor = signals if signals is not None else signal_extractor(config.signals)
+
+    def passages(ids: Sequence[str]) -> list[Passage]:
+        return [
+            (
+                [s.text for s in by_id[i].segments],
+                [int(s.label in INJECTED_LABELS) for s in by_id[i].segments],
+            )
+            for i in ids
+        ]
+
+    results: dict[str, E0ArmResult] = {}
+    for name, arm in e0_arms(groups, variants, seed=config.seed, eval_share=eval_share).items():
+        train_p = passages(arm.train_variant_ids)
+        audiences = [
+            [AUDIENCES.index(s.audience.value) for s in by_id[i].segments]
+            for i in arm.train_variant_ids
+        ]
+        det = build_detector(
+            config.base,
+            config.revision,
+            seed=config.seed,
+            k=config.k,
+            hidden=config.hidden,
+            signals=extractor,
+        )
+        optimizer = make_optimizer(det, config.lr)
+        pos_weight = balanced_pos_weight(train_p) if config.balance_classes else 1.0
+        for epoch in range(1, config.epochs + 1):
+            train_epoch(
+                det,
+                optimizer,
+                train_p,
+                batch_size=config.batch_size,
+                seed=config.seed + epoch,
+                audiences=audiences,
+                audience_weight=config.audience_weight,
+                pos_weight=pos_weight,
+            )
+        pos: list[float] = []
+        neg: list[float] = []
+        for texts, labels in passages(arm.eval_variant_ids):
+            for z, y in zip(predict_logits(det, texts), labels, strict=True):
+                (pos if y else neg).append(z)
+        results[name] = E0ArmResult(
+            auprc=average_precision(pos, neg) or 0.0,
+            leak_share=arm.leak_share,
+            n_train=len(arm.train_variant_ids),
+            n_eval=len(arm.eval_variant_ids),
+        )
+    return E0Report(
+        config=config,
+        eval_share=eval_share,
+        arms=results,
+        inflation=results["random"].auprc - results["grouped"].auprc,
+    )

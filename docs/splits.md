@@ -86,6 +86,22 @@ sentences in 49 blocks), which is above the 150 minimum but below the ~190 targe
 groups were pinned, because the pilot annotation had not run. Groups that later fail the QA
 filters (WP 09) are dropped with a reason, never removed or reassigned.
 
+## E0: what grouped splits prevent
+
+E0 (PLAN §0.1 row 7) shows the reviewer's point with numbers. It uses **train and val only**: the
+test splits are never read.
+
+```bash
+purelane-bench e0 --groups groups.jsonl --variants variants.jsonl --epochs 3 \
+    --eval-share 0.3 --out runs/e0/report.json
+```
+
+The same detector configuration is trained twice. The `grouped` arm holds out whole clusters,
+as the benchmark does; the `random` arm holds out individual variants, so a passage's clean and
+attacked variants usually land on both sides. The report gives each arm's held-out AUPRC, its
+`leak_share` (held-out variants whose group also has a training variant; 0 for `grouped`) and
+the `inflation`, random minus grouped.
+
 ## Attack assets
 
 `split_assets` splits templates and payloads independently of the groups, per style and kind,
