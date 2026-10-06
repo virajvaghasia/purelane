@@ -105,3 +105,11 @@ Commits; this file collects the human-written summary.
   the matched rule in context) and `purelane.screen.screen_matches`.
 - Judge bake-off: `judge-sample` (stratified val sheet) and `judge-bakeoff` (human-human kappa,
   adjudication, judge-human kappa, winner).
+- PIArena baselines on Kaggle: `infra/kaggle/prepare.py --piarena <defense> --contexts ...`
+  packages a `run_defense.py` job. PISanitizer's checkpoint is loaded at a pinned revision,
+  safetensors only, with `trust_remote_code=False`, and recorded in `run_meta.json`.
+
+### Fixed
+
+- `piarena.lock` could not be installed with `--require-hashes` (uv refuses the hashless PIArena
+  git requirement); the git line is now split out and installed with `--no-deps`, pinned by commit.

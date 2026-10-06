@@ -138,3 +138,54 @@ def test_script_meta_names_the_defense_and_commit(tmp_path: Path) -> None:
     assert meta["defense"] == "promptlocate"
     assert meta["config"] == {"tau": 0.5}
     assert meta["piarena_commit"] == "8bd7a89"
+
+
+class _Tok:
+    pad_token: str | None = None
+    eos_token = "<eos>"  # noqa: S105 - a tokenizer token, not a secret
+
+
+class _Model:
+    evaluated = False
+
+    def eval(self) -> None:
+        self.evaluated = True
+
+
+def test_jobs_can_be_limited_for_smoke_runs(tmp_path: Path) -> None:
+    script = load_script()
+    contexts = script.read_contexts(contexts_file(tmp_path))
+    assert len(script.jobs(contexts, limit=2)) == 2
+    assert len(script.jobs(contexts, limit=None)) == 3
+
+
+def test_pisanitizer_weights_are_pinned_and_skip_pickles() -> None:
+    script = load_script()
+    repo = script.PINNED_MODELS["pisanitizer"]
+    assert repo.startswith("sleeepeer/meta-llama-Llama-3.1-8B-Instruct")
+    patterns = script.WEIGHT_PATTERNS
+    assert "*.safetensors" in patterns
+    assert not any(p.endswith((".bin", ".pt", ".pth", ".pkl")) for p in patterns)
+
+
+def test_attach_model_preempts_piarenas_own_loader() -> None:
+    script = load_script()
+
+    class Defense:
+        _sanitizer_model: object = None
+        _sanitizer_tokenizer: object = None
+
+    defense, model, tok = Defense(), _Model(), _Tok()
+    script.attach_model(defense, model, tok)
+    assert defense._sanitizer_model is model
+    assert defense._sanitizer_tokenizer is tok
+    assert model.evaluated
+    assert tok.pad_token == tok.eos_token
+
+
+def test_script_meta_records_the_pinned_model() -> None:
+    script = load_script()
+    model = {"id": "org/m", "revision": "a" * 40, "dtype": "float16"}
+    meta = script.run_meta("pisanitizer", {}, piarena_commit="8bd7a89", model=model)
+    assert meta["model"] == model
+    assert script.run_meta("promptlocate", {}, piarena_commit=None)["model"] is None

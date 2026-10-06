@@ -64,6 +64,14 @@ passage) pair, reads `cleaned_context`, and writes `run_meta.json` with the defe
 and the PIArena commit, so every baseline row names its variant. Outputs are rewrites aligned
 back to the passage by the evaluation; a missing or failed output is a stage error.
 
+PISanitizer's checkpoint (`sleeepeer/meta-llama-Llama-3.1-8B-Instruct-dolly_new_1200_...`, the
+GRPO-tuned model PIArena hard-codes) is loaded by our script, not PIArena's: at a pinned commit
+(`--model-revision 43eb6ffa31d6669e95a58391cc4944b8b2ab50ec`), safetensors and configs only,
+`trust_remote_code=False`, then attached to the defense so PIArena's unpinned loader never
+runs (ADR-0010, decision 6). `run_meta.json` records the model id, revision and dtype. The
+checkpoint is BF16; on Kaggle's T4s it runs in float16 (T4 has no BF16 support), and the dtype
+is part of the variant label. Kaggle jobs: `infra/kaggle/README.md`.
+
 ## External sets (E7)
 
 **NotInject** (over-defense on benign prompts with trigger words; PIGuard repository, MIT, at

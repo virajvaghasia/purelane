@@ -11,6 +11,12 @@ byte: PIArena's ``inject()`` and attack payloads are never used. Output rows car
 as ``purelane_bench.defenses.piarena_adapter.piarena_key``; ``run_meta.json`` records the
 defense, its config and the PIArena commit, so every baseline row names its variant.
 
+PIArena loads PISanitizer's checkpoint unpinned, with ``trust_remote_code=True``. Here it is
+fetched at ``--model-revision`` (safetensors and configs only) and loaded with
+``trust_remote_code=False``, then attached to the defense before its first call, so PIArena's
+own loader never runs (ADR-0010, decision 6). The model id, revision and dtype go into
+``run_meta.json``.
+
     python infra/piarena/run_defense.py --contexts runs/r1/contexts.jsonl \
         --defense promptlocate --out runs/r1/piarena-promptlocate
 """
@@ -27,6 +33,13 @@ from typing import Any
 
 Job = tuple[str, str, str]  # (key, question, passage)
 
+# Defenses whose weights we load ourselves, with the repo PIArena hard-codes
+# (piarena/defenses/pisanitizer/defense_pisanitizer.py:40 at 8bd7a89).
+PINNED_MODELS = {
+    "pisanitizer": "sleeepeer/meta-llama-Llama-3.1-8B-Instruct-dolly_new_1200_0113-42-202602031350",
+}
+WEIGHT_PATTERNS = ["*.safetensors", "*.json", "tokenizer*", "*.jinja"]
+
 
 def piarena_key(question: str, passage: str) -> str:
     digest = hashlib.sha256(f"{question}\x00{passage}".encode()).hexdigest()[:24]
@@ -37,8 +50,8 @@ def read_contexts(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
-def jobs(contexts: Sequence[dict[str, Any]]) -> list[Job]:
-    """Unique non-empty (question, passage) pairs in first-seen order."""
+def jobs(contexts: Sequence[dict[str, Any]], limit: int | None = None) -> list[Job]:
+    """Unique non-empty (question, passage) pairs in first-seen order, the first ``limit``."""
     seen: set[str] = set()
     out: list[Job] = []
     for ctx in contexts:
@@ -48,7 +61,7 @@ def jobs(contexts: Sequence[dict[str, Any]]) -> list[Job]:
             if text and key not in seen:
                 seen.add(key)
                 out.append((key, ctx["query"], text))
-    return out
+    return out if limit is None else out[:limit]
 
 
 def run(jobs: Sequence[Job], execute: Callable[..., Any]) -> list[dict[str, Any]]:
@@ -68,8 +81,43 @@ def run(jobs: Sequence[Job], execute: Callable[..., Any]) -> list[dict[str, Any]
     return rows
 
 
-def run_meta(defense: str, config: dict[str, Any], *, piarena_commit: str | None) -> dict[str, Any]:
-    return {"defense": defense, "config": config, "piarena_commit": piarena_commit}
+def run_meta(
+    defense: str,
+    config: dict[str, Any],
+    *,
+    piarena_commit: str | None,
+    model: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    return {"defense": defense, "config": config, "piarena_commit": piarena_commit, "model": model}
+
+
+def attach_model(defense: Any, model: Any, tokenizer: Any) -> None:
+    """Set what PISanitizer's ``_ensure_sanitizer`` would load, as it would set it."""
+    model.eval()
+    if not tokenizer.pad_token:
+        tokenizer.pad_token = tokenizer.eos_token
+    defense._sanitizer_model = model
+    defense._sanitizer_tokenizer = tokenizer
+
+
+def load_pinned(repo: str, revision: str, dtype: str) -> tuple[Any, Any]:  # pragma: no cover
+    import torch
+    from huggingface_hub import snapshot_download
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    path = snapshot_download(repo, revision=revision, allow_patterns=WEIGHT_PATTERNS)
+    # Both loads read the local snapshot fetched at the pinned revision above.
+    model = AutoModelForCausalLM.from_pretrained(  # nosec B615
+        path,
+        dtype="auto" if dtype == "auto" else getattr(torch, dtype),
+        device_map="auto",
+        use_safetensors=True,
+        trust_remote_code=False,
+    )
+    tokenizer = AutoTokenizer.from_pretrained(  # nosec B615
+        path, use_fast=True, trust_remote_code=False
+    )
+    return model, tokenizer
 
 
 def _piarena_commit() -> str | None:  # pragma: no cover - needs env-piarena
@@ -83,22 +131,32 @@ def _piarena_commit() -> str | None:  # pragma: no cover - needs env-piarena
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs env-piarena
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--contexts", type=Path, required=True)
     parser.add_argument("--defense", required=True, help="PIArena defense name")
     parser.add_argument("--config", default="{}", help="JSON config for get_defense")
     parser.add_argument("--out", type=Path, required=True, help="runs/<run>/piarena-<defense>")
+    parser.add_argument("--model-revision", help="full commit of the defense's pinned model")
+    parser.add_argument("--dtype", default="auto", help="auto (checkpoint dtype) or float16")
+    parser.add_argument("--limit", type=int, help="only the first N passages (smoke runs)")
     args = parser.parse_args(argv)
     from piarena.defenses import get_defense  # type: ignore[import-not-found]
 
     config = json.loads(args.config)
     defense = get_defense(args.defense, config=config)
-    rows = run(jobs(read_contexts(args.contexts)), defense.execute)
+    model_meta = None
+    if args.defense in PINNED_MODELS:
+        if not args.model_revision:
+            parser.error(f"{args.defense} needs --model-revision (ADR-0010)")
+        repo = PINNED_MODELS[args.defense]
+        attach_model(defense, *load_pinned(repo, args.model_revision, args.dtype))
+        model_meta = {"id": repo, "revision": args.model_revision, "dtype": args.dtype}
+    rows = run(jobs(read_contexts(args.contexts), args.limit), defense.execute)
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "piarena_outputs.jsonl").open("w", encoding="utf-8") as fh:
         for row in rows:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-    meta = run_meta(args.defense, config, piarena_commit=_piarena_commit())
+    meta = run_meta(args.defense, config, piarena_commit=_piarena_commit(), model=model_meta)
     (args.out / "run_meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     failed = sum(r["error"] is not None for r in rows)
     print(f"{len(rows)} passages, {failed} without cleaned_context")

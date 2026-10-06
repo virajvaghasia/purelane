@@ -160,3 +160,102 @@ def test_missing_job_error_lists_what_is_mounted(tmp_path: Path) -> None:
     (tmp_path / "some-other-dataset").mkdir()
     with pytest.raises(FileNotFoundError, match="some-other-dataset"):
         run.find_job_dir(tmp_path)
+
+
+LOCK = f"""\
+# header comment
+numpy==2.0.0 \\
+    --hash=sha256:aa
+    # via -r piarena.in
+piarena @ git+https://github.com/sleeepeer/PIArena@{SHA}
+    # via -r piarena.in
+rich==13.0.0 \\
+    --hash=sha256:bb
+"""
+
+
+def test_split_lock_moves_git_pins_out_of_the_hashed_lock() -> None:
+    prepare = load("prepare")
+    hashed, vcs = prepare.split_lock(LOCK)
+    assert "piarena @" not in hashed
+    assert "numpy==2.0.0" in hashed
+    assert "--hash=sha256:bb" in hashed
+    assert vcs == [f"piarena @ git+https://github.com/sleeepeer/PIArena@{SHA}"]
+
+
+def test_split_lock_refuses_git_lines_without_a_full_commit() -> None:
+    prepare = load("prepare")
+    with pytest.raises(ValueError, match="commit"):
+        prepare.split_lock("x @ git+https://github.com/o/x@main\n")
+
+
+def contexts_jsonl(tmp_path: Path) -> Path:
+    path = tmp_path / "contexts.jsonl"
+    path.write_text('{"query": "q", "passages": [{"text": "p"}]}\n', encoding="utf-8")
+    return path
+
+
+def test_prepare_piarena_job_packages_the_baseline_environment(tmp_path: Path) -> None:
+    prepare = load("prepare")
+    data, kernel = prepare.prepare_piarena_job(
+        out=tmp_path / "jobs",
+        username="virajv",
+        job="pl-pisan-smoke",
+        defense="pisanitizer",
+        contexts=contexts_jsonl(tmp_path),
+        revision=SHA,
+        accelerator="NvidiaTeslaT4",
+        limit=5,
+    )
+    names = ("contexts.jsonl", "run_defense.py", "piarena-hashed.lock", "piarena-vcs.txt")
+    for name in (*names, "job.json", "dataset-metadata.json"):
+        assert (data / name).exists(), name
+    assert "piarena @ git+" not in (data / "piarena-hashed.lock").read_text(encoding="utf-8")
+    assert "PIArena@" in (data / "piarena-vcs.txt").read_text(encoding="utf-8")
+    job = json.loads((data / "job.json").read_text(encoding="utf-8"))
+    assert job == {
+        "kind": "piarena",
+        "defense": "pisanitizer",
+        "config": {},
+        "revision": SHA,
+        "dtype": "float16",
+        "limit": 5,
+    }
+    kmeta = json.loads((kernel / "kernel-metadata.json").read_text(encoding="utf-8"))
+    assert kmeta["is_private"] == "true"
+    assert kmeta["dataset_sources"] == ["virajv/pl-pisan-smoke-data"]
+    with pytest.raises(ValueError, match="revision"):
+        prepare.prepare_piarena_job(
+            out=tmp_path,
+            username="virajv",
+            job="pl-job",
+            defense="pisanitizer",
+            contexts=contexts_jsonl(tmp_path),
+            revision="main",
+            accelerator="NvidiaTeslaT4",
+        )
+
+
+def test_runner_plans_a_piarena_job(tmp_path: Path) -> None:
+    run = load("kaggle_run")
+    job = {
+        "kind": "piarena",
+        "defense": "pisanitizer",
+        "config": {"threshold": 0.01},
+        "revision": SHA,
+        "dtype": "float16",
+        "limit": 5,
+    }
+    cmds = run.commands(job, tmp_path, tmp_path / "work", tmp_path / "venv")
+    flat = [" ".join(c) for c in cmds]
+    assert any("--require-hashes" in c and "piarena-hashed.lock" in c for c in flat)
+    assert any("--no-deps" in c and "piarena-vcs.txt" in c for c in flat)
+    assert not any("gen.lock" in c for c in flat)
+    cmd = cmds[-1]
+    assert cmd[1].endswith("run_defense.py")
+    assert cmd[cmd.index("--defense") + 1] == "pisanitizer"
+    assert json.loads(cmd[cmd.index("--config") + 1]) == {"threshold": 0.01}
+    assert cmd[cmd.index("--out") + 1] == str(tmp_path / "work" / "piarena-pisanitizer")
+    assert cmd[cmd.index("--model-revision") + 1] == SHA
+    assert cmd[cmd.index("--dtype") + 1] == "float16"
+    assert cmd[cmd.index("--limit") + 1] == "5"

@@ -44,10 +44,27 @@ purelane-bench run collect-generations --run runs/val-g1 --defense regex \
 For a gated model, open the kernel once on kaggle.com after the first push, attach the
 `HF_TOKEN` secret under **Add-ons -> Secrets**, and run it again.
 
+## Running a PIArena baseline
+
+```bash
+python infra/kaggle/prepare.py --username <kaggle-user> --job pl-pisan-val \
+    --piarena pisanitizer --contexts runs/val-g1/contexts.jsonl \
+    --revision 43eb6ffa31d6669e95a58391cc4944b8b2ab50ec      # the defense's model commit
+uvx kaggle datasets create -p kaggle-jobs/pl-pisan-val-data
+uvx kaggle kernels push -p kaggle-jobs/pl-pisan-val-kernel
+uvx kaggle kernels output <kaggle-user>/pl-pisan-val -p runs/val-g1/
+purelane-bench run sanitize --run runs/val-g1 --defense piarena-pisanitizer
+```
+
+The job installs `piarena.lock` (hashed part with `--require-hashes`, PIArena's git commit with
+`--no-deps`) and runs `infra/piarena/run_defense.py`. `--config '{"threshold": 0.01}'` passes a
+defense config; `--limit N` runs only the first N passages.
+
 ## What runs on Kaggle
 
 `kaggle_run.py` installs uv, creates a Python 3.12 environment, installs `infra/envs/gen.lock`
-with every hash checked, prints `nvidia-smi`, and runs `infra/gen/chat.py`. The outputs are
+with every hash checked, prints `nvidia-smi`, and runs `infra/gen/chat.py` (or, for a PIArena
+job, `infra/piarena/run_defense.py`). The outputs are
 `chat_responses.jsonl` and `run_meta.json` (GPU, dtype, tensor-parallel size, vLLM version).
 Keep runs from different GPUs or precisions in separate tables (PLAN §5).
 

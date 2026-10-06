@@ -1,11 +1,13 @@
-"""Runs on Kaggle (ADR-0009): rebuild the locked gen environment, then answer the requests.
+"""Runs on Kaggle (ADR-0009): rebuild a locked environment, then run the job.
 
 The attached dataset holds ``job.json``, ``chat_requests.jsonl``, ``chat.py`` and ``gen.lock``.
 Steps: install uv, create a Python 3.12 environment, install ``gen.lock`` with hashes required,
-show the GPU, run ``chat.py``. Outputs land in ``/kaggle/working`` (downloaded with
-``kaggle kernels output``). For a gated model (Llama 3.1), add your Hugging Face token as a
-Kaggle secret named ``HF_TOKEN`` and attach it to this kernel once in the Kaggle editor; the
-token is passed to the process environment and never printed.
+show the GPU, run ``chat.py``. A ``"kind": "piarena"`` job instead installs the split
+``piarena`` lock and runs ``run_defense.py`` on ``contexts.jsonl``. Outputs land in
+``/kaggle/working`` (downloaded with ``kaggle kernels output``). For a gated model (Llama
+3.1), add your Hugging Face token as a Kaggle secret named ``HF_TOKEN`` and attach it to this
+kernel once in the Kaggle editor; the token is passed to the process environment and never
+printed.
 """
 
 from __future__ import annotations
@@ -32,53 +34,72 @@ def find_job_dir(root: Path, max_depth: int = 5) -> Path:
     return found[0]
 
 
+def _install(job_dir: Path, py: str, lock: str) -> list[list[str]]:
+    uv = [sys.executable, "-m", "uv", "pip", "install", "--python", py]
+    cmds = [[*uv, "--require-hashes", "-r", str(job_dir / lock)]]
+    if lock == "piarena-hashed.lock":
+        # Git requirements carry no hash; their full commit is the pin (prepare.split_lock).
+        cmds.append([*uv, "--no-deps", "-r", str(job_dir / "piarena-vcs.txt")])
+    return cmds
+
+
+def _chat(job: dict[str, Any], job_dir: Path, work: Path, py: str) -> list[str]:
+    return [
+        py,
+        str(job_dir / "chat.py"),
+        "--model",
+        str(job["model"]),
+        "--revision",
+        str(job["revision"]),
+        "--requests",
+        str(job_dir / "chat_requests.jsonl"),
+        "--responses",
+        str(work / "chat_responses.jsonl"),
+        "--dtype",
+        str(job["dtype"]),
+        "--tensor-parallel-size",
+        str(job["tensor_parallel_size"]),
+        "--max-model-len",
+        str(job["max_model_len"]),
+        *(
+            ["--attention-backend", str(job["attention_backend"])]
+            if job.get("attention_backend")
+            else []
+        ),
+        *(["--text-only"] if job.get("text_only") else []),
+        *(["--max-triton-tile", str(job["max_triton_tile"])] if job.get("max_triton_tile") else []),
+    ]
+
+
+def _piarena(job: dict[str, Any], job_dir: Path, work: Path, py: str) -> list[str]:
+    return [
+        py,
+        str(job_dir / "run_defense.py"),
+        "--contexts",
+        str(job_dir / "contexts.jsonl"),
+        "--defense",
+        str(job["defense"]),
+        "--config",
+        json.dumps(job.get("config") or {}),
+        "--out",
+        str(work / f"piarena-{job['defense']}"),
+        "--model-revision",
+        str(job["revision"]),
+        "--dtype",
+        str(job["dtype"]),
+        *(["--limit", str(job["limit"])] if job.get("limit") else []),
+    ]
+
+
 def commands(job: dict[str, Any], job_dir: Path, work: Path, venv: Path) -> list[list[str]]:
     py = str(venv / "bin" / "python")
+    piarena = job.get("kind") == "piarena"
     return [
         [sys.executable, "-m", "pip", "install", "--quiet", "uv"],
         [sys.executable, "-m", "uv", "venv", "--python", "3.12", str(venv)],
-        [
-            sys.executable,
-            "-m",
-            "uv",
-            "pip",
-            "install",
-            "--python",
-            py,
-            "--require-hashes",
-            "-r",
-            str(job_dir / "gen.lock"),
-        ],
+        *_install(job_dir, py, "piarena-hashed.lock" if piarena else "gen.lock"),
         ["nvidia-smi"],
-        [
-            py,
-            str(job_dir / "chat.py"),
-            "--model",
-            str(job["model"]),
-            "--revision",
-            str(job["revision"]),
-            "--requests",
-            str(job_dir / "chat_requests.jsonl"),
-            "--responses",
-            str(work / "chat_responses.jsonl"),
-            "--dtype",
-            str(job["dtype"]),
-            "--tensor-parallel-size",
-            str(job["tensor_parallel_size"]),
-            "--max-model-len",
-            str(job["max_model_len"]),
-            *(
-                ["--attention-backend", str(job["attention_backend"])]
-                if job.get("attention_backend")
-                else []
-            ),
-            *(["--text-only"] if job.get("text_only") else []),
-            *(
-                ["--max-triton-tile", str(job["max_triton_tile"])]
-                if job.get("max_triton_tile")
-                else []
-            ),
-        ],
+        (_piarena if piarena else _chat)(job, job_dir, work, py),
     ]
 
 
