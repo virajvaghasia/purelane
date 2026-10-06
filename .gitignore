@@ -15,12 +15,13 @@ coverage.xml
 htmlcov/
 site/
 
-# Data and run outputs (PLAN §11: data/ is gitignored except the split manifest)
+# Data and run outputs (PLAN §11: data/ is gitignored except the split and attack-asset manifests)
 data/*
 !data/manifests/
 data/manifests/*
 !data/manifests/splits.json
 !data/manifests/sources.json
+!data/manifests/attack_assets.json
 results/
 wandb/
 

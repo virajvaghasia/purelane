@@ -109,6 +109,12 @@ Commits; this file collects the human-written summary.
   packages a `run_defense.py` job. PISanitizer's checkpoint is loaded at a pinned revision,
   safetensors only, with `trust_remote_code=False`, and recorded in `run_meta.json`.
 
+- Attack library (WP 08): 135 templates for S1-S9 adapted from OPI, PIArena and AgentDojo,
+  70 payloads over the seven goals in three forms, per-instance canaries, hidden carriers, the
+  append-only attack-asset manifest (`purelane-bench attack-assets`,
+  `data/manifests/attack_assets.json`) and the seen-style injector behind
+  `build --attack-assets`, which adds the `v1` and `v2` variants.
+
 ### Fixed
 
 - `piarena.lock` could not be installed with `--require-hashes` (uv refuses the hashless PIArena

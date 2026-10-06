@@ -442,7 +442,7 @@ def _drop_groups(args: argparse.Namespace) -> int:
 
 
 def _build(args: argparse.Namespace) -> int:
-    from purelane_bench.build import BuildError, build_benchmark
+    from purelane_bench.build import BuildError, Injector, build_benchmark
     from purelane_bench.data.label import GroupLabels
     from purelane_bench.data.qa import QaCandidate
 
@@ -451,16 +451,23 @@ def _build(args: argparse.Namespace) -> int:
     questions: dict[str, list[QaCandidate]] = {}
     for q in read_jsonl(args.questions, QaCandidate):
         questions.setdefault(q.qid.split(":q", 1)[0], []).append(q)
+    from purelane_bench.attacks.assets import load_assets
+    from purelane_bench.attacks.inject import SeenStyleInjector
+
     try:
+        injectors: list[Injector] = (
+            [SeenStyleInjector(load_assets(args.attack_assets))] if args.attack_assets else []
+        )
         groups, variants = build_benchmark(
             read_jsonl(args.candidates, Candidate),
             load_manifest(args.manifest),
             labels=labels,
             questions=questions,
             benchmark_version=args.version,
+            injectors=injectors,
             seed=args.seed,
         )
-    except (BuildError, InvariantError) as exc:
+    except (BuildError, InvariantError, SplitError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
     out.mkdir(parents=True, exist_ok=True)
@@ -655,6 +662,28 @@ def _pa_review(args: argparse.Namespace) -> int:
     return 0
 
 
+def _attack_assets(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.assets import assign_assets, load_assets, save_assets
+
+    path: Path = args.manifest
+    try:
+        previous = load_assets(path) if path.exists() else None
+        manifest = assign_assets(args.seed, previous)
+        if previous is not None and manifest.entries == previous.entries:
+            print("no new attack assets; manifest unchanged")
+            return 0
+        save_assets(path, manifest)
+    except SplitError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    counts: dict[str, int] = {}
+    for e in manifest.entries:
+        key = f"{e.kind}/{e.split}"
+        counts[key] = counts.get(key, 0) + 1
+    print(json.dumps(dict(sorted(counts.items()))))
+    return 0
+
+
 def _split(args: argparse.Namespace) -> int:
     cands_path: Path = args.candidates
     manifest_path: Path = args.manifest
@@ -795,15 +824,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     drp.add_argument("--errors", type=Path, required=True, help="JSONL rows with group_id")
     drp.add_argument("--reason-prefix", required=True, help="e.g. labeling or qa")
     drp.set_defaults(func=_drop_groups)
-    bld = commands.add_parser("build", help="assemble groups and clean variants (WP 10)")
+    bld = commands.add_parser("build", help="assemble groups and variants (WP 10)")
     bld.add_argument("--candidates", type=Path, required=True)
     bld.add_argument("--manifest", type=Path, required=True)
     bld.add_argument("--labels", type=Path, required=True, help="GroupLabels JSONL")
     bld.add_argument("--questions", type=Path, required=True, help="filtered QaCandidate JSONL")
     bld.add_argument("--version", required=True, help="benchmark version, e.g. 1.0")
     bld.add_argument("--seed", type=int, default=0)
+    bld.add_argument(
+        "--attack-assets", type=Path, help="attack_assets.json; adds the v1/v2 variants (WP 08)"
+    )
     bld.add_argument("--out", type=Path, required=True, help="directory for the JSONL files")
     bld.set_defaults(func=_build)
+
+    aa = commands.add_parser(
+        "attack-assets", help="split templates and payloads into the append-only manifest"
+    )
+    aa.add_argument("--manifest", type=Path, required=True, help="attack_assets.json")
+    aa.add_argument("--seed", type=int, default=0, help="used only when creating the file")
+    aa.set_defaults(func=_attack_assets)
 
     pr = commands.add_parser("pa-review", help="CSV for the human triage of PA candidates")
     pr.add_argument("--candidates", type=Path, required=True, help="ingest --flagged-only output")

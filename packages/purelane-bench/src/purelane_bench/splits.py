@@ -463,8 +463,10 @@ class AssetSplit(StrEnum):
 
 
 class AttackAsset(_Model):
+    """A template or payload. ``style`` is None for payloads shared by every seen style."""
+
     asset_id: Id
-    style: AttackStyle
+    style: AttackStyle | None
     kind: Literal["template", "payload"]
 
 
@@ -483,21 +485,21 @@ def split_assets(
 ) -> dict[str, AssetSplit]:
     """Split templates and payloads per (style, kind), independently of the group split.
 
-    Seen styles S1-S9 split 60/20/20 into train/val/test. Held-out (H1, H2) and stress or
-    reference (X1-X4) styles never reach train or val: ``recipe_dev_share`` of them goes to
-    ``recipe_dev`` and the rest to ``test``.
+    Seen styles S1-S9 (and shared payloads, ``style=None``) split 60/20/20 into
+    train/val/test. Held-out (H1, H2) and stress or reference (X1-X4) styles never reach train
+    or val: ``recipe_dev_share`` of them goes to ``recipe_dev`` and the rest to ``test``.
     """
     dupes = sorted(a for a, n in Counter(x.asset_id for x in assets).items() if n > 1)
     if dupes:
         raise SplitError(f"duplicate asset_id: {dupes}")
-    pools: defaultdict[tuple[AttackStyle, str], list[str]] = defaultdict(list)
+    pools: defaultdict[tuple[AttackStyle | None, str], list[str]] = defaultdict(list)
     for a in assets:
         pools[(a.style, a.kind)].append(a.asset_id)
     out: dict[str, AssetSplit] = {}
     for (style, kind), ids in pools.items():
         ids.sort()
         seeded_rng(seed, style, kind).shuffle(ids)
-        if style in SEEN_STYLES:
+        if style is None or style in SEEN_STYLES:
             targets = [AssetSplit.TRAIN, AssetSplit.VAL, AssetSplit.TEST]
             counts = _quotas(len(ids), [0.6, 0.2, 0.2])
         else:

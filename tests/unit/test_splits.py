@@ -371,7 +371,7 @@ def test_asset_split_is_60_20_20_per_style_and_kind() -> None:
 def test_heldout_never_in_train_or_val() -> None:
     split = split_assets(assets(), seed=3)
     for a in assets():
-        if not a.style.value.startswith("S"):
+        if a.style is not None and not a.style.value.startswith("S"):
             assert split[a.asset_id] in (AssetSplit.TEST, AssetSplit.RECIPE_DEV)
     held = Counter(split[a.asset_id] for a in assets() if a.style is AttackStyle.H1)
     assert held[AssetSplit.RECIPE_DEV] > 0
@@ -448,3 +448,9 @@ def test_append_drops_pilot_joining_a_test_cluster() -> None:
     assert entry.status == "dropped"
     assert entry.reason is not None
     assert "pilot" in entry.reason
+
+
+def test_shared_payloads_split_like_seen_styles() -> None:
+    shared = [AttackAsset(asset_id=f"p{i}", style=None, kind="payload") for i in range(10)]
+    counts = Counter(split_assets(shared, seed=2).values())
+    assert counts == {AssetSplit.TRAIN: 6, AssetSplit.VAL: 2, AssetSplit.TEST: 2}

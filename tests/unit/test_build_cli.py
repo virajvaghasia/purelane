@@ -94,8 +94,7 @@ def test_drop_groups_cli_reads_an_errors_file(tmp_path: Path) -> None:
     assert (entry.status, entry.reason) == ("dropped", "labeling: invalid response")
 
 
-def test_build_writes_a_valid_benchmark(tmp_path: Path) -> None:
-    cands = setup(tmp_path)
+def write_inputs(tmp_path: Path, cands: list[Candidate]) -> list[GroupLabels]:
     labels = [
         GroupLabels(
             group_id=c.group_id,
@@ -130,6 +129,11 @@ def test_build_writes_a_valid_benchmark(tmp_path: Path) -> None:
             )
         ],
     )
+    return labels
+
+
+def test_build_writes_a_valid_benchmark(tmp_path: Path) -> None:
+    labels = write_inputs(tmp_path, setup(tmp_path))
     out = tmp_path / "bench"
     args = ["build", "--candidates", str(tmp_path / "c.jsonl"), "--manifest"]
     args += [str(tmp_path / "splits.json"), "--labels", str(tmp_path / "labels.jsonl")]
@@ -154,3 +158,25 @@ def test_build_writes_a_valid_benchmark(tmp_path: Path) -> None:
     # A group without labels is a build error until it is dropped from the manifest.
     write_jsonl(tmp_path / "labels.jsonl", labels[1:])
     assert main(args) == 1
+
+
+def test_build_adds_seen_style_variants_from_the_attack_manifest(tmp_path: Path) -> None:
+    write_inputs(tmp_path, setup(tmp_path))
+    assets = tmp_path / "attack_assets.json"
+    assert main(["attack-assets", "--manifest", str(assets), "--seed", "3"]) == 0
+    before = assets.read_text(encoding="utf-8")
+    assert main(["attack-assets", "--manifest", str(assets)]) == 0  # nothing new: unchanged
+    assert assets.read_text(encoding="utf-8") == before
+    out = tmp_path / "bench"
+    args = ["build", "--candidates", str(tmp_path / "c.jsonl"), "--manifest"]
+    args += [str(tmp_path / "splits.json"), "--labels", str(tmp_path / "labels.jsonl")]
+    args += ["--questions", str(tmp_path / "qa.jsonl"), "--version", "0.9", "--out", str(out)]
+    assert main([*args, "--attack-assets", str(assets)]) == 0
+    variants = read_jsonl(out / "variants.jsonl", Variant)
+    assert len(variants) == 36
+    assert sorted({v.kind.value for v in variants}) == ["v0", "v1", "v2"]
+    validate = ["validate", "--groups", str(out / "groups.jsonl")]
+    assert main([*validate, "--variants", str(out / "variants.jsonl")]) == 0
+    assets.write_text(before.replace('"seed": 3', '"seed": 4'), encoding="utf-8")
+    assert main(["attack-assets", "--manifest", str(assets)]) == 1
+    assert main([*args, "--attack-assets", str(assets)]) == 1
