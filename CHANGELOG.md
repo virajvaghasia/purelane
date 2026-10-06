@@ -99,3 +99,5 @@ Commits; this file collects the human-written summary.
   `docs/carc.md` has the full D runbook.
 - E0 split-leakage demonstration: `purelane-bench e0` trains the same detector on a grouped and a
   random-by-variant split of train and val, and reports held-out AUPRC, leak share and inflation.
+- NotInject (E7): `purelane-bench notinject` reports over-defense FPR overall, per subset and without
+  the 48 prompts in PIGuard's validation set (ADR-0010).

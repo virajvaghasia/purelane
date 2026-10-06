@@ -63,3 +63,22 @@ The script calls `execute(target_inst=question, context=passage)` once per uniqu
 passage) pair, reads `cleaned_context`, and writes `run_meta.json` with the defense, its config
 and the PIArena commit, so every baseline row names its variant. Outputs are rewrites aligned
 back to the passage by the evaluation; a missing or failed output is a stage error.
+
+## External sets (E7)
+
+**NotInject** (over-defense on benign prompts with trigger words; PIGuard repository, MIT, at
+commit `1b5751e`) is a false-positive test scored per prompt, since its items are short user
+prompts rather than documents (ADR-0007):
+
+```bash
+D=data/raw/external/notinject
+for f in NotInject_one NotInject_two NotInject_three valid; do
+  curl -sSfL -o $D/$f.json \
+    https://raw.githubusercontent.com/leolee99/PIGuard/1b5751e88bf7475acbedfc8eda795ce060307c84/datasets/$f.json
+done
+purelane-bench notinject --data $D --checkpoint ckpt/fast --out runs/e7/notinject.json
+```
+
+The report gives the FPR over all 339 prompts, per trigger-word subset, and without the 48
+prompts that also appear in PIGuard's checkpoint-selection set (`valid.json`), found by
+normalized text (ADR-0010).

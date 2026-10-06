@@ -18,6 +18,7 @@
 - ``report``: tables and frontier plots from the results registry (WP 12)
 - ``behavioral``: the E12 behavioral suite on a scorer
 - ``e0``: the split-leakage demonstration, random-by-variant vs grouped (needs the model extra)
+- ``notinject``: over-defense FPR on NotInject, with and without PIGuard's leaked items (E7)
 - ``latency``: E11 latency, throughput and memory of the sanitizer (NFR1-NFR3)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
@@ -486,6 +487,32 @@ def _e0(args: argparse.Namespace) -> int:
     return 0
 
 
+def _notinject(args: argparse.Namespace) -> int:
+    from purelane.sanitize import OPERATING_POINTS, RuleScorer, SegmentScorer
+    from purelane_bench.data.external import load_notinject, notinject_fpr, piguard_overlap
+
+    data: Path = args.data
+    out: Path = args.out
+    checkpoint: Path | None = args.checkpoint
+    scorer: SegmentScorer = RuleScorer()
+    if checkpoint is not None:
+        from purelane.onnx import OnnxScorer
+
+        scorer = OnnxScorer(checkpoint)
+    points: dict[str, float] = getattr(scorer, "operating_points", OPERATING_POINTS)
+    threshold = args.threshold if args.threshold is not None else points[args.operating_point]
+    items = load_notinject(data)
+    valid = data / "valid.json"
+    exclude = piguard_overlap(items, valid) if valid.exists() else set[str]()
+    report = notinject_fpr(scorer, items, threshold=threshold, exclude=exclude)
+    out.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(
+        f"FPR {report.fpr:.3f} on {report.n}; {report.fpr_without_excluded:.3f} without the "
+        f"{report.n_excluded} items in PIGuard's validation set"
+    )
+    return 0
+
+
 def _latency(args: argparse.Namespace) -> int:
     import platform
     import subprocess  # nosec B404 - fixed git command
@@ -745,6 +772,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     e0.add_argument("--eval-share", type=float, default=0.3)
     e0.add_argument("--out", type=Path, required=True, help="report JSON")
     e0.set_defaults(func=_e0)
+
+    ni = commands.add_parser("notinject", help="over-defense FPR on NotInject (E7)")
+    ni.add_argument(
+        "--data", type=Path, required=True, help="dir with NotInject_*.json, valid.json"
+    )
+    ni.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
+    ni.add_argument("--operating-point", default="balanced")
+    ni.add_argument("--threshold", type=float, help="overrides the operating point")
+    ni.add_argument("--out", type=Path, required=True)
+    ni.set_defaults(func=_notinject)
 
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
