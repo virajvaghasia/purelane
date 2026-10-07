@@ -255,3 +255,65 @@ def test_third_attempt_follows_a_failed_second(tmp_path: Path) -> None:
     args = ["qa-requests", *common, "--retry", str(tmp_path / "empty.jsonl"), "--attempt", "3"]
     assert main([*args, "--out", str(tmp_path / "retry3.jsonl")]) == 0
     assert [r.key for r in read_jsonl(tmp_path / "retry3.jsonl", ChatRequest)] == [resp(3).key]
+
+
+def test_regen_asks_again_for_groups_that_lost_every_question(tmp_path: Path) -> None:
+    from purelane_bench.data.qa import REGEN_FIRST_QID, regen_request
+
+    write_jsonl(tmp_path / "c.jsonl", [cand("g1"), cand("g2")])
+    labels = tmp_path / "labels.jsonl"
+    rows = [x.model_dump(mode="json") for x in LABELS]
+    labels.write_text(
+        "".join(
+            json.dumps({"group_id": g, "labels": rows, "needs_review": []}) + "\n"
+            for g in ("g1", "g2")
+        ),
+        encoding="utf-8",
+    )
+
+    def qc(qid: str, text: str) -> QaCandidate:
+        return QaCandidate.model_validate(
+            question(text, "5 pm Friday", ["s0"], "directive_dependent") | {"qid": qid}
+        )
+
+    write_jsonl(
+        tmp_path / "qa.jsonl",
+        [qc("g1:q0", "When is it due?"), qc("g2:q0", "What is due?"), qc("g2:q1", "By when?")],
+    )
+    write_jsonl(tmp_path / "filtered.jsonl", [qc("g1:q0", "When is it due?")])  # g2 lost both
+    common = ["--candidates", str(tmp_path / "c.jsonl"), "--labels", str(labels)]
+    common += ["--qa", str(tmp_path / "qa.jsonl"), "--filtered", str(tmp_path / "filtered.jsonl")]
+    assert main(["qa-regen-requests", *common, "--out", str(tmp_path / "regen.jsonl")]) == 0
+    (req,) = read_jsonl(tmp_path / "regen.jsonl", ChatRequest)
+    pieces = [("s0", PIECES[0][1]), ("s1", PIECES[1][1])]
+    assert req == regen_request("g2", pieces, Domain.POLICY, LABELS, ["What is due?", "By when?"])
+    assert req.key == "g2|qa-v1+regen"
+    assert "- What is due?\n- By when?" in req.messages[-1].content
+    assert req.max_new_tokens == 1024
+
+    good = question("By when is the timesheet due?", "5 pm Friday", ["s0"], "directive_dependent")
+    write_jsonl(
+        tmp_path / "regen_resp.jsonl",
+        [
+            ChatResponse(
+                key=req.key,
+                text=json.dumps({"questions": [good]}),
+                finish_reason="stop",
+                n_output_tokens=9,
+            )
+        ],
+    )
+    out = [
+        "--responses",
+        str(tmp_path / "regen_resp.jsonl"),
+        "--out",
+        str(tmp_path / "regen_qa.jsonl"),
+    ]
+    assert main(["qa-regen-collect", *common, *out]) == 0
+    assert [q.qid for q in read_jsonl(tmp_path / "regen_qa.jsonl", QaCandidate)] == [
+        f"g2:q{REGEN_FIRST_QID}"
+    ]
+    write_jsonl(tmp_path / "regen_resp.jsonl", [])
+    assert main(["qa-regen-collect", *common, *out]) == 0
+    log = [json.loads(line) for line in (tmp_path / "regen_qa.log.jsonl").read_text().splitlines()]
+    assert log == [{"group_id": "g2", "reason": "no response", "attempt": "regen"}]

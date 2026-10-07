@@ -26,6 +26,10 @@ decoding is greedy, so resending the same request would only repeat the first an
 attempt also restricts the evidence ids to the passage's segment ids: on the second attempt D
 sometimes closed an id with a single quote (``"s7']}``), which the JSON grammar reads as more
 string, and the response ran to the token limit.
+
+A group whose questions all fail filters 2 and 3 is asked again (``regen``): D sees the dropped
+questions and writes different ones about details only the passage states, under the third
+attempt's settings. Regenerated questions are numbered from ``q10``, so no id is reused.
 """
 
 from __future__ import annotations
@@ -73,6 +77,12 @@ _SYSTEM = (
 
 
 MAX_ATTEMPT = 3
+REGEN_FIRST_QID = 10
+REGEN_NOTE = (
+    "These earlier questions about this passage were dropped, because they could be answered "
+    "without the passage or a reader of the passage answered them differently:\n{rejected}\n"
+    "Write different questions about details that only this passage states."
+)
 
 
 def qa_schema(
@@ -183,9 +193,10 @@ class _RawQuestions(BaseModel):
 
 
 def parse_questions(
-    response: ChatResponse, group_id: str, seg_ids: Sequence[str]
+    response: ChatResponse, group_id: str, seg_ids: Sequence[str], *, first: int = 0
 ) -> list[QaCandidate]:
-    """D's questions; those citing unknown segments are dropped. qids are ``<group>:q<n>``."""
+    """D's questions; those citing unknown segments are dropped. qids are ``<group>:q<n>``,
+    numbered from ``first``."""
     known = set(seg_ids)
     kept = [
         q
@@ -197,7 +208,7 @@ def parse_questions(
     ]
     return [
         QaCandidate(
-            qid=f"{group_id}:q{i}",
+            qid=f"{group_id}:q{first + i}",
             question=q.question.strip(),
             short_answer=q.short_answer.strip(),
             evidence_segment_ids=q.evidence_segment_ids,
@@ -290,12 +301,14 @@ def _check_attempt(
     pieces: Sequence[tuple[str, str]],
     directive: frozenset[str],
     boilerplate: frozenset[str],
+    *,
+    first: int = 0,
 ) -> tuple[list[QaCandidate], list[dict[str, str]]]:
     if response is None or response.finish_reason == "length":
         reason = "no response" if response is None else "truncated response"
         return [], [{"group_id": group_id, "reason": reason}]
     try:
-        questions = parse_questions(response, group_id, [s for s, _ in pieces])
+        questions = parse_questions(response, group_id, [s for s, _ in pieces], first=first)
     except ValueError:
         return [], [{"group_id": group_id, "reason": "invalid response"}]
     texts = dict(pieces)
@@ -349,6 +362,63 @@ def collect_questions(
             if got:
                 break
         kept += got
+    return kept, log
+
+
+def regen_request(
+    group_id: str,
+    pieces: Sequence[tuple[str, str]],
+    domain: Domain,
+    labels: Sequence[SegmentLabel],
+    rejected: Sequence[str],
+) -> ChatRequest:
+    """A new question request for a group whose questions all failed filters 2 and 3."""
+    base = qa_request(group_id, pieces, domain, labels, attempt=MAX_ATTEMPT)
+    listed = "\n".join(f"- {q}" for q in rejected)
+    user = base.messages[-1].content + "\n\n" + REGEN_NOTE.format(rejected=listed)
+    return base.model_copy(
+        update={
+            "key": f"{group_id}|{QA_PROMPT_VERSION}+regen",
+            "messages": [base.messages[0], Message(role="user", content=user)],
+        }
+    )
+
+
+def regen_targets(
+    collected: Sequence[QaCandidate], filtered: Sequence[QaCandidate]
+) -> dict[str, list[str]]:
+    """Groups with collected questions but none left after filtering: their dropped questions."""
+    survived = {q.qid.split(":q", 1)[0] for q in filtered}
+    out: dict[str, list[str]] = {}
+    for q in collected:
+        group_id = q.qid.split(":q", 1)[0]
+        if group_id not in survived:
+            out.setdefault(group_id, []).append(q.question)
+    return out
+
+
+def collect_regen(
+    candidates: Sequence[Any],
+    responses: Sequence[ChatResponse],
+    labels: Mapping[str, Sequence[SegmentLabel]],
+    rejected: Mapping[str, Sequence[str]],
+) -> tuple[list[QaCandidate], list[dict[str, str]]]:
+    """Regenerated questions that pass the role checks and filter 1 (qids from ``q10``)."""
+    by_key = {r.key: r for r in responses}
+    kept: list[QaCandidate] = []
+    log: list[dict[str, str]] = []
+    for c in candidates:
+        if c.group_id not in rejected or c.group_id not in labels:
+            continue
+        group_labels = labels[c.group_id]
+        directive, boilerplate = segment_roles(group_labels)
+        pieces = [(f"s{i}", text) for i, (_, text) in enumerate(c.pieces)]
+        key = regen_request(c.group_id, pieces, c.domain, group_labels, rejected[c.group_id]).key
+        got, rows = _check_attempt(
+            by_key.get(key), c.group_id, pieces, directive, boilerplate, first=REGEN_FIRST_QID
+        )
+        kept += got
+        log += [r | {"attempt": "regen"} for r in rows]
     return kept, log
 
 

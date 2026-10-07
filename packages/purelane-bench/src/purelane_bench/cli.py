@@ -443,6 +443,53 @@ def _qa_requests(args: argparse.Namespace) -> int:
     return 0
 
 
+def _regen_inputs(
+    args: argparse.Namespace,
+) -> tuple[list[Candidate], dict[str, list[SegmentLabel]], dict[str, list[str]]]:
+    from purelane_bench.data.qa import QaCandidate, regen_targets
+
+    rejected = regen_targets(
+        read_jsonl(args.qa, QaCandidate), read_jsonl(args.filtered, QaCandidate)
+    )
+    return read_jsonl(args.candidates, Candidate), _labels_by_group(args.labels), rejected
+
+
+def _qa_regen_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.data.qa import regen_request
+
+    candidates, labels, rejected = _regen_inputs(args)
+    requests = [
+        regen_request(
+            c.group_id,
+            [(f"s{i}", t) for i, (_, t) in enumerate(c.pieces)],
+            c.domain,
+            labels[c.group_id],
+            rejected[c.group_id],
+        )
+        for c in candidates
+        if c.group_id in rejected and c.group_id in labels
+    ]
+    write_jsonl(args.out, requests)
+    print(f"{len(requests)} regen requests for groups that lost every question")
+    return 0
+
+
+def _qa_regen_collect(args: argparse.Namespace) -> int:
+    from purelane_bench.data.qa import collect_regen
+
+    candidates, labels, rejected = _regen_inputs(args)
+    kept, log = collect_regen(
+        candidates, read_jsonl(args.responses, ChatResponse), labels, rejected
+    )
+    out: Path = args.out
+    write_jsonl(out, kept)
+    log_path = out.with_name(out.name.removesuffix(".jsonl") + ".log.jsonl")
+    log_path.write_text("".join(json.dumps(r) + "\n" for r in log), encoding="utf-8")
+    groups = len({q.qid.split(":q", 1)[0] for q in kept})
+    print(f"{len(kept)} regenerated questions kept for {groups} of {len(rejected)} groups")
+    return 0
+
+
 def _collect_qa(args: argparse.Namespace) -> int:
     from purelane_bench.data.qa import collect_questions
 
@@ -963,6 +1010,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     qar.add_argument("--attempt", type=int, default=2, help="retry attempt number (2 or 3)")
     qar.set_defaults(func=_qa_requests)
+    for name, helptext in (
+        ("qa-regen-requests", "new questions for groups that lost every question to filtering"),
+        ("qa-regen-collect", "regenerated questions through the evidence filter"),
+    ):
+        rg = commands.add_parser(name, help=helptext)
+        rg.add_argument("--candidates", type=Path, required=True)
+        rg.add_argument("--labels", type=Path, required=True, help="GroupLabels JSONL")
+        rg.add_argument("--qa", type=Path, required=True, help="collected questions (collect-qa)")
+        rg.add_argument("--filtered", type=Path, required=True, help="filter-qa output")
+        if name == "qa-regen-collect":
+            rg.add_argument("--responses", type=Path, required=True)
+            rg.add_argument("--out", type=Path, required=True, help="QaCandidate JSONL (+ .log)")
+            rg.set_defaults(func=_qa_regen_collect)
+        else:
+            rg.add_argument("--out", type=Path, required=True)
+            rg.set_defaults(func=_qa_regen_requests)
     qac = commands.add_parser("collect-qa", help="D's questions through the evidence filter")
     qac.add_argument("--candidates", type=Path, required=True)
     qac.add_argument("--responses", type=Path, required=True)
