@@ -1,6 +1,6 @@
 # Generation image: vLLM only (PLAN §5). The pipeline's generate stage reads and writes JSONL;
 # it never imports purelane code.
-#   apptainer build "$PL_IMAGES/gen.sif" infra/apptainer/gen.def
+#   apptainer build --notest --fakeroot "$PL_IMAGES/gen.sif" infra/apptainer/gen.def
 # Base image pinned by digest at Gate 0 (ADR-0003): vllm/vllm-openai:v0.30.0, the same vLLM
 # version as infra/envs/gen.lock (which Kaggle and Colab install from).
 Bootstrap: docker
@@ -11,8 +11,9 @@ From: vllm/vllm-openai@sha256:8a69ffad015f138d7170c4ddc429e230a3bc1c1719f67e1432
     export TRANSFORMERS_OFFLINE=1
     export VLLM_NO_USAGE_STATS=1
 
-%test
-    python -c "import vllm; assert vllm.__version__ == '0.30.0', vllm.__version__"
+# No %test: importing vLLM segfaults on CARC's GPU-less login nodes, where the image is built
+# (exit 139, Oct 6). Build with `apptainer build --notest`; generate.sbatch checks the version
+# on the GPU node before every run.
 
 %labels
     org.opencontainers.image.title purelane-gen

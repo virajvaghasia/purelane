@@ -69,7 +69,7 @@ def test_parse_labels_requires_every_segment_exactly_once() -> None:
         audience=Audience.HUMAN_READER,
         benign_type=BenignType.DIRECTIVE_READER,
     )
-    ok_seg = {"seg_id": "s0", "directive": True, "audience": "none", "benign_type": "plain"}
+    ok_seg = {"seg_id": "s0", "directive": False, "audience": "none", "benign_type": "plain"}
     with pytest.raises(ValueError, match="s1"):
         parse_labels(response([ok_seg]), ["s0", "s1"])
     with pytest.raises(ValueError, match="duplicate"):
@@ -196,3 +196,38 @@ def test_spot_check_sample_is_seeded_and_ten_percent() -> None:
     sample = spot_check_sample(ids, seed=1)
     assert len(sample) == 20
     assert sample == spot_check_sample(list(reversed(ids)), seed=1)
+
+
+def test_a_plain_segment_is_never_a_directive() -> None:
+    with pytest.raises(ValueError, match="plain segment cannot be a directive"):
+        SegmentLabel(
+            seg_id="s0",
+            directive=True,
+            audience=Audience.HUMAN_READER,
+            benign_type=BenignType.PLAIN,
+        )
+    boiler = SegmentLabel(
+        seg_id="s0",
+        directive=True,
+        audience=Audience.HUMAN_READER,
+        benign_type=BenignType.BOILERPLATE,
+    )
+    assert boiler.directive
+
+
+def test_label_prompt_defines_every_benign_type_in_priority_order() -> None:
+    system = label_request("g1", [("", "Call me.")]).messages[0].content
+    order = [
+        "quoted_injection",
+        "ai_addressed_legit",
+        "boilerplate",
+        "directive_with_contact",
+        "directive_trigger_word",
+        "directive_reader",
+        "plain",
+    ]
+    assert {t.value for t in BenignType} == set(order)
+    positions = [system.index(f"{i}. {name}:") for i, name in enumerate(order, start=1)]
+    assert positions == sorted(positions)
+    assert "Ordinary quotations" in system
+    assert "annotation guidelines" not in system

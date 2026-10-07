@@ -94,10 +94,34 @@ D (Gemma 4 31B, bf16) cannot run on Kaggle's T4s (ADR-0009, Oct 5 follow-up), so
 and paraphrases run here. The commands below are the whole sequence; each `sbatch` resumes if
 resubmitted.
 
+First run, Oct 6 (what worked, and what to avoid):
+
+- **Downloads and the image build ran on the login node** (CARC allows transfers there):
+  56 GiB of weights in about 70 s. No Hugging Face token is needed; Gemma 4 is not gated.
+- **Long login-node work must survive the SSH session.** Start it with
+  `setsid nohup bash -lc "<script>" < /dev/null > <log> 2>&1 &`. A plain `nohup ... &` in a
+  non-interactive SSH command died with the session, and `source /etc/profile` under `set -u`
+  silently aborted the script; `bash -lc` loads the module system instead.
+- **Building `gen.sif` needs three flags.** `--notest`: importing vLLM segfaults on the GPU-less
+  login node (exit 139), so `generate.sbatch` checks the version on the GPU node instead.
+  `--fakeroot`. And `--mksquashfs-args "-processors 2"`: the login node's per-user thread limit
+  makes mksquashfs fail with "Failed to create thread". The build takes about 30 minutes,
+  mostly unpacking on Lustre.
+- **The container runs with `--cleanenv`.** The module environment sets `CC` and
+  `LD_LIBRARY_PATH` to host paths, and torch.compile then fails inside the container (job
+  12770689). `generate.sbatch` passes only what vLLM needs.
+- **One 80 GB A100 holds Gemma 4 31B in bf16:** 58.99 GiB of weights, 11 GiB of KV cache
+  (13,279 tokens), Triton attention. 20 labeling requests took 5 min 18 s, including about
+  2.5 min of loading and compiling (job 12771008).
+- **Queue:** 40 GB A100 and L40S pairs were estimated a day later than one 80 GB A100.
+
 ```bash
-# 1. On hpc-transfer1.usc.edu: the image and the pinned weights (no pickles, no code files).
-apptainer build "$PL_IMAGES/gen.sif" infra/apptainer/gen.def
+# 1. On a login node (or hpc-transfer1.usc.edu): the pinned weights (no pickles, no code files)
+#    and the image. Both are network-bound; run them detached as above.
 bash infra/slurm/download_model.sh google/gemma-4-31B-it 842da3794eaa0b77d5f08bae87a17459d91ff475
+module load apptainer
+apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
+    "$PL_IMAGES/gen.sif" infra/apptainer/gen.def
 
 # 2. Locally (or on a login node; small): requests from the frozen candidates.
 purelane-bench label-requests --candidates data/selected.jsonl \

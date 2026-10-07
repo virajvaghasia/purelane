@@ -33,8 +33,23 @@ export VLLM_PORT=$((20000 + SLURM_JOB_ID % 20000))
 extra=()
 if [[ -n "${PL_TEXT_ONLY:-}" ]]; then extra+=(--text-only); fi
 
+# --cleanenv, as in CARC's Apptainer example: the host's module environment (CC=/apps/.../gcc,
+# LD_LIBRARY_PATH) otherwise leaks into the container, and torch.compile then calls a host
+# compiler path that does not exist inside it (job 12770689, Oct 6). Only what vLLM needs is
+# passed through, including the GPU Slurm assigned.
+run=(apptainer exec --nv --cleanenv
+  --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}"
+  --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1
+  --env "VLLM_WORKER_MULTIPROC_METHOD=$VLLM_WORKER_MULTIPROC_METHOD"
+  --env "VLLM_USE_FLASHINFER_SAMPLER=$VLLM_USE_FLASHINFER_SAMPLER"
+  --env "VLLM_PORT=$VLLM_PORT" --env "VLLM_CACHE_ROOT=$PL_SCRATCH/vllm-cache"
+  --env "TRITON_CACHE_DIR=$PL_SCRATCH/triton-cache"
+  "$PL_IMAGES/gen.sif")
+
 nvidia-smi
-apptainer exec --nv "$PL_IMAGES/gen.sif" python "$SLURM_SUBMIT_DIR/infra/gen/chat.py" \
+"${run[@]}" python3 -c \
+  "import vllm; assert vllm.__version__ == '0.30.0', vllm.__version__; print('vllm', vllm.__version__)"
+"${run[@]}" python3 "$SLURM_SUBMIT_DIR/infra/gen/chat.py" \
   --model "$PL_MODEL" --revision "$PL_REVISION" \
   --requests "$PL_REQUESTS" --responses "$PL_RESPONSES" \
   --dtype "${PL_DTYPE:-bfloat16}" --tensor-parallel-size "${PL_TP:-1}" \

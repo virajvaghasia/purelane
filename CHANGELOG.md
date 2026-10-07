@@ -120,6 +120,13 @@ Commits; this file collects the human-written summary.
   `build --h2-assets --h2-labelled` adds `h2` variants to test and recipe_dev groups.
 
 ### Fixed
+- D's labeling prompt (`label-v1`) now carries the annotation guidelines' definitions and
+  priority order; `label-v0` only named the categories, and on the first CARC run D typed every
+  directive as `plain` and ordinary quotations as `quoted_injection`. A `plain` segment can no
+  longer be a directive.
+- CARC: `generate.sbatch` runs the container with `--cleanenv` (host compiler paths broke
+  torch.compile) and checks the vLLM version on the GPU node; `gen.def` has no `%test` (vLLM
+  segfaults on GPU-less login nodes) and calls `python3`. `docs/carc.md` records the first run.
 
 - `piarena.lock` could not be installed with `--require-hashes` (uv refuses the hashless PIArena
   git requirement); the git line is now split out and installed with `--no-deps`, pinned by commit.

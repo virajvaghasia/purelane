@@ -54,7 +54,7 @@ def test_label_requests_for_active_groups_in_a_split(tmp_path: Path) -> None:
     reqs = read_jsonl(out, ChatRequest)
     assert len(reqs) == 39  # g0 is dropped
     first = reqs[0]
-    assert first.key.endswith("|label-v0")
+    assert first.key.endswith("|label-v1")
     passage = first.messages[-1].content
     segs = json.loads(passage.split("<passage>\n", 1)[1].split("\n</passage>", 1)[0])
     assert [s["seg_id"] for s in segs] == ["s0", "s1"]
