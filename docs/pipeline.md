@@ -29,6 +29,10 @@ conditions on a fixture: no defense gives ASR > 0, the oracle gives ASR 0 and BD
 
 ## Running it
 
+If `x4_companions.jsonl` sits next to `variants.jsonl` (written by `build --stress`), the
+contexts stage puts each `x4` variant's second half at the start of its first non-host passage,
+whose id gets an `:x4` suffix. Nothing else changes in the stage formats.
+
 ```bash
 R=runs/val-g1
 purelane-bench run contexts --run $R --groups groups.jsonl --variants variants.jsonl \

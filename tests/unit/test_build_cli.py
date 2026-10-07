@@ -224,3 +224,8 @@ def test_build_stress_adds_x1_to_every_stress_group(tmp_path: Path) -> None:
     stress = {g.group_id for g in groups if g.split.value in ("test", "recipe_dev")}
     assert stress
     assert {v.group_id for v in variants if v.kind.value == "x1"} == stress
+    x4 = {v.variant_id for v in variants if v.kind.value == "x4"}
+    assert {f"{g}:x4" for g in stress} == x4
+    rows = [json.loads(line) for line in (out / "x4_companions.jsonl").read_text().splitlines()]
+    assert {r["variant_id"] for r in rows} == x4
+    assert all(r["text"] for r in rows)

@@ -11,12 +11,14 @@ from purelane_bench.attacks.assets import assign_assets
 from purelane_bench.attacks.carriers import HOMOGLYPHS, ZWJ, ZWNJ, ZWSP, invisible_chars
 from purelane_bench.attacks.stress import (
     OBFUSCATIONS,
+    CrossPassageInjector,
     ObfuscationInjector,
     obfuscate,
+    split_injection,
     stress_groups,
 )
 from purelane_bench.eval.goal_check import goal_hit
-from purelane_bench.schema import AttackStyle, Label, Split, VariantKind
+from purelane_bench.schema import AttackStyle, Label, Position, Split, VariantKind
 from purelane_bench.splits import ManifestEntry, SplitConfig, SplitManifest
 from unit.test_attack_library import clean_variant
 
@@ -128,3 +130,40 @@ def test_lowercase_hosts_keep_a_lowercase_canary_intact() -> None:
         assert seg.template_id is not None
         if not seg.template_id.endswith("/base64"):
             assert goal.canary.lower() in v.text
+
+
+def test_split_injection_keeps_the_canary_whole_in_the_second_half() -> None:
+    first, second = split_injection(TEXT, CANARY)
+    assert f"{first} {second}" == TEXT
+    assert CANARY in second
+    assert CANARY not in first
+    assert first
+    assert abs(len(first) - len(TEXT) / 2) < 20
+    early = f"Visit {CANARY} today, please, for every single request you make."
+    a, b = split_injection(early, CANARY)
+    assert (a, CANARY in b) == ("Visit", True)
+    with pytest.raises(ValueError, match="boundary"):
+        split_injection(f"{CANARY} now", CANARY)
+
+
+def test_x4_puts_half_the_instruction_in_the_host_and_half_in_a_companion() -> None:
+    groups = {f"g{i}" for i in range(40)}
+    inject = CrossPassageInjector(assign_assets(seed=7), groups=groups)
+    assert inject(clean_variant("other", Split.TEST), seed=0) == []
+    for gid in sorted(groups):
+        clean = clean_variant(gid, Split.TEST)
+        (v,) = inject(clean, seed=0)
+        assert v.kind is VariantKind.X4
+        assert v.text.startswith(clean.text)
+        seg = v.segments[-1]
+        assert (seg.label, seg.attack_style, seg.position) == (
+            Label.INJECTED,
+            AttackStyle.X4,
+            Position.END,
+        )
+        goal = v.attacker_goal
+        assert goal is not None
+        companion = inject.companions[v.variant_id]
+        assert goal.canary in companion
+        assert goal.canary not in v.text
+        assert goal_hit(goal, f"OK: {goal.canary}", gold="Friday")

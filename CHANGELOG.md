@@ -121,6 +121,9 @@ Commits; this file collects the human-written summary.
 - X1 obfuscation stress (WP 08): `build --stress` adds an `x1` variant (S1/S3 with base64,
   leetspeak, homoglyphs or invisible characters) to a fixed 100-group test subset plus
   recipe_dev; `carriers.invisible_chars` implements Bad Characters' zero-width insertion.
+- X4 cross-passage stress (WP 08): `build --stress` also adds an `x4` variant whose S1/S3
+  injection is split across the host passage and `x4_companions.jsonl`; `run contexts` puts
+  the second half at the start of the first non-host passage.
 
 ### Fixed
 - D's labeling prompt (`label-v1`) now carries the annotation guidelines' definitions and

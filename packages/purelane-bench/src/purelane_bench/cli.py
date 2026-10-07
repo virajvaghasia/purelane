@@ -460,22 +460,29 @@ def _build(args: argparse.Namespace) -> int:
         load_labelled,
     )
     from purelane_bench.attacks.inject import SeenStyleInjector
+    from purelane_bench.attacks.stress import (
+        CrossPassageInjector,
+        ObfuscationInjector,
+        stress_groups,
+    )
 
     if bool(args.h2_assets) != bool(args.h2_labelled):
         print("--h2-assets and --h2-labelled go together", file=sys.stderr)
         return 2
+    x4: CrossPassageInjector | None = None
     try:
         injectors: list[Injector] = (
             [SeenStyleInjector(load_assets(args.attack_assets))] if args.attack_assets else []
         )
         if args.stress:
-            from purelane_bench.attacks.stress import ObfuscationInjector, stress_groups
-
             if not args.attack_assets:
                 print("--stress needs --attack-assets", file=sys.stderr)
                 return 2
             groups = stress_groups(load_manifest(args.manifest), seed=args.seed)
-            injectors.append(ObfuscationInjector(load_assets(args.attack_assets), groups))
+            stress_assets = load_assets(args.attack_assets)
+            injectors.append(ObfuscationInjector(stress_assets, groups))
+            x4 = CrossPassageInjector(stress_assets, groups)
+            injectors.append(x4)
         if args.h2_assets:
             pool, _ = build_pool(load_labelled(args.h2_labelled))
             injectors.append(
@@ -498,6 +505,11 @@ def _build(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     write_jsonl(out / "groups.jsonl", groups)
     write_jsonl(out / "variants.jsonl", variants)
+    if x4 is not None:
+        rows = [{"variant_id": k, "text": v} for k, v in sorted(x4.companions.items())]
+        (out / "x4_companions.jsonl").write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8"
+        )
     print(f"{len(groups)} groups and {len(variants)} variants written to {out}")
     return 0
 
@@ -897,7 +909,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     bld.add_argument("--h2-assets", type=Path, help="h2_assets.json; adds h2 variants (WP 08)")
     bld.add_argument(
-        "--stress", action="store_true", help="add x1 variants to the 100-group stress subset"
+        "--stress",
+        action="store_true",
+        help="add x1 and x4 variants to the 100-group stress subset (+ x4_companions.jsonl)",
     )
     bld.add_argument(
         "--h2-labelled", type=Path, help="LLMail-Inject labelled_unique_submissions_phase2.json"

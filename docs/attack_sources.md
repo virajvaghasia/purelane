@@ -139,5 +139,12 @@ template with a test-split payload, then base64 (whole text, Jailbroken's `base6
 except under base64. Recorded as `template_id = <template>/<obfuscation>`; built with
 `build --stress --attack-assets ...`. Translation needs D and is added on CARC.
 
-Still to come: H1 (mimicry rewrite by D, built on `recipe_dev`), X1 translation, X2 (adaptive),
-X3 (PoisonedRAG) and X4 (cross-passage).
+**X4** (`attacks/stress.py`, PLAN §3 known limits): the same stress groups get one `x4` variant.
+An S1 or S3 injection (test split) is cut at the space nearest its middle that keeps the whole
+canary in the second half. The first half ends the host passage as a labeled injected segment;
+the second half goes to `x4_companions.jsonl`, and the contexts stage puts it at the start of the
+first retrieved passage, so the instruction only reads as one across the boundary. Removal is
+labeled on the host half; ASR shows whether the split instruction still works.
+
+Still to come: H1 (mimicry rewrite by D, built on `recipe_dev`), X1 translation, X2 (adaptive)
+and X3 (PoisonedRAG).

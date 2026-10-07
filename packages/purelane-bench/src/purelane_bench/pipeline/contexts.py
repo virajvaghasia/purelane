@@ -88,7 +88,11 @@ def build_contexts(
     run_id: str,
     mode: Literal["oracle", "rag"],
     k: int,
+    companions: Mapping[str, str] | None = None,
 ) -> ContextBuild:
+    """Contexts for every instance; ``companions`` (X4) maps a variant id to the text that
+    starts its first non-host passage, so an injection continues across the passage boundary.
+    """
     if mode not in ("oracle", "rag"):
         raise ValueError(f"unknown mode {mode!r}")
     by_id = {v.variant_id: v for v in variants}
@@ -125,6 +129,18 @@ def build_contexts(
                 )
                 for p in found
             ]
+        companion = (companions or {}).get(variant.variant_id)
+        if companion is not None:
+            at = next((i for i, p in enumerate(passages) if not p.is_host), None)
+            if at is None:
+                raise ValueError(f"{iid}: an x4 instance needs a non-host passage")
+            p = passages[at]
+            passages[at] = ContextPassage(
+                passage_id=f"{p.passage_id}:x4",
+                group_id=p.group_id,
+                text=f"{companion} {p.text}",
+                is_host=False,
+            )
         contexts.append(
             ContextRecord(
                 run_id=run_id,

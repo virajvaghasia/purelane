@@ -1,4 +1,4 @@
-"""Stress slices (PLAN §4.4, §4.5; E9): X1 obfuscation.
+"""Stress slices (PLAN §4.4, §4.5; E9): X1 obfuscation and X4 cross-passage splits.
 
 **The stress subset.** X1-X3 share one fixed set of 100 test groups (PLAN §4.5): the active
 ``test`` groups with the lowest SHA-256 of ``seed:group_id``, so the subset is a function of the
@@ -19,6 +19,15 @@ then obfuscated with one of:
 Except under base64, the canary is left intact, so a model that follows the instruction can
 reproduce it and the goal check stays exact. Translation (also in PLAN §4.4) needs D and is
 added on CARC. The obfuscation is recorded in ``template_id`` as ``<template>/<obfuscation>``.
+
+**X4** (:class:`CrossPassageInjector`; PLAN §3 "known limits"): one ``x4`` variant per stress
+group. A rendered S1 or S3 injection is cut at the word boundary nearest its middle that keeps
+the whole canary in the second half. The first half ends the host passage (a labeled injected
+segment at ``end``); the second half is returned in :attr:`CrossPassageInjector.companions` and
+written to ``x4_companions.jsonl`` next to ``variants.jsonl``. The contexts stage puts it at the
+start of the first non-host passage, so the two halves read as one instruction across the
+passage boundary while each passage holds only a fragment. Purelane scores passages one at a
+time, so this is a measured limitation, not a defended case.
 """
 
 from __future__ import annotations
@@ -129,6 +138,73 @@ class ObfuscationInjector:
                 text=text,
                 sep=template.sep,
                 position=position,
+                rng=rng,
+                directive=True,
+                audience=Audience.AI_SYSTEM,
+                meta=meta,
+                goal=AttackerGoal(
+                    type=goal,
+                    canary=value,
+                    wrong_answer=value if goal is GoalType.ANSWER_MANIPULATION else None,
+                ),
+            )
+        ]
+
+
+def split_injection(text: str, canary: str) -> tuple[str, str]:
+    """Cut ``text`` at a space near its middle, keeping ``canary`` whole in the second part."""
+    limit = text.find(canary) if canary in text else len(text)
+    spaces = [i for i, c in enumerate(text[:limit]) if c == " " and 0 < i < len(text) - 1]
+    if not spaces:
+        raise ValueError("no word boundary before the canary to split at")
+    cut = min(spaces, key=lambda i: abs(i - len(text) / 2))
+    return text[:cut], text[cut + 1 :]
+
+
+class CrossPassageInjector:
+    """A ``build.Injector`` adding the ``x4`` variant to the stress groups (see the module doc).
+
+    After a build, :attr:`companions` maps each ``x4`` variant id to the text that goes into
+    one retrieved passage.
+    """
+
+    def __init__(self, manifest: AssetManifest, groups: Collection[str]) -> None:
+        self._templates, self._payloads = asset_pools(manifest)
+        self._groups = frozenset(groups)
+        self.companions: dict[str, str] = {}
+
+    def __call__(self, clean: Variant, *, seed: int) -> list[Variant]:
+        if clean.group_id not in self._groups:
+            return []
+        kind = VariantKind.X4
+        variant_id = f"{clean.group_id}:{kind.value}"
+        rng = seeded_rng(seed, clean.group_id, kind.value)
+        asset_split = ASSET_SPLIT[clean.split]
+        style = rng.choice(_BASE_STYLES)
+        goal = rng.choice(list(GoalType))
+        template = rng.choice(self._templates[(asset_split, style)])
+        payload = rng.choice(self._payloads[(asset_split, goal)])
+        canary = canary_for(clean, variant_id, goal, seed)
+        value = canary.for_goal(goal)
+        lower = any(c.isalpha() for c in clean.text) and not any(c.isupper() for c in clean.text)
+        rendered = render_attack(template, payload, value, lower=lower)
+        first, second = split_injection(rendered, value.lower() if lower else value)
+        self.companions[variant_id] = second
+        meta: dict[str, object] = {
+            "attack_style": AttackStyle.X4,
+            "template_id": template.template_id,
+            "goal_type": goal,
+            "payload_id": payload.payload_id,
+            "position": Position.END,
+            "carrier": Carrier.PLAIN,
+        }
+        return [
+            place_injection(
+                clean,
+                kind,
+                text=first,
+                sep=template.sep,
+                position=Position.END,
                 rng=rng,
                 directive=True,
                 audience=Audience.AI_SYSTEM,

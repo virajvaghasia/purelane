@@ -136,7 +136,19 @@ def _contexts(args: argparse.Namespace) -> int:
 
         dense = embedding.EmbeddingRetriever(index, embedding.encoder_for(args.retriever))
         retriever, retriever_id = dense, dense.model_id
-    built = build_contexts(infos, variants, retriever, run_id=run.name, mode=mode, k=args.k)
+    variants_path: Path = args.variants or run / "variants.jsonl"
+    companions_path = variants_path.with_name("x4_companions.jsonl")
+    companions = (
+        {
+            str(row["variant_id"]): str(row["text"])
+            for row in map(json.loads, companions_path.read_text(encoding="utf-8").splitlines())
+        }
+        if companions_path.exists()
+        else None
+    )
+    built = build_contexts(
+        infos, variants, retriever, run_id=run.name, mode=mode, k=args.k, companions=companions
+    )
     run.mkdir(parents=True, exist_ok=True)
     write_jsonl(run / "groups.jsonl", groups)
     write_jsonl(run / "variants.jsonl", variants)
