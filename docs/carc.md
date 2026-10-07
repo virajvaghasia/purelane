@@ -98,6 +98,9 @@ First run, Oct 6 (what worked, and what to avoid):
 
 - **Downloads and the image build ran on the login node** (CARC allows transfers there):
   56 GiB of weights in about 70 s. No Hugging Face token is needed; Gemma 4 is not gated.
+  Llama 3.1 (G1) is: run `hf auth login` once, and `download_model.sh` reads that token via
+  `HF_TOKEN_PATH`, because it moves `HF_HOME` to scratch. CARC has no `uvx`; the script uses
+  the `hf` in `$PL_SCRATCH/hfvenv`. Log out (`hf auth logout`) when the gated downloads are done.
 - **Long login-node work must survive the SSH session.** Start it with
   `setsid nohup bash -lc "<script>" < /dev/null > <log> 2>&1 &`. A plain `nohup ... &` in a
   non-interactive SSH command died with the session, and `source /etc/profile` under `set -u`

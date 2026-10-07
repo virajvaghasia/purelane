@@ -13,11 +13,22 @@ if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
 fi
 export PL_SCRATCH="${PL_SCRATCH:-/scratch1/${USER}/purelane}"
 export HF_HOME="${PL_SCRATCH}/hf"
+# `hf auth login` saves the token under the default ~/.cache/huggingface, not under the HF_HOME
+# set above; without this, gated downloads fail with "requires approval" (Llama 3.1, Oct 6).
+export HF_TOKEN_PATH="${HF_TOKEN_PATH:-${HOME}/.cache/huggingface/token}"
 mkdir -p "$HF_HOME"
-if command -v hf >/dev/null 2>&1; then hf_cmd=(hf); else hf_cmd=(uvx --from huggingface_hub hf); fi
+# CARC has no uvx; the setup venv on scratch provides hf there.
+if command -v hf >/dev/null 2>&1; then
+  hf_cmd=(hf)
+elif [[ -x "${PL_SCRATCH}/hfvenv/bin/hf" ]]; then
+  hf_cmd=("${PL_SCRATCH}/hfvenv/bin/hf")
+else
+  hf_cmd=(uvx --from huggingface_hub hf)
+fi
 include=()
 for pattern in "*.safetensors" "*.json" "tokenizer*" "*.model" "*.jinja"; do
   include+=(--include "$pattern")
 done
-"${hf_cmd[@]}" download "$repo" --revision "$revision" "${include[@]}"
+# original/ holds Meta's consolidated .pth checkpoint and its tokenizer, which vLLM never reads.
+"${hf_cmd[@]}" download "$repo" --revision "$revision" "${include[@]}" --exclude "original/*"
 echo "downloaded $repo@$revision into $HF_HOME"
