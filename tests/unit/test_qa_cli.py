@@ -207,3 +207,51 @@ def test_second_attempt_is_used_only_when_the_first_keeps_nothing(tmp_path: Path
         "reason": "evidence_unsupported",
         "attempt": "2",
     }
+
+
+def test_third_attempt_follows_a_failed_second(tmp_path: Path) -> None:
+    write_jsonl(tmp_path / "c.jsonl", [cand("g1")])
+    labels = tmp_path / "labels.jsonl"
+    rows = [x.model_dump(mode="json") for x in LABELS]
+    labels.write_text(
+        json.dumps({"group_id": "g1", "labels": rows, "needs_review": []}) + "\n", encoding="utf-8"
+    )
+    pieces = [("s0", PIECES[0][1]), ("s1", PIECES[1][1])]
+    good = question("By when is the timesheet due?", "5 pm Friday", ["s0"], "directive_dependent")
+
+    def resp(attempt: int, *, cut: bool = False) -> ChatResponse:
+        key = qa_request("g1", pieces, Domain.POLICY, LABELS, attempt=attempt).key
+        text = (
+            '{"questions": [{"evidence_segment_ids": ["s0\']'
+            if cut
+            else json.dumps({"questions": [good]})
+        )
+        return ChatResponse(
+            key=key, text=text, finish_reason="length" if cut else "stop", n_output_tokens=9
+        )
+
+    common = ["--candidates", str(tmp_path / "c.jsonl"), "--labels", str(labels)]
+    write_jsonl(tmp_path / "r.jsonl", [resp(1, cut=True), resp(2, cut=True), resp(3)])
+    assert (
+        main(
+            [
+                "collect-qa",
+                *common,
+                "--responses",
+                str(tmp_path / "r.jsonl"),
+                "--out",
+                str(tmp_path / "qa.jsonl"),
+            ]
+        )
+        == 0
+    )
+    assert [q.qid for q in read_jsonl(tmp_path / "qa.jsonl", QaCandidate)] == ["g1:q0"]
+    log = [json.loads(line) for line in (tmp_path / "qa.log.jsonl").read_text().splitlines()]
+    assert log == [
+        {"group_id": "g1", "reason": "truncated response"},
+        {"group_id": "g1", "reason": "truncated response", "attempt": "2"},
+    ]
+    write_jsonl(tmp_path / "empty.jsonl", [])
+    args = ["qa-requests", *common, "--retry", str(tmp_path / "empty.jsonl"), "--attempt", "3"]
+    assert main([*args, "--out", str(tmp_path / "retry3.jsonl")]) == 0
+    assert [r.key for r in read_jsonl(tmp_path / "retry3.jsonl", ChatRequest)] == [resp(3).key]

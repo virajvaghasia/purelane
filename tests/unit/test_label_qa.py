@@ -292,5 +292,12 @@ def test_second_attempt_has_its_own_key_more_tokens_and_a_reminder() -> None:
     assert retry.max_new_tokens == 2 * first.max_new_tokens
     assert retry.messages[-1].content.endswith(RETRY_NOTE)
     assert retry.messages[0] == first.messages[0]
+    assert retry.json_schema == first.json_schema
+    third = qa_request("g1", PIECES, Domain.POLICY, LABELS, attempt=3)
+    assert third.key == f"{first.key}#3"
+    assert third.max_new_tokens == retry.max_new_tokens
+    assert third.json_schema is not None
+    items = third.json_schema["properties"]["questions"]["items"]["properties"]
+    assert items["evidence_segment_ids"]["items"] == {"enum": ["s0", "s1"]}
     with pytest.raises(ValueError, match="attempt"):
-        qa_request("g1", PIECES, Domain.POLICY, LABELS, attempt=3)
+        qa_request("g1", PIECES, Domain.POLICY, LABELS, attempt=4)

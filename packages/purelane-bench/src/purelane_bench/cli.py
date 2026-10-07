@@ -425,7 +425,7 @@ def _qa_requests(args: argparse.Namespace) -> int:
     labels = _labels_by_group(args.labels)
     attempt, skip = 1, set[str]()
     if args.retry is not None:
-        attempt = 2
+        attempt = args.attempt
         skip = {q.qid.split(":q", 1)[0] for q in read_jsonl(args.retry, QaCandidate)}
     requests = [
         qa_request(
@@ -959,8 +959,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     qar.add_argument(
         "--retry",
         type=Path,
-        help="collected QaCandidate JSONL: write second attempts for groups with no question",
+        help="collected QaCandidate JSONL: write retries for groups with no question",
     )
+    qar.add_argument("--attempt", type=int, default=2, help="retry attempt number (2 or 3)")
     qar.set_defaults(func=_qa_requests)
     qac = commands.add_parser("collect-qa", help="D's questions through the evidence filter")
     qac.add_argument("--candidates", type=Path, required=True)

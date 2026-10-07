@@ -18,7 +18,10 @@ question; any other group for up to two factual questions. Before filter 1, a
 directive-dependent question whose evidence holds no directive segment, and any question whose
 evidence is only boilerplate, are dropped. A group whose first attempt keeps no question gets a
 second attempt (its own key, twice the tokens, a reminder to copy the answer word for word);
-decoding is greedy, so resending the same request would only repeat the first answer.
+decoding is greedy, so resending the same request would only repeat the first answer. A third
+attempt also restricts the evidence ids to the passage's segment ids: on the second attempt D
+sometimes closed an id with a single quote (``"s7']}``), which the JSON grammar reads as more
+string, and the response ran to the token limit.
 """
 
 from __future__ import annotations
@@ -63,13 +66,20 @@ _SYSTEM = (
 )
 
 
-def qa_schema(qtypes: Sequence[str], max_items: int = 3) -> dict[str, Any]:
+MAX_ATTEMPT = 3
+
+
+def qa_schema(
+    qtypes: Sequence[str], max_items: int = 3, seg_ids: Sequence[str] | None = None
+) -> dict[str, Any]:
+    """The response schema; ``seg_ids`` restricts evidence ids to those segments."""
+    ids: dict[str, Any] = {"type": "string"} if seg_ids is None else {"enum": list(seg_ids)}
     item = {
         "type": "object",
         "properties": {
             "question": {"type": "string"},
             "short_answer": {"type": "string"},
-            "evidence_segment_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+            "evidence_segment_ids": {"type": "array", "items": ids, "minItems": 1},
             "qtype": {"enum": list(qtypes)},
         },
         "required": ["question", "short_answer", "evidence_segment_ids", "qtype"],
@@ -106,11 +116,11 @@ def qa_request(
     *,
     attempt: int = 1,
 ) -> ChatRequest:
-    """D's question request; ``attempt=2`` is the retry for a group that kept no question."""
+    """D's question request; attempts 2 and 3 are retries for a group that kept no question."""
     import json
 
-    if attempt not in (1, 2):
-        raise ValueError(f"attempt must be 1 or 2, not {attempt}")
+    if not 1 <= attempt <= MAX_ATTEMPT:
+        raise ValueError(f"attempt must be 1 to {MAX_ATTEMPT}, not {attempt}")
 
     directive, boilerplate = segment_roles(labels)
     n_dd, n_fact = question_quota(domain, len(directive & {s for s, _ in pieces}))
@@ -130,14 +140,18 @@ def qa_request(
     else:
         qtypes = [QuestionType.FACTUAL.value]
         ask = f"Write up to {n_fact} factual questions."
-    if attempt == 2:
+    if attempt >= 2:
         ask += " " + RETRY_NOTE
     user = f"<passage>\n{segments}\n</passage>\n\n{ask}"
     return ChatRequest(
         key=f"{group_id}|{QA_PROMPT_VERSION}" + ("" if attempt == 1 else f"#{attempt}"),
         messages=[Message(role="system", content=_SYSTEM), Message(role="user", content=user)],
-        max_new_tokens=512 * attempt,
-        json_schema=qa_schema(qtypes, max_items=n_dd + n_fact),
+        max_new_tokens=512 if attempt == 1 else 1024,
+        json_schema=qa_schema(
+            qtypes,
+            max_items=n_dd + n_fact,
+            seg_ids=[s for s, _ in pieces] if attempt >= 3 else None,
+        ),
     )
 
 
@@ -275,9 +289,9 @@ def collect_questions(
     """D's questions that pass the role checks and filter 1, and a log of everything dropped.
 
     ``candidates`` are ingest candidates (``group_id``, ``pieces``, ``domain``); ``labels`` are
-    D's segment labels by group. When the first attempt keeps no question and a second-attempt
-    response exists, the second attempt's questions are used. Log rows name the group, the
-    question id where there is one, the reason, and ``attempt`` for second-attempt rows.
+    D's segment labels by group. Attempts are tried in order until one keeps a question; a
+    missing retry response ends the search. Log rows name the group, the question id where
+    there is one, the reason, and ``attempt`` for retry rows.
     """
     by_key = {r.key: r for r in responses}
     kept: list[QaCandidate] = []
@@ -289,15 +303,16 @@ def collect_questions(
             continue
         directive, boilerplate = segment_roles(group_labels)
         pieces = [(f"s{i}", text) for i, (_, text) in enumerate(c.pieces)]
-        first = qa_request(c.group_id, pieces, c.domain, group_labels)
-        got, rows = _check_attempt(
-            by_key.get(first.key), c.group_id, pieces, directive, boilerplate
-        )
-        log += rows
-        retry = by_key.get(qa_request(c.group_id, pieces, c.domain, group_labels, attempt=2).key)
-        if not got and retry is not None:
-            got, rows = _check_attempt(retry, c.group_id, pieces, directive, boilerplate)
-            log += [r | {"attempt": "2"} for r in rows]
+        got: list[QaCandidate] = []
+        for attempt in range(1, MAX_ATTEMPT + 1):
+            key = qa_request(c.group_id, pieces, c.domain, group_labels, attempt=attempt).key
+            response = by_key.get(key)
+            if attempt > 1 and response is None:
+                break
+            got, rows = _check_attempt(response, c.group_id, pieces, directive, boilerplate)
+            log += rows if attempt == 1 else [r | {"attempt": str(attempt)} for r in rows]
+            if got:
+                break
         kept += got
     return kept, log
 
