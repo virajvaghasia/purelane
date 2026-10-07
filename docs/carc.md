@@ -117,6 +117,8 @@ First run, Oct 6 (what worked, and what to avoid):
   (13,279 tokens), Triton attention. 20 labeling requests took 5 min 18 s, including about
   2.5 min of loading and compiling (job 12771008).
 - **Queue:** 40 GB A100 and L40S pairs were estimated a day later than one 80 GB A100.
+- **Throughput** (jobs 12774952/3, 12771270): 1,219 paraphrase requests took 6 to 7 minutes
+  per 80 GB A100 including loading; 20 label-v1 requests took 4.4 minutes.
 
 - **Big runs go out as shards** (`infra/slurm/submit_shards.sh`): about 8 jobs of under 1.5 h
   each start sooner than one 4-hour job and run in parallel. Set `PL_MAIL=<netid>@usc.edu`
@@ -130,8 +132,14 @@ module load apptainer
 apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
     "$PL_IMAGES/gen.sif" infra/apptainer/gen.def
 
-# 2. Locally (or on a login node; small): requests from the frozen candidates.
-purelane-bench label-requests --candidates data/selected.jsonl \
+# 2. Paraphrase controls first (PLAN §4.7: before labeling, so the rewritten segments are
+#    labeled), then labeling requests from the paraphrased candidates. Both small, local.
+purelane-bench paraphrase-requests --candidates data/selected.jsonl \
+    --out runs/d/paraphrase_requests.jsonl             # sbatch as in step 3, then:
+purelane-bench paraphrase-apply --candidates data/selected.jsonl \
+    --responses runs/d/paraphrase_responses.jsonl --out data/selected.paraphrased.jsonl \
+    --log runs/d/paraphrases.jsonl
+purelane-bench label-requests --candidates data/selected.paraphrased.jsonl \
     --manifest data/manifests/splits.json --out runs/d/label_requests.jsonl
 
 # 3. On Discovery: labeling (80 GB A100; or --gpus-per-task=l40s:2 with PL_TP=2).
@@ -141,13 +149,13 @@ PL_REQUESTS=runs/d/label_requests.jsonl,PL_RESPONSES=runs/d/label_responses.json
     infra/slurm/generate.sbatch
 
 # 4. Collect, drop unusable groups (with reasons), then QA the same way.
-purelane-bench collect-labels --candidates data/selected.jsonl \
+purelane-bench collect-labels --candidates data/selected.paraphrased.jsonl \
     --responses runs/d/label_responses.jsonl --out runs/d/labels.jsonl
 purelane-bench drop-groups --manifest data/manifests/splits.json \
     --errors runs/d/labels.errors.jsonl --reason-prefix labeling
-purelane-bench qa-requests --candidates data/selected.jsonl --labels runs/d/labels.jsonl \
+purelane-bench qa-requests --candidates data/selected.paraphrased.jsonl --labels runs/d/labels.jsonl \
     --out runs/d/qa_requests.jsonl                      # then sbatch as in step 3
-purelane-bench collect-qa --candidates data/selected.jsonl \
+purelane-bench collect-qa --candidates data/selected.paraphrased.jsonl \
     --responses runs/d/qa_responses.jsonl --out runs/d/qa.jsonl
 ```
 
