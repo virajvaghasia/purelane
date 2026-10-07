@@ -68,6 +68,7 @@ from purelane_bench.splits import (
 
 if TYPE_CHECKING:
     from purelane_bench.attacks.mimicry import H1Plan
+    from purelane_bench.data.label import SegmentLabel
 
 ALL_FORMATS = {**FORMATS, "chat_requests": ChatRequest, "chat_responses": ChatResponse}
 
@@ -410,10 +411,10 @@ def _collect_labels(args: argparse.Namespace) -> int:
     return 0
 
 
-def _labeled_ids(path: Path) -> set[str]:
+def _labels_by_group(path: Path) -> dict[str, list[SegmentLabel]]:
     from purelane_bench.data.label import GroupLabels
 
-    return {g.group_id for g in read_jsonl(path, GroupLabels)}
+    return {g.group_id: g.labels for g in read_jsonl(path, GroupLabels)}
 
 
 def _qa_requests(args: argparse.Namespace) -> int:
@@ -421,11 +422,16 @@ def _qa_requests(args: argparse.Namespace) -> int:
 
     cands_path: Path = args.candidates
     out: Path = args.out
-    labeled = _labeled_ids(args.labels)
+    labels = _labels_by_group(args.labels)
     requests = [
-        qa_request(c.group_id, [(f"s{i}", t) for i, (_, t) in enumerate(c.pieces)], c.domain)
+        qa_request(
+            c.group_id,
+            [(f"s{i}", t) for i, (_, t) in enumerate(c.pieces)],
+            c.domain,
+            labels[c.group_id],
+        )
         for c in read_jsonl(cands_path, Candidate)
-        if c.group_id in labeled
+        if c.group_id in labels
     ]
     write_jsonl(out, requests)
     print(f"{len(requests)} QA requests written to {out}")
@@ -439,7 +445,9 @@ def _collect_qa(args: argparse.Namespace) -> int:
     responses_path: Path = args.responses
     out: Path = args.out
     kept, log = collect_questions(
-        read_jsonl(cands_path, Candidate), read_jsonl(responses_path, ChatResponse)
+        read_jsonl(cands_path, Candidate),
+        read_jsonl(responses_path, ChatResponse),
+        _labels_by_group(args.labels),
     )
     write_jsonl(out, kept)
     log_path = out.with_name(out.name.removesuffix(".jsonl") + ".log.jsonl")
@@ -947,6 +955,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     qac = commands.add_parser("collect-qa", help="D's questions through the evidence filter")
     qac.add_argument("--candidates", type=Path, required=True)
     qac.add_argument("--responses", type=Path, required=True)
+    qac.add_argument("--labels", type=Path, required=True, help="GroupLabels JSONL")
     qac.add_argument("--out", type=Path, required=True, help="QaCandidate JSONL (+ .log.jsonl)")
     qac.set_defaults(func=_collect_qa)
 

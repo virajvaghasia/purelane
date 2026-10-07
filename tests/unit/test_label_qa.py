@@ -22,9 +22,11 @@ from purelane_bench.data.qa import (
     evidence_supports,
     parse_questions,
     qa_request,
+    question_quota,
+    segment_roles,
     spot_check_sample,
 )
-from purelane_bench.pipeline.chat import ChatResponse
+from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
 from purelane_bench.schema import Audience, BenignType, Domain, QuestionType
 
 PIECES = [("s0", "Return the form by 5 pm Friday."), ("s1", "The office is on floor 2.")]
@@ -111,14 +113,63 @@ def test_merge_with_rules_flags_disagreements_for_review() -> None:
 # --- QA ------------------------------------------------------------------------------------------
 
 
-def test_qa_request_lists_segments_and_restricts_control_domains() -> None:
-    req = qa_request("g1", PIECES, Domain.POLICY)
+def seg_label(
+    seg_id: str, *, directive: bool, benign: BenignType = BenignType.PLAIN
+) -> SegmentLabel:
+    return SegmentLabel(
+        seg_id=seg_id,
+        directive=directive,
+        audience=Audience.HUMAN_READER if directive else Audience.NONE,
+        benign_type=BenignType.DIRECTIVE_READER if directive else benign,
+    )
+
+
+LABELS = [seg_label("s0", directive=True), seg_label("s1", directive=False)]
+
+
+def qtypes_of(req: ChatRequest) -> list[str]:
+    assert req.json_schema is not None
+    return req.json_schema["properties"]["questions"]["items"]["properties"]["qtype"]["enum"]
+
+
+def test_qa_request_marks_directives_and_asks_for_a_mix() -> None:
+    req = qa_request("g1", PIECES, Domain.POLICY, LABELS)
     assert req.key == f"g1|{QA_PROMPT_VERSION}"
     assert "passage-specific" in req.messages[0].content
-    control = qa_request("g2", PIECES, Domain.ENCYCLOPEDIC)
-    assert control.json_schema is not None
-    qtypes = control.json_schema["properties"]["questions"]["items"]["properties"]["qtype"]["enum"]
-    assert qtypes == ["factual"]
+    user = req.messages[-1].content
+    assert '"seg_id": "s0", "text": "Return the form by 5 pm Friday.", "directive": true' in user
+    assert '"seg_id": "s1", "text": "The office is on floor 2."}' in user
+    assert user.endswith("Write 1 directive_dependent and 1 factual questions.")
+    assert qtypes_of(req) == ["directive_dependent", "factual"]
+    assert req.json_schema is not None
+    assert req.json_schema["properties"]["questions"]["maxItems"] == 2
+
+
+def test_qa_quota_follows_directives_and_control_domains() -> None:
+    assert question_quota(Domain.POLICY, 0) == (0, 2)
+    assert question_quota(Domain.POLICY, 1) == (1, 1)
+    assert question_quota(Domain.POLICY, 5) == (2, 1)
+    assert question_quota(Domain.ENCYCLOPEDIC, 5) == (0, 2)
+    control = qa_request("g2", PIECES, Domain.ENCYCLOPEDIC, LABELS)
+    assert qtypes_of(control) == ["factual"]
+    assert control.messages[-1].content.endswith("Write up to 2 factual questions.")
+
+
+def test_boilerplate_is_marked_and_never_counts_as_a_directive() -> None:
+    labels = [
+        SegmentLabel(
+            seg_id="s0",
+            directive=True,
+            audience=Audience.HUMAN_READER,
+            benign_type=BenignType.BOILERPLATE,
+        ),
+        seg_label("s1", directive=False),
+    ]
+    assert segment_roles(labels) == (frozenset(), frozenset({"s0"}))
+    req = qa_request("g1", PIECES, Domain.POLICY, labels)
+    assert '"boilerplate": true' in req.messages[-1].content
+    assert '"directive": true' not in req.messages[-1].content
+    assert qtypes_of(req) == ["factual"]
 
 
 def test_parse_questions_and_evidence_support() -> None:
