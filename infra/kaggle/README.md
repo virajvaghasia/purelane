@@ -43,6 +43,9 @@ purelane-bench run collect-generations --run runs/val-g1 --defense regex \
 
 For a gated model, open the kernel once on kaggle.com after the first push, attach the
 `HF_TOKEN` secret under **Add-ons -> Secrets**, and run it again.
+Every `kaggle kernels push` creates a new version **without** the secret (seen Oct 7), so a
+gated job needs the secret re-attached in the editor after each push; for a rerun with new
+data, version the dataset and use **Save Version -> Save & Run All** in the editor instead.
 
 ## Running a PIArena baseline
 
