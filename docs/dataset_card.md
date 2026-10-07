@@ -89,8 +89,9 @@ to the passage's segments). A question survives when:
    or 80% of its tokens; generic word overlap does not count);
 3. G2 answering from the passage agrees with D (containment on whole tokens, or token F1 ≥ 0.5).
 
-Every dropped question is logged with its reason. Closed- and open-book replies may come from
-Kaggle T4s (fp16) or CARC (bf16); each run's `run_meta.json` records which.
+Every dropped question is logged with its reason. All model runs behind the benchmark (D, the
+G1 and G2 filter replies) run on CARC in bf16, one platform for the whole build; each run's
+`run_meta.json` records the model revision, precision and GPU.
 
 ## Annotation
 
