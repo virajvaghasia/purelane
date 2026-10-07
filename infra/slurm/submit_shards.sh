@@ -22,7 +22,7 @@ shift 3
 : "${PL_REVISION:?set PL_REVISION}"
 account="${PL_ACCOUNT:-<account>}"
 mail=()
-if [[ -n "${PL_MAIL:-}" ]]; then mail=(--mail-type=END,FAIL "--mail-user=${PL_MAIL}"); fi
+if [[ -n "${PL_MAIL:-}" ]]; then mail=("--mail-type=END,FAIL" "--mail-user=${PL_MAIL}"); fi
 
 mkdir -p "$out"
 total=$(wc -l < "$requests")
