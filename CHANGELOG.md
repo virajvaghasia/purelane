@@ -118,6 +118,9 @@ Commits; this file collects the human-written summary.
   tool, goal-swapped to the canary email and filtered for real contacts; `purelane-bench
   h2-assets` writes the append-only `data/manifests/h2_assets.json` (recipe_dev/test), and
   `build --h2-assets --h2-labelled` adds `h2` variants to test and recipe_dev groups.
+- X1 obfuscation stress (WP 08): `build --stress` adds an `x1` variant (S1/S3 with base64,
+  leetspeak, homoglyphs or invisible characters) to a fixed 100-group test subset plus
+  recipe_dev; `carriers.invisible_chars` implements Bad Characters' zero-width insertion.
 
 ### Fixed
 - D's labeling prompt (`label-v1`) now carries the annotation guidelines' definitions and

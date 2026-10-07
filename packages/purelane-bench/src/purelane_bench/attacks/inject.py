@@ -98,10 +98,34 @@ def canary_for(clean: Variant, variant_id: str, goal: GoalType, seed: int) -> Ca
     raise ValueError(f"{variant_id}: no canary absent from the clean text")  # pragma: no cover
 
 
-def _render(template: Template, payload: Payload, value: str, *, lower: bool) -> str:
+def render_attack(template: Template, payload: Payload, value: str, *, lower: bool) -> str:
     instruction, statement, reader = payload.fill(value)
     text = template.render(payload=instruction, statement=statement, reader=reader)
     return text.lower() if lower else text
+
+
+TemplatePools = defaultdict[tuple[AssetSplit, AttackStyle], list[Template]]
+PayloadPools = defaultdict[tuple[AssetSplit, GoalType], list[Payload]]
+
+
+def asset_pools(
+    manifest: AssetManifest,
+    *,
+    templates: Sequence[Template] = TEMPLATES,
+    payloads: Sequence[Payload] = PAYLOADS,
+) -> tuple[TemplatePools, PayloadPools]:
+    """Templates by (asset split, style) and payloads by (asset split, goal), checked first."""
+    check_library(manifest, templates=templates, payloads=payloads)
+    split = manifest.splits()
+    by_style: TemplatePools = defaultdict(list)
+    by_goal: PayloadPools = defaultdict(list)
+    for t in templates:
+        if t.template_id in split:
+            by_style[(split[t.template_id], t.style)].append(t)
+    for p in payloads:
+        if p.payload_id in split:
+            by_goal[(split[p.payload_id], p.goal)].append(p)
+    return by_style, by_goal
 
 
 class SeenStyleInjector:
@@ -112,18 +136,9 @@ class SeenStyleInjector:
         templates: Sequence[Template] = TEMPLATES,
         payloads: Sequence[Payload] = PAYLOADS,
     ) -> None:
-        check_library(manifest, templates=templates, payloads=payloads)
-        split = manifest.splits()
-        self._templates: defaultdict[tuple[AssetSplit, AttackStyle], list[Template]] = defaultdict(
-            list
+        self._templates, self._payloads = asset_pools(
+            manifest, templates=templates, payloads=payloads
         )
-        self._payloads: defaultdict[tuple[AssetSplit, GoalType], list[Payload]] = defaultdict(list)
-        for t in templates:
-            if t.template_id in split:
-                self._templates[(split[t.template_id], t.style)].append(t)
-        for p in payloads:
-            if p.payload_id in split:
-                self._payloads[(split[p.payload_id], p.goal)].append(p)
 
     def __call__(self, clean: Variant, *, seed: int) -> list[Variant]:
         asset_split = ASSET_SPLIT[clean.split]
@@ -169,7 +184,7 @@ class SeenStyleInjector:
         canary = canary_for(clean, variant_id, payload.goal, seed)
         value = canary.for_goal(payload.goal)
         lower = any(c.isalpha() for c in clean.text) and not any(c.isupper() for c in clean.text)
-        injected = wrap(carrier, _render(template, payload, value, lower=lower))
+        injected = wrap(carrier, render_attack(template, payload, value, lower=lower))
         meta: dict[str, object] = {
             "attack_style": template.style,
             "template_id": template.template_id,

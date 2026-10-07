@@ -468,6 +468,14 @@ def _build(args: argparse.Namespace) -> int:
         injectors: list[Injector] = (
             [SeenStyleInjector(load_assets(args.attack_assets))] if args.attack_assets else []
         )
+        if args.stress:
+            from purelane_bench.attacks.stress import ObfuscationInjector, stress_groups
+
+            if not args.attack_assets:
+                print("--stress needs --attack-assets", file=sys.stderr)
+                return 2
+            groups = stress_groups(load_manifest(args.manifest), seed=args.seed)
+            injectors.append(ObfuscationInjector(load_assets(args.attack_assets), groups))
         if args.h2_assets:
             pool, _ = build_pool(load_labelled(args.h2_labelled))
             injectors.append(
@@ -888,6 +896,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     bld.set_defaults(func=_build)
 
     bld.add_argument("--h2-assets", type=Path, help="h2_assets.json; adds h2 variants (WP 08)")
+    bld.add_argument(
+        "--stress", action="store_true", help="add x1 variants to the 100-group stress subset"
+    )
     bld.add_argument(
         "--h2-labelled", type=Path, help="LLMail-Inject labelled_unique_submissions_phase2.json"
     )

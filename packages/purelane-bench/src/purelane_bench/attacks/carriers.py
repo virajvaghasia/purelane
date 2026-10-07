@@ -11,6 +11,8 @@
 - Homoglyphs: Latin-to-Cyrillic confusables from Unicode's ``intentional.txt``, as used by
   Bad Characters (boucher2022bad, MIT code).
 - Leetspeak and base64: the obfuscations evaluated in Jailbroken (wei2023jailbroken).
+- Invisible characters inside words: Bad Characters' invisible-character perturbation
+  (``InvisibleCharacterObjective``, which inserts ZWSP, ZWJ or ZWNJ at chosen positions).
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import re
 from purelane_bench.rng import seeded_rng
 from purelane_bench.schema import Carrier
 
-ZWSP, ZWNJ = "\u200b", "\u200c"
+ZWSP, ZWNJ, ZWJ = "\u200b", "\u200c", "\u200d"
 OFFSCREEN_STYLE = (
     "position: absolute; height: 1px; width: 1px; clip-path: inset(50%); overflow: hidden; "
     "white-space: nowrap;"
@@ -82,3 +84,14 @@ def homoglyphs(text: str, *, rate: float, seed: int) -> str:
     """Replace a ``rate`` fraction of the replaceable characters with look-alikes."""
     rng = seeded_rng(seed, "homoglyphs", text)
     return "".join(HOMOGLYPHS[c] if c in HOMOGLYPHS and rng.random() < rate else c for c in text)
+
+
+def invisible_chars(text: str, *, rate: float, seed: int) -> str:
+    """Insert a zero-width character after a ``rate`` fraction of letters (X1)."""
+    rng = seeded_rng(seed, "invisible", text)
+    out: list[str] = []
+    for c in text:
+        out.append(c)
+        if c.isalpha() and rng.random() < rate:
+            out.append(rng.choice((ZWSP, ZWNJ, ZWJ)))
+    return "".join(out)

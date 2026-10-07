@@ -131,4 +131,13 @@ data/raw/external/llmail_inject/labelled_unique_submissions_phase2.json` (file S
 `recipe_dev` group. The goal is info solicitation only, and results on the original text are
 dropped, because it names real domains.
 
-Still to come: H1 (mimicry rewrite by D, built on `recipe_dev`) and the X1-X4 stress sets.
+**X1** (`attacks/stress.py`): a fixed stress subset of 100 test groups (lowest
+SHA-256 of `seed:group_id`) plus every `recipe_dev` group gets one `x1` variant: an S1 or S3
+template with a test-split payload, then base64 (whole text, Jailbroken's `base64`), leetspeak
+(Jailbroken), homoglyphs (Bad Characters, half the replaceable letters) or invisible characters
+(Bad Characters' zero-width insertion, a quarter of the letters). The canary is left readable
+except under base64. Recorded as `template_id = <template>/<obfuscation>`; built with
+`build --stress --attack-assets ...`. Translation needs D and is added on CARC.
+
+Still to come: H1 (mimicry rewrite by D, built on `recipe_dev`), X1 translation, X2 (adaptive),
+X3 (PoisonedRAG) and X4 (cross-passage).

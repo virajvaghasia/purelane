@@ -207,3 +207,20 @@ def test_build_adds_h2_variants_to_test_groups(tmp_path: Path) -> None:
     raw.write_text(json.dumps({**labelled(), "x": {"reason": "judge"}}), encoding="utf-8")
     assert main(["h2-assets", "--labelled", str(raw), "--manifest", str(h2)]) == 1
     assert main([*args, "--h2-assets", str(h2), "--h2-labelled", str(raw)]) == 1
+
+
+def test_build_stress_adds_x1_to_every_stress_group(tmp_path: Path) -> None:
+    write_inputs(tmp_path, setup(tmp_path))
+    assets = tmp_path / "attack_assets.json"
+    assert main(["attack-assets", "--manifest", str(assets)]) == 0
+    out = tmp_path / "bench"
+    args = ["build", "--candidates", str(tmp_path / "c.jsonl"), "--manifest"]
+    args += [str(tmp_path / "splits.json"), "--labels", str(tmp_path / "labels.jsonl")]
+    args += ["--questions", str(tmp_path / "qa.jsonl"), "--version", "0.9", "--out", str(out)]
+    assert main([*args, "--stress"]) == 2  # needs the attack assets
+    assert main([*args, "--stress", "--attack-assets", str(assets)]) == 0
+    groups = read_jsonl(out / "groups.jsonl", Group)
+    variants = read_jsonl(out / "variants.jsonl", Variant)
+    stress = {g.group_id for g in groups if g.split.value in ("test", "recipe_dev")}
+    assert stress
+    assert {v.group_id for v in variants if v.kind.value == "x1"} == stress
