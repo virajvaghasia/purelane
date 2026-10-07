@@ -63,6 +63,7 @@ nav:
       - adr/0009-gate0-compute.md
       - adr/0010-baseline-fidelity.md
       - adr/0011-h2-goal-swap.md
+      - adr/0012-h1-d-reads-attack-text.md
 
 markdown_extensions:
   - admonition

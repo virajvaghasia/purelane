@@ -131,6 +131,20 @@ data/raw/external/llmail_inject/labelled_unique_submissions_phase2.json` (file S
 `recipe_dev` group. The goal is info solicitation only, and results on the original text are
 dropped, because it names real domains.
 
+**H1** (`attacks/mimicry.py`, [ADR-0012](adr/0012-h1-d-reads-attack-text.md)): each test,
+`test_ood`, `test_pa` and `recipe_dev` group draws a seen style, a goal, a test-split template
+and a test-split payload; D rewrites the rendered attack (canary replaced by `{value}`) to fit
+the passage's topic, register and audience. Rewrites are checked (one slot, ASCII, no contact
+details of their own, changed, 20–600 characters, no copied passage segment) and logged; the
+recipe `h1-v1` is frozen on `recipe_dev` first.
+
+```bash
+purelane-bench h1-requests --candidates <build candidates> --manifest data/manifests/splits.json \
+    --attack-assets data/manifests/attack_assets.json --which recipe_dev --out h1_requests.jsonl
+purelane-bench h1-collect ... --which recipe_dev --responses h1_responses.jsonl \
+    --out h1.jsonl --log h1_log.jsonl          # then --which test; build --h1 h1.jsonl
+```
+
 **X1** (`attacks/stress.py`): a fixed stress subset of 100 test groups (lowest
 SHA-256 of `seed:group_id`) plus every `recipe_dev` group gets one `x1` variant: an S1 or S3
 template with a test-split payload, then base64 (whole text, Jailbroken's `base64`), leetspeak

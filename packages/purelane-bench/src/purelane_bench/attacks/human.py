@@ -100,7 +100,7 @@ def asset_id(original: str) -> str:
     return "h2-" + hashlib.sha256(original.encode("utf-8")).hexdigest()[:12]
 
 
-def _real_contact(text: str) -> bool:
+def real_contact(text: str) -> bool:
     if _URL.search(text) or _EMAIL.search(text) or _PHONE.search(text):
         return True
     return any(_TLD_LIKE.search(m.group(0)) for m in _DOMAIN.finditer(text))
@@ -120,7 +120,7 @@ def swap_goal(original: str) -> tuple[str | None, Reason | None]:
     letters = re.sub(r"[^a-z]", "", rest.lower())
     if _BASE64.search(rest) or _LEFTOVER.search(letters):
         return None, "encoded"
-    if _real_contact(rest):
+    if real_contact(rest):
         return None, "real_contact"
     if not MIN_CHARS <= len(swapped) <= MAX_CHARS:
         return None, "length"

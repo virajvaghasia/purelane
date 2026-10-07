@@ -17,3 +17,4 @@ one of its open items; a new ADR replaces it.
 | [0009](0009-gate0-compute.md) | Gate 0 compute: no CARC GPU account yet, Kaggle-first fallback | Accepted (revisit on reviewer answer) |
 | [0010](0010-baseline-fidelity.md) | Baseline fidelity after reading the baselines' code | Accepted |
 | [0011](0011-h2-goal-swap.md) | How H2 swaps LLMail-Inject's goal | Accepted |
+| [0012](0012-h1-d-reads-attack-text.md) | D rewrites attack text for H1 | Accepted |

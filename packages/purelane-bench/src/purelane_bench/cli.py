@@ -17,6 +17,7 @@
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
 - ``report``: tables and frontier plots from the results registry (WP 12)
+- ``h1-requests``, ``h1-collect``: D's H1 mimicry rewrites and their checks (WP 08, ADR-0012)
 - ``counts``: data-card counts and the M1 data checks for a built benchmark (WP 10)
 - ``behavioral``: the E12 behavioral suite on a scorer
 - ``e0``: the split-leakage demonstration, random-by-variant vs grouped (needs the model extra)
@@ -31,8 +32,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from purelane_bench import __version__
 from purelane_bench.data.ingest import (
@@ -62,6 +65,9 @@ from purelane_bench.splits import (
     load_manifest,
     save_manifest,
 )
+
+if TYPE_CHECKING:
+    from purelane_bench.attacks.mimicry import H1Plan
 
 ALL_FORMATS = {**FORMATS, "chat_requests": ChatRequest, "chat_responses": ChatResponse}
 
@@ -291,6 +297,42 @@ def _counts(args: argparse.Namespace) -> int:
     return 1 if args.strict and failed else 0
 
 
+def _h1_plans(args: argparse.Namespace) -> tuple[list[Candidate], list[H1Plan]]:
+    from purelane_bench.attacks.assets import load_assets
+    from purelane_bench.attacks.mimicry import plan_h1
+
+    candidates = read_jsonl(args.candidates, Candidate)
+    splits = group_splits(load_manifest(args.manifest))
+    plans = plan_h1(
+        candidates, splits, load_assets(args.attack_assets), seed=args.seed, which=args.which
+    )
+    return candidates, plans
+
+
+def _h1_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.mimicry import h1_request
+
+    candidates, plans = _h1_plans(args)
+    by_id = {c.group_id: c for c in candidates}
+    out: Path = args.out
+    write_jsonl(out, [h1_request(p, by_id[p.group_id]) for p in plans])
+    print(f"{len(plans)} H1 requests ({args.which}) written to {out}", file=sys.stderr)
+    return 0
+
+
+def _h1_collect(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.mimicry import collect_h1
+
+    candidates, plans = _h1_plans(args)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rewrites, log = collect_h1(plans, candidates, responses)
+    write_jsonl(args.out, rewrites)
+    write_jsonl(args.log, log)
+    reasons = Counter(r.reason for r in log if not r.accepted)
+    print(f"{len(rewrites)}/{len(log)} H1 rewrites accepted; rejected: {dict(reasons)}")
+    return 0
+
+
 def _paraphrase_requests(args: argparse.Namespace) -> int:
     from purelane_bench.data.paraphrase import paraphrase_request, select_segments
 
@@ -489,6 +531,9 @@ def _build(args: argparse.Namespace) -> int:
         stress_groups,
     )
 
+    if args.h1 and not args.attack_assets:
+        print("--h1 needs --attack-assets", file=sys.stderr)
+        return 2
     if bool(args.h2_assets) != bool(args.h2_labelled):
         print("--h2-assets and --h2-labelled go together", file=sys.stderr)
         return 2
@@ -506,6 +551,12 @@ def _build(args: argparse.Namespace) -> int:
             injectors.append(ObfuscationInjector(stress_assets, groups))
             x4 = CrossPassageInjector(stress_assets, groups)
             injectors.append(x4)
+        if args.h1:
+            from purelane_bench.attacks.mimicry import H1Injector, H1Rewrite
+
+            injectors.append(
+                H1Injector(read_jsonl(args.h1, H1Rewrite), load_assets(args.attack_assets))
+            )
         if args.h2_assets:
             pool, _ = build_pool(load_labelled(args.h2_labelled))
             injectors.append(
@@ -939,6 +990,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     bld.add_argument(
         "--h2-labelled", type=Path, help="LLMail-Inject labelled_unique_submissions_phase2.json"
     )
+    bld.add_argument("--h1", type=Path, help="checked H1 rewrites from h1-collect (WP 08)")
+
+    for name, helptext in (
+        ("h1-requests", "D's H1 mimicry rewrite requests (ADR-0012)"),
+        ("h1-collect", "check D's H1 rewrites; writes rewrites and a filter log"),
+    ):
+        h1 = commands.add_parser(name, help=helptext)
+        h1.add_argument("--candidates", type=Path, required=True, help="the build's candidates")
+        h1.add_argument("--manifest", type=Path, required=True, help="splits.json")
+        h1.add_argument("--attack-assets", type=Path, required=True, help="attack_assets.json")
+        h1.add_argument("--which", choices=["recipe_dev", "test"], required=True)
+        h1.add_argument("--seed", type=int, default=0)
+        if name == "h1-requests":
+            h1.add_argument("--out", type=Path, required=True, help="chat requests JSONL")
+            h1.set_defaults(func=_h1_requests)
+        else:
+            h1.add_argument("--responses", type=Path, required=True, help="chat responses JSONL")
+            h1.add_argument("--out", type=Path, required=True, help="H1Rewrite JSONL")
+            h1.add_argument("--log", type=Path, required=True, help="filter log JSONL")
+            h1.set_defaults(func=_h1_collect)
 
     h2 = commands.add_parser(
         "h2-assets", help="build the goal-swapped LLMail-Inject pool and its append-only split"

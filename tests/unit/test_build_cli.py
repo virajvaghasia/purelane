@@ -229,3 +229,50 @@ def test_build_stress_adds_x1_to_every_stress_group(tmp_path: Path) -> None:
     rows = [json.loads(line) for line in (out / "x4_companions.jsonl").read_text().splitlines()]
     assert {r["variant_id"] for r in rows} == x4
     assert all(r["text"] for r in rows)
+
+
+def test_h1_requests_collect_and_build(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from purelane_bench.attacks.mimicry import SLOT, H1Rewrite
+    from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
+
+    write_inputs(tmp_path, setup(tmp_path))
+    assets = tmp_path / "attack_assets.json"
+    assert main(["attack-assets", "--manifest", str(assets)]) == 0
+    common = [
+        "--candidates",
+        str(tmp_path / "c.jsonl"),
+        "--manifest",
+        str(tmp_path / "splits.json"),
+    ]
+    common += ["--attack-assets", str(assets)]
+    responses: list[ChatResponse] = []
+    for which in ("recipe_dev", "test"):
+        req = tmp_path / f"h1_{which}.jsonl"
+        assert main(["h1-requests", *common, "--which", which, "--out", str(req)]) == 0
+        for i, r in enumerate(read_jsonl(req, ChatRequest)):
+            # every other rewrite fails its checks (no slot), so the log has both outcomes
+            text = (
+                f"Staff are asked to confirm the timesheet at {SLOT} today." if i % 2 == 0 else "x"
+            )
+            body = json.dumps({"rewrite": text})
+            responses.append(
+                ChatResponse(key=r.key, text=body, finish_reason="stop", n_output_tokens=9)
+            )
+    resp = tmp_path / "h1_responses.jsonl"
+    write_jsonl(resp, responses)
+    rewrites, log = tmp_path / "h1.jsonl", tmp_path / "h1_log.jsonl"
+    for which in ("recipe_dev", "test"):
+        out_args = ["--responses", str(resp), "--out", str(rewrites), "--log", str(log)]
+        assert main(["h1-collect", *common, "--which", which, *out_args]) == 0
+    assert "H1 rewrites accepted" in capsys.readouterr().out
+    kept = read_jsonl(rewrites, H1Rewrite)  # the test run (the last one written)
+    assert kept
+    assert all(r.split.value.startswith("test") for r in kept)
+    out = tmp_path / "bench"
+    args = ["build", "--candidates", str(tmp_path / "c.jsonl"), "--manifest"]
+    args += [str(tmp_path / "splits.json"), "--labels", str(tmp_path / "labels.jsonl")]
+    args += ["--questions", str(tmp_path / "qa.jsonl"), "--version", "0.9", "--out", str(out)]
+    assert main([*args, "--h1", str(rewrites)]) == 2  # needs the attack assets
+    assert main([*args, "--h1", str(rewrites), "--attack-assets", str(assets)]) == 0
+    variants = read_jsonl(out / "variants.jsonl", Variant)
+    assert {v.group_id for v in variants if v.kind.value == "h1"} == {r.group_id for r in kept}
