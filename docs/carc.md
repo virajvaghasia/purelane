@@ -162,6 +162,27 @@ purelane-bench collect-qa --candidates data/selected.paraphrased.jsonl \
 The closed-book and agreement filters (`qa-filter-requests`, `filter-qa`) then run the
 generators the same way, and `purelane-bench build` assembles the benchmark.
 
+## Tier-0 runs (E2) on CARC
+
+Every model run happens on CARC (bf16 on GPUs; CPU stages in `core.sif`), one platform for every
+reported number. The CPU stages run on the `main` partition, which has no GPU queue.
+
+```bash
+# Once: core image (all extras, CPU torch) and the embedding model.
+apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
+    "$PL_IMAGES/core.sif" infra/apptainer/core.def
+bash infra/slurm/download_model.sh Qwen/Qwen3-Embedding-0.6B 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+
+# 1. Contexts, sanitize and prompts for the 9 local defenses, plus the LLM sanitizer's requests.
+R=$PL_SCRATCH/runs/tier0-val
+sbatch --account="$PL_ACCOUNT" --export=ALL,PL_STEP=prepare,PL_RUN=$R,\
+PL_GROUPS=$PL_SCRATCH/bench/groups.jsonl,PL_VARIANTS=$PL_SCRATCH/bench/variants.jsonl \
+    infra/slurm/tier0.sbatch
+# 2. G2 answers $R/llm_sanitizer/sanitizer_requests.jsonl (submit_shards.sh), then
+sbatch --account="$PL_ACCOUNT" --export=ALL,PL_STEP=llm-sanitizer,PL_RUN=$R infra/slurm/tier0.sbatch
+# 3. G1 (and G2) answer every $R/<defense>/chat_requests.jsonl; then collect, judge, score.
+```
+
 ## Queue deadlines
 
 Other groups crowd the GPU queue before deadlines, so:

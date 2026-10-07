@@ -16,7 +16,7 @@ From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e
     set -eu
     pip install --no-cache-dir uv
     cd /opt/purelane
-    uv sync --locked --no-dev --compile-bytecode
+    uv sync --locked --no-dev --all-packages --all-extras --compile-bytecode
     rm -rf /root/.cache
 
 %environment
