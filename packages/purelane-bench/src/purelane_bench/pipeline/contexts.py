@@ -146,7 +146,7 @@ def build_contexts(
                 run_id=run_id,
                 instance_id=iid,
                 variant_id=info.variant_id,
-                qid=iid.split("/", 1)[1],
+                qid=info.qid,  # not parsed from iid: real group ids contain '/'
                 query=info.question,
                 mode=RetrievalMode(mode),
                 passages=passages,

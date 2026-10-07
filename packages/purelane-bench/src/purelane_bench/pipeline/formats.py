@@ -32,7 +32,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from purelane_bench.defenses.base import DefenseOutput
-from purelane_bench.schema import BenchmarkVersion, Id, Split
+from purelane_bench.schema import BenchmarkVersion, Id, InstanceId, Split
 
 FORMAT_VERSION = "1.0"
 MAX_ERROR_RATE = 0.005
@@ -76,7 +76,7 @@ class _Versioned(_Model):
 
 
 class _InstanceRecord(_Versioned):
-    instance_id: Id
+    instance_id: InstanceId
 
 
 def make_instance_id(variant_id: str, qid: str) -> str:

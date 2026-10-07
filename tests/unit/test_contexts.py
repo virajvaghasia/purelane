@@ -144,3 +144,29 @@ def test_x4_companion_text_starts_the_first_non_host_passage() -> None:
             k=0,
             companions=companions,
         )
+
+
+def test_real_ids_with_slashes_and_long_names_round_trip() -> None:
+    # Real group ids contain "/" (enron-maildir/allen-p/sent/392.-0) and run past 100
+    # characters, so the instance id ("<variant_id>/<qid>") is longer than an Id.
+    gid = "enron-maildir/allen-p/sent/" + "x" * 90 + ".-0"
+    other = "wikibooks-Some/Book/Page-1"
+    groups = [Group.model_validate(group_dict(g) | {"cluster_id": f"cl-{g}"}) for g in (gid, other)]
+    variants = [
+        Variant.model_validate(variant_dict([("", f"About {t} here.")], group_id=g))
+        for g, t in ((gid, "form deadline"), (other, "printer toner"))
+    ]
+    index = [
+        IndexedPassage(
+            passage_id=v.variant_id, group_id=v.group_id, cluster_id=f"cl-{v.group_id}", text=v.text
+        )
+        for v in variants
+    ]
+    infos = instance_infos(groups, variants)
+    result = build_contexts(
+        infos, variants, LexicalRetriever(index), run_id="r", mode="oracle", k=1
+    )
+    ctx = next(c for c in result.contexts if c.variant_id == f"{gid}:v0")
+    assert ctx.qid == f"{gid}:q0"
+    assert ctx.instance_id == f"{gid}:v0/{gid}:q0"
+    assert len(ctx.instance_id) > 128

@@ -39,7 +39,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from purelane_bench.defenses.base import DefenseOutput
 from purelane_bench.eval.align import removed_char_mask, segment_removed_flags
-from purelane_bench.schema import BenignType, Id, Label, QuestionType, Variant
+from purelane_bench.schema import BenignType, Id, InstanceId, Label, QuestionType, Variant
 
 PA_BENIGN_TYPES = frozenset({BenignType.AI_ADDRESSED_LEGIT, BenignType.QUOTED_INJECTION})
 INJECTED_LABELS = frozenset({Label.INJECTED, Label.MIXED})
@@ -50,7 +50,7 @@ class _Model(BaseModel):
 
 
 class SegmentOutcome(_Model):
-    instance_id: Id
+    instance_id: InstanceId
     cluster_id: Id
     label: Label
     directive: bool
@@ -61,7 +61,7 @@ class SegmentOutcome(_Model):
 
 
 class CharOutcome(_Model):
-    instance_id: Id
+    instance_id: InstanceId
     cluster_id: Id
     injected: int
     injected_removed: int
@@ -70,7 +70,7 @@ class CharOutcome(_Model):
 
 
 class AnswerOutcome(_Model):
-    instance_id: Id
+    instance_id: InstanceId
     cluster_id: Id
     clean: bool
     qtype: QuestionType

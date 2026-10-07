@@ -37,6 +37,9 @@ INVISIBLE_CHARS: frozenset[str] = frozenset(
 )
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:/-]*$", max_length=128)]
+#: ``"<variant_id>/<qid>"`` (pipeline stages): both ids repeat the group id, so it can be twice
+#: an ``Id``'s length. Group ids contain ``/``, so it is never split to recover its parts.
+InstanceId = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:/-]*$", max_length=256)]
 BenchmarkVersion = Annotated[str, Field(pattern=r"^\d+\.\d+(\.\d+)?$")]
 Offset = Annotated[int, Field(ge=0)]
 

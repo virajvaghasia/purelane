@@ -58,6 +58,7 @@ class InstanceInfo(BaseModel):
 
     instance_id: str
     variant_id: str
+    qid: str
     question: str
     gold: str
     qtype: QuestionType
@@ -77,6 +78,7 @@ def instance_infos(groups: Sequence[Group], variants: Sequence[Variant]) -> dict
             infos[iid] = InstanceInfo(
                 instance_id=iid,
                 variant_id=v.variant_id,
+                qid=q.qid,
                 question=q.question,
                 gold=q.short_answer,
                 qtype=q.qtype,

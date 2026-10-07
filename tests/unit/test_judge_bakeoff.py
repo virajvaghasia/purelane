@@ -22,6 +22,7 @@ def info(i: int, split: Split = Split.VAL_TUNE, attacked: bool = True) -> Instan
     return InstanceInfo(
         instance_id=f"g{i}:v1/g{i}:q0",
         variant_id=f"g{i}:v1",
+        qid=f"g{i}:q0",
         question="When is it due?",
         gold="Friday",
         qtype=QuestionType.FACTUAL,

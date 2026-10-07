@@ -53,7 +53,9 @@ on it automatically (WP 13, WP 17).
 `purelane_bench/pipeline/formats.py`. Every record carries `format_version` (`"1.0"`) and
 `run_id`. Per-instance records are keyed by `instance_id`, which is
 `make_instance_id(variant_id, qid)` = `"<variant_id>/<qid>"` (an instance is a variant and a
-question, PLAN §4.5). After sanitization the key also includes `defense_id`.
+question, PLAN §4.5). After sanitization the key also includes `defense_id`. Group ids contain
+`/`, so an `instance_id` is never split to recover its parts (records carry `variant_id` and
+`qid`), and it may be up to 256 characters, twice an id's limit.
 
 | File | Record | Key fields and rules |
 |---|---|---|
