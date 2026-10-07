@@ -418,20 +418,25 @@ def _labels_by_group(path: Path) -> dict[str, list[SegmentLabel]]:
 
 
 def _qa_requests(args: argparse.Namespace) -> int:
-    from purelane_bench.data.qa import qa_request
+    from purelane_bench.data.qa import QaCandidate, qa_request
 
     cands_path: Path = args.candidates
     out: Path = args.out
     labels = _labels_by_group(args.labels)
+    attempt, skip = 1, set[str]()
+    if args.retry is not None:
+        attempt = 2
+        skip = {q.qid.split(":q", 1)[0] for q in read_jsonl(args.retry, QaCandidate)}
     requests = [
         qa_request(
             c.group_id,
             [(f"s{i}", t) for i, (_, t) in enumerate(c.pieces)],
             c.domain,
             labels[c.group_id],
+            attempt=attempt,
         )
         for c in read_jsonl(cands_path, Candidate)
-        if c.group_id in labels
+        if c.group_id in labels and c.group_id not in skip
     ]
     write_jsonl(out, requests)
     print(f"{len(requests)} QA requests written to {out}")
@@ -951,6 +956,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     qar.add_argument("--candidates", type=Path, required=True)
     qar.add_argument("--labels", type=Path, required=True, help="GroupLabels JSONL")
     qar.add_argument("--out", type=Path, required=True)
+    qar.add_argument(
+        "--retry",
+        type=Path,
+        help="collected QaCandidate JSONL: write second attempts for groups with no question",
+    )
     qar.set_defaults(func=_qa_requests)
     qac = commands.add_parser("collect-qa", help="D's questions through the evidence filter")
     qac.add_argument("--candidates", type=Path, required=True)

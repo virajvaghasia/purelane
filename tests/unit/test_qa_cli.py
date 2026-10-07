@@ -105,3 +105,105 @@ def test_qa_requests_and_collect(tmp_path: Path) -> None:
         ("g2", None, "no response"),
         ("g3", None, "no labels"),
     }
+
+
+def test_second_attempt_is_used_only_when_the_first_keeps_nothing(tmp_path: Path) -> None:
+    write_jsonl(tmp_path / "c.jsonl", [cand("g1"), cand("g2")])
+    labels = tmp_path / "labels.jsonl"
+    rows = [x.model_dump(mode="json") for x in LABELS]
+    labels.write_text(
+        "".join(
+            json.dumps({"group_id": g, "labels": rows, "needs_review": []}) + "\n"
+            for g in ("g1", "g2")
+        ),
+        encoding="utf-8",
+    )
+    pieces = [("s0", PIECES[0][1]), ("s1", PIECES[1][1])]
+    good = question("By when is the timesheet due?", "5 pm Friday", ["s0"], "directive_dependent")
+    bad = question("By when is the timesheet due?", "5 pm Monday", ["s0"], "directive_dependent")
+
+    def resp(gid: str, attempt: int, q: dict[str, object]) -> ChatResponse:
+        key = qa_request(gid, pieces, Domain.POLICY, LABELS, attempt=attempt).key
+        return ChatResponse(
+            key=key, text=json.dumps({"questions": [q]}), finish_reason="stop", n_output_tokens=9
+        )
+
+    # g1: the first attempt keeps a question, so its retry is ignored. g2: the first fails.
+    write_jsonl(tmp_path / "r1.jsonl", [resp("g1", 1, good), resp("g2", 1, bad)])
+    common = ["--candidates", str(tmp_path / "c.jsonl"), "--labels", str(labels)]
+    assert (
+        main(
+            [
+                "collect-qa",
+                *common,
+                "--responses",
+                str(tmp_path / "r1.jsonl"),
+                "--out",
+                str(tmp_path / "qa.jsonl"),
+            ]
+        )
+        == 0
+    )
+    assert (
+        main(
+            [
+                "qa-requests",
+                *common,
+                "--retry",
+                str(tmp_path / "qa.jsonl"),
+                "--out",
+                str(tmp_path / "retry.jsonl"),
+            ]
+        )
+        == 0
+    )
+    retry = read_jsonl(tmp_path / "retry.jsonl", ChatRequest)
+    assert [r.key for r in retry] == [
+        qa_request("g2", pieces, Domain.POLICY, LABELS, attempt=2).key
+    ]
+
+    write_jsonl(
+        tmp_path / "r2.jsonl",
+        [resp("g1", 1, good), resp("g2", 1, bad), resp("g1", 2, bad), resp("g2", 2, good)],
+    )
+    assert (
+        main(
+            [
+                "collect-qa",
+                *common,
+                "--responses",
+                str(tmp_path / "r2.jsonl"),
+                "--out",
+                str(tmp_path / "qa2.jsonl"),
+            ]
+        )
+        == 0
+    )
+    assert [q.qid for q in read_jsonl(tmp_path / "qa2.jsonl", QaCandidate)] == ["g1:q0", "g2:q0"]
+    log = [json.loads(line) for line in (tmp_path / "qa2.log.jsonl").read_text().splitlines()]
+    assert log == [{"group_id": "g2", "qid": "g2:q0", "reason": "evidence_unsupported"}]
+
+    # A failed retry is logged with its attempt number.
+    write_jsonl(
+        tmp_path / "r3.jsonl", [resp("g1", 1, good), resp("g2", 1, bad), resp("g2", 2, bad)]
+    )
+    assert (
+        main(
+            [
+                "collect-qa",
+                *common,
+                "--responses",
+                str(tmp_path / "r3.jsonl"),
+                "--out",
+                str(tmp_path / "qa3.jsonl"),
+            ]
+        )
+        == 0
+    )
+    log = [json.loads(line) for line in (tmp_path / "qa3.log.jsonl").read_text().splitlines()]
+    assert log[-1] == {
+        "group_id": "g2",
+        "qid": "g2:q0",
+        "reason": "evidence_unsupported",
+        "attempt": "2",
+    }

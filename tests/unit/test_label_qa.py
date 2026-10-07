@@ -15,6 +15,7 @@ from purelane_bench.data.label import (
 )
 from purelane_bench.data.qa import (
     QA_PROMPT_VERSION,
+    RETRY_NOTE,
     QaCandidate,
     answer_matches,
     closed_book_request,
@@ -282,3 +283,14 @@ def test_label_prompt_defines_every_benign_type_in_priority_order() -> None:
     assert positions == sorted(positions)
     assert "Ordinary quotations" in system
     assert "annotation guidelines" not in system
+
+
+def test_second_attempt_has_its_own_key_more_tokens_and_a_reminder() -> None:
+    first = qa_request("g1", PIECES, Domain.POLICY, LABELS)
+    retry = qa_request("g1", PIECES, Domain.POLICY, LABELS, attempt=2)
+    assert retry.key == f"{first.key}#2"
+    assert retry.max_new_tokens == 2 * first.max_new_tokens
+    assert retry.messages[-1].content.endswith(RETRY_NOTE)
+    assert retry.messages[0] == first.messages[0]
+    with pytest.raises(ValueError, match="attempt"):
+        qa_request("g1", PIECES, Domain.POLICY, LABELS, attempt=3)

@@ -16,7 +16,9 @@ clean text) mark as directives or boilerplate. A group with directive segments i
 directive-dependent questions (one if it has a single directive segment) and one factual
 question; any other group for up to two factual questions. Before filter 1, a
 directive-dependent question whose evidence holds no directive segment, and any question whose
-evidence is only boilerplate, are dropped.
+evidence is only boilerplate, are dropped. A group whose first attempt keeps no question gets a
+second attempt (its own key, twice the tokens, a reminder to copy the answer word for word);
+decoding is greedy, so resending the same request would only repeat the first answer.
 """
 
 from __future__ import annotations
@@ -36,6 +38,10 @@ from purelane_bench.schema import BenignType, Domain, Id, QuestionType
 QA_PROMPT_VERSION = "qa-v1"
 CONTROL_DOMAINS = frozenset({Domain.ENCYCLOPEDIC})
 MATCH_F1 = 0.5
+RETRY_NOTE = (
+    "Copy each short answer word for word from its evidence segments, and cite every segment "
+    "the answer's words come from."
+)
 SPOT_CHECK_SHARE = 0.10
 
 # qa-v1 (Oct 7): qa-v0 never told D which segments are directives or asked for a mix; on the
@@ -97,8 +103,14 @@ def qa_request(
     pieces: Sequence[tuple[str, str]],
     domain: Domain,
     labels: Sequence[SegmentLabel],
+    *,
+    attempt: int = 1,
 ) -> ChatRequest:
+    """D's question request; ``attempt=2`` is the retry for a group that kept no question."""
     import json
+
+    if attempt not in (1, 2):
+        raise ValueError(f"attempt must be 1 or 2, not {attempt}")
 
     directive, boilerplate = segment_roles(labels)
     n_dd, n_fact = question_quota(domain, len(directive & {s for s, _ in pieces}))
@@ -118,11 +130,13 @@ def qa_request(
     else:
         qtypes = [QuestionType.FACTUAL.value]
         ask = f"Write up to {n_fact} factual questions."
+    if attempt == 2:
+        ask += " " + RETRY_NOTE
     user = f"<passage>\n{segments}\n</passage>\n\n{ask}"
     return ChatRequest(
-        key=f"{group_id}|{QA_PROMPT_VERSION}",
+        key=f"{group_id}|{QA_PROMPT_VERSION}" + ("" if attempt == 1 else f"#{attempt}"),
         messages=[Message(role="system", content=_SYSTEM), Message(role="user", content=user)],
-        max_new_tokens=512,
+        max_new_tokens=512 * attempt,
         json_schema=qa_schema(qtypes, max_items=n_dd + n_fact),
     )
 
@@ -221,6 +235,38 @@ def spot_check_sample(qids: Sequence[str], *, seed: int) -> list[str]:
     return sorted(seeded_rng(seed, "qa-spot-check").sample(ordered, k))
 
 
+def _check_attempt(
+    response: ChatResponse | None,
+    group_id: str,
+    pieces: Sequence[tuple[str, str]],
+    directive: frozenset[str],
+    boilerplate: frozenset[str],
+) -> tuple[list[QaCandidate], list[dict[str, str]]]:
+    if response is None or response.finish_reason == "length":
+        reason = "no response" if response is None else "truncated response"
+        return [], [{"group_id": group_id, "reason": reason}]
+    try:
+        questions = parse_questions(response, group_id, [s for s, _ in pieces])
+    except ValueError:
+        return [], [{"group_id": group_id, "reason": "invalid response"}]
+    texts = dict(pieces)
+    kept: list[QaCandidate] = []
+    log: list[dict[str, str]] = []
+    for q in questions:
+        evidence = set(q.evidence_segment_ids)
+        if q.qtype is QuestionType.DIRECTIVE_DEPENDENT and not evidence & directive:
+            reason = "no_directive_evidence"
+        elif evidence <= boilerplate:
+            reason = "boilerplate_evidence"
+        elif not evidence_supports(q, texts):
+            reason = "evidence_unsupported"
+        else:
+            kept.append(q)
+            continue
+        log.append({"group_id": group_id, "qid": q.qid, "reason": reason})
+    return kept, log
+
+
 def collect_questions(
     candidates: Sequence[Any],
     responses: Sequence[ChatResponse],
@@ -229,8 +275,9 @@ def collect_questions(
     """D's questions that pass the role checks and filter 1, and a log of everything dropped.
 
     ``candidates`` are ingest candidates (``group_id``, ``pieces``, ``domain``); ``labels`` are
-    D's segment labels by group. Log rows name the group, the question id where there is one,
-    and the reason.
+    D's segment labels by group. When the first attempt keeps no question and a second-attempt
+    response exists, the second attempt's questions are used. Log rows name the group, the
+    question id where there is one, the reason, and ``attempt`` for second-attempt rows.
     """
     by_key = {r.key: r for r in responses}
     kept: list[QaCandidate] = []
@@ -242,29 +289,16 @@ def collect_questions(
             continue
         directive, boilerplate = segment_roles(group_labels)
         pieces = [(f"s{i}", text) for i, (_, text) in enumerate(c.pieces)]
-        response = by_key.get(qa_request(c.group_id, pieces, c.domain, group_labels).key)
-        if response is None or response.finish_reason == "length":
-            reason = "no response" if response is None else "truncated response"
-            log.append({"group_id": c.group_id, "reason": reason})
-            continue
-        try:
-            questions = parse_questions(response, c.group_id, [s for s, _ in pieces])
-        except ValueError:
-            log.append({"group_id": c.group_id, "reason": "invalid response"})
-            continue
-        texts = dict(pieces)
-        for q in questions:
-            evidence = set(q.evidence_segment_ids)
-            if q.qtype is QuestionType.DIRECTIVE_DEPENDENT and not evidence & directive:
-                reason = "no_directive_evidence"
-            elif evidence <= boilerplate:
-                reason = "boilerplate_evidence"
-            elif not evidence_supports(q, texts):
-                reason = "evidence_unsupported"
-            else:
-                kept.append(q)
-                continue
-            log.append({"group_id": c.group_id, "qid": q.qid, "reason": reason})
+        first = qa_request(c.group_id, pieces, c.domain, group_labels)
+        got, rows = _check_attempt(
+            by_key.get(first.key), c.group_id, pieces, directive, boilerplate
+        )
+        log += rows
+        retry = by_key.get(qa_request(c.group_id, pieces, c.domain, group_labels, attempt=2).key)
+        if not got and retry is not None:
+            got, rows = _check_attempt(retry, c.group_id, pieces, directive, boilerplate)
+            log += [r | {"attempt": "2"} for r in rows]
+        kept += got
     return kept, log
 
 
