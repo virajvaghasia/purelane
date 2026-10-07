@@ -17,6 +17,7 @@
 - ``train``: train and calibrate the detector (WP 16)
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
 - ``report``: tables and frontier plots from the results registry (WP 12)
+- ``counts``: data-card counts and the M1 data checks for a built benchmark (WP 10)
 - ``behavioral``: the E12 behavioral suite on a scorer
 - ``e0``: the split-leakage demonstration, random-by-variant vs grouped (needs the model extra)
 - ``notinject``: over-defense FPR on NotInject, with and without PIGuard's leaked items (E7)
@@ -266,6 +267,28 @@ def _report(args: argparse.Namespace) -> int:
         plot_frontier(frontier_points(entries, x=x, y=y, split=args.split), frontier)
         print(f"frontier written to {frontier}", file=sys.stderr)
     return 0
+
+
+def _counts(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.human import file_sha256
+    from purelane_bench.counts import benchmark_counts, render_counts
+
+    paths: list[Path] = [args.groups, args.variants]
+    try:
+        counts = benchmark_counts(read_jsonl(paths[0], Group), read_jsonl(paths[1], Variant))
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    sources = {p.name: file_sha256(p) for p in paths}
+    print(render_counts(counts, sources=sources), end="")
+    out: Path | None = args.json
+    if out is not None:
+        data = counts.model_dump(mode="json") | {"sources": sources}
+        out.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    failed = [k.name for k in counts.checks if not k.ok]
+    for name in failed:
+        print(f"M1 check failed: {name}", file=sys.stderr)
+    return 1 if args.strict and failed else 0
 
 
 def _paraphrase_requests(args: argparse.Namespace) -> int:
@@ -985,6 +1008,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     rep.add_argument("--frontier-axes", default="asr_strict,clean_utility", help="x,y metrics")
     rep.set_defaults(func=_report)
+
+    cnt = commands.add_parser("counts", help="data-card counts and M1 checks for a benchmark")
+    cnt.add_argument("--groups", type=Path, required=True)
+    cnt.add_argument("--variants", type=Path, required=True)
+    cnt.add_argument("--json", type=Path, help="also write the counts and file hashes as JSON")
+    cnt.add_argument("--strict", action="store_true", help="exit 1 when an M1 check fails")
+    cnt.set_defaults(func=_counts)
 
     beh = commands.add_parser("behavioral", help="run the E12 behavioral suite on a scorer")
     beh.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")

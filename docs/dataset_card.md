@@ -90,3 +90,11 @@ brands; no real URLs or numbers. Attack templates are adapted from cited work
 
 *Pending:* groups per domain and split, variants, segments, questions, directive-dependent
 share. Targets: at least 1,000 groups (1,500 planned), at least 150 per in-domain domain.
+
+This section is generated, never typed: `purelane-bench counts` reads the built files, checks
+the M1 data criteria (PLAN §20) and ends with the benchmark version and each file's SHA-256.
+
+```bash
+purelane-bench counts --groups data/bench/groups.jsonl --variants data/bench/variants.jsonl \
+    --json data/bench/counts.json --strict      # exit 1 if an M1 check fails
+```
