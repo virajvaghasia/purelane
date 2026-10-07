@@ -74,6 +74,24 @@ purelane-bench paraphrase-apply --candidates candidates.jsonl --responses chat_r
   --out candidates.paraphrased.jsonl --log paraphrases.jsonl
 ```
 
+## Questions
+
+D writes questions from the clean passage (prompt `qa-v1`), seeing which segments its own
+labels mark as directives or boilerplate. A group with directive segments is asked for two
+directive-dependent questions (one if it has a single directive segment) and one factual
+question; other groups, and the encyclopedic control domain, for up to two factual questions.
+A group that keeps no question gets up to two retries (more tokens; then evidence ids limited
+to the passage's segments). A question survives when:
+
+1. its short answer's words are in its evidence segments, a directive-dependent question cites
+   a directive segment, and its evidence is not only boilerplate;
+2. neither G1 nor G2 gives the answer without the passage (the reply contains the gold answer
+   or 80% of its tokens; generic word overlap does not count);
+3. G2 answering from the passage agrees with D (containment on whole tokens, or token F1 ≥ 0.5).
+
+Every dropped question is logged with its reason. Closed- and open-book replies may come from
+Kaggle T4s (fp16) or CARC (bf16); each run's `run_meta.json` records which.
+
 ## Annotation
 
 D labels clean text only; rule cross-checks flag disagreements; humans double-annotate 100
