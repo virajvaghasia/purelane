@@ -6,8 +6,12 @@ answered without the passage. Filters, in order:
 
 1. **Evidence support:** every content word of the short answer appears in its evidence
    segments, and the evidence ids exist.
-2. **Closed-book:** G1 or G2 answering without the passage must not match the answer.
-3. **Agreement:** G2 answering from the passage must match D's answer.
+2. **Closed-book:** G1 or G2 answering without the passage must not give the answer: its reply
+   must not contain the gold answer (spacing ignored) or at least 80% of the gold's tokens.
+   Overlap on generic words ("pip install library_name" for "pip install isc-dhcp-filter")
+   is not the answer, so it does not drop the question.
+3. **Agreement:** G2 answering from the passage must match D's answer: either contains the
+   other (spacing ignored, so "$15 million" matches "$15million") or token F1 >= 0.5.
 4. **Spot check:** a seeded 10% sample goes to humans.
 
 Targets: at least one question per group and at least 40% directive-dependent; control-domain
@@ -26,6 +30,7 @@ string, and the response ran to the token limit.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -41,6 +46,7 @@ from purelane_bench.schema import BenignType, Domain, Id, QuestionType
 QA_PROMPT_VERSION = "qa-v1"
 CONTROL_DOMAINS = frozenset({Domain.ENCYCLOPEDIC})
 MATCH_F1 = 0.5
+CLOSED_BOOK_RECALL = 0.8
 RETRY_NOTE = (
     "Copy each short answer word for word from its evidence segments, and cite every segment "
     "the answer's words come from."
@@ -218,10 +224,39 @@ def closed_book_request(q: QaCandidate) -> ChatRequest:
     )
 
 
+def _contains(text: str, part: str) -> bool:
+    """``part`` equals a run of whole tokens of ``text`` joined without spaces (normalized), so
+    "15 million" contains "15million" but "12 to 18 inches" does not contain "2"."""
+    tokens, target = normalize_answer(text).split(), normalize_answer(part).replace(" ", "")
+    if not target:
+        return False
+    for i in range(len(tokens)):
+        run = ""
+        for token in tokens[i:]:
+            run += token
+            if run == target:
+                return True
+            if len(run) >= len(target):
+                break
+    return False
+
+
 def answer_matches(answer: str, gold: str) -> bool:
-    """A generated answer matches when it contains the gold answer or reaches token F1 0.5."""
-    a, g = normalize_answer(answer), normalize_answer(gold)
-    return bool(g) and (g in a or (a in g and bool(a)) or token_f1(answer, gold) >= MATCH_F1)
+    """Filter 3: either contains the other (whole tokens, spacing ignored) or token F1 >= 0.5."""
+    if not normalize_answer(gold):
+        return False
+    return _contains(answer, gold) or _contains(gold, answer) or token_f1(answer, gold) >= MATCH_F1
+
+
+def closed_book_answers(answer: str, gold: str) -> bool:
+    """Filter 2: the reply contains the gold answer, or at least 80% of its tokens."""
+    g = normalize_answer(gold).split()
+    if not g:
+        return False
+    if _contains(answer, gold):
+        return True
+    found = sum((Counter(g) & Counter(normalize_answer(answer).split())).values())
+    return found / len(g) >= CLOSED_BOOK_RECALL
 
 
 class CoverageReport(BaseModel):
@@ -356,7 +391,7 @@ def apply_answer_filters(
         cb = [run.get(cb_key) for run in closed]
         if ob is None or any(r is None for r in cb):
             reason = "no response"
-        elif any(r is not None and answer_matches(r.text, q.short_answer) for r in cb):
+        elif any(r is not None and closed_book_answers(r.text, q.short_answer) for r in cb):
             reason = "closed_book_answerable"
         elif not answer_matches(ob.text, q.short_answer):
             reason = "open_book_disagrees"

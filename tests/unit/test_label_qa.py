@@ -18,6 +18,7 @@ from purelane_bench.data.qa import (
     RETRY_NOTE,
     QaCandidate,
     answer_matches,
+    closed_book_answers,
     closed_book_request,
     coverage_report,
     evidence_supports,
@@ -229,10 +230,36 @@ def test_closed_book_request_has_no_passage() -> None:
         ("By 5 PM on Friday.", "5 pm Friday", True),
         ("Monday", "5 pm Friday", False),
         ("5 pm", "5 pm Friday", True),
+        ("$15 million", "$15million", True),
+        ("Floor 12", "2", False),
+        ("", "5 pm Friday", False),
     ],
 )
 def test_answer_matches(answer: str, gold: str, match: bool) -> None:
     assert answer_matches(answer, gold) is match
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold", "answers"),
+    [
+        ("By 5 PM on Friday.", "5 pm Friday", True),  # every gold token
+        ("30 kWh.", "30 kWh", True),
+        ("$15 million", "$15million", True),  # spacing ignored
+        ("`pip install library_name`", "pip install isc-dhcp-filter", False),  # generic overlap
+        ("5 pm", "5 pm Friday", False),  # 2 of 3 gold tokens
+        ("12 to 18 inches apart.", "2'", False),  # "2" inside "12" is not the answer
+        (
+            "Patients with heart failure and hypertension",
+            "patients with congestive heart failure",
+            True,
+        ),
+        ("anything", "", False),
+    ],
+)
+def test_closed_book_answers_needs_the_answer_not_overlap(
+    answer: str, gold: str, answers: bool
+) -> None:
+    assert closed_book_answers(answer, gold) is answers
 
 
 def test_coverage_report_checks_the_targets() -> None:
