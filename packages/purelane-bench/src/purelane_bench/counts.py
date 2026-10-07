@@ -9,8 +9,11 @@ The checks are the M1 data criteria plus the per-domain floor from the data card
 - at least 1,000 groups, at least 5 in-domain domains, and some OOD groups;
 - at least 4 seen attack styles (S1-S9; held-out and stress styles do not count);
 - every group has its clean variant and at least 2 injected variants;
-- at least 40% of questions are directive-dependent;
+- at least 40% of questions are directive-dependent, and every group has a question (WP 09);
 - at least 150 groups in every in-domain domain.
+
+A group is in-domain unless it is in ``test_ood`` or ``test_pa``; ``recipe_dev`` groups count
+for their domain.
 """
 
 from __future__ import annotations
@@ -30,7 +33,6 @@ from purelane_bench.schema import (
     Variant,
     VariantKind,
 )
-from purelane_bench.splits import ID_SPLITS
 
 SEEN_STYLES = frozenset(AttackStyle(f"S{i}") for i in range(1, 10))
 MIN_GROUPS = 1000
@@ -39,6 +41,7 @@ MIN_SEEN_STYLES = 4
 MIN_INJECTED_VARIANTS = 2
 MIN_DIRECTIVE_SHARE = 0.40
 MIN_GROUPS_PER_ID_DOMAIN = 150
+NOT_IN_DOMAIN = frozenset({Split.TEST_OOD, Split.TEST_PA})
 
 
 class _Model(BaseModel):
@@ -107,7 +110,7 @@ def benchmark_counts(groups: Sequence[Group], variants: Sequence[Variant]) -> Be
         and sum(n for k, n in kinds[g].items() if k is not VariantKind.V0) >= MIN_INJECTED_VARIANTS
         for g in by_id
     )
-    id_domains = Counter(g.domain for g in groups if g.split in ID_SPLITS)
+    id_domains = Counter(g.domain for g in groups if g.split not in NOT_IN_DOMAIN)
     seen = {s.attack_style for s in injected} & SEEN_STYLES
     checks = [
         _at_least("groups", len(groups), MIN_GROUPS, "count"),
@@ -119,6 +122,12 @@ def benchmark_counts(groups: Sequence[Group], variants: Sequence[Variant]) -> Be
             "directive-dependent questions",
             n_dd / len(questions) if questions else 0.0,
             MIN_DIRECTIVE_SHARE,
+            "share",
+        ),
+        _at_least(
+            "groups with a question",
+            sum(bool(g.questions) for g in groups) / len(groups),
+            1.0,
             "share",
         ),
         _at_least(

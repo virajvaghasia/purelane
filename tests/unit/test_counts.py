@@ -101,6 +101,7 @@ def test_m1_checks_report_value_target_and_outcome() -> None:
     assert checks["directive-dependent questions"].value == pytest.approx(0.5)
     assert checks["directive-dependent questions"].ok
     assert checks["groups in smallest in-domain domain"].value == 1
+    assert checks["groups with a question"].ok
 
 
 def test_held_out_and_stress_styles_are_not_seen_styles() -> None:
@@ -178,3 +179,17 @@ def test_no_questions_gives_a_zero_share_not_an_error() -> None:
     checks = {k.name: k for k in c.checks}
     assert checks["directive-dependent questions"].value == 0.0
     assert "0 questions (0.0% directive-dependent)" in render_counts(c, sources={})
+
+
+def test_recipe_dev_counts_for_its_domain_and_question_less_groups_fail() -> None:
+    groups = [
+        group("g1", split="recipe_dev"),
+        Group.model_validate(group("g2").model_dump() | {"questions": []}),
+    ]
+    checks = {
+        k.name: k
+        for k in benchmark_counts(groups, [*full("g1", split="recipe_dev"), *full("g2")]).checks
+    }
+    assert checks["groups in smallest in-domain domain"].value == 2  # both email, one recipe_dev
+    assert checks["groups with a question"].value == pytest.approx(0.5)
+    assert not checks["groups with a question"].ok
