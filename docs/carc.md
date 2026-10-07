@@ -115,6 +115,10 @@ First run, Oct 6 (what worked, and what to avoid):
   2.5 min of loading and compiling (job 12771008).
 - **Queue:** 40 GB A100 and L40S pairs were estimated a day later than one 80 GB A100.
 
+- **Big runs go out as shards** (`infra/slurm/submit_shards.sh`): about 8 jobs of under 1.5 h
+  each start sooner than one 4-hour job and run in parallel. Set `PL_MAIL=<netid>@usc.edu`
+  for an email when each job ends or fails.
+
 ```bash
 # 1. On a login node (or hpc-transfer1.usc.edu): the pinned weights (no pickles, no code files)
 #    and the image. Both are network-bound; run them detached as above.
