@@ -4,4 +4,6 @@
 !uv.lock
 !.python-version
 !packages/
+!apps/web/pyproject.toml
+!apps/web/README.md
 **/__pycache__
