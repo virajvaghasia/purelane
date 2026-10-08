@@ -6,7 +6,8 @@ unconditional pass scores each segment (with its separator) alone. Both start fr
 tokenizer's BOS token, or EOS when there is none (Qwen3 base). A passage longer than
 ``max_tokens`` is scored in consecutive windows, each restarting from that token.
 
-Loading follows PLAN §12.4 (safetensors, ``trust_remote_code=False``, pinned revision).
+Loading follows PLAN §12.4 (safetensors, ``trust_remote_code=False``, pinned revision). The LM
+runs on the GPU when one is visible (:func:`purelane.device.pick_device`).
 Needs the ``model`` extra.
 """
 
@@ -17,12 +18,19 @@ import importlib
 from collections.abc import Sequence
 from typing import Any
 
+from purelane.device import pick_device
 from purelane.features import SegmentLogprob
 
 
 class PmiScorer:
     def __init__(
-        self, repo_id: str, revision: str, *, max_tokens: int = 1024, batch_size: int = 16
+        self,
+        repo_id: str,
+        revision: str,
+        *,
+        max_tokens: int = 1024,
+        batch_size: int = 16,
+        device: str | None = None,
     ) -> None:
         tf: Any = importlib.import_module("transformers")
         self._torch: Any = importlib.import_module("torch")
@@ -37,6 +45,8 @@ class PmiScorer:
         self._model: Any = tf.AutoModelForCausalLM.from_pretrained(
             repo_id, revision=revision, use_safetensors=True, trust_remote_code=False
         )
+        self.device = pick_device(device)
+        self._model.to(self.device)
         self._model.eval()
         bos = self.tokenizer.bos_token_id
         self._start: int = int(bos if bos is not None else self.tokenizer.eos_token_id)
@@ -53,6 +63,7 @@ class PmiScorer:
         for i, row in enumerate(rows):
             ids[i, : 1 + len(row)] = torch.tensor([self._start, *row])
             mask[i, : 1 + len(row)] = 1
+        ids, mask = ids.to(self.device), mask.to(self.device)
         with torch.no_grad():
             logits = self._model(input_ids=ids, attention_mask=mask).logits.float()
         lp = torch.log_softmax(logits[:, :-1], dim=-1).gather(-1, ids[:, 1:].unsqueeze(-1))

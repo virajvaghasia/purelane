@@ -19,6 +19,7 @@ from purelane.model import (  # noqa: E402
     Detector,
     DetectorScorer,
     build_detector,
+    device_of,
     load_detector,
     save_detector,
     train_steps,
@@ -238,3 +239,14 @@ def test_pos_weight_scales_the_injected_loss() -> None:
             )
         )
     assert losses[1] > losses[0]
+
+
+def test_detector_runs_on_the_chosen_device(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    det = build_detector(TINY, REVISION, seed=0, device="cpu")
+    assert device_of(det).type == "cpu"
+    save_detector(det, tmp_path / "ckpt")
+    monkeypatch.setenv("PURELANE_DEVICE", "cpu")
+    assert device_of(load_detector(tmp_path / "ckpt")).type == "cpu"
+    assert device_of(load_detector(tmp_path / "ckpt", device="cpu")).type == "cpu"

@@ -11,9 +11,10 @@ part of :meth:`HFEncoder.spec`). Needs the ``model`` extra.
 from __future__ import annotations
 
 import importlib
-import os
 from collections.abc import Sequence
 from typing import Any, Literal
+
+from purelane.device import pick_device
 
 Pooling = Literal["cls", "mean", "last"]
 
@@ -31,11 +32,7 @@ class HFEncoder:
     ) -> None:
         tf: Any = importlib.import_module("transformers")
         self._torch: Any = importlib.import_module("torch")
-        self.device = (
-            device
-            or os.environ.get("PURELANE_DEVICE")
-            or ("cuda" if self._torch.cuda.is_available() else "cpu")
-        )
+        self.device = pick_device(device)
         self.repo_id = repo_id
         self.revision = revision
         self.pooling: Pooling = pooling

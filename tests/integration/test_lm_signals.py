@@ -69,3 +69,10 @@ def test_extractor_with_real_adapters(pmi: PmiScorer) -> None:
     assert len(vectors) == 3
     assert all(isinstance(x, float) for x in vectors[0])
     assert enc.embed([]) == []
+
+
+def test_pmi_model_runs_on_the_chosen_device(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PURELANE_DEVICE", "cpu")
+    pmi = PmiScorer(TINY_LM, TINY_LM_REV)
+    assert pmi.device == "cpu"
+    assert next(pmi._model.parameters()).device.type == "cpu"  # pyright: ignore[reportPrivateUsage]

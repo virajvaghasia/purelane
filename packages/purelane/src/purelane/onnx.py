@@ -75,6 +75,7 @@ def export_onnx(det: Detector, path: Path) -> None:
     from purelane.embed import HFEncoder
 
     torch: Any = importlib.import_module("torch")
+    det.modules.to("cpu")  # the example inputs, and the exported graph, are on the CPU
     graph = _graph(det)
     ids = torch.randint(5, 50, (2, 16))
     example = (

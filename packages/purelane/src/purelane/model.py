@@ -16,6 +16,9 @@ checkpoint records each adapter's spec and the feature names, and reloading rebu
 adapters from their pinned revisions, so a checkpoint always sees the features it was trained
 with.
 
+Every module runs on one device, :func:`purelane.device.pick_device` unless given (the GPU when
+one is visible); checkpoints are saved device-free and reload onto the device chosen then.
+
 Loading follows PLAN §12.4: safetensors only, ``trust_remote_code=False``, pinned revision;
 saved checkpoints reload offline from their own directory. torch and transformers ship no
 complete type information, so they are used through ``importlib`` as ``Any`` (PLAN §12.1).
@@ -31,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from purelane import __version__
+from purelane.device import pick_device
 from purelane.features import command_features, structure_features
 from purelane.inputs import TARGET_CLOSE, TARGET_OPEN, build_inputs
 from purelane.sanitize import SegmentScore
@@ -97,6 +101,7 @@ def build_detector(
     k: int = 2,
     hidden: int = 256,
     signals: SignalExtractor | None = None,
+    device: str | None = None,
 ) -> Detector:
     torch, nn, tf = _mods()
     torch.manual_seed(seed)
@@ -112,11 +117,16 @@ def build_detector(
     n_features = len(FEATURE_NAMES) + len(signals.names)
     head, audience = _heads(nn, encoder.config.hidden_size, hidden, n_features)
     modules = nn.ModuleDict({"encoder": encoder, "head": head, "audience": audience})
+    modules.to(pick_device(device))
     modules.eval()
     meta = {"base": repo_id, "revision": revision}
     return Detector(
         modules=modules, tokenizer=tokenizer, k=k, hidden=hidden, meta=meta, signals=signals
     )
+
+
+def device_of(det: Detector) -> Any:
+    return next(det.modules.parameters()).device
 
 
 def _features(segments: Sequence[str], i: int) -> list[float]:
@@ -149,6 +159,7 @@ def _forward(
     batch = det.tokenizer(
         list(texts), padding=True, truncation=True, max_length=MAX_TOKENS, return_tensors="pt"
     )
+    batch = {key: value.to(device_of(det)) for key, value in batch.items()}
     ids = batch["input_ids"]
     open_id = det.tokenizer.convert_tokens_to_ids(TARGET_OPEN)
     close_id = det.tokenizer.convert_tokens_to_ids(TARGET_CLOSE)
@@ -160,7 +171,7 @@ def _forward(
         input_ids=ids, attention_mask=batch["attention_mask"]
     ).last_hidden_state
     pooled = (hidden * mask.unsqueeze(-1)).sum(1) / mask.sum(1, keepdim=True).clamp(min=1.0)
-    f = torch.tensor([list(x) for x in feats], dtype=pooled.dtype)
+    f = torch.tensor([list(x) for x in feats], dtype=pooled.dtype, device=pooled.device)
     logits = det.modules["head"](torch.cat([pooled, f], dim=-1)).squeeze(-1)
     return logits, pooled, f
 
@@ -219,7 +230,8 @@ def train_epoch(
     order: list[int] = torch.randperm(
         len(texts), generator=torch.Generator().manual_seed(seed)
     ).tolist()
-    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(float(pos_weight)))
+    device = device_of(det)
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(float(pos_weight), device=device))
     audience_fn = nn.CrossEntropyLoss(ignore_index=IGNORE)
     det.modules.train()
     losses: list[float] = []
@@ -227,12 +239,12 @@ def train_epoch(
         idx = order[start : start + batch_size]
         optimizer.zero_grad()
         logits, pooled, _ = _forward(det, [texts[i] for i in idx], [feats[i] for i in idx])
-        loss = loss_fn(logits, torch.tensor([labels[i] for i in idx]))
+        loss = loss_fn(logits, torch.tensor([labels[i] for i in idx], device=device))
         batch_targets = [targets[i] for i in idx]
         if use_audience and any(t != IGNORE for t in batch_targets):
             audience_logits = det.modules["audience"](pooled)
             loss = loss + audience_weight * audience_fn(
-                audience_logits, torch.tensor(batch_targets)
+                audience_logits, torch.tensor(batch_targets, device=device)
             )
         loss.backward()
         optimizer.step()
@@ -249,7 +261,7 @@ def predict_audience(det: Detector, segments: Sequence[str]) -> list[str]:
     examples = windowed_examples(det, segments)
     with torch.no_grad():
         _, pooled, _ = _forward(det, [t for _, t, _ in examples], [x for _, _, x in examples])
-        probs = torch.softmax(det.modules["audience"](pooled), dim=-1)
+        probs = torch.softmax(det.modules["audience"](pooled), dim=-1).cpu()
     total = torch.zeros((len(segments), len(AUDIENCES)))
     for row, (i, _, _) in enumerate(examples):
         total[i] += probs[row]
@@ -263,9 +275,10 @@ def predict_logits(det: Detector, segments: Sequence[str]) -> list[float]:
     examples = windowed_examples(det, segments)
     with torch.no_grad():
         logits, _, _ = _forward(det, [t for _, t, _ in examples], [x for _, _, x in examples])
+    values: list[float] = logits.tolist()
     best: dict[int, float] = {}
     for row, (i, _, _) in enumerate(examples):
-        best[i] = max(best.get(i, float("-inf")), float(logits[row]))
+        best[i] = max(best.get(i, float("-inf")), values[row])
     return [best[i] for i in range(len(segments))]
 
 
@@ -288,7 +301,7 @@ def train_steps(
             texts.append(text)
             feats.append(f)
             labels.append(float(seg_labels[i]))
-    target = torch.tensor(labels)
+    target = torch.tensor(labels, device=device_of(det))
     optimizer = torch.optim.AdamW(det.modules.parameters(), lr=lr)
     loss_fn = nn.BCEWithLogitsLoss()
     det.modules.train()
@@ -340,10 +353,12 @@ class DetectorScorer:
                 g = f.clone()
                 g[:, lo:hi] = 0.0
                 occluded[group] = head(pooled, g)
+        values: list[float] = logits.tolist()
+        dropped: dict[str, list[float]] = {name: o.tolist() for name, o in occluded.items()}
         for row, (i, _, _) in enumerate(examples):
-            z = float(logits[row])
+            z = values[row]
             prob = float(torch.sigmoid(torch.tensor(z / det.temperature)))
-            attributions = {name: z - float(o[row]) for name, o in occluded.items()}
+            attributions = {name: z - o[row] for name, o in dropped.items()}
             if i not in best or prob > best[i][0]:
                 best[i] = (prob, attributions)
         return [
@@ -402,9 +417,11 @@ def check_features(config: dict[str, Any], signals: SignalExtractor) -> None:
         raise ValueError("checkpoint was trained with different features")
 
 
-def load_detector(directory: Path, *, signals: SignalExtractor | None = None) -> Detector:
-    """Reload a saved detector from its own directory (safetensors only). Its T and D
-    adapters are rebuilt from the recorded specs unless ``signals`` are passed in."""
+def load_detector(
+    directory: Path, *, signals: SignalExtractor | None = None, device: str | None = None
+) -> Detector:
+    """Reload a saved detector from its own directory (safetensors only) onto ``device``. Its
+    T and D adapters are rebuilt from the recorded specs unless ``signals`` are passed in."""
     _, nn, tf = _mods()
     st: Any = importlib.import_module("safetensors.torch")
     config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
@@ -417,6 +434,7 @@ def load_detector(directory: Path, *, signals: SignalExtractor | None = None) ->
     head, audience = _heads(nn, encoder.config.hidden_size, int(config["hidden"]), n_features)
     modules = nn.ModuleDict({"encoder": encoder, "head": head, "audience": audience})
     st.load_model(modules, str(directory / "model.safetensors"))
+    modules.to(pick_device(device))
     modules.eval()
     meta = {key: config[key] for key in ("base", "revision") if key in config}
     return Detector(
