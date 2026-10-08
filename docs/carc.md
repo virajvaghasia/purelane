@@ -164,18 +164,23 @@ generators the same way, and `purelane-bench build` assembles the benchmark.
 
 ## Tier-0 runs (E2) on CARC
 
-Every model run happens on CARC (bf16 on GPUs; CPU stages in `core.sif`), one platform for every
-reported number. The CPU stages run on the `main` partition, which has no GPU queue.
+Every model run happens on CARC (bf16 on GPUs; our own code in `core.sif`), one platform for every
+reported number. `prepare` embeds every passage with Qwen3-Embedding, so it runs on a GPU with
+`core-gpu.sif` (2 min for 495 instances, job 12825199; the CPU run took over 8 h). The other
+steps run on the `main` partition with `core.sif`.
 
 ```bash
-# Once: core image (all extras, CPU torch) and the embedding model.
+# Once: core images (all extras; CPU torch and CUDA torch) and the embedding model.
 apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
     "$PL_IMAGES/core.sif" infra/apptainer/core.def
+apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
+    "$PL_IMAGES/core-gpu.sif" infra/apptainer/core-gpu.def
 bash infra/slurm/download_model.sh Qwen/Qwen3-Embedding-0.6B 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
 
 # 1. Contexts, sanitize and prompts for the 9 local defenses, plus the LLM sanitizer's requests.
 R=$PL_SCRATCH/runs/tier0-val
-sbatch --account="$PL_ACCOUNT" --export=ALL,PL_STEP=prepare,PL_RUN=$R,\
+sbatch --account="$PL_ACCOUNT" --partition=gpu --gpus-per-task=1 --time=01:00:00 \
+    --export=ALL,PL_STEP=prepare,PL_CORE_IMAGE=core-gpu.sif,PL_RUN=$R,\
 PL_GROUPS=$PL_SCRATCH/bench/groups.jsonl,PL_VARIANTS=$PL_SCRATCH/bench/variants.jsonl \
     infra/slurm/tier0.sbatch
 # 2. G2 answers $R/llm_sanitizer/sanitizer_requests.jsonl (submit_shards.sh), then

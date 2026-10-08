@@ -1,14 +1,16 @@
 # Core environment with CUDA torch, for the GPU stages that run our own code: Qwen3-Embedding
-# retrieval (contexts) and detector training (WP 16). The same base, files and locked install as
-# core.def, then torch is swapped for the same version's cu126 build, pinned by the wheel's
-# SHA-256 (its nvidia-* runtime wheels follow torch's own exact pins). Self-contained rather than
-# built on core.sif: unpacking a local image hits the login node's thread limit (Oct 8).
+# retrieval (contexts) and detector training (WP 16). The same files and locked install as
+# core.def (on a different base, see below), then torch is swapped for the same version's cu126
+# build, pinned by the wheel's SHA-256 (its nvidia-* runtime wheels follow torch's own exact pins).
+# Self-contained rather than built on core.sif: unpacking a local image hits the login node's
+# thread limit (Oct 8).
 #   apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
 #     "$PL_IMAGES/core-gpu.sif" infra/apptainer/core-gpu.def
 # torch 2.14 runs some CUDA ops as Triton kernels (torch._native, e.g. the bmm outer product in
 # Qwen3's rotary embedding), and Triton compiles a CUDA helper with a C compiler on first use
 # (job 12823567). apt cannot unpack system packages under --fakeroot, so the base is the full
-# python:3.11 image, which ships gcc, pinned by digest (2026-10-08).
+# python:3.11 image, which ships gcc, pinned by digest (2026-10-08). Smoke job 12825199: Tier-0
+# prepare on one GPU in 2 min (the CPU run was cancelled after 8 h).
 Bootstrap: docker
 From: python@sha256:9b1f68f04213c536eef8a29358879f736e954111cf42d605f11bec58c3e5ad6a
 
