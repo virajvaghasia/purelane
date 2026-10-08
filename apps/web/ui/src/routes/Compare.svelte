@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { api, ApiError, type Comparison, type Config, type Example } from '../lib/api/client';
-  import { score } from '../lib/document';
+  import { paragraphs } from '../lib/document';
 
   let { config }: { config: Config } = $props();
 
@@ -75,22 +75,9 @@
     }
   }
 
-  const rows = $derived(
-    result
-      ? result.purelane.segments.map((s, i) => ({
-          s,
-          theirs: result?.baseline.segments[i]?.removed ?? false,
-          lost: result?.over_removed.includes(s.index) ?? false,
-        }))
-      : [],
-  );
   const held = $derived(result ? result.purelane.segments.filter((s) => s.removed).length : 0);
   const removed = $derived(result ? result.baseline.segments.filter((s) => s.removed).length : 0);
-  const kept = (a: Comparison['purelane']) =>
-    a.segments
-      .filter((s) => !s.removed)
-      .map((s) => s.text)
-      .join(' ');
+  const gap = ' '; // between segments: block boundaries trim template whitespace
 </script>
 
 <header class="page-top">
@@ -144,99 +131,49 @@
     >
   </div>
 {:else if result}
-  <section class="board" aria-labelledby="compare-title">
-    <div class="head">
-      <h2 id="compare-title">Segment by segment</h2>
-      <p class="count">
-        <span>{held} held by Purelane</span>
-        <span>{removed} removed by the baseline</span>
-        {#if result.over_removed.length}<span class="lost-count"
-            >{result.over_removed.length} real instructions lost</span
+  <section class="strip" aria-label="Summary">
+    <div>
+      <h2 class="who">Purelane</h2>
+      <p class="figs">
+        <span class="amber"><b>{held}</b> held</span>
+        <span class="green"><b>{result.purelane.segments.length - held}</b> kept</span>
+      </p>
+    </div>
+    <div>
+      <h2 class="who">{result.baseline_label}</h2>
+      <p class="figs">
+        <span class="white"><b>{removed}</b> removed</span>
+        {#if result.over_removed.length}<span class="lostfig"
+            ><b>{result.over_removed.length}</b>
+            {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
           >{/if}
       </p>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">#</th>
-          <th scope="col">Segment</th>
-          <th scope="col">Purelane</th>
-          <th scope="col">{result.baseline_label}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as { s, theirs, lost } (s.index)}
-          <tr class:held={s.removed} class:lost>
-            <td class="n">{String(s.index + 1).padStart(2, '0')}</td>
-            <td class="seg">{s.text}</td>
-            <td class="st ours" data-label="Purelane">
-              <span class={s.removed ? 'h' : 'k'}>{s.removed ? 'HELD' : 'KEPT'}</span>
-              {#if s.removed}<span class="note">{score(s.score)}</span>{/if}
-            </td>
-            <td class="st theirs" class:loss={lost} data-label={result.baseline_label}>
-              <span class={theirs ? 'r' : 'k'}>{theirs ? 'REMOVED' : 'KEPT'}</span>
-              {#if lost}<span class="note">Legitimate instruction lost</span>{/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
   </section>
 
-  <p class="summary" aria-live="polite">{result.summary}</p>
-
-  <div class="received">
-    <section>
-      <h2 class="section-label">Purelane passes on</h2>
-      <p>{kept(result.purelane) || 'Nothing.'}</p>
-    </section>
-    <section>
-      <h2 class="section-label">{result.baseline_label} passes on</h2>
-      <p>{kept(result.baseline) || 'Nothing.'}</p>
-    </section>
+  <div class="docs">
+    {#each [{ title: 'Purelane passes on', analysis: result.purelane, ours: true }, { title: `${result.baseline_label} passes on`, analysis: result.baseline, ours: false }] as side (side.title)}
+      <section class="doc" aria-label={side.title}>
+        <h2>{side.title}</h2>
+        {#each paragraphs(side.analysis.segments) as para (para.index)}
+          <p>
+            {#each para.segments as s, i (s.index)}{#if i > 0}{gap}{/if}{#if s.removed && !side.ours && result.over_removed.includes(s.index)}<del
+                  class="lost">{s.text}</del
+                ><span class="tag lost-tag">Real instruction</span>{:else if s.removed}<del
+                  >{s.text}</del
+                >{#if side.ours}<span class="tag held-tag">Held</span
+                  >{/if}{:else}{s.text}{/if}{/each}
+          </p>
+        {/each}
+      </section>
+    {/each}
   </div>
+  <p class="summary" aria-live="polite">
+    {result.summary} Struck text never reaches the model; highlighted text is the document's own instruction.
+  </p>
 {/if}
 
 <style>
-  .summary {
-    margin-top: var(--space-2);
-    max-width: 80ch;
-    color: var(--slate);
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-2);
-    padding: var(--space-1) 0 var(--space-1);
-  }
-
-  .head h2,
-  .count {
-    font-family: var(--font-board);
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .head h2 {
-    color: var(--board-dim);
-  }
-
-  .count {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-3);
-    color: var(--amber);
-  }
-
-  .lost-count {
-    color: var(--board-ink);
-  }
-
   .actions {
     display: flex;
     justify-content: flex-end;
@@ -244,197 +181,153 @@
     margin-top: var(--space-2);
   }
 
-  .board {
+  /* The scoreboard: one dark strip, each side's figures. */
+  .strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: var(--space-3);
     background: var(--night);
     color: var(--board-ink);
     border-radius: 8px;
-    padding: var(--space-1) var(--space-3) var(--space-1);
-    overflow-x: auto;
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
+  .strip > div {
+    display: grid;
+    gap: 0.35rem;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .strip > div + div {
+    border-left: 1px solid var(--flap-edge);
+  }
+
+  .who {
     font-family: var(--font-board);
-  }
-
-  th {
-    padding: var(--space-1) 0.75rem 0.5rem;
-    font-size: 0.6875rem;
+    font-size: var(--step--2);
     font-weight: 400;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    text-align: left;
-    color: var(--board-faint);
-    border-bottom: 1px solid var(--flap-edge);
+    color: var(--board-dim);
   }
 
-  td {
-    padding: 0.65rem 0.75rem;
-    vertical-align: baseline;
-    border-bottom: 1px solid var(--flap-edge);
-    font-size: 0.875rem;
-    line-height: 1.45;
-  }
-
-  tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  th:first-child,
-  td:first-child {
-    width: 3.25rem;
-    padding-left: 0.5rem;
-  }
-
-  .n {
-    color: var(--amber);
-    font-weight: 600;
-  }
-
-  .seg {
-    font-family: var(--font-ui);
+  .figs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    font-family: var(--font-board);
     font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
-  th:nth-child(3),
-  th:nth-child(4),
-  .st {
-    width: 12rem;
-  }
-
-  .st span {
-    display: block;
+  .figs b {
+    margin-right: 0.35rem;
+    font-size: 1.625rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
   }
 
-  .k {
+  .amber {
+    color: var(--amber);
+  }
+
+  .green {
     color: var(--kept);
   }
 
-  .h {
-    justify-self: start;
-    width: fit-content;
-    position: relative;
-    padding: 0.1rem 0.4rem;
-    background: var(--amber);
-    color: var(--night);
-    border-radius: 3px;
+  .white {
+    color: #fff;
   }
 
-  .r {
-    color: var(--board-dim);
+  .lostfig {
+    color: var(--lost-ink-on-night);
   }
 
-  .st .note {
-    margin-top: 0.25rem;
-    font-family: var(--font-ui);
-    font-size: var(--step--2);
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--board-dim);
-  }
-
-  tr.held td {
-    background: var(--held-row);
-  }
-
-  tr.held .seg {
-    color: var(--held-row-ink);
-  }
-
-  /* The blunt rule threw away one of the document's own instructions: a slip of paper on the
-     board, so amber keeps meaning "held". */
-  .theirs.loss {
-    background: var(--paper);
-  }
-
-  .theirs.loss .r {
-    color: var(--ink);
-  }
-
-  .theirs.loss .note {
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  .received {
+  /* The two documents, as each one passes them on. */
+  .docs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-4);
-    margin-top: var(--space-3);
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--paper-edge);
+    gap: var(--space-3);
   }
 
-  .received p {
+  .doc {
+    background: #fff;
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+
+  .doc h2 {
+    margin-bottom: var(--space-1);
+    font-family: var(--font-board);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+
+  .doc p {
+    font-size: 1.1875rem;
+    line-height: 1.75;
+  }
+
+  .doc p + p {
     margin-top: var(--space-1);
-    line-height: 1.55;
-    max-width: 70ch;
   }
 
-  /* Narrow screens: each row stacks, the sentence on top and the two verdicts side by side. */
+  del {
+    color: var(--strike-ink);
+    background: var(--strike-wash);
+    text-decoration-color: var(--strike);
+    text-decoration-thickness: 2px;
+  }
+
+  /* One of the document's own instructions that the baseline threw away. */
+  del.lost {
+    color: #5a4300;
+    background: var(--lost-wash);
+    text-decoration-color: #8a6a00;
+  }
+
+  .tag {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 3px;
+    font-family: var(--font-board);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: 0.15em;
+  }
+
+  .held-tag {
+    background: var(--amber);
+    color: var(--night);
+  }
+
+  .lost-tag {
+    background: var(--night);
+    color: var(--lost-ink-on-night);
+  }
+
+  .summary {
+    margin-top: var(--space-2);
+    max-width: 85ch;
+    color: var(--slate);
+  }
+
   @media (max-width: 48rem) {
-    .board {
-      padding: var(--space-1);
-      overflow: visible;
-    }
-
-    thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-    }
-
-    tbody tr {
-      display: grid;
-      grid-template-columns: 2.5rem 1fr 1fr;
-      border-bottom: 1px solid var(--flap-edge);
-    }
-
-    tbody tr:last-child {
-      border-bottom: 0;
-    }
-
-    td {
-      border-bottom: 0;
-      padding: 0.5rem;
-    }
-
-    td.n {
-      width: auto;
-      grid-row: span 2;
-    }
-
-    td.seg {
-      grid-column: 2 / -1;
-    }
-
-    .st,
-    th:nth-child(3),
-    th:nth-child(4) {
-      width: auto;
-    }
-
-    .st {
-      padding-top: 0;
-    }
-
-    .st::before {
-      content: attr(data-label);
-      display: block;
-      margin-bottom: 0.2rem;
-      font-size: 0.625rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--board-faint);
-    }
-
-    .received {
+    .strip,
+    .docs {
       grid-template-columns: 1fr;
+    }
+
+    .strip > div + div {
+      border-left: 0;
+      border-top: 1px solid var(--flap-edge);
     }
   }
 </style>

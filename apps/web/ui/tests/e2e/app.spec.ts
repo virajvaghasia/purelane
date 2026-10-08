@@ -87,9 +87,12 @@ test('a long document keeps the board and its threshold on screen', async ({ pag
 
 test('Compare marks what the blunt rule over-removes', async ({ page }) => {
   await page.goto('/compare');
-  await expect(page.locator('.theirs.loss')).toHaveCount(2);
-  await expect(page.locator('.theirs.loss').first()).toContainText('Legitimate instruction lost');
-  await expect(page.locator('tr.held')).toHaveCount(1);
+  const theirs = page.getByRole('region', { name: 'Remove all directives passes on' });
+  await expect(theirs.locator('del.lost')).toHaveCount(2);
+  await expect(theirs.getByText('Real instruction').first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Purelane passes on' }).locator('del')).toHaveCount(
+    1,
+  );
   await noSeriousViolations(page);
 });
 

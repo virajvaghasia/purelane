@@ -21,9 +21,10 @@ just web-shots           # screenshots of the key states into docs/design/screen
   its sentence, clicking scrolls to it, and `j` / `k` step through held rows. The URL keeps the
   example and threshold (`/?example=office-notice-planted&op=strict`), so a slide can link to an
   exact view.
-- **Compare** (`/compare`): one board with Purelane's verdict and the remove-all-directives
-  baseline's verdict per segment; "Legitimate instruction lost" marks what the baseline removed
-  and Purelane kept. Below it, what each one passes on to the model.
+- **Compare** (`/compare`): a scoreboard strip, then the document twice, as Purelane and the
+  remove-all-directives baseline pass it on. Struck text never reaches the model; a
+  *Real instruction* tag marks one of the document's own instructions that the baseline removed
+  and Purelane kept.
 - **Red team** (`/redteam`): the E13 study, below.
 - **Results** (`/results`): the E13 tables, once G1 has been run.
 - **About** (`/about`): what is running, including the rule-scorer caveat, and privacy.

@@ -101,9 +101,10 @@ Explore, desktop (> 1024 px)
   row lights its sentence, clicking a row scrolls the document to it, and `j` / `k` step
   through the held rows.
 - Under 1024 px the board stacks below the document and scrolls with the page.
-- Compare: one board with two status columns, Purelane and the baseline; a baseline removal of
-  one of the document's own instructions is marked "Legitimate instruction lost". On phones each
-  row stacks its two verdicts under the text.
+- Compare: a dark scoreboard strip (Purelane: held and kept; the baseline: removed and real
+  instructions lost), then the same document twice, side by side, as each one passes it on.
+  Held text is struck; one of the document's own instructions that the baseline removed is
+  struck on a pale yellow wash and tagged "Real instruction". On phones the two stack.
 - Red team: the ticket (goal, canary, type, attempt, and the host document under a perforated
   rule) beside the attack editor; the verdict and a board of the attacked document below.
 - Results: the E13 tables as boards with right-aligned figures. About: a reading page, section
@@ -145,3 +146,6 @@ fonts are self-hosted with their OFL texts. The end-to-end suite runs axe on eve
   meaning), and HELD as a solid amber tag. A flap seam across the tag was tried and dropped: at
   this size it read as a strike-through. The paste actions sit under the text box (the user's
   request), so the title row holds only the picker and Paste your own.
+- **Oct 8, later.** The team found the remaining pages too airy and Compare's two-verdict
+  table hard to read. The title row was tightened everywhere; Compare was redesigned from two
+  mockups (two documents side by side, or two boards) into the two-documents layout above.

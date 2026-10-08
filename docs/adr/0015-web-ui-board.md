@@ -18,8 +18,8 @@ board.
    A row whose status changes turns over once, like a flip on a departures board. The document
    stays beside it as prose, held text struck through. The tokens, layouts and rules are in
    [the brief](../design/brief.md).
-2. **The same world on every screen.** Compare is one board with a status column for Purelane
-   and one for the baseline; Red team shows the goal as a ticket and the verdict as a board;
+2. **The same world on every screen.** Compare shows a scoreboard strip and the document twice,
+   as Purelane and the baseline pass it on (amended Oct 8: a two-verdict table read poorly); Red team shows the goal as a ticket and the verdict as a board;
    Results are boards of figures; About is a reading page.
 3. **Long documents are first-class.** The board stays beside the document within the window,
    opens on the held rows for documents over 12 segments, and is linked to the document (point,

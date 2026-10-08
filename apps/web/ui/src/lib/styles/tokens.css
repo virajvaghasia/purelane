@@ -27,6 +27,9 @@
   --strike: #c0392b;
   --strike-ink: #7a2a24;
   --strike-wash: #fff0ee;
+  /* A real instruction the baseline removed (Compare). */
+  --lost-wash: #ffe7a3;
+  --lost-ink-on-night: #ffe7a3;
   --header-h: 4rem;
   --font-board: 'Martian Mono', ui-monospace, monospace;
 
