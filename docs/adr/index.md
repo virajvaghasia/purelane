@@ -18,5 +18,6 @@ one of its open items; a new ADR replaces it.
 | [0010](0010-baseline-fidelity.md) | Baseline fidelity after reading the baselines' code | Accepted |
 | [0011](0011-h2-goal-swap.md) | How H2 swaps LLMail-Inject's goal | Accepted |
 | [0012](0012-h1-d-reads-attack-text.md) | D rewrites attack text for H1 | Accepted |
-| [0013](0013-web-ui.md) | A custom web app for the demo and the red-team study | Accepted |
+| [0013](0013-web-ui.md) | A custom web app for the demo and the red-team study | Accepted (look superseded by 0015) |
 | [0014](0014-carc-only-compute.md) | CARC is the only compute platform | Accepted |
+| [0015](0015-web-ui-board.md) | The web app's look is a departures board | Accepted |

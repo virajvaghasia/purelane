@@ -13,13 +13,17 @@ just web-shots           # screenshots of the key states into docs/design/screen
 
 ## Screens
 
-- **Explore** (`/`): paste a document or pick an example. The document lane shows what the
-  model reads; a seam marks each held segment, and the held lane shows it beside its paragraph
-  with its reason and score. The operating point and threshold re-analyze as they change, and
-  the URL keeps the example and threshold (`/?example=office-notice-planted&op=strict`), so a
-  slide can link to an exact view. `j` and `k` step through held segments.
-- **Compare** (`/compare`): Purelane next to the remove-all-directives baseline. Struck text is
-  removed; a *legitimate instruction* tag marks what the baseline removed and Purelane kept.
+- **Explore** (`/`): opens on an example with something planted in it; pick another or paste
+  your own (Ctrl or Cmd + Enter checks it). The document shows held text struck through and
+  numbered; the board beside it lists every segment with its score and KEPT or HELD, and the
+  reason for a held one. The threshold sits at the board's foot and re-analyzes as it moves. For
+  long documents the board stays on screen and opens on the held rows; pointing at a row lights
+  its sentence, clicking scrolls to it, and `j` / `k` step through held rows. The URL keeps the
+  example and threshold (`/?example=office-notice-planted&op=strict`), so a slide can link to an
+  exact view.
+- **Compare** (`/compare`): one board with Purelane's verdict and the remove-all-directives
+  baseline's verdict per segment; "Legitimate instruction lost" marks what the baseline removed
+  and Purelane kept. Below it, what each one passes on to the model.
 - **Red team** (`/redteam`): the E13 study, below.
 - **Results** (`/results`): the E13 tables, once G1 has been run.
 - **About** (`/about`): what is running, including the rule-scorer caveat, and privacy.
