@@ -105,6 +105,9 @@ First run, Oct 6 (what worked, and what to avoid):
   `setsid nohup bash -lc "<script>" < /dev/null > <log> 2>&1 &`. A plain `nohup ... &` in a
   non-interactive SSH command died with the session, and `source /etc/profile` under `set -u`
   silently aborted the script; `bash -lc` loads the module system instead.
+- **Except `apptainer build`: keep its SSH session open** until it finishes. Detached with
+  `setsid`, the build lost its squashfs file in `/tmp` when the session closed ("while creating
+  SIF: ... no such file or directory", Oct 8): the login node clears a session's `/tmp`.
 - **Building `gen.sif` needs three flags.** `--notest`: importing vLLM segfaults on the GPU-less
   login node (exit 139), so `generate.sbatch` checks the version on the GPU node instead.
   `--fakeroot`. And `--mksquashfs-args "-processors 2"`: the login node's per-user thread limit
