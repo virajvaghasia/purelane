@@ -22,6 +22,12 @@ From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e
     # CARC's login node caps threads per user: uv's default pools abort with "Resource temporarily
     # unavailable" (Oct 7), as mksquashfs did for gen.sif.
     export RAYON_NUM_THREADS=2 UV_CONCURRENT_INSTALLS=2 UV_CONCURRENT_DOWNLOADS=4 UV_CONCURRENT_BUILDS=1
+    # Triton (bundled with CUDA torch) compiles a small CUDA helper with a C compiler the first
+    # time a kernel runs, e.g. transformers' Qwen3 rotary embedding (job 12823567, Oct 8). The
+    # base image's Debian release, fixed by its digest, decides the gcc version.
+    apt-get update
+    apt-get install -y --no-install-recommends gcc libc6-dev
+    rm -rf /var/lib/apt/lists/*
     pip install --no-cache-dir uv
     cd /opt/purelane
     uv sync --locked --no-dev --all-packages --all-extras --compile-bytecode
@@ -38,6 +44,7 @@ From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e
     # One BLAS thread: the login node's thread cap otherwise crashes OpenBLAS at import.
     export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
     python -c "import torch, purelane, purelane_bench; assert torch.version.cuda, torch.__version__"
+    gcc --version
 
 %labels
     org.opencontainers.image.title purelane-core-gpu
