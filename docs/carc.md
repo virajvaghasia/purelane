@@ -232,12 +232,10 @@ Estimates. L40S, A100 and A40 cost 8 SU per minute (480 SU per GPU-hour); V100 a
 
 The class pool (at most 600k SU for about 280 students) may give us only about 13k SU. So:
 
-- CARC runs vLLM batches, PISanitizer and the final runs;
-- **sweeps run on Kaggle** (about 30 GPU-hours per week per account) and Colab;
-- SUs are checked every week.
+- every run, sweeps included, stays on CARC (ADR-0014);
+- SUs are checked every week; if our use nears that share, sweeps shrink (ADR-0014).
 
-If more than 70% of our share is used by Nov 1, all training moves to Kaggle and CARC is used
-for final runs only (PLAN §19).
+On Oct 8 the class had used 32,521 SU; our jobs about 3.4 GPU-hours.
 
 ## Experiment tracking
 

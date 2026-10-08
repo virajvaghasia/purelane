@@ -1,6 +1,6 @@
 # ADR-0009: Gate 0 compute: no CARC GPU account yet, Kaggle-first fallback
 
-- **Status:** Accepted (revisit when the reviewer answers)
+- **Status:** Superseded by [ADR-0014](0014-carc-only-compute.md) (CARC allocation active Oct 6)
 - **Date:** 2026-10-04
 
 ## Context

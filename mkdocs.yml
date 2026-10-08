@@ -68,6 +68,7 @@ nav:
       - adr/0011-h2-goal-swap.md
       - adr/0012-h1-d-reads-attack-text.md
       - adr/0013-web-ui.md
+      - adr/0014-carc-only-compute.md
 
 markdown_extensions:
   - admonition
