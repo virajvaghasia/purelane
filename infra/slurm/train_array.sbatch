@@ -3,13 +3,15 @@
 # PL_SWEEP holds the `purelane-bench train` options of array index N (for example
 # `--signals fast --seed 1`), and that checkpoint goes to $PL_OUT/<N>. Without --array, line 1
 # runs. The encoder and the signal models must already be in $HF_HOME (download_model.sh).
+# A100 only: one platform for every model (PLAN §8), and DeBERTa at batch 16 x 512 tokens does
+# not fit a 16 GB card (job 12846814 ran out of memory on one).
 #   sbatch --account="$PL_ACCOUNT" --array=0-5%2 \
 #     --export=ALL,PL_SWEEP=<options.txt>,PL_OUT=<dir>,PL_GROUPS=<groups>,PL_VARIANTS=<variants> \
 #     infra/slurm/train_array.sbatch
 #SBATCH --job-name=pl-train
 #SBATCH --partition=gpu
 #SBATCH --ntasks=1
-#SBATCH --gpus-per-task=1
+#SBATCH --gpus-per-task=a100:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
