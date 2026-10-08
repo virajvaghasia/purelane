@@ -41,3 +41,39 @@ check_core_image() {
     exit 1
   fi
 }
+
+# A detailed email when the job ends, to PL_MAIL: what it was for (PL_PURPOSE), how it went,
+# what it produced (the job script's pl_report, if it defines one), the log's last lines on a
+# failure, and what comes next (PL_NEXT). Slurm's own mail is one subject line; submit with
+# --mail-type=FAIL,TIME_LIMIT as the backup for a job killed before this can run.
+pl_notify() {
+  local code=$?
+  set +e
+  [[ -n "${PL_MAIL:-}" ]] || return 0
+  local state="COMPLETED"
+  ((code == 0)) || state="FAILED (exit ${code})"
+  local purpose="${PL_PURPOSE:-${SLURM_JOB_NAME:-a Purelane job}}"
+  local log
+  log="$(scontrol show job "${SLURM_JOB_ID:-0}" 2>/dev/null | sed -n 's/^ *StdOut=//p')"
+  {
+    echo "What it was for: ${purpose}"
+    echo "Result: ${state} after $((SECONDS / 60)) min $((SECONDS % 60)) s"
+    echo "Job ${SLURM_JOB_ID:-local} (${SLURM_JOB_NAME:-none}) on $(hostname)," \
+      "code at git $(git -C "${SLURM_SUBMIT_DIR:-.}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    if declare -F pl_report > /dev/null; then
+      echo
+      pl_report
+    fi
+    if ((code != 0)) && [[ -n "$log" && -r "$log" ]]; then
+      echo
+      echo "Last lines of the log ($log):"
+      tail -n 25 "$log"
+    fi
+    if [[ -n "${PL_NEXT:-}" ]]; then
+      echo
+      echo "Next: ${PL_NEXT}"
+    fi
+  } | mail -s "[purelane] ${state%% *}: ${purpose}" "$PL_MAIL"
+  return 0
+}
+trap pl_notify EXIT

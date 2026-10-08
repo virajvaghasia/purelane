@@ -24,6 +24,19 @@ source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
 : "${PL_REVISION:?set PL_REVISION to the pinned 40-character commit}"
 : "${PL_REQUESTS:?set PL_REQUESTS to the chat requests JSONL}"
 : "${PL_RESPONSES:?set PL_RESPONSES to the chat responses JSONL}"
+: "${PL_PURPOSE:=answer $(basename "$PL_REQUESTS") with ${PL_MODEL##*/}}"
+
+pl_report() {
+  local asked answered=0
+  asked=$(wc -l < "$PL_REQUESTS")
+  [[ -r "$PL_RESPONSES" ]] && answered=$(wc -l < "$PL_RESPONSES")
+  echo "Model: ${PL_MODEL}@${PL_REVISION:0:7}, dtype ${PL_DTYPE:-bfloat16}, $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1)"
+  echo "Answered ${answered} of ${asked} requests from ${PL_REQUESTS}"
+  echo "Answers: ${PL_RESPONSES}"
+  if ((answered < asked)); then
+    echo "Not finished: resubmit the same job; it resumes from the answers already written."
+  fi
+}
 
 # CARC's vLLM example: spawn workers, skip the FlashInfer sampler, and give each job its own port.
 export VLLM_WORKER_MULTIPROC_METHOD=spawn

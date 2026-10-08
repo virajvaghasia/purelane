@@ -31,6 +31,25 @@ out="$PL_OUT/$index"
 mkdir -p "$out"
 printf '%s\n' "$line" > "$out/options.txt"
 echo "train $index: $line" >&2
+: "${PL_PURPOSE:=train the detector ($line)}"
+
+pl_report() {
+  echo "Options: ${line}"
+  echo "Data: ${PL_GROUPS}"
+  echo "Checkpoint: ${out}"
+  if [[ -r "$out/train_report.json" ]]; then
+    python3 - "$out/train_report.json" << 'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+print("Train loss per epoch:", ", ".join(f"{x:.3f}" if x == x else "NaN" for x in r["train_loss"]))
+print("val_tune AUPRC per epoch:", ", ".join(f"{x:.3f}" for x in r["val_tune_auprc"]))
+print("Best epoch:", r["best_epoch"], "| temperature:", round(r["temperature"], 3))
+print("Operating points:", ", ".join(f"{k} {v:.3f}" for k, v in r["operating_points"].items()))
+PY
+  else
+    echo "No train_report.json: training did not finish."
+  fi
+}
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core-gpu.sif}"
 check_core_image "$image"
 

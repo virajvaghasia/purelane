@@ -19,6 +19,16 @@ source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
 : "${PL_STEP:?set PL_STEP to prepare, llm-sanitizer or guards}"
 : "${PL_RUN:?set PL_RUN to the run directory}"
 
+: "${PL_PURPOSE:=Tier-0 step ${PL_STEP} in $(basename "$PL_RUN")}"
+
+pl_report() {
+  echo "Step: ${PL_STEP}; run directory: ${PL_RUN}"
+  local f
+  for f in "$PL_RUN"/*/chat_requests.jsonl "$PL_RUN"/*/sanitizer_requests.jsonl; do
+    [[ -r "$f" ]] && echo "  $(wc -l < "$f") lines in ${f#"$PL_RUN"/}"
+  done
+}
+
 args=("$PL_STEP" "$PL_RUN")
 if [[ "$PL_STEP" == prepare ]]; then
   args+=("${PL_GROUPS:?set PL_GROUPS}" "${PL_VARIANTS:?set PL_VARIANTS}" "${PL_SPLIT:-val_calib}")

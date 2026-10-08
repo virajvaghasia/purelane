@@ -22,7 +22,9 @@ shift 3
 : "${PL_REVISION:?set PL_REVISION}"
 account="${PL_ACCOUNT:-<account>}"
 mail=()
-if [[ -n "${PL_MAIL:-}" ]]; then mail=("--mail-type=END,FAIL" "--mail-user=${PL_MAIL}"); fi
+# The job itself emails a detailed report at the end (common.sh, PL_MAIL); Slurm's own mail is
+# the backup for a job killed before it can. PL_PURPOSE and PL_NEXT pass through to the jobs.
+if [[ -n "${PL_MAIL:-}" ]]; then mail=("--mail-type=FAIL,TIME_LIMIT" "--mail-user=${PL_MAIL}"); fi
 
 mkdir -p "$out"
 total=$(wc -l < "$requests")
