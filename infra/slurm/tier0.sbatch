@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Tier-0 CPU stages (tier0_cpu.sh) inside core.sif on a CPU node: no GPU queue. The embedding
-# model must already be in $HF_HOME (download_model.sh).
+# Tier-0 stages (tier0_cpu.sh) inside the core image. The embedding model must already be in
+# $HF_HOME (download_model.sh). Qwen3-Embedding over the whole benchmark takes hours on CPU, so
+# `prepare` runs on a GPU with core-gpu.sif; the other steps are fine on a CPU node:
+#   sbatch --partition=gpu --gpus-per-task=1 --export=ALL,PL_CORE_IMAGE=core-gpu.sif,... tier0.sbatch
 #
 #   sbatch --account="$PL_ACCOUNT" \
 #     --export=ALL,PL_STEP=prepare,PL_RUN=<run_dir>,PL_GROUPS=<groups>,PL_VARIANTS=<variants> \
@@ -21,7 +23,12 @@ args=("$PL_STEP" "$PL_RUN")
 if [[ "$PL_STEP" == prepare ]]; then
   args+=("${PL_GROUPS:?set PL_GROUPS}" "${PL_VARIANTS:?set PL_VARIANTS}" "${PL_SPLIT:-val_calib}")
 fi
-apptainer exec --cleanenv --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
+image="$PL_IMAGES/${PL_CORE_IMAGE:-core.sif}"
+gpu=()
+if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
+  gpu=(--nv --env "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES")
+fi
+apptainer exec --cleanenv "${gpu[@]}" --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
   --env TRANSFORMERS_OFFLINE=1 --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
   --env "PL_GUARDS=${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}" \
-  "$PL_IMAGES/core.sif" bash "$SLURM_SUBMIT_DIR/infra/slurm/tier0_cpu.sh" "${args[@]}"
+  "$image" bash "$SLURM_SUBMIT_DIR/infra/slurm/tier0_cpu.sh" "${args[@]}"

@@ -116,3 +116,16 @@ def test_encoder_for_uses_the_pin_and_preset(monkeypatch: pytest.MonkeyPatch) ->
     assert embedding.encoder_for("BAAI/bge-small-en-v1.5") == "encoder"
     assert seen["revision"] == pinned("BAAI/bge-small-en-v1.5").revision
     assert seen["pooling"] == "cls"
+
+
+def test_hf_encoder_device_is_chosen_recorded_and_overridable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    torch = pytest.importorskip("torch")
+    enc = HFEncoder(TINY, REVISION, pooling="mean")
+    assert enc.device == ("cuda" if torch.cuda.is_available() else "cpu")
+    assert enc.spec()["device"] == enc.device
+    monkeypatch.setenv("PURELANE_DEVICE", "cpu")
+    assert HFEncoder(TINY, REVISION, pooling="mean").device == "cpu"
+    explicit = HFEncoder(TINY, REVISION, pooling="mean", device="cpu")
+    assert next(explicit.model.parameters()).device.type == "cpu"

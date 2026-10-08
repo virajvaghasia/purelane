@@ -143,6 +143,9 @@ def export_encoder_onnx(encoder: Any, directory: Path) -> None:
     its tokenizer and settings, for :class:`OnnxEncoder`."""
     torch: Any = importlib.import_module("torch")
     directory.mkdir(parents=True, exist_ok=True)
+    # The export traces on CPU tensors; an encoder trained or run on a GPU moves back first.
+    encoder.model.to("cpu")
+    encoder.device = "cpu"
     ids = torch.randint(5, 50, (2, 16))
     example = (ids, torch.ones_like(ids), torch.arange(16).repeat(2, 1))
     axes = {name: {0: "batch", 1: "seq"} for name in _ENCODER_INPUTS}

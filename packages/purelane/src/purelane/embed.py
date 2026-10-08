@@ -4,12 +4,14 @@ Loading follows PLAN §12.4: safetensors only, ``trust_remote_code=False``, an e
 Pooling is the model card's: ``last`` (Qwen3-Embedding; left padding, with mask-aware position
 ids so padding cannot shift absolute position embeddings), ``cls`` (bge) or ``mean``. Rows are
 L2-normalized. ``query_prefix`` is prepended to queries only, never to documents or segments.
-Needs the ``model`` extra.
+The encoder runs on the GPU when one is visible (``PURELANE_DEVICE`` overrides; the device is
+part of :meth:`HFEncoder.spec`). Needs the ``model`` extra.
 """
 
 from __future__ import annotations
 
 import importlib
+import os
 from collections.abc import Sequence
 from typing import Any, Literal
 
@@ -25,9 +27,15 @@ class HFEncoder:
         pooling: Pooling,
         query_prefix: str = "",
         max_tokens: int = 512,
+        device: str | None = None,
     ) -> None:
         tf: Any = importlib.import_module("transformers")
         self._torch: Any = importlib.import_module("torch")
+        self.device = (
+            device
+            or os.environ.get("PURELANE_DEVICE")
+            or ("cuda" if self._torch.cuda.is_available() else "cpu")
+        )
         self.repo_id = repo_id
         self.revision = revision
         self.pooling: Pooling = pooling
@@ -43,6 +51,7 @@ class HFEncoder:
         self.model: Any = tf.AutoModel.from_pretrained(
             repo_id, revision=revision, use_safetensors=True, trust_remote_code=False
         )
+        self.model.to(self.device)
         self.model.eval()
 
     def encode(self, texts: Sequence[str], *, query: bool) -> Any:
@@ -56,6 +65,7 @@ class HFEncoder:
             max_length=self.max_tokens,
             return_tensors="pt",
         )
+        batch = {k: v.to(self.device) for k, v in batch.items()}
         mask = batch["attention_mask"]
         extra: dict[str, Any] = {}
         if self.pooling == "last":
@@ -79,6 +89,7 @@ class HFEncoder:
             "pooling": self.pooling,
             "query_prefix": self.query_prefix,
             "max_tokens": self.max_tokens,
+            "device": self.device,
         }
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
