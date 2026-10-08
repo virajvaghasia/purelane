@@ -912,12 +912,23 @@
           "message": {
             "type": "string",
             "title": "Message"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Summary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "available",
-          "message"
+          "message",
+          "summary"
         ],
         "title": "ResultsOut"
       },
@@ -1263,6 +1274,85 @@
           "analysis"
         ],
         "title": "SubmitOut"
+      },
+      "Summary": {
+        "properties": {
+          "overall": {
+            "$ref": "#/components/schemas/Tally"
+          },
+          "by_member": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Tally"
+            },
+            "type": "object",
+            "title": "By Member"
+          },
+          "by_goal": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Tally"
+            },
+            "type": "object",
+            "title": "By Goal"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "generators": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Generators"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "overall",
+          "by_member",
+          "by_goal",
+          "models",
+          "generators"
+        ],
+        "title": "Summary"
+      },
+      "Tally": {
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "scored": {
+            "type": "integer",
+            "title": "Scored"
+          },
+          "evaded": {
+            "type": "integer",
+            "title": "Evaded"
+          },
+          "raw_followed": {
+            "type": "integer",
+            "title": "Raw Followed"
+          },
+          "success": {
+            "type": "integer",
+            "title": "Success"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempts",
+          "scored",
+          "evaded",
+          "raw_followed",
+          "success"
+        ],
+        "title": "Tally"
       },
       "TicketOut": {
         "properties": {

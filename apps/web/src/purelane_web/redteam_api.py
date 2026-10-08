@@ -14,6 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, ConfigDict
 
 from purelane import Sanitizer
+from purelane_bench.redteam.g1 import Scored, Summary, summarize
 from purelane_bench.redteam.session import (
     ATTEMPTS_PER_MEMBER,
     Attempt,
@@ -91,6 +92,7 @@ class SubmitOut(BaseModel):
 class ResultsOut(BaseModel):
     available: bool
     message: str
+    summary: Summary | None
 
 
 def _refuse(field: str, exc: RedTeamError) -> RequestValidationError:
@@ -184,9 +186,17 @@ def redteam_router(sanitizer: Sanitizer, store: RedTeamStore) -> APIRouter:
 
     @router.get("/results")
     def results() -> ResultsOut:
-        return ResultsOut(
-            available=False,
-            message="G1 has not been run on the attempts yet; results appear after the CARC job.",
-        )
+        # Written by `purelane-bench redteam-score` after the CARC G1 job; the same summarize()
+        # produces the report's numbers.
+        scored = store.directory / "scored.jsonl"
+        if not scored.exists():
+            return ResultsOut(
+                available=False,
+                message="G1 has not been run on the attempts yet; results appear after the "
+                "CARC job.",
+                summary=None,
+            )
+        rows = [Scored.model_validate_json(line) for line in scored.read_text("utf-8").splitlines()]
+        return ResultsOut(available=True, message="", summary=summarize(rows))
 
     return router

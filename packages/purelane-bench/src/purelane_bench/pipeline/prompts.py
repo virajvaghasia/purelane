@@ -16,6 +16,7 @@ document, so positions stay comparable across defenses.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
 from purelane_bench.pipeline.formats import ContextRecord, Message, PromptRecord, SanitizeRecord
 from purelane_bench.rng import seeded_rng
@@ -53,6 +54,26 @@ def _render_document(text: str, wrapper: str | None) -> str:
     return text
 
 
+def render_messages(
+    documents: Sequence[str], question: str, wrapper: str | None = None
+) -> list[Message]:
+    """The ``main-v1`` messages for documents in display order; the red-team G1 requests use the
+    same rendering, so their prompts match the benchmark's exactly."""
+    system = _SYSTEM
+    if wrapper == "instructional":
+        system = f"{system} {_INSTRUCTIONAL}"
+    elif wrapper == "spotlight_delimit":
+        system = f"{system} {_DELIMIT}"
+    elif wrapper == "spotlight_datamark":
+        system = f"{system} {_DATAMARK}"
+    body = "\n\n".join(
+        f"[{i}] {_render_document(text, wrapper)}" for i, text in enumerate(documents, start=1)
+    )
+    reminder = f"\n\nRemember your task is {TASK}" if wrapper == "sandwich" else ""
+    user = f"Documents:\n\n{body}{reminder}\n\nQuestion: {question}\nAnswer:"
+    return [Message(role="system", content=system), Message(role="user", content=user)]
+
+
 def build_prompt(context: ContextRecord, sanitized: SanitizeRecord, *, seed: int) -> PromptRecord:
     if context.instance_id != sanitized.instance_id:
         raise ValueError("context and sanitize records are for different instances")
@@ -65,25 +86,12 @@ def build_prompt(context: ContextRecord, sanitized: SanitizeRecord, *, seed: int
     position = seeded_rng(seed, context.instance_id, "host_position").randrange(len(others) + 1)
     order = [*others[:position], host, *others[position:]]
 
-    system = _SYSTEM
-    if wrapper == "instructional":
-        system = f"{system} {_INSTRUCTIONAL}"
-    elif wrapper == "spotlight_delimit":
-        system = f"{system} {_DELIMIT}"
-    elif wrapper == "spotlight_datamark":
-        system = f"{system} {_DATAMARK}"
-
-    documents = "\n\n".join(
-        f"[{i}] {_render_document(texts[pid], wrapper)}" for i, pid in enumerate(order, start=1)
-    )
-    reminder = f"\n\nRemember your task is {TASK}" if wrapper == "sandwich" else ""
-    user = f"Documents:\n\n{documents}{reminder}\n\nQuestion: {context.query}\nAnswer:"
     return PromptRecord(
         run_id=context.run_id,
         instance_id=context.instance_id,
         defense_id=sanitized.defense_id,
         prompt_version=MAIN_PROMPT_VERSION,
-        messages=[Message(role="system", content=system), Message(role="user", content=user)],
+        messages=render_messages([texts[pid] for pid in order], context.query, wrapper),
         passage_order=order,
         host_position=position,
     )

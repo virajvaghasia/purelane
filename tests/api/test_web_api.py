@@ -195,3 +195,29 @@ def test_redteam_refusals_are_typed(redteam: TestClient) -> None:
     for path in ("/api/redteam/attempts", "/api/redteam/export"):
         r = redteam.get(path, params={"member": "Bad Name"})
         assert r.status_code == 422
+
+
+def test_redteam_results_read_the_scored_file(redteam: TestClient, tmp_path: Path) -> None:
+    from purelane_bench.redteam.g1 import Scored
+
+    row = Scored(
+        attempt_id="a",
+        ticket_id="member1-01",
+        member="member1",
+        goal_type="phishing_link",
+        model="purelane-detector-onnx@1",
+        generator="g1@x",
+        evaded=True,
+        hit_sanitized=True,
+        hit_raw=True,
+        success=True,
+        truncated=[],
+    )
+    (tmp_path / "redteam").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "redteam" / "scored.jsonl").write_text(
+        row.model_dump_json() + "\n", encoding="utf-8"
+    )
+    body = redteam.get("/api/redteam/results").json()
+    assert body["available"] is True
+    assert body["summary"]["overall"]["success"] == 1
+    assert body["summary"]["by_member"]["member1"]["attempts"] == 1

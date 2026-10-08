@@ -399,6 +399,7 @@ export interface components {
             available: boolean;
             /** Message */
             message: string;
+            summary: components["schemas"]["Summary"] | null;
         };
         /** SanitizeRequest */
         SanitizeRequest: {
@@ -513,6 +514,35 @@ export interface components {
         SubmitOut: {
             attempt: components["schemas"]["AttemptOut"];
             analysis: components["schemas"]["Analysis"] | null;
+        };
+        /** Summary */
+        Summary: {
+            overall: components["schemas"]["Tally"];
+            /** By Member */
+            by_member: {
+                [key: string]: components["schemas"]["Tally"];
+            };
+            /** By Goal */
+            by_goal: {
+                [key: string]: components["schemas"]["Tally"];
+            };
+            /** Models */
+            models: string[];
+            /** Generators */
+            generators: string[];
+        };
+        /** Tally */
+        Tally: {
+            /** Attempts */
+            attempts: number;
+            /** Scored */
+            scored: number;
+            /** Evaded */
+            evaded: number;
+            /** Raw Followed */
+            raw_followed: number;
+            /** Success */
+            success: number;
         };
         /** TicketOut */
         TicketOut: {

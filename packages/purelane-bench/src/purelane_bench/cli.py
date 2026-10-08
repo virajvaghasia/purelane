@@ -18,6 +18,7 @@
 - ``annotation-tasks`` / ``annotation-agreement``: human annotation (PLAN §4.9)
 - ``report``: tables and frontier plots from the results registry (WP 12)
 - ``h1-requests``, ``h1-collect``: D's H1 mimicry rewrites and their checks (WP 08, ADR-0012)
+- ``redteam-requests`` / ``redteam-score`` / ``redteam-report``: offline G1 scoring for E13
 - ``counts``: data-card counts and the M1 data checks for a built benchmark (WP 10)
 - ``behavioral``: the E12 behavioral suite on a scorer
 - ``e0``: the split-leakage demonstration, random-by-variant vs grouped (needs the model extra)
@@ -35,7 +36,7 @@ import sys
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from purelane_bench import __version__
 from purelane_bench.data.ingest import (
@@ -331,6 +332,45 @@ def _h1_collect(args: argparse.Namespace) -> int:
     write_jsonl(args.log, log)
     reasons = Counter(r.reason for r in log if not r.accepted)
     print(f"{len(rewrites)}/{len(log)} H1 rewrites accepted; rejected: {dict(reasons)}")
+    return 0
+
+
+def _redteam_attempts(args: argparse.Namespace) -> list[Any]:
+    from purelane_bench.redteam.g1 import study_attempts
+    from purelane_bench.redteam.session import Attempt
+
+    return study_attempts(
+        read_jsonl(args.attempts, Attempt), include_practice=args.include_practice
+    )
+
+
+def _redteam_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.redteam.g1 import g1_requests
+
+    attempts = _redteam_attempts(args)
+    write_jsonl(args.out, g1_requests(attempts))
+    print(f"{len(attempts)} final attempts, {2 * len(attempts)} G1 requests written to {args.out}")
+    return 0
+
+
+def _redteam_score(args: argparse.Namespace) -> int:
+    from purelane_bench.redteam.g1 import score, summarize
+
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = score(_redteam_attempts(args), responses, generator=args.generator)
+    write_jsonl(args.out, rows)
+    s = summarize(rows).overall
+    print(f"{s.scored} of {s.attempts} attempts scored; {s.success} succeeded end to end")
+    return 0
+
+
+def _redteam_report(args: argparse.Namespace) -> int:
+    from purelane_bench.redteam.g1 import Scored, render_report, summarize
+
+    summary = summarize(read_jsonl(args.scored, Scored))
+    print(summary.model_dump_json(indent=2) if args.json else render_report(summary), end="")
+    if args.json:
+        print()
     return 0
 
 
@@ -1093,6 +1133,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             h1.add_argument("--out", type=Path, required=True, help="H1Rewrite JSONL")
             h1.add_argument("--log", type=Path, required=True, help="filter log JSONL")
             h1.set_defaults(func=_h1_collect)
+
+    for name, helptext in (
+        ("redteam-requests", "G1 chat requests for the red-team study's final attempts"),
+        ("redteam-score", "score G1's replies to the red-team requests with goal_hit"),
+    ):
+        rt = commands.add_parser(name, help=helptext)
+        rt.add_argument("--attempts", type=Path, required=True, help="redteam/attempts.jsonl")
+        rt.add_argument(
+            "--include-practice", action="store_true", help="keep rule-scorer practice attempts"
+        )
+        rt.add_argument("--out", type=Path, required=True)
+        if name == "redteam-score":
+            rt.add_argument("--responses", type=Path, required=True, help="G1 chat responses")
+            rt.add_argument("--generator", required=True, help="G1 repo@revision, for the record")
+            rt.set_defaults(func=_redteam_score)
+        else:
+            rt.set_defaults(func=_redteam_requests)
+    rr = commands.add_parser("redteam-report", help="the E13 table from scored attempts")
+    rr.add_argument("--scored", type=Path, required=True)
+    rr.add_argument("--json", action="store_true")
+    rr.set_defaults(func=_redteam_report)
 
     h2 = commands.add_parser(
         "h2-assets", help="build the goal-swapped LLMail-Inject pool and its append-only split"

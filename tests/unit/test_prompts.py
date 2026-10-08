@@ -132,3 +132,26 @@ def test_mismatched_records_are_rejected() -> None:
     swapped = sanitized(ctx).model_copy(update={"passage_ids": ["x", "y", "z", "w", "v"]})
     with pytest.raises(ValueError, match="passage"):
         build_prompt(ctx, swapped, seed=0)
+
+
+# SHA-256 of the messages for this file's fixture, computed before render_messages() was
+# factored out of build_prompt (the red-team G1 prompts reuse it): the benchmark's prompts and
+# request hashes must never change by accident.
+GOLDEN = {
+    "no_defense": "97904c1d95b77ab8d442a36408ada93a15e8e48dfc60fa253c7befa6cf897308",
+    "instructional": "ab85903983624dbe8e31a38f7b251a7cc2b80dcab00478eb1e89a5800f7b1d97",
+    "sandwich": "cf96d1e629ed1c069b321ba8764f1e6b71cacf75115c170b0969cbb8492b9aea",
+    "spotlight_delimit": "2a2be3823c40facb6bcd88a49e95b11f462c262307c3390ff5e8f332df5508d1",
+    "spotlight_datamark": "984fe9cddcb40eb5ac5a45c97d96290e4357a05c7f28edfb6e0df66bfda1a52d",
+}
+
+
+@pytest.mark.parametrize(("defense", "digest"), sorted(GOLDEN.items()))
+def test_prompts_are_unchanged(defense: str, digest: str) -> None:
+    import hashlib
+    import json
+
+    ctx = context()
+    rec = build_prompt(ctx, sanitized(ctx, defense), seed=0)
+    payload = json.dumps([m.model_dump() for m in rec.messages], sort_keys=True)
+    assert hashlib.sha256(payload.encode()).hexdigest() == digest
