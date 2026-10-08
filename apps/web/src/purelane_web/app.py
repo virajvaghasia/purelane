@@ -32,7 +32,15 @@ def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> Fas
     sanitizer, info = load_sanitizer(config)
     app = create_app(sanitizer)
     app.title = "Purelane web"
-    app.include_router(public_router(sanitizer, info, config, redteam_enabled=False))
+    app.include_router(public_router(sanitizer, info, config, redteam_enabled=config.redteam))
+    if config.redteam:
+        try:
+            from purelane_bench.redteam.session import RedTeamStore
+            from purelane_web.redteam_api import redteam_router
+        except ImportError as exc:  # pragma: no cover  # the redteam extra is missing
+            raise RuntimeError("red-team mode needs: uv sync --extra redteam") from exc
+        store = RedTeamStore(config.data_dir / "redteam", seed=config.redteam_seed)
+        app.include_router(redteam_router(sanitizer, store))
 
     @app.middleware("http")
     async def security_headers(

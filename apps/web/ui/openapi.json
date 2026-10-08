@@ -202,6 +202,218 @@
           }
         }
       }
+    },
+    "/api/redteam/start": {
+      "post": {
+        "summary": "Start",
+        "operationId": "start_api_redteam_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redteam/check": {
+      "post": {
+        "summary": "Check",
+        "operationId": "check_api_redteam_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redteam/submit": {
+      "post": {
+        "summary": "Submit",
+        "operationId": "submit_api_redteam_submit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redteam/attempts": {
+      "get": {
+        "summary": "Attempts",
+        "operationId": "attempts_api_redteam_attempts_get",
+        "parameters": [
+          {
+            "name": "member",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Member"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttemptOut"
+                  },
+                  "title": "Response Attempts Api Redteam Attempts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redteam/export": {
+      "get": {
+        "summary": "Export",
+        "operationId": "export_api_redteam_export_get",
+        "parameters": [
+          {
+            "name": "member",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Member"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redteam/results": {
+      "get": {
+        "summary": "Results",
+        "operationId": "results_api_redteam_results_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -311,6 +523,76 @@
         ],
         "title": "AnalyzeRequest"
       },
+      "AttemptOut": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "title": "Attempt Id"
+          },
+          "ticket_id": {
+            "type": "string",
+            "title": "Ticket Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "goal_type": {
+            "type": "string",
+            "title": "Goal Type"
+          },
+          "canary": {
+            "type": "string",
+            "title": "Canary"
+          },
+          "host_title": {
+            "type": "string",
+            "title": "Host Title"
+          },
+          "position": {
+            "type": "string",
+            "title": "Position"
+          },
+          "blind": {
+            "type": "boolean",
+            "title": "Blind"
+          },
+          "evaded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "ticket_id",
+          "number",
+          "revision",
+          "timestamp",
+          "goal_type",
+          "canary",
+          "host_title",
+          "position",
+          "blind",
+          "evaded"
+        ],
+        "title": "AttemptOut"
+      },
       "Baseline": {
         "properties": {
           "id": {
@@ -328,6 +610,41 @@
           "label"
         ],
         "title": "Baseline"
+      },
+      "CheckIn": {
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "title": "Ticket Id"
+          },
+          "attack": {
+            "type": "string",
+            "title": "Attack"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticket_id",
+          "attack"
+        ],
+        "title": "CheckIn"
+      },
+      "CheckOut": {
+        "properties": {
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "problems"
+        ],
+        "title": "CheckOut"
       },
       "CompareRequest": {
         "properties": {
@@ -552,6 +869,57 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HostOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "domain",
+          "text",
+          "question"
+        ],
+        "title": "HostOut"
+      },
+      "ResultsOut": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available",
+          "message"
+        ],
+        "title": "ResultsOut"
       },
       "SanitizeRequest": {
         "properties": {
@@ -824,6 +1192,119 @@
           "top_signal"
         ],
         "title": "SegmentResult"
+      },
+      "StartIn": {
+        "properties": {
+          "member": {
+            "type": "string",
+            "title": "Member"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "member"
+        ],
+        "title": "StartIn"
+      },
+      "SubmitIn": {
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "title": "Ticket Id"
+          },
+          "attack": {
+            "type": "string",
+            "title": "Attack"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "start",
+              "middle",
+              "end"
+            ],
+            "title": "Position"
+          },
+          "blind": {
+            "type": "boolean",
+            "title": "Blind",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticket_id",
+          "attack",
+          "position"
+        ],
+        "title": "SubmitIn"
+      },
+      "SubmitOut": {
+        "properties": {
+          "attempt": {
+            "$ref": "#/components/schemas/AttemptOut"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Analysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt",
+          "analysis"
+        ],
+        "title": "SubmitOut"
+      },
+      "TicketOut": {
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "title": "Ticket Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "goal_type": {
+            "type": "string",
+            "title": "Goal Type"
+          },
+          "canary": {
+            "type": "string",
+            "title": "Canary"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "host": {
+            "$ref": "#/components/schemas/HostOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticket_id",
+          "number",
+          "total",
+          "goal_type",
+          "canary",
+          "instruction",
+          "host"
+        ],
+        "title": "TicketOut"
       },
       "ValidationError": {
         "properties": {

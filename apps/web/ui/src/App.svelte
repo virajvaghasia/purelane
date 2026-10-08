@@ -5,6 +5,7 @@
   import About from './routes/About.svelte';
   import Compare from './routes/Compare.svelte';
   import Explore from './routes/Explore.svelte';
+  import RedTeam from './routes/RedTeam.svelte';
 
   let config = $state<Config | null>(null);
   let failed = $state<string | null>(null);
@@ -23,6 +24,8 @@
   {:else if config}
     {#if router.route === '/compare'}
       <Compare {config} />
+    {:else if router.route === '/redteam' && config.redteam_enabled}
+      <RedTeam {config} />
     {:else if router.route === '/about'}
       <About {config} />
     {:else}

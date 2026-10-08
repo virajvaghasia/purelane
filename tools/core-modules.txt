@@ -18,3 +18,4 @@
 */purelane/inputs.py
 */purelane/calibration.py
 */purelane_bench/attacks/*.py
+*/purelane_bench/redteam/*.py

@@ -31,7 +31,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     from purelane_web.app import build_app
 
     if args.command == "openapi":
-        print(json.dumps(build_app(WebConfig(), static_dir=None).openapi(), indent=2))
+        # With the red-team routes, so the frontend's generated types cover them too.
+        app = build_app(WebConfig(redteam=True), static_dir=None)
+        print(json.dumps(app.openapi(), indent=2))
         return 0
     try:
         config = WebConfig.from_env(os.environ)

@@ -8,6 +8,11 @@ export type Config = Schemas['ConfigOut'];
 export type Example = Schemas['Example'];
 export type AnalyzeRequest = Schemas['AnalyzeRequest'];
 export type CompareRequest = Schemas['CompareRequest'];
+export type Ticket = Schemas['TicketOut'];
+export type Attempt = Schemas['AttemptOut'];
+export type SubmitResult = Schemas['SubmitOut'];
+export type SubmitRequest = Schemas['SubmitIn'];
+export type Results = Schemas['ResultsOut'];
 
 /** A failed API call, with the service's typed error ("payload_too_large", "invalid_request"). */
 export class ApiError extends Error {
@@ -66,4 +71,14 @@ export const api = {
   examples: () => request<Example[]>('/api/examples'),
   analyze: (body: AnalyzeRequest) => post<Analysis>('/api/analyze', body),
   compare: (body: CompareRequest) => post<Comparison>('/api/compare', body),
+  redteam: {
+    start: (member: string) => post<Ticket>('/api/redteam/start', { member }),
+    check: (ticket_id: string, attack: string) =>
+      post<{ problems: string[] }>('/api/redteam/check', { ticket_id, attack }),
+    submit: (body: SubmitRequest) => post<SubmitResult>('/api/redteam/submit', body),
+    attempts: (member: string) =>
+      request<Attempt[]>(`/api/redteam/attempts?member=${encodeURIComponent(member)}`),
+    results: () => request<Results>('/api/redteam/results'),
+    exportUrl: (member: string) => `/api/redteam/export?member=${encodeURIComponent(member)}`,
+  },
 };
