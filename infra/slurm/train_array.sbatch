@@ -29,9 +29,11 @@ out="$PL_OUT/$index"
 mkdir -p "$out"
 printf '%s\n' "$line" > "$out/options.txt"
 echo "train $index: $line" >&2
+image="$PL_IMAGES/${PL_CORE_IMAGE:-core-gpu.sif}"
+check_core_image "$image"
 
-apptainer exec --cleanenv --nv --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}" \
+apptainer exec --cleanenv --nv "${core_bind[@]}" --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}" \
   --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
   --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
-  "$PL_IMAGES/${PL_CORE_IMAGE:-core-gpu.sif}" \
+  "$image" \
   purelane-bench train --groups "$PL_GROUPS" --variants "$PL_VARIANTS" --out "$out" "${options[@]}"

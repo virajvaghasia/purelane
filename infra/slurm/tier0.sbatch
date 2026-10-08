@@ -24,11 +24,12 @@ if [[ "$PL_STEP" == prepare ]]; then
   args+=("${PL_GROUPS:?set PL_GROUPS}" "${PL_VARIANTS:?set PL_VARIANTS}" "${PL_SPLIT:-val_calib}")
 fi
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core.sif}"
+check_core_image "$image"
 gpu=()
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   gpu=(--nv --env "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES")
 fi
-apptainer exec --cleanenv "${gpu[@]}" --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
+apptainer exec --cleanenv "${gpu[@]}" "${core_bind[@]}" --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
   --env TRANSFORMERS_OFFLINE=1 --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
   --env "PL_GUARDS=${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}" \
   "$image" bash "$SLURM_SUBMIT_DIR/infra/slurm/tier0_cpu.sh" "${args[@]}"

@@ -28,3 +28,16 @@ export APPTAINER_BIND="/scratch1/${USER},/project2/<account>"
 # One line of provenance per job, for the results registry.
 echo "job=${SLURM_JOB_ID:-local} name=${SLURM_JOB_NAME:-none} node=$(hostname)" \
   "git=$(git -C "${SLURM_SUBMIT_DIR:-.}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+
+# Core images (core.sif, core-gpu.sif) install our packages editable under /opt/purelane, so a
+# job binds the submitting checkout's packages over them and runs exactly the commit logged
+# above; only dependencies come from the image. A uv.lock that differs from the image's means
+# the dependencies changed: rebuild the image first.
+# shellcheck disable=SC2034  # read by the job scripts that source this file
+core_bind=(--bind "${SLURM_SUBMIT_DIR:-.}/packages:/opt/purelane/packages:ro")
+check_core_image() {
+  if ! apptainer exec "$1" cat /opt/purelane/uv.lock | cmp -s - "${SLURM_SUBMIT_DIR:-.}/uv.lock"; then
+    echo "uv.lock differs from the one in $1: rebuild the image" >&2
+    exit 1
+  fi
+}

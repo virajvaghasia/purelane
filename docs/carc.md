@@ -195,6 +195,11 @@ sbatch --account="$PL_ACCOUNT" --export=ALL,PL_STEP=llm-sanitizer,PL_RUN=$R infr
 
 ## Detector training (WP 16) on CARC
 
+Jobs on the core images bind the submitting checkout's `packages/` over the image's editable
+install, so a code change needs only a repo sync, not an image rebuild; the job's log line
+records the commit it ran. A job stops at once if the checkout's `uv.lock` differs from the
+image's: rebuild the image when dependencies change.
+
 The detector, its T encoder and its D language model run on the GPU when one is visible
 (`purelane.device.pick_device`; `PURELANE_DEVICE` overrides). Each line of a sweep file holds
 the `purelane-bench train` options of one run; array index N runs line N+1 into `$PL_OUT/N`.
