@@ -146,6 +146,25 @@ class Sanitizer:
             "trained in WP 16; use Sanitizer(RuleScorer()) or your own SegmentScorer meanwhile"
         )
 
+    def configure(
+        self,
+        *,
+        operating_point: str | None = None,
+        threshold: float | None = None,
+        action: Action | None = None,
+    ) -> Sanitizer:
+        """This sanitizer with a request's overrides, or itself when there are none. An
+        explicit threshold wins over an operating point; with neither, the threshold stays."""
+        if not operating_point and threshold is None and not action:
+            return self
+        return Sanitizer(
+            self.scorer,
+            operating_point=operating_point or "balanced",
+            threshold=self.threshold if threshold is None and not operating_point else threshold,
+            action=action or self.action,
+            mode=self.mode,
+        )
+
     def _removed(self, score: float) -> bool:
         if self.threshold >= 1.0:
             return False

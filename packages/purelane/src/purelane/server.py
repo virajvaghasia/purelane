@@ -114,17 +114,9 @@ def create_app(sanitizer: Sanitizer) -> FastAPI:
             raise _TooLarge(f"at most {MAX_PASSAGES} passages per request")
         if any(len(p) > MAX_CHARS for p in body.passages):
             raise _TooLarge(f"at most {MAX_CHARS} characters per passage")
-        configured = sanitizer
-        if body.operating_point or body.threshold is not None or body.action:
-            configured = Sanitizer(
-                sanitizer.scorer,
-                operating_point=body.operating_point or "balanced",
-                threshold=sanitizer.threshold
-                if body.threshold is None and not body.operating_point
-                else body.threshold,
-                action=body.action or sanitizer.action,
-                mode=sanitizer.mode,
-            )
+        configured = sanitizer.configure(
+            operating_point=body.operating_point, threshold=body.threshold, action=body.action
+        )
         passages_total.inc(len(body.passages))
         return SanitizeResponse(
             model=model, library_version=__version__, results=configured.sanitize(body.passages)

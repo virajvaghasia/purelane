@@ -143,3 +143,21 @@ def test_gpu_detection_uses_torch_when_present(monkeypatch: pytest.MonkeyPatch) 
     fake = types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True))
     monkeypatch.setitem(sys.modules, "torch", fake)
     assert _gpu_available() is True
+
+
+def test_configure_applies_request_overrides_like_the_service() -> None:
+    base = Sanitizer(FixedScorer(), threshold=0.2, action="mask", mode="fast")
+    assert base.configure() is base
+    assert base.configure(operating_point="") is base  # an empty value is no override
+    strict = base.configure(operating_point="strict")
+    assert (strict.threshold, strict.action, strict.mode) == (
+        OPERATING_POINTS["strict"],
+        "mask",
+        "fast",
+    )
+    assert base.configure(operating_point="strict", threshold=0.7).threshold == 0.7
+    flagged = base.configure(action="flag")
+    assert (flagged.threshold, flagged.action) == (0.2, "flag")  # threshold kept
+    assert flagged.scorer is base.scorer
+    with pytest.raises(ValueError, match="operating_point"):
+        base.configure(operating_point="lax")
