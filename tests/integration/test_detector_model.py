@@ -256,8 +256,7 @@ def test_detector_runs_on_the_chosen_device(
 def test_encoder_is_fp32_whatever_the_checkpoint_stores(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import transformers
-
+    transformers = pytest.importorskip("transformers")
     torch = pytest.importorskip("torch")
     real = transformers.AutoModel.from_pretrained
 
