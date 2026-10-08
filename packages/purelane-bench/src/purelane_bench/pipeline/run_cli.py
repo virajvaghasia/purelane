@@ -22,7 +22,7 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel
 
-from purelane_bench.defenses import REGISTRY, llm_sanitizer, piarena_adapter
+from purelane_bench.defenses import REGISTRY, guards, llm_sanitizer, piarena_adapter
 from purelane_bench.defenses.base import Defense
 from purelane_bench.defenses.oracle import OracleDefense
 from purelane_bench.models import model_ref
@@ -173,6 +173,8 @@ def _defense(args: argparse.Namespace) -> Defense:
         outputs = Path(args.run) / args.defense / "piarena_outputs.jsonl"
         rows = [json.loads(line) for line in outputs.read_text(encoding="utf-8").splitlines()]
         return piarena_adapter.PiarenaDefense(args.defense, rows)
+    if guards.parse_guard_id(args.defense) is not None:
+        return guards.load_guard(args.defense)
     if args.defense == llm_sanitizer.NAME:
         responses = Path(args.run) / llm_sanitizer.NAME / "sanitizer_responses.jsonl"
         return llm_sanitizer.LLMSanitizerDefense(read_jsonl(responses, ChatResponse))

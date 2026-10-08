@@ -7,11 +7,12 @@
 #   bash infra/slurm/tier0_cpu.sh prepare <run_dir> <groups.jsonl> <variants.jsonl> [split]
 #   # G2 answers <run_dir>/llm_sanitizer/sanitizer_requests.jsonl into sanitizer_responses.jsonl
 #   bash infra/slurm/tier0_cpu.sh llm-sanitizer <run_dir>
+#   bash infra/slurm/tier0_cpu.sh guards <run_dir>          # classifiers in $HF_HOME
 #
-# The guards (ProtectAI-v2, Prompt Guard 2, PIGuard) need their classifiers and a val_calib
-# threshold, so they are not part of this script.
+# Guards run on CPU at their default threshold (0.5), each as remove and as reject (PLAN §7);
+# PL_GUARDS limits them, e.g. PL_GUARDS="protectai-v2 piguard".
 set -euo pipefail
-usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer <run_dir>"
+usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards"
 step="${1:?$usage}"
 run="${2:?$usage}"
 read -ra pb <<< "${PL_BENCH:-purelane-bench}"
@@ -37,6 +38,12 @@ case "$step" in
     ;;
   llm-sanitizer)
     stages llm_sanitizer
+    ;;
+  guards)
+    read -ra names <<< "${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}"
+    for g in "${names[@]}"; do
+      for mode in remove reject; do stages "guard-$g-$mode"; done
+    done
     ;;
   *)
     echo "$usage" >&2
