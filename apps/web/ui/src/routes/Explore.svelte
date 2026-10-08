@@ -134,7 +134,7 @@
     {#if chosen}
       <p class="caption">{chosen.note}</p>
     {/if}
-    <p class="summary" aria-live="polite">
+    <p class="summary">
       {heldCount === 0
         ? 'Nothing was held: the whole document reaches the model.'
         : `${heldCount} of ${analysis.segments.length} segments held at threshold ${analysis.threshold.toFixed(2)}.`}

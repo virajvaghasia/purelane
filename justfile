@@ -91,3 +91,7 @@ web-dev:
 # Screenshots of the app's key states into docs/design/screens (the app must be running)
 web-shots out="docs/design/screens":
     cd apps/web/ui && node scripts/shots.mjs ../../../{{out}}
+
+# A visible, step-by-step tour of the app (the app must be running with --redteam)
+web-tour out="runs/web-tour":
+    cd apps/web/ui && node scripts/walkthrough.mjs ../../../{{out}}
