@@ -11,6 +11,7 @@
   let baseline = $state(untrack(() => config.baselines[0]?.id ?? 'remove_all_directives'));
   let result = $state<Comparison | null>(null);
   let busy = $state(false);
+  let editing = $state(false);
   let error = $state<string | null>(null);
 
   async function run() {
@@ -72,15 +73,22 @@
   {/if}
 </section>
 
-<details class="edit">
-  <summary>Use your own text</summary>
-  <label>
-    <span class="visually-hidden">Document</span>
-    <textarea bind:value={text} rows="6" spellcheck="false"></textarea>
-  </label>
-  <button type="button" class="primary" onclick={run} disabled={busy || !text.trim()}
-    >Compare</button
+<details class="edit" open={editing}>
+  <summary
+    onclick={(e) => {
+      e.preventDefault();
+      editing = !editing;
+    }}>Use your own text</summary
   >
+  {#if editing}
+    <label>
+      <span class="visually-hidden">Document</span>
+      <textarea bind:value={text} rows="6" spellcheck="false"></textarea>
+    </label>
+    <button type="button" class="primary" onclick={run} disabled={busy || !text.trim()}
+      >Compare</button
+    >
+  {/if}
 </details>
 
 {#if error}
@@ -106,7 +114,7 @@
 
 <style>
   .intro {
-    max-width: 44rem;
+    max-width: var(--prose-measure);
     margin-bottom: var(--space-3);
   }
 
@@ -236,7 +244,8 @@
     margin-bottom: var(--space-2);
     padding: var(--space-1) var(--space-2);
     background: var(--sheet);
-    border-left: 3px solid var(--held);
+    border: 1px solid var(--held);
+    border-radius: var(--radius);
   }
 
   @media (max-width: 800px) {

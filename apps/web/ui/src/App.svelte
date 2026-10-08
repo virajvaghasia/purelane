@@ -54,6 +54,7 @@
     max-width: var(--doc-measure);
     padding: var(--space-2);
     background: var(--sheet);
-    border-left: 3px solid var(--held);
+    border: 1px solid var(--held);
+    border-radius: var(--radius);
   }
 </style>

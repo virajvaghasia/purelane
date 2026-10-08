@@ -252,7 +252,7 @@
 
 <style>
   .intro {
-    max-width: 46rem;
+    max-width: var(--prose-measure);
     margin-bottom: var(--space-3);
   }
 
@@ -391,7 +391,8 @@
     margin: var(--space-1) 0;
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
     background: var(--held-wash);
-    border-left: 3px solid var(--held);
+    border: 1px solid var(--held);
+    border-radius: var(--radius);
     color: var(--ink);
   }
 
@@ -516,7 +517,8 @@
     margin-bottom: var(--space-2);
     padding: var(--space-1) var(--space-2);
     background: var(--sheet);
-    border-left: 3px solid var(--held);
+    border: 1px solid var(--held);
+    border-radius: var(--radius);
   }
 
   @media (max-width: 900px) {

@@ -27,7 +27,15 @@
 <header>
   <div class="bar">
     <a class="mark" href="/" onclick={(e) => go(e, '/')} aria-label="Purelane, home">
-      <span class="lanes" aria-hidden="true"></span>Purelane
+      <svg class="lanes" viewBox="0 0 12 22" aria-hidden="true" focusable="false"
+        ><rect x="0" y="0" width="3" height="22" fill="var(--lane)" /><rect
+          x="9"
+          y="0"
+          width="3"
+          height="22"
+          fill="var(--held)"
+        /></svg
+      >Purelane
     </a>
     <nav aria-label="Main">
       <ul>
@@ -96,10 +104,8 @@
 
   /* Two lane lines: the clean lane and the held lane. */
   .lanes {
-    width: 0.7rem;
-    height: 1.3rem;
-    border-left: 3px solid var(--lane);
-    border-right: 3px solid var(--held);
+    width: 0.75rem;
+    height: 1.375rem;
   }
 
   ul {

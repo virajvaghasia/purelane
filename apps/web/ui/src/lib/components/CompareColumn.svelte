@@ -79,7 +79,6 @@
 
   del.over {
     color: var(--ink);
-    background: var(--held-wash);
     text-decoration-thickness: 2px;
   }
 

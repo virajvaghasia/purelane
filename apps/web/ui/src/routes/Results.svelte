@@ -98,7 +98,7 @@
 
 <style>
   .intro {
-    max-width: 46rem;
+    max-width: var(--prose-measure);
     margin-bottom: var(--space-3);
   }
 
@@ -181,6 +181,7 @@
     max-width: 46rem;
     padding: var(--space-1) var(--space-2);
     background: var(--sheet);
-    border-left: 3px solid var(--held);
+    border: 1px solid var(--held);
+    border-radius: var(--radius);
   }
 </style>

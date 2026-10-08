@@ -87,7 +87,7 @@
 
 <style>
   .about {
-    max-width: 44rem;
+    max-width: var(--prose-measure);
   }
 
   h1 {

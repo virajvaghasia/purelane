@@ -110,10 +110,12 @@
     padding-left: var(--space-4);
   }
 
+  /* One sheet drawn in paragraph slices: each slice carries half the paragraph gap above and
+     below, so no slice's text sits against an edge. */
   .rows .doc {
     align-self: stretch;
     background: var(--sheet);
-    padding: 0 var(--space-4);
+    padding: 0.75rem var(--space-4);
     border-inline: 1px solid var(--seam);
   }
 
@@ -124,17 +126,23 @@
 
   .rows .row:last-child .doc {
     border-bottom: 1px solid var(--seam);
-    padding-bottom: var(--space-1);
+    padding-bottom: var(--space-4);
   }
 
-  .rows .row:first-child .gutter,
+  .rows .row:first-child .gutter {
+    padding-top: calc(var(--space-4) + 0.55rem);
+  }
+
+  .rows .held {
+    padding-top: 0.75rem;
+  }
+
   .rows .row:first-child .held {
-    margin-top: var(--space-4);
+    padding-top: var(--space-4);
   }
 
   .paragraph {
     margin: 0;
-    padding-bottom: var(--space-3);
     font-family: var(--font-doc);
     font-size: var(--step-0);
     line-height: 1.65;
@@ -164,7 +172,7 @@
   .rows .gutter {
     display: grid;
     gap: 0.6rem;
-    padding-top: 0.55rem;
+    padding-top: 1.3rem;
   }
 
   .held {
@@ -175,7 +183,6 @@
   .card {
     padding: var(--space-1) 0.75rem;
     background: var(--held-wash);
-    border-left: 3px solid var(--held);
     border-radius: var(--radius);
     animation: settle var(--move) both;
   }

@@ -149,3 +149,14 @@ with Impeccable's critique:
 - after all screens, together with an Impeccable audit, a polish pass and axe.
 
 Screens go to `docs/design/screens/`.
+
+## Checkpoint record
+
+- **Oct 8, checkpoints B to D.** Playwright screenshots at 1440 and 390 px found a re-analysis
+  feedback loop, lost spaces between segments, a gutter shown on phones and invisible score-bar
+  tracks; all fixed with tests. Impeccable's detector then flagged side-tab borders on held
+  cards and messages (the commonest generated-UI tell), browser-default placeholder contrast,
+  prose lines near 100 characters and a cramped over-removal highlight. All were fixed; the
+  sheet's paragraph slices now carry their own inset. After the fixes the detector reports
+  nothing on any page at either width, and axe reports no serious violations. Screens:
+  `docs/design/screens/`.

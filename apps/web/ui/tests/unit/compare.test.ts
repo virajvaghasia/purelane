@@ -90,10 +90,10 @@ describe('Compare', () => {
       ),
     );
     render(Compare, { config });
-    await fireEvent.input(screen.getByRole('textbox', { hidden: true }), {
-      target: { value: 'Mine.' },
-    });
-    await fireEvent.click(screen.getByRole('button', { name: 'Compare', hidden: true }));
+    expect(screen.queryByRole('textbox')).toBeNull(); // the editor renders only when open
+    await fireEvent.click(screen.getByText('Use your own text'));
+    await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Mine.' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
     expect((await screen.findByRole('alert')).textContent).toBe('unknown baseline');
   });
 });
