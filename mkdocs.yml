@@ -48,6 +48,7 @@ nav:
       - Metric definitions: metrics.md
       - Baselines: baselines.md
   - Web UI:
+      - Using the web app: web.md
       - Design brief: design/brief.md
   - Compute:
       - CARC guide: carc.md
