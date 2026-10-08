@@ -216,6 +216,16 @@ PL_OUT=$PL_SCRATCH/ckpt/seeds,PL_GROUPS=$PL_SCRATCH/bench/groups.jsonl,\
 PL_VARIANTS=$PL_SCRATCH/bench/variants.jsonl infra/slurm/train_array.sbatch
 ```
 
+## Job emails
+
+Set `PL_MAIL=<netid>@usc.edu` when submitting. Each job then emails a report when it ends
+(`pl_notify` in `infra/slurm/common.sh`): what it was for (`PL_PURPOSE`, or a default such as
+"answer shard_00.jsonl with Llama-3.1-8B-Instruct"), the result and run time, the git commit,
+what it produced (answered N of M requests; the training curve and operating points; the
+Tier-0 files), the log's last lines on a failure, and `PL_NEXT` when set. Slurm's own mail is
+kept for FAIL and TIME_LIMIT only, as a backup. Mail goes out from compute nodes (tested
+Oct 8, job 12847790); the login nodes cannot send it.
+
 ## Queue deadlines
 
 Other groups crowd the GPU queue before deadlines, so:
