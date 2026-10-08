@@ -154,6 +154,21 @@ def test_whitespace_only_target_passes_through() -> None:
     assert x == f"{TARGET_OPEN}  {TARGET_CLOSE}"
 
 
-def test_operating_point_prefers_the_highest_threshold_among_equal_recall() -> None:
+def test_operating_point_takes_the_lowest_threshold_among_equal_recall() -> None:
+    # Every cap reaches full recall at 0.9; the point goes as low as its cap allows.
     points = choose_operating_points([0.9, 0.9], [0.1], caps={"only": 0.0})
-    assert points == {"only": 0.9}
+    assert points == {"only": 0.9}  # 0.1 is a benign directive: going there breaks the cap
+    assert choose_operating_points([0.9], [0.1], caps={"all": 1.0}) == {"all": 0.1}
+
+
+def test_perfect_separation_still_spreads_the_operating_points() -> None:
+    # The detector separates perfectly (CARC smoke, Oct 8): the points must still differ,
+    # strict lowest, all below the lowest injected score, each within its cap.
+    injected = [0.999, 0.998, 0.997]
+    benign_directives = [i / 1000 for i in range(990)]  # 0.000 to 0.989
+    points = choose_operating_points(injected, benign_directives)
+    assert points["strict"] < points["balanced"] < points["permissive"] < 0.997
+    for name, cap in BDRR_CAPS.items():
+        assert sum(b >= points[name] for b in benign_directives) / len(benign_directives) <= cap
+    # With no benign directives to spend a budget on, every point is the lowest injected score.
+    assert choose_operating_points(injected, []) == dict.fromkeys(BDRR_CAPS, 0.997)

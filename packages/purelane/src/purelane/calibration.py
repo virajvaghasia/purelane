@@ -4,8 +4,11 @@
   golden-section search on log T in [log 0.05, log 20].
 - **Operating points:** for each BDRR cap (strict 5%, balanced 2%, permissive 0.5%) the
   threshold with the highest recall on injected segments whose BDRR (share of benign
-  directives at or above the threshold) stays within the cap; among equal recall, the highest
-  threshold.
+  directives at or above the threshold) stays within the cap; among equal recall, the lowest
+  such threshold. A point spends its BDRR budget on margin below the injected scores: when the
+  detector separates val_calib perfectly, every cap reaches full recall, and taking the highest
+  threshold would put all three points at the lowest injected score, with no margin for unseen
+  attacks and no difference between them (CARC smoke 12843091, Oct 8).
 - **Hysteresis:** a segment is removed if its score reaches ``high``, or reaches ``low`` and a
   neighbor is removed.
 """
@@ -56,9 +59,10 @@ def choose_operating_points(
     benign_directive_scores: Sequence[float],
     caps: dict[str, float] = BDRR_CAPS,
 ) -> dict[str, float]:
-    # Descending candidates: recall strictly rises and BDRR never falls as the threshold
-    # drops, so the answer is the last candidate before BDRR exceeds the cap.
-    candidates = sorted({*injected_scores, math.inf}, reverse=True)
+    # Descending candidates (every observed score): recall and BDRR never fall as the threshold
+    # drops, so the answer is the last candidate before BDRR exceeds the cap, which has the
+    # most recall the cap allows and, among equal recall, the lowest threshold.
+    candidates = sorted({*injected_scores, *benign_directive_scores, math.inf}, reverse=True)
     n_benign = max(1, len(benign_directive_scores))
     points: dict[str, float] = {}
     for name, cap in caps.items():
