@@ -85,6 +85,43 @@ describe('Compare', () => {
     expect(bodies.at(-1)).toMatchObject({ baseline: 'other', operating_point: 'balanced' });
   });
 
+  it('folds unchanged paragraphs of a long document and marks what only Purelane held', async () => {
+    const segs = (removed: (i: number) => boolean) =>
+      Array.from({ length: 14 }, (_, i) => ({
+        ...seg(i, `Sentence ${String(i + 1)}.`, removed(i), i % 4 === 0 ? '\n\n' : ' '),
+      }));
+    const long: Comparison = {
+      ...comparison,
+      purelane: { ...comparison.purelane, segments: segs((i) => i === 5) },
+      baseline: { ...comparison.baseline, segments: segs((i) => i === 9) },
+      over_removed: [9],
+      only_purelane: [5],
+      summary: 'Long summary.',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async (path: string) =>
+          new Response(JSON.stringify(path === '/api/examples' ? [example] : long)),
+      ),
+    );
+    render(Compare, { config });
+    await screen.findByText('Long summary.', { exact: false });
+    // paragraphs start at 0, 4, 8, 12: two changed (4-7, 8-11), two unchanged (0-3, 12-13)
+    expect(screen.getAllByText('1 paragraph with nothing removed')).toHaveLength(4);
+    const theirs = screen.getByRole('region', { name: 'Remove all directives passes on' });
+    expect(theirs.querySelector('mark')?.textContent).toBe('Sentence 6.');
+    expect(theirs.textContent).toContain('Purelane held this');
+    expect(screen.getByRole('region', { name: 'Summary' }).textContent).toContain(
+      'let through that Purelane held',
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Whole document' }));
+    expect(screen.queryByText('1 paragraph with nothing removed')).toBeNull();
+    expect(theirs.textContent).toContain('Sentence 1.');
+    await fireEvent.click(screen.getByRole('button', { name: 'Changed paragraphs' }));
+    expect(screen.getAllByText('1 paragraph with nothing removed')).toHaveLength(4);
+  });
+
   it('compares pasted text, cancels back, and shows errors', async () => {
     let fail = false;
     vi.stubGlobal(

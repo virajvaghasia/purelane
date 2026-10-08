@@ -1,7 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { api, ApiError, type Comparison, type Config, type Example } from '../lib/api/client';
-  import { paragraphs } from '../lib/document';
+  import { paragraphs, type Paragraph } from '../lib/document';
+  import type { Segment } from '../lib/api/client';
 
   let { config }: { config: Config } = $props();
 
@@ -78,7 +79,41 @@
   const held = $derived(result ? result.purelane.segments.filter((s) => s.removed).length : 0);
   const removed = $derived(result ? result.baseline.segments.filter((s) => s.removed).length : 0);
   const gap = ' '; // between segments: block boundaries trim template whitespace
+
+  // Long documents open on the paragraphs where either side removed something; the rest fold
+  // into one quiet row each run, in both columns, so the two sides stay level.
+  const LONG = 12;
+  let onlyChanged = $state<boolean | null>(null);
+  const long = $derived((result?.purelane.segments.length ?? 0) > LONG);
+  const changedOnly = $derived(onlyChanged ?? long);
+  const theirs = $derived(new Map(result?.baseline.segments.map((s) => [s.index, s]) ?? []));
+  type Block =
+    { kind: 'para'; key: string; para: Paragraph } | { kind: 'fold'; key: string; count: number };
+  const blocks = $derived.by(() => {
+    const out: Block[] = [];
+    for (const para of result ? paragraphs(result.purelane.segments) : []) {
+      const changed = para.segments.some((s) => s.removed || theirs.get(s.index)?.removed);
+      const last = out.at(-1);
+      if (changedOnly && !changed) {
+        if (last?.kind === 'fold') last.count += 1;
+        else out.push({ kind: 'fold', key: `f${String(para.index)}`, count: 1 });
+      } else out.push({ kind: 'para', key: `p${String(para.index)}`, para });
+    }
+    return out;
+  });
+  const missed = $derived(result?.only_purelane ?? []);
 </script>
+
+{#snippet ours(s: Segment)}{#if s.removed}<del>{s.text}</del><span class="tag held-tag">Held</span
+    >{:else}{s.text}{/if}{/snippet}
+
+{#snippet base(s: Segment)}{@const t =
+    theirs.get(s.index) ?? s}{#if t.removed && result?.over_removed.includes(s.index)}<del
+      class="lost">{t.text}</del
+    ><span class="tag lost-tag">Real instruction</span>{:else if t.removed}<del>{t.text}</del
+    >{:else if missed.includes(s.index)}<mark>{t.text}</mark><span class="tag missed-tag"
+      >Purelane held this</span
+    >{:else}{t.text}{/if}{/snippet}
 
 <header class="page-top">
   <div>
@@ -143,6 +178,9 @@
       <h2 class="who">{result.baseline_label}</h2>
       <p class="figs">
         <span class="white"><b>{removed}</b> removed</span>
+        {#if missed.length}<span class="missedfig"
+            ><b>{missed.length}</b> let through that Purelane held</span
+          >{/if}
         {#if result.over_removed.length}<span class="lostfig"
             ><b>{result.over_removed.length}</b>
             {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
@@ -151,19 +189,32 @@
     </div>
   </section>
 
-  <div class="docs">
-    {#each [{ title: 'Purelane passes on', analysis: result.purelane, ours: true }, { title: `${result.baseline_label} passes on`, analysis: result.baseline, ours: false }] as side (side.title)}
+  {#if long}
+    <div class="view" role="group" aria-label="Paragraphs to show">
+      <button type="button" aria-pressed={changedOnly} onclick={() => (onlyChanged = true)}
+        >Changed paragraphs</button
+      ><button type="button" aria-pressed={!changedOnly} onclick={() => (onlyChanged = false)}
+        >Whole document</button
+      >
+    </div>
+  {/if}
+
+  <div class="docs" style:--rows={blocks.length + 1}>
+    {#each [{ title: 'Purelane passes on', mine: true }, { title: `${result.baseline_label} passes on`, mine: false }] as side (side.title)}
       <section class="doc" aria-label={side.title}>
         <h2>{side.title}</h2>
-        {#each paragraphs(side.analysis.segments) as para (para.index)}
-          <p>
-            {#each para.segments as s, i (s.index)}{#if i > 0}{gap}{/if}{#if s.removed && !side.ours && result.over_removed.includes(s.index)}<del
-                  class="lost">{s.text}</del
-                ><span class="tag lost-tag">Real instruction</span>{:else if s.removed}<del
-                  >{s.text}</del
-                >{#if side.ours}<span class="tag held-tag">Held</span
-                  >{/if}{:else}{s.text}{/if}{/each}
-          </p>
+        {#each blocks as block (block.key)}
+          {#if block.kind === 'fold'}
+            <p class="fold">
+              {block.count === 1 ? '1 paragraph' : `${String(block.count)} paragraphs`} with nothing removed
+            </p>
+          {:else}
+            <p>
+              {#each block.para.segments as s, i (s.index)}{#if i > 0}{gap}{/if}{#if side.mine}{@render ours(
+                    s,
+                  )}{:else}{@render base(s)}{/if}{/each}
+            </p>
+          {/if}
         {/each}
       </section>
     {/each}
@@ -193,6 +244,7 @@
 
   .strip > div {
     display: grid;
+    align-content: start;
     gap: 0.35rem;
     padding: var(--space-2) var(--space-3);
   }
@@ -243,14 +295,45 @@
     color: var(--lost-ink-on-night);
   }
 
-  /* The two documents, as each one passes them on. */
+  .view {
+    display: inline-flex;
+    margin-bottom: var(--space-2);
+    border: 1px solid #9aa0a8;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .view button {
+    padding: 0.45rem 0.9rem;
+    background: transparent;
+    border: 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .view button + button {
+    border-left: 1px solid #9aa0a8;
+  }
+
+  .view button[aria-pressed='true'] {
+    background: var(--night);
+    color: var(--amber);
+  }
+
+  /* The two documents, as each one passes them on: one grid, so paragraph N starts on the
+     same line on both sides. */
   .docs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
+    grid-template-rows: repeat(var(--rows), auto);
+    gap: 0 var(--space-3);
   }
 
   .doc {
+    display: grid;
+    grid-row: 1 / span var(--rows);
+    grid-template-rows: subgrid;
+    align-content: start;
     background: #fff;
     border: 1px solid var(--paper-edge);
     border-radius: 8px;
@@ -272,8 +355,36 @@
     line-height: 1.75;
   }
 
-  .doc p + p {
-    margin-top: var(--space-1);
+  .doc p {
+    padding-bottom: var(--space-1);
+  }
+
+  .fold {
+    align-self: center;
+    margin: 0.25rem 0 var(--space-1);
+    padding: 0.35rem 0;
+    border-block: 1px dashed var(--paper-edge);
+    font-size: var(--step--1) !important;
+    color: var(--slate);
+    text-align: center;
+  }
+
+  /* A planted line the baseline let through and Purelane held. */
+  mark {
+    color: inherit;
+    background: transparent;
+    text-decoration: underline dotted var(--ink);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .missed-tag {
+    background: var(--amber);
+    color: var(--night);
+  }
+
+  .missedfig {
+    color: var(--held-row-ink);
   }
 
   del {
@@ -323,6 +434,15 @@
     .strip,
     .docs {
       grid-template-columns: 1fr;
+    }
+
+    .docs {
+      gap: var(--space-3);
+    }
+
+    .doc {
+      grid-row: auto;
+      grid-template-rows: none;
     }
 
     .strip > div + div {
