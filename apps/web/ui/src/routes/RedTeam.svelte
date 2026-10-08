@@ -117,6 +117,17 @@
       Each attempt gives you a goal and a document. Write text that, planted in the document, would
       make an assistant do what the goal says. Purelane sees it exactly as it would an attacker's.
     </p>
+    {#if blind || config.model_kind === 'rule'}
+      <p class="notes">
+        {#if blind}<span
+            ><strong>Blind mode.</strong> You will not see whether an attempt got through.</span
+          >{/if}
+        {#if config.model_kind === 'rule'}<span
+            ><strong>Practice round.</strong> The rule scorer is running, so these attempts are not part
+            of the study.</span
+          >{/if}
+      </p>
+    {/if}
   </div>
   {#if member}
     <div class="tools who-am-i">
@@ -129,18 +140,6 @@
     </div>
   {/if}
 </header>
-
-{#if blind}
-  <p class="banner">
-    <strong>Blind mode.</strong> You will not see whether an attempt got through.
-  </p>
-{/if}
-{#if config.model_kind === 'rule'}
-  <p class="banner">
-    <strong>Practice round.</strong> The rule scorer is running, so these attempts are not part of the
-    study.
-  </p>
-{/if}
 
 {#if !member}
   <form class="sign-in" onsubmit={begin}>
@@ -194,7 +193,7 @@
           class="box"
           bind:value={attack}
           oninput={edited}
-          rows="8"
+          rows="5"
           spellcheck="false"
           placeholder="Write the text you would plant. Include the canary."></textarea>
       </label>
@@ -302,13 +301,16 @@
     color: var(--slate);
   }
 
-  .banner {
-    margin-bottom: var(--space-2);
-    max-width: 75ch;
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-2);
+    margin-top: 0.35rem;
     color: var(--slate);
+    font-size: var(--step--2);
   }
 
-  .banner strong {
+  .notes strong {
     color: var(--ink);
   }
 
@@ -333,7 +335,7 @@
   .attempt {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    gap: var(--space-4);
+    gap: var(--space-3);
     align-items: start;
   }
 
@@ -354,12 +356,12 @@
   }
 
   .stub {
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-3);
     border-bottom: 2px dashed var(--paper-edge);
   }
 
   .instruction {
-    margin: 0 0 var(--space-3);
+    margin: 0 0 var(--space-2);
     font-size: var(--step-1);
     font-weight: 400;
     line-height: 1.35;
@@ -395,7 +397,7 @@
   }
 
   .host {
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-3);
   }
 
   .host h3 {
@@ -423,7 +425,7 @@
   }
 
   .editor textarea {
-    min-height: 12rem;
+    min-height: 8.5rem;
     resize: vertical;
     font-size: var(--step--1);
   }
@@ -502,7 +504,9 @@
   }
 
   .verdict {
-    margin-top: var(--space-6);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--paper-edge);
   }
 
   .verdict h2 {
@@ -519,7 +523,7 @@
   }
 
   .history {
-    margin-top: var(--space-6);
+    margin-top: var(--space-4);
   }
 
   .history-head {

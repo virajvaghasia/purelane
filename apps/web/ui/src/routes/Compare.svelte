@@ -84,6 +84,8 @@
         }))
       : [],
   );
+  const held = $derived(result ? result.purelane.segments.filter((s) => s.removed).length : 0);
+  const removed = $derived(result ? result.baseline.segments.filter((s) => s.removed).length : 0);
   const kept = (a: Comparison['purelane']) =>
     a.segments
       .filter((s) => !s.removed)
@@ -142,9 +144,17 @@
     >
   </div>
 {:else if result}
-  <p class="summary" aria-live="polite">{result.summary}</p>
-
-  <section class="board" aria-label="Segment by segment">
+  <section class="board" aria-labelledby="compare-title">
+    <div class="head">
+      <h2 id="compare-title">Segment by segment</h2>
+      <p class="count">
+        <span>{held} held by Purelane</span>
+        <span>{removed} removed by the baseline</span>
+        {#if result.over_removed.length}<span class="lost-count"
+            >{result.over_removed.length} real instructions lost</span
+          >{/if}
+      </p>
+    </div>
     <table>
       <thead>
         <tr>
@@ -173,6 +183,8 @@
     </table>
   </section>
 
+  <p class="summary" aria-live="polite">{result.summary}</p>
+
   <div class="received">
     <section>
       <h2 class="section-label">Purelane passes on</h2>
@@ -187,9 +199,42 @@
 
 <style>
   .summary {
-    margin-bottom: var(--space-2);
-    max-width: 75ch;
-    font-size: var(--step-0);
+    margin-top: var(--space-2);
+    max-width: 80ch;
+    color: var(--slate);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-1) 0 var(--space-1);
+  }
+
+  .head h2,
+  .count {
+    font-family: var(--font-board);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .head h2 {
+    color: var(--board-dim);
+  }
+
+  .count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    color: var(--amber);
+  }
+
+  .lost-count {
+    color: var(--board-ink);
   }
 
   .actions {
@@ -203,7 +248,7 @@
     background: var(--night);
     color: var(--board-ink);
     border-radius: 8px;
-    padding: var(--space-1) var(--space-3) var(--space-2);
+    padding: var(--space-1) var(--space-3) var(--space-1);
     overflow-x: auto;
   }
 
@@ -214,7 +259,7 @@
   }
 
   th {
-    padding: var(--space-2) 0.75rem 0.5rem;
+    padding: var(--space-1) 0.75rem 0.5rem;
     font-size: 0.6875rem;
     font-weight: 400;
     letter-spacing: 0.14em;
@@ -318,7 +363,9 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-4);
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--paper-edge);
   }
 
   .received p {

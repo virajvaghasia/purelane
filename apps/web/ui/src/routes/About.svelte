@@ -90,8 +90,8 @@
 <style>
   .about {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 68ch);
-    gap: 0 var(--space-6);
+    grid-template-columns: 11rem minmax(0, 72ch);
+    gap: 0 var(--space-4);
   }
 
   section {
@@ -100,7 +100,7 @@
 
   h2 {
     grid-column: 1;
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
     font-size: var(--step--2);
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -116,7 +116,7 @@
   }
 
   section > :nth-child(2) {
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
     border-top: 1px solid var(--paper-edge);
   }
 
@@ -130,12 +130,8 @@
     margin-top: var(--space-2);
   }
 
-  section:last-child > :last-child {
-    padding-bottom: var(--space-4);
-  }
-
   section > :last-child {
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-3);
   }
 
   dl {
