@@ -105,9 +105,11 @@ First run, Oct 6 (what worked, and what to avoid):
   `setsid nohup bash -lc "<script>" < /dev/null > <log> 2>&1 &`. A plain `nohup ... &` in a
   non-interactive SSH command died with the session, and `source /etc/profile` under `set -u`
   silently aborted the script; `bash -lc` loads the module system instead.
-- **Except `apptainer build`: keep its SSH session open** until it finishes. Detached with
-  `setsid`, the build lost its squashfs file in `/tmp` when the session closed ("while creating
-  SIF: ... no such file or directory", Oct 8): the login node clears a session's `/tmp`.
+- **Big image builds need their temp space on scratch:** `export
+  APPTAINER_TMPDIR=$PL_SCRATCH/apptainer-tmp` and `--mksquashfs-args "-processors 2 -mem 1G"`.
+  The login node's `/tmp` is RAM; with the unpacked core-gpu image in it, the squashfs step
+  failed twice ("while creating SIF: ... no such file or directory", Oct 8) while small builds
+  worked.
 - **Building `gen.sif` needs three flags.** `--notest`: importing vLLM segfaults on the GPU-less
   login node (exit 139), so `generate.sbatch` checks the version on the GPU node instead.
   `--fakeroot`. And `--mksquashfs-args "-processors 2"`: the login node's per-user thread limit
@@ -176,8 +178,8 @@ steps run on the `main` partition with `core.sif`.
 # Once: core images (all extras; CPU torch and CUDA torch) and the embedding model.
 apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
     "$PL_IMAGES/core.sif" infra/apptainer/core.def
-apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
-    "$PL_IMAGES/core-gpu.sif" infra/apptainer/core-gpu.def
+APPTAINER_TMPDIR=$PL_SCRATCH/apptainer-tmp apptainer build --notest --fakeroot \
+    --mksquashfs-args "-processors 2 -mem 1G" "$PL_IMAGES/core-gpu.sif" infra/apptainer/core-gpu.def
 bash infra/slurm/download_model.sh Qwen/Qwen3-Embedding-0.6B 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
 
 # 1. Contexts, sanitize and prompts for the 9 local defenses, plus the LLM sanitizer's requests.

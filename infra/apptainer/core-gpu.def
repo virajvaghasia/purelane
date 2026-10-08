@@ -4,8 +4,9 @@
 # build, pinned by the wheel's SHA-256 (its nvidia-* runtime wheels follow torch's own exact pins).
 # Self-contained rather than built on core.sif: unpacking a local image hits the login node's
 # thread limit (Oct 8).
-#   apptainer build --notest --fakeroot --mksquashfs-args "-processors 2" \
-#     "$PL_IMAGES/core-gpu.sif" infra/apptainer/core-gpu.def
+#   APPTAINER_TMPDIR=$PL_SCRATCH/apptainer-tmp apptainer build --notest --fakeroot \
+#     --mksquashfs-args "-processors 2 -mem 1G" "$PL_IMAGES/core-gpu.sif" infra/apptainer/core-gpu.def
+# (the login node's /tmp is RAM, and the image is too big for it: docs/carc.md)
 # torch 2.14 runs some CUDA ops as Triton kernels (torch._native, e.g. the bmm outer product in
 # Qwen3's rotary embedding), and Triton compiles a CUDA helper with a C compiler on first use
 # (job 12823567). apt cannot unpack system packages under --fakeroot, so the base is the full
