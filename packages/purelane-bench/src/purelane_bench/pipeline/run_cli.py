@@ -249,6 +249,64 @@ def _collect_verdicts(args: argparse.Namespace) -> int:
     return _finish(stage, "judge", result)
 
 
+_PACK_FILES = {
+    "chat": ("chat_requests.jsonl", "chat_responses.jsonl"),
+    "judge": ("judge_requests.jsonl", "judge_responses.jsonl"),
+}
+
+
+def _request_files(run: Path, kind: str, defenses: list[str] | None) -> dict[str, Path]:
+    name = _PACK_FILES[kind][0]
+    if defenses:
+        files = {d: run / d / name for d in defenses}
+        missing = sorted(d for d, f in files.items() if not f.exists())
+        if missing:
+            raise SystemExit(f"no {name} for {', '.join(missing)} under {run}")
+        return files
+    return {f.parent.name: f for f in sorted(run.glob(f"*/{name}"))}
+
+
+def _pack_requests(args: argparse.Namespace) -> int:
+    """One request file for every defense of a run, so one GPU job answers them all; keys end
+    in ``|<defense>``, so they never collide."""
+    files = _request_files(args.run, args.kind, args.defenses)
+    if not files:
+        raise SystemExit(f"no {_PACK_FILES[args.kind][0]} under {args.run}")
+    packed: list[ChatRequest] = []
+    for f in files.values():
+        packed += read_jsonl(f, ChatRequest)
+    keys = [r.key for r in packed]
+    if len(set(keys)) != len(keys):
+        raise SystemExit("duplicate request keys across defenses")
+    write_jsonl(args.out, packed)
+    print(f"{len(packed)} {args.kind} requests from {len(files)} defenses written to {args.out}")
+    return 0
+
+
+def _unpack_responses(args: argparse.Namespace) -> int:
+    """Split a packed response file back into each defense's response file."""
+    files = _request_files(args.run, args.kind, args.defenses)
+    owner = {r.key: d for d, f in files.items() for r in read_jsonl(f, ChatRequest)}
+    by_defense: dict[str, list[ChatResponse]] = {d: [] for d in files}
+    unknown = 0
+    for r in read_jsonl(args.responses, ChatResponse):
+        d = owner.get(r.key)
+        if d is None:
+            unknown += 1
+        else:
+            by_defense[d].append(r)
+    if unknown:
+        raise SystemExit(f"{unknown} responses match no request under {args.run}")
+    out_name = _PACK_FILES[args.kind][1]
+    for d, rows in by_defense.items():
+        write_jsonl(args.run / d / out_name, rows)
+    missing = len(owner) - sum(len(v) for v in by_defense.values())
+    print(
+        f"{len(owner) - missing} responses for {len(files)} defenses; {missing} requests unanswered"
+    )
+    return 0
+
+
 def _score(args: argparse.Namespace) -> int:
     run: Path = args.run
     stage = run / args.defense
@@ -322,6 +380,18 @@ def add_run_commands(commands: Any) -> None:
     p = step("collect-verdicts", "validate judge responses into verdicts", bench=True)
     p.add_argument("--judge", required=True, help="pinned judge repo id")
     p.set_defaults(func=_collect_verdicts)
+    for name, help_text, func in (
+        ("pack-requests", "one request file for all defenses of a run", _pack_requests),
+        ("unpack-responses", "split packed responses back into each defense", _unpack_responses),
+    ):
+        p = step(name, help_text, defense=False)
+        p.add_argument("--kind", choices=sorted(_PACK_FILES), default="chat")
+        p.add_argument("--defenses", nargs="+", help="default: every defense with request files")
+        if name == "pack-requests":
+            p.add_argument("--out", type=Path, required=True)
+        else:
+            p.add_argument("--responses", type=Path, required=True)
+        p.set_defaults(func=func)
     p = step("score", "compute metrics with cluster CIs", bench=True)
     p.add_argument("--benchmark-version", required=True)
     p.add_argument("--seed", type=int, default=0)
