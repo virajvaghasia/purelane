@@ -35,6 +35,8 @@ From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e
     export TRANSFORMERS_OFFLINE=1
 
 %test
+    # One BLAS thread: the login node's thread cap otherwise crashes OpenBLAS at import.
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
     python -c "import torch, purelane, purelane_bench; assert torch.version.cuda, torch.__version__"
 
 %labels
