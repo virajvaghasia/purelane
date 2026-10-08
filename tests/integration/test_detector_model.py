@@ -8,6 +8,7 @@ safetensors round trip reproduces them, and the scorer plugs into the Sanitizer.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -250,3 +251,24 @@ def test_detector_runs_on_the_chosen_device(
     monkeypatch.setenv("PURELANE_DEVICE", "cpu")
     assert device_of(load_detector(tmp_path / "ckpt")).type == "cpu"
     assert device_of(load_detector(tmp_path / "ckpt", device="cpu")).type == "cpu"
+
+
+def test_encoder_is_fp32_whatever_the_checkpoint_stores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import transformers
+
+    torch = pytest.importorskip("torch")
+    real = transformers.AutoModel.from_pretrained
+
+    def as_fp16(*args: Any, **kwargs: Any) -> Any:  # a checkpoint stored in fp16
+        model = real(*args, **kwargs)
+        return model if kwargs.get("dtype") is torch.float32 else model.half()
+
+    monkeypatch.setattr(transformers.AutoModel, "from_pretrained", as_fp16)
+    det = build_detector(TINY, REVISION, seed=0, device="cpu")
+    assert {p.dtype for p in det.modules.parameters()} == {torch.float32}
+    det.modules.half()
+    save_detector(det, tmp_path / "ckpt")
+    reloaded = load_detector(tmp_path / "ckpt", device="cpu")
+    assert {p.dtype for p in reloaded.modules.parameters()} == {torch.float32}

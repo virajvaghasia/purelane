@@ -109,8 +109,15 @@ def build_detector(
         repo_id, revision=revision, trust_remote_code=False
     )
     tokenizer.add_special_tokens({"additional_special_tokens": [TARGET_OPEN, TARGET_CLOSE]})
+    # fp32 whatever the checkpoint stores: transformers 5 loads a checkpoint's own dtype
+    # (DeBERTa-v3-base is fp16), and AdamW's eps of 1e-8 is 0 in fp16, so the first step
+    # divided by zero and every later output was NaN (CARC job 12826126).
     encoder = tf.AutoModel.from_pretrained(
-        repo_id, revision=revision, use_safetensors=True, trust_remote_code=False
+        repo_id,
+        revision=revision,
+        use_safetensors=True,
+        trust_remote_code=False,
+        dtype=torch.float32,
     )
     encoder.resize_token_embeddings(len(tokenizer))
     signals = signals or SignalExtractor()
@@ -422,14 +429,16 @@ def load_detector(
 ) -> Detector:
     """Reload a saved detector from its own directory (safetensors only) onto ``device``. Its
     T and D adapters are rebuilt from the recorded specs unless ``signals`` are passed in."""
-    _, nn, tf = _mods()
+    torch, nn, tf = _mods()
     st: Any = importlib.import_module("safetensors.torch")
     config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
     if signals is None:
         signals = signals_from_spec(config.get("signals") or {}, base=directory)
     check_features(config, signals)
     tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
-    encoder = tf.AutoModel.from_config(tf.AutoConfig.from_pretrained(str(directory / "encoder")))
+    encoder = tf.AutoModel.from_config(
+        tf.AutoConfig.from_pretrained(str(directory / "encoder")), dtype=torch.float32
+    )
     n_features = len(config["features"])
     head, audience = _heads(nn, encoder.config.hidden_size, int(config["hidden"]), n_features)
     modules = nn.ModuleDict({"encoder": encoder, "head": head, "audience": audience})
