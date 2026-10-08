@@ -47,6 +47,43 @@ jobs:
           uv export --locked --no-dev --no-emit-workspace --format requirements.txt -o infra/envs/core.lock -q
           git diff --exit-code -- infra/envs/core.lock
 
+  web:
+    name: Web UI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web/ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/ui/package-lock.json
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          enable-cache: true
+      - run: npm ci --no-fund
+      - name: eslint and prettier
+        run: npm run lint
+      - name: svelte-check (types)
+        run: npm run check
+      - name: vitest with coverage gates
+        run: npm test
+      - run: npm run build
+      - name: npm audit (shipped dependencies)
+        run: npm audit --omit=dev --audit-level=high
+      - name: License allowlist (shipped dependencies)
+        run: npm run licenses
+      - name: API schema and generated types are current
+        run: |
+          uv run --package purelane-web purelane-web openapi > openapi.json
+          npm run gen:api
+          git diff --exit-code -- openapi.json src/lib/api/schema.d.ts
+
   test:
     name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-24.04

@@ -36,3 +36,10 @@ kaggle-jobs/
 
 # Pipeline run directories (contain benchmark data and model outputs)
 runs/
+
+# Web UI (apps/web): built assets and Node outputs are never committed
+apps/web/src/purelane_web/dist/
+apps/web/ui/node_modules/
+apps/web/ui/coverage/
+apps/web/ui/test-results/
+apps/web/ui/playwright-report/

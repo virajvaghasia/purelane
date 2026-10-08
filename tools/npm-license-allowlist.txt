@@ -1,0 +1,14 @@
+# Licenses allowed for the web UI's npm dependencies (license-checker --onlyAllow).
+# Adding a license here needs a reviewed PR; copyleft licenses need an ADR.
+MIT
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+ISC
+0BSD
+CC0-1.0
+BlueOak-1.0.0
+MPL-2.0
+OFL-1.1
+Python-2.0
+CC-BY-4.0
