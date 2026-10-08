@@ -14,6 +14,9 @@ From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e
 
 %post
     set -eu
+    # CARC's login node caps threads per user: uv's default pools abort with "Resource temporarily
+    # unavailable" (Oct 7), as mksquashfs did for gen.sif.
+    export RAYON_NUM_THREADS=2 UV_CONCURRENT_INSTALLS=2 UV_CONCURRENT_DOWNLOADS=4 UV_CONCURRENT_BUILDS=1
     pip install --no-cache-dir uv
     cd /opt/purelane
     uv sync --locked --no-dev --all-packages --all-extras --compile-bytecode
