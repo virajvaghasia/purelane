@@ -19,6 +19,7 @@ resolution-markers = [
 members = [
     "purelane",
     "purelane-bench",
+    "purelane-web",
     "purelane-workspace",
 ]
 
@@ -3348,6 +3349,34 @@ requires-dist = [
 provides-extras = ["data", "figures"]
 
 [[package]]
+name = "purelane-web"
+version = "0.0.1"
+source = { editable = "apps/web" }
+dependencies = [
+    { name = "purelane", extra = ["serve"] },
+    { name = "pydantic" },
+]
+
+[package.optional-dependencies]
+onnx = [
+    { name = "purelane", extra = ["onnx"] },
+    { name = "transformers" },
+]
+redteam = [
+    { name = "purelane-bench" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "purelane", extras = ["onnx"], marker = "extra == 'onnx'", editable = "packages/purelane" },
+    { name = "purelane", extras = ["serve"], editable = "packages/purelane" },
+    { name = "purelane-bench", marker = "extra == 'redteam'", editable = "packages/purelane-bench" },
+    { name = "pydantic", specifier = ">=2.9" },
+    { name = "transformers", marker = "extra == 'onnx'", specifier = ">=4.56" },
+]
+provides-extras = ["onnx", "redteam"]
+
+[[package]]
 name = "purelane-workspace"
 version = "0.0.0"
 source = { virtual = "." }
@@ -3370,6 +3399,7 @@ dev = [
     { name = "pip-licenses" },
     { name = "pre-commit" },
     { name = "prometheus-client" },
+    { name = "purelane-web" },
     { name = "pyarrow" },
     { name = "pyright" },
     { name = "pytest" },
@@ -3400,6 +3430,7 @@ dev = [
     { name = "pip-licenses", specifier = ">=5.0" },
     { name = "pre-commit", specifier = ">=4.0" },
     { name = "prometheus-client", specifier = ">=0.23" },
+    { name = "purelane-web", editable = "apps/web" },
     { name = "pyarrow", specifier = ">=21" },
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8.3" },

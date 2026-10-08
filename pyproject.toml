@@ -10,11 +10,12 @@ dependencies = ["purelane", "purelane-bench"]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "apps/web"]
 
 [tool.uv.sources]
 purelane = { workspace = true }
 purelane-bench = { workspace = true }
+purelane-web = { workspace = true }
 # Linux takes CPU-only torch (CI, CPU images); GPU environments install from infra/envs.
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
@@ -25,6 +26,7 @@ explicit = true
 
 [dependency-groups]
 dev = [
+    "purelane-web",  # the web app (ADR-0013); not part of the core environment
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "hypothesis>=6.120",
@@ -53,7 +55,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["packages/purelane/src", "packages/purelane-bench/src", "tools", "tests", "apps/demo"]
+src = ["packages/purelane/src", "packages/purelane-bench/src", "tools", "tests", "apps/web/src"]
 extend-exclude = ["docs/**/*.md"]  # plan documents are prose, not code
 
 [tool.ruff.lint]
@@ -108,7 +110,7 @@ filterwarnings = [
 
 [tool.coverage.run]
 branch = true
-source = ["purelane", "purelane_bench", "apps/demo"]
+source = ["purelane", "purelane_bench", "purelane_web"]
 # Needs torch (the `model` extra): measured by the CI integration job instead.
 omit = [
     "*/purelane/model.py",
@@ -120,8 +122,6 @@ omit = [
     "*/purelane_bench/pipeline/embedding.py",
     "*/purelane_bench/defenses/piguard.py",
     "*/purelane_bench/defenses/hf_guard.py",
-    # Gradio wiring only; its logic (views.py) is unit-tested.
-    "*/apps/demo/app.py",
 ]
 
 [tool.coverage.report]

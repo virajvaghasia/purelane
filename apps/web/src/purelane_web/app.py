@@ -1,0 +1,57 @@
+"""The web app: the Purelane service (``purelane.server.create_app``) plus the ``/api`` routes and
+the built frontend. Unknown non-API paths serve ``index.html`` so the frontend's own routes
+work on reload; files are only ever served from inside the static directory."""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
+
+from purelane.server import create_app
+from purelane_web.api import public_router
+from purelane_web.config import WebConfig
+from purelane_web.scorers import load_sanitizer
+
+STATIC_DIR = Path(__file__).parent / "dist"
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+        "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; "
+        "form-action 'self'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
+_API_PREFIXES = ("api/", "v1/")
+
+
+def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> FastAPI:
+    sanitizer, info = load_sanitizer(config)
+    app = create_app(sanitizer)
+    app.title = "Purelane web"
+    app.include_router(public_router(sanitizer, info, config, redteam_enabled=False))
+
+    @app.middleware("http")
+    async def security_headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        response.headers.update(SECURITY_HEADERS)
+        return response
+
+    if static_dir is not None and (static_dir / "index.html").is_file():
+        root = static_dir.resolve()
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def frontend(path: str) -> FileResponse:
+            if path.startswith(_API_PREFIXES):
+                raise HTTPException(status_code=404, detail="not found")
+            candidate = (root / path).resolve()
+            if path and candidate.is_relative_to(root) and candidate.is_file():
+                return FileResponse(candidate)
+            return FileResponse(root / "index.html")
+
+    return app

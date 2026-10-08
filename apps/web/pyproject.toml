@@ -1,0 +1,30 @@
+[project]
+name = "purelane-web"
+version = "0.0.1"
+description = "The Purelane web app: the demo and the red-team study (ADR-0013)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Purelane contributors" }]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+dependencies = ["purelane[serve]", "pydantic>=2.9"]
+
+[project.optional-dependencies]
+# Fast mode with a trained checkpoint (CPU).
+onnx = ["purelane[onnx]", "transformers>=4.56"]
+# The red-team routes need the attack canaries and goal checker; the public build never does.
+redteam = ["purelane-bench"]
+
+[project.scripts]
+purelane-web = "purelane_web.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/purelane_web"]

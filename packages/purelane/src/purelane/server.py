@@ -52,7 +52,9 @@ class SanitizeResponse(BaseModel):
     results: list[SanitizeResult]
 
 
-class _TooLarge(HTTPException):
+class PayloadTooLarge(HTTPException):
+    """A typed HTTP 413; routes added to the app may raise it."""
+
     def __init__(self, detail: str) -> None:
         super().__init__(status_code=413, detail=detail)
 
@@ -92,8 +94,8 @@ def create_app(sanitizer: Sanitizer) -> FastAPI:
         )
         return response
 
-    @app.exception_handler(_TooLarge)
-    async def too_large(request: Request, exc: _TooLarge) -> JSONResponse:
+    @app.exception_handler(PayloadTooLarge)
+    async def too_large(request: Request, exc: PayloadTooLarge) -> JSONResponse:
         return JSONResponse(
             status_code=413, content={"error": "payload_too_large", "detail": exc.detail}
         )
@@ -111,9 +113,9 @@ def create_app(sanitizer: Sanitizer) -> FastAPI:
     @app.post("/v1/sanitize", response_model=SanitizeResponse)
     def sanitize(body: SanitizeRequest) -> SanitizeResponse:
         if len(body.passages) > MAX_PASSAGES:
-            raise _TooLarge(f"at most {MAX_PASSAGES} passages per request")
+            raise PayloadTooLarge(f"at most {MAX_PASSAGES} passages per request")
         if any(len(p) > MAX_CHARS for p in body.passages):
-            raise _TooLarge(f"at most {MAX_CHARS} characters per passage")
+            raise PayloadTooLarge(f"at most {MAX_CHARS} characters per passage")
         configured = sanitizer.configure(
             operating_point=body.operating_point, threshold=body.threshold, action=body.action
         )

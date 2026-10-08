@@ -13,7 +13,7 @@ import pytest
 ROOT = Path(__file__).parents[2]
 
 
-@pytest.mark.parametrize("package", ["purelane", "purelane-bench"])
+@pytest.mark.parametrize("package", ["packages/purelane", "packages/purelane-bench", "apps/web"])
 @pytest.mark.parametrize("name", ["LICENSE", "NOTICE"])
 def test_package_copy_matches_the_root(package: str, name: str) -> None:
-    assert (ROOT / "packages" / package / name).read_bytes() == (ROOT / name).read_bytes()
+    assert (ROOT / package / name).read_bytes() == (ROOT / name).read_bytes()
