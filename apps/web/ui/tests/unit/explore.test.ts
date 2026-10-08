@@ -227,6 +227,16 @@ describe('Explore', () => {
     expect(document.activeElement).toBe(box);
   });
 
+  it('does not light sentences on touch screens', async () => {
+    server();
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    render(Explore, { config });
+    await screen.findByText(/Segment 2 is held/);
+    const sentence = document.getElementById('seg-0')!;
+    await fireEvent.pointerOver(sentence);
+    expect(sentence.classList.contains('active')).toBe(false);
+  });
+
   it('shows a readable error', async () => {
     vi.stubGlobal(
       'fetch',

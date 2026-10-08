@@ -437,6 +437,7 @@
     }
 
     .docs {
+      grid-template-rows: none;
       gap: var(--space-3);
     }
 

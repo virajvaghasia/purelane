@@ -117,6 +117,8 @@
   $effect(() => {
     const el = prose;
     if (!el) return;
+    // Touch screens have no hover: a tap would leave a sentence lit with no way to clear it.
+    if (typeof matchMedia === 'function' && !matchMedia('(hover: hover)').matches) return;
     const over = (e: PointerEvent) => {
       const seg = (e.target as Element).closest<HTMLElement>('[data-seg]');
       active = seg ? Number(seg.dataset.seg) : null;

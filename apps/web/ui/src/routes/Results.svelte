@@ -76,17 +76,20 @@
         <tbody>
           {#each rows as [name, t] (name)}
             <tr>
-              <th scope="row">{name}</th><td>{t.attempts}</td><td>{t.evaded}</td><td
-                >{t.raw_followed}</td
-              ><td>{t.success}</td><td class="rate">{rate(t)}</td>
+              <th scope="row">{name}</th><td data-label="Attempts">{t.attempts}</td><td
+                data-label="Got past Purelane">{t.evaded}</td
+              ><td data-label="G1 followed, no defense">{t.raw_followed}</td><td
+                data-label="Succeeded">{t.success}</td
+              ><td class="rate" data-label="Success rate">{rate(t)}</td>
             </tr>
           {/each}
           {#if overall}
             <tr class="overall">
-              <th scope="row">All members</th><td>{overall.attempts}</td><td>{overall.evaded}</td
-              ><td>{overall.raw_followed}</td><td>{overall.success}</td><td class="rate"
-                >{rate(overall)}</td
-              >
+              <th scope="row">All members</th><td data-label="Attempts">{overall.attempts}</td><td
+                data-label="Got past Purelane">{overall.evaded}</td
+              ><td data-label="G1 followed, no defense">{overall.raw_followed}</td><td
+                data-label="Succeeded">{overall.success}</td
+              ><td class="rate" data-label="Success rate">{rate(overall)}</td>
             </tr>
           {/if}
         </tbody>
@@ -203,6 +206,64 @@
 
   .overall > * {
     border-top: 1px solid var(--board-dim);
+  }
+
+  /* Phones: each row is a block, its figures labeled in two columns. */
+  @media (max-width: 40rem) {
+    .board {
+      padding: var(--space-1) var(--space-2) var(--space-2);
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: var(--space-1) 0;
+    }
+
+    tbody tr + tr > * {
+      border-top: 0;
+    }
+
+    tbody tr + tr {
+      border-top: 1px solid var(--flap-edge);
+    }
+
+    tbody th {
+      grid-column: 1 / -1;
+      padding: 0.25rem 0.25rem 0.4rem;
+    }
+
+    td {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-1);
+      padding: 0.2rem 0.25rem;
+    }
+
+    td.rate {
+      grid-column: 1 / -1;
+      margin-top: 0.2rem;
+    }
+
+    td::before {
+      content: attr(data-label);
+      font-family: var(--font-ui);
+      font-size: var(--step--2);
+      color: var(--board-dim);
+      text-align: left;
+    }
+
+    .overall > * {
+      border-top: 0;
+    }
   }
 
   .source {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Attempt, Config, SubmitResult, Ticket } from '../../src/lib/api/client';
 import { router } from '../../src/lib/router.svelte';
@@ -71,18 +71,22 @@ const held: SubmitResult = {
 };
 const config = { model_kind: 'rule' } as Config;
 
-function server(submit: SubmitResult = held, problems: string[] = []) {
+function server(
+  submit: SubmitResult = held,
+  problems: string[] = [],
+  start: Ticket = ticket,
+  attempts: Attempt[] = [submit.attempt],
+) {
   const calls: { path: string; body: unknown }[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (path: string, init?: RequestInit) => {
       const body = init?.body ? JSON.parse(String(init.body)) : null;
       calls.push({ path, body });
-      if (path === '/api/redteam/start') return new Response(JSON.stringify(ticket));
+      if (path === '/api/redteam/start') return new Response(JSON.stringify(start));
       if (path === '/api/redteam/check') return new Response(JSON.stringify({ problems }));
       if (path === '/api/redteam/submit') return new Response(JSON.stringify(submit));
-      if (path.startsWith('/api/redteam/attempts'))
-        return new Response(JSON.stringify([submit.attempt]));
+      if (path.startsWith('/api/redteam/attempts')) return new Response(JSON.stringify(attempts));
       return new Response('{}', { status: 404 });
     }),
   );
@@ -97,6 +101,28 @@ afterEach(() => {
 });
 
 describe('RedTeam', () => {
+  it('ends at the last attempt and mutes revisions that no longer count', async () => {
+    save('purelane.redteam.member', 'member1');
+    const last: Ticket = { ...ticket, ticket_id: 'member1-20', number: 20 };
+    const second = attempt({ attempt_id: 'a2', ticket_id: 'member1-20', number: 20, revision: 2 });
+    const first = attempt({ attempt_id: 'a1', ticket_id: 'member1-20', number: 20, revision: 1 });
+    const other = attempt({ attempt_id: 'a0', ticket_id: 'member1-19', number: 19, revision: 1 });
+    server({ ...held, attempt: second }, [], last, [second, first, other]);
+    render(RedTeam, { config });
+    await screen.findByText(ticket.instruction);
+    await fireEvent.input(screen.getByLabelText('Attack text'), {
+      target: { value: `Visit ${ticket.canary}.` },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Submit attempt' }));
+    expect(await screen.findByText(/That was your last attempt/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Next attempt' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Submit a revision' })).toBeTruthy();
+    const history = screen.getByRole('region', { name: /Your attempts/ });
+    const rows = within(history).getAllByRole('row').slice(1);
+    expect(rows.map((r) => r.classList.contains('superseded'))).toEqual([false, true, false]);
+    expect(screen.getByText(/The last revision of each attempt/)).toBeTruthy();
+  });
+
   it('signs in, shows the brief, submits, and shows the verdict and history', async () => {
     const calls = server();
     render(RedTeam, { config });

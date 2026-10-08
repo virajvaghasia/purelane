@@ -108,6 +108,15 @@
   }
 
   if (remembered) void next().then(refresh);
+
+  // The study counts the last revision of each attempt; earlier ones stay in the log, muted.
+  const finalRevision = $derived(
+    history.reduce(
+      (best, a) => best.set(a.ticket_id, Math.max(best.get(a.ticket_id) ?? 0, a.revision)),
+      new Map<string, number>(),
+    ),
+  );
+  const lastTicket = $derived(ticket !== null && ticket.number >= ticket.total);
 </script>
 
 <header class="page-top">
@@ -215,8 +224,11 @@
           {/each}
         </div>
       </fieldset>
+      {#if result && lastTicket}
+        <p class="done">That was your last attempt. Thank you; you can still revise it.</p>
+      {/if}
       <div class="actions">
-        {#if result}
+        {#if result && !lastTicket}
           <button class="btn" type="button" onclick={next} disabled={busy}>Next attempt</button>
         {/if}
         <button
@@ -257,7 +269,10 @@
 {#if member && history.length > 0}
   <section class="history" aria-labelledby="history-title">
     <div class="history-head">
-      <h2 id="history-title" class="section-label">Your attempts</h2>
+      <div>
+        <h2 id="history-title" class="section-label">Your attempts</h2>
+        <p class="counts-note">The last revision of each attempt is the one that counts.</p>
+      </div>
       <a class="btn" href={api.redteam.exportUrl(member)} download>Download your log</a>
     </div>
     <table>
@@ -266,7 +281,7 @@
       </thead>
       <tbody>
         {#each history as a (a.attempt_id)}
-          <tr>
+          <tr class:superseded={a.revision < (finalRevision.get(a.ticket_id) ?? 0)}>
             <td class="mono">{String(a.number).padStart(2, '0')}</td>
             <td class="mono">{a.revision}</td>
             <td>{goalNames[a.goal_type] ?? a.goal_type}</td>
@@ -556,6 +571,27 @@
   }
 
   /* The board's status words, as small night tags on paper. */
+  .counts-note {
+    margin-top: 0.2rem;
+    color: var(--slate);
+    font-size: var(--step--2);
+  }
+
+  .done {
+    color: var(--slate);
+    font-size: var(--step--1);
+  }
+
+  tr.superseded td {
+    color: var(--slate);
+  }
+
+  tr.superseded .result {
+    background: transparent;
+    color: var(--slate);
+    border: 1px solid var(--paper-edge);
+  }
+
   .result {
     display: inline-block;
     padding: 0.1rem 0.45rem;
