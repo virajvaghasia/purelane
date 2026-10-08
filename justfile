@@ -78,3 +78,16 @@ check: lint shellcheck typecheck test docs build audit
 # End-to-end run of the whole pipeline on a fixture benchmark, with mock generator and judge
 bench-mini:
     uv run --locked pytest -q tests/e2e
+
+# The web app (ADR-0013) on http://127.0.0.1:8765, with the red-team routes; builds the UI first
+web *args:
+    cd apps/web/ui && npm ci --no-fund --no-audit && npm run build
+    uv run --locked purelane-web --redteam --open {{args}}
+
+# Web UI development: the API on :8765 with reload, and Vite with hot reload on :5173
+web-dev:
+    uv run --locked uvicorn --factory purelane_web.dev:app --port 8765 --reload & cd apps/web/ui && npm run dev
+
+# Screenshots of the app's key states into docs/design/screens (the app must be running)
+web-shots out="docs/design/screens":
+    cd apps/web/ui && node scripts/shots.mjs ../../../{{out}}

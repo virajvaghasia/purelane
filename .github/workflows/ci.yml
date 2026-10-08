@@ -80,7 +80,7 @@ jobs:
         run: npm run licenses
       - name: API schema and generated types are current
         run: |
-          uv run --package purelane-web purelane-web openapi > openapi.json
+          uv run --package purelane-web --extra redteam purelane-web openapi > openapi.json
           npm run gen:api
           git diff --exit-code -- openapi.json src/lib/api/schema.d.ts
 

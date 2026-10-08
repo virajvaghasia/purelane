@@ -221,3 +221,11 @@ def test_redteam_results_read_the_scored_file(redteam: TestClient, tmp_path: Pat
     assert body["available"] is True
     assert body["summary"]["overall"]["success"] == 1
     assert body["summary"]["by_member"]["member1"]["attempts"] == 1
+
+
+def test_dev_factory_enables_red_team(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from purelane_web.dev import app
+
+    monkeypatch.setenv("PURELANE_WEB_DATA", str(tmp_path))
+    client = TestClient(app())
+    assert client.get("/api/config").json()["redteam_enabled"] is True

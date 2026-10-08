@@ -11,6 +11,9 @@ const states = [
   { name: 'explore-system', path: '/?example=travel-policy-planted&op=balanced' },
   { name: 'explore-clean', path: '/?example=printer-howto&op=balanced' },
   { name: 'compare', path: '/compare' },
+  { name: 'about', path: '/about' },
+  { name: 'results', path: '/results' },
+  { name: 'present', path: '/?example=travel-policy-planted&op=balanced&present=1' },
 ];
 const widths = [
   { tag: 'desktop', width: 1440, height: 1000 },

@@ -6,8 +6,15 @@
   import Compare from './routes/Compare.svelte';
   import Explore from './routes/Explore.svelte';
   import RedTeam from './routes/RedTeam.svelte';
+  import Results from './routes/Results.svelte';
 
   let config = $state<Config | null>(null);
+
+  // ?present=1: larger type for the talk (brief: present mode).
+  $effect(() => {
+    const present = new URLSearchParams(router.search).get('present') === '1';
+    document.documentElement.classList.toggle('present', present);
+  });
   let failed = $state<string | null>(null);
 
   api
@@ -26,6 +33,8 @@
       <Compare {config} />
     {:else if router.route === '/redteam' && config.redteam_enabled}
       <RedTeam {config} />
+    {:else if router.route === '/results' && config.redteam_enabled}
+      <Results />
     {:else if router.route === '/about'}
       <About {config} />
     {:else}
