@@ -9,6 +9,8 @@ WORKDIR /app
 RUN pip install --no-cache-dir "uv==0.11.28"
 COPY pyproject.toml uv.lock .python-version ./
 COPY packages ./packages
+# uv reads every workspace member to resolve the lock; the service needs only its metadata.
+COPY apps/web/pyproject.toml apps/web/README.md ./apps/web/
 RUN uv sync --locked --no-dev --package purelane --extra serve \
     && useradd --create-home --uid 10001 purelane
 USER purelane

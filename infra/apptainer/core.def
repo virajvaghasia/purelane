@@ -11,6 +11,9 @@ From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e
     uv.lock /opt/purelane/uv.lock
     .python-version /opt/purelane/.python-version
     packages /opt/purelane/packages
+    apps/web/pyproject.toml /opt/purelane/apps/web/pyproject.toml
+    apps/web/README.md /opt/purelane/apps/web/README.md
+    apps/web/src /opt/purelane/apps/web/src
 
 %post
     set -eu
