@@ -1,0 +1,129 @@
+/* Shared page pieces for every screen: the title row, buttons, selects, text boxes. */
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--paper-edge);
+}
+
+.page-top h1 {
+  font-size: var(--step-2);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.page-top .lede {
+  margin-top: 0.35rem;
+  max-width: 62ch;
+  color: var(--slate);
+}
+
+.page-top .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.btn,
+.select {
+  height: 2.5rem;
+  border-radius: 4px;
+  font-size: var(--step--1);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.1rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid #9aa0a8;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--night);
+}
+
+.btn.primary {
+  background: var(--night);
+  color: var(--amber);
+  border-color: var(--night);
+}
+
+.btn:disabled {
+  background: var(--paper);
+  color: var(--slate);
+  border-color: var(--paper-edge);
+  cursor: not-allowed;
+}
+
+.select {
+  min-width: 16rem;
+  padding: 0 0.75rem;
+  background: #fff;
+  border: 1px solid #9aa0a8;
+  color: var(--ink);
+}
+
+.select:hover {
+  border-color: var(--night);
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--slate);
+  font-size: var(--step--2);
+}
+
+.box {
+  display: block;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #9aa0a8;
+  border-radius: 6px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--step-0);
+  line-height: 1.65;
+}
+
+.box:focus-visible {
+  outline: 2px solid var(--night);
+  outline-offset: 2px;
+}
+
+.section-label {
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.alert {
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--strike-wash);
+  border: 1px solid var(--strike);
+  border-radius: 4px;
+}
+
+@media (max-width: 36rem) {
+  .page-top .tools,
+  .select {
+    width: 100%;
+  }
+
+  .select {
+    min-width: 0;
+  }
+}

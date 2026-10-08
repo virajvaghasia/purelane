@@ -34,7 +34,10 @@ describe('router', () => {
 describe('SiteHeader', () => {
   it('shows the rule-scorer notice and marks the current page', async () => {
     render(SiteHeader, { config });
-    expect(screen.getByText(/Rule scorer, not the trained Purelane model/)).toBeTruthy();
+    expect(screen.getByText('Rule scorer').parentElement?.textContent).toBe(
+      'Rule scorer, not the trained Purelane model',
+    );
+    expect(screen.getByRole('link', { name: 'why' }).getAttribute('href')).toBe('/about');
     expect(screen.queryByRole('link', { name: 'Red team' })).toBeNull();
     const compare = screen.getByRole('link', { name: 'Compare' });
     await fireEvent.click(compare);

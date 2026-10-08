@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe('Compare', () => {
-  it('shows both columns and marks the legitimate instruction the baseline removed', async () => {
+  it('lines up both verdicts per segment and marks the instruction the baseline lost', async () => {
     const bodies: unknown[] = [];
     vi.stubGlobal(
       'fetch',
@@ -66,34 +66,58 @@ describe('Compare', () => {
         return new Response(JSON.stringify(path === '/api/examples' ? [example] : comparison));
       }),
     );
-    const { container } = render(Compare, { config });
+    render(Compare, { config });
     expect(await screen.findByText(comparison.summary)).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Purelane' })).toBeTruthy();
-    const base = screen.getByRole('region', { name: 'Remove all directives' });
-    expect(base.textContent).toContain('Removed 2 of 2, 1 of them legitimate');
-    expect(base.querySelector('del.over')?.textContent).toBe('Submit your timesheet by Friday.');
-    expect(container.querySelectorAll('.columns del')).toHaveLength(3);
-    await fireEvent.change(screen.getByRole('combobox'), { target: { value: 'other' } });
+    expect(screen.getByRole('columnheader', { name: 'Remove all directives' })).toBeTruthy();
+    const [first, second] = screen.getAllByRole('row').slice(1);
+    expect(first?.textContent).toContain('Submit your timesheet by Friday.');
+    expect(first?.querySelector('.ours')?.textContent).toContain('KEPT');
+    expect(first?.querySelector('.theirs')?.textContent).toContain('REMOVED');
+    expect(first?.querySelector('.theirs')?.textContent).toContain('Legitimate instruction lost');
+    expect(second?.querySelector('.ours')?.textContent).toContain('HELD');
+    expect(second?.querySelector('.theirs .note')).toBeNull();
+    expect(screen.getByText('Purelane passes on').nextElementSibling?.textContent).toBe(
+      'Submit your timesheet by Friday.',
+    );
+    expect(
+      screen.getByText('Remove all directives passes on').nextElementSibling?.textContent,
+    ).toBe('Nothing.');
+    await fireEvent.change(screen.getByRole('combobox', { name: 'Baseline' }), {
+      target: { value: 'other' },
+    });
     expect(bodies.at(-1)).toMatchObject({ baseline: 'other', operating_point: 'balanced' });
   });
 
-  it('compares pasted text and shows errors', async () => {
+  it('compares pasted text, cancels back, and shows errors', async () => {
+    let fail = false;
     vi.stubGlobal(
       'fetch',
       vi.fn(async (path: string) =>
         path === '/api/examples'
-          ? new Response('[]')
-          : new Response(
-              JSON.stringify({ error: 'invalid_request', detail: [{ msg: 'unknown baseline' }] }),
-              { status: 422 },
-            ),
+          ? new Response(JSON.stringify([example]))
+          : fail
+            ? new Response(
+                JSON.stringify({ error: 'invalid_request', detail: [{ msg: 'unknown baseline' }] }),
+                { status: 422 },
+              )
+            : new Response(JSON.stringify(comparison)),
       ),
     );
     render(Compare, { config });
-    expect(screen.queryByRole('textbox')).toBeNull(); // the editor renders only when open
-    await fireEvent.click(screen.getByText('Use your own text'));
-    await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Mine.' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+    await screen.findByText(comparison.summary);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Paste your own' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText(comparison.summary)).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'Paste your own' }));
+    const box = screen.getByRole('textbox', { name: 'Document' });
+    expect((screen.getByRole('button', { name: 'Compare' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    fail = true;
+    await fireEvent.input(box, { target: { value: 'Mine.' } });
+    await fireEvent.keyDown(box, { key: 'Enter', metaKey: true });
     expect((await screen.findByRole('alert')).textContent).toBe('unknown baseline');
+    expect(screen.getByRole('textbox')).toBeTruthy(); // still editing after a failure
   });
 });

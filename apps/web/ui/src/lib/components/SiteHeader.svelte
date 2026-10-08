@@ -16,6 +16,10 @@
     { href: '/about', label: 'About' },
   ] as const);
 
+  // The server's notice, its first clause in bold: "Rule scorer, not the trained … model".
+  const lead = $derived(config?.notice?.split(',')[0] ?? '');
+  const rest = $derived(config?.notice?.slice(lead.length) ?? '');
+
   function go(event: MouseEvent, href: string) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
@@ -26,17 +30,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <div class="bar">
-    <a class="mark" href="/" onclick={(e) => go(e, '/')} aria-label="Purelane, home">
-      <svg class="lanes" viewBox="0 0 12 22" aria-hidden="true" focusable="false"
-        ><rect x="0" y="0" width="3" height="22" fill="var(--lane)" /><rect
-          x="9"
-          y="0"
-          width="3"
-          height="22"
-          fill="var(--held)"
-        /></svg
-      >Purelane
-    </a>
+    <a class="mark" href="/" onclick={(e) => go(e, '/')} aria-label="Purelane, home">PURELANE</a>
     <nav aria-label="Main">
       <ul>
         {#each links as link (link.href)}
@@ -50,14 +44,13 @@
         {/each}
       </ul>
     </nav>
+    {#if config?.notice}
+      <p class="notice">
+        <span><strong>{lead}</strong>{rest}</span>
+        <a href="/about" onclick={(e) => go(e, '/about')}>why</a>
+      </p>
+    {/if}
   </div>
-  {#if config?.notice}
-    <p class="notice">
-      <strong>{config.notice}.</strong>
-      The app is running the rule baseline until a trained checkpoint is configured;
-      <a href="/about" onclick={(e) => go(e, '/about')}>what this means</a>.
-    </p>
-  {/if}
 </header>
 
 <style>
@@ -65,10 +58,11 @@
     position: absolute;
     left: var(--space-2);
     top: -3rem;
+    z-index: 2;
     padding: var(--space-1) var(--space-2);
-    background: var(--ink);
-    color: var(--sheet);
-    border-radius: var(--radius);
+    background: var(--amber);
+    color: var(--night);
+    border-radius: 4px;
   }
 
   .skip:focus {
@@ -76,51 +70,58 @@
   }
 
   header {
-    background: var(--sheet);
-    border-bottom: 1px solid var(--seam);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--paper);
+    color: var(--ink);
+    border-bottom: 1px solid var(--paper-edge);
   }
 
   .bar {
-    max-width: 82rem;
+    max-width: 90rem;
     margin: 0 auto;
-    padding: var(--space-2) var(--space-3);
+    padding: 0 var(--space-4);
+    min-height: 4rem;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
+    align-items: stretch;
+    gap: var(--space-4);
     flex-wrap: wrap;
   }
 
   .mark {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.6rem;
-    color: var(--ink);
+    color: var(--night);
     text-decoration: none;
-    font-weight: 700;
-    font-size: var(--step-0);
-    letter-spacing: -0.01em;
+    font-family: var(--font-board);
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: 0.14em;
   }
 
-  /* Two lane lines: the clean lane and the held lane. */
-  .lanes {
-    width: 0.75rem;
-    height: 1.375rem;
+  nav,
+  ul {
+    display: flex;
   }
 
   ul {
-    display: flex;
-    gap: var(--space-3);
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   nav a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 var(--space-2);
     color: var(--slate);
     text-decoration: none;
-    padding-block: 0.25rem;
-    border-bottom: 2px solid transparent;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
   }
 
   nav a:hover {
@@ -129,18 +130,66 @@
 
   nav a[aria-current='page'] {
     color: var(--ink);
-    border-bottom-color: var(--lane);
+    border-bottom-color: var(--amber);
+  }
+
+  nav a:focus-visible,
+  .mark:focus-visible,
+  .notice a:focus-visible {
+    outline: 2px solid var(--night);
+    outline-offset: -2px;
   }
 
   .notice {
-    max-width: 82rem;
-    margin: 0 auto;
-    padding: var(--space-1) var(--space-3) var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
     color: var(--slate);
     font-size: var(--step--2);
   }
 
   .notice strong {
     color: var(--ink);
+  }
+
+  .notice a {
+    color: var(--ink);
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (max-width: 52rem) {
+    header {
+      position: static;
+    }
+
+    .bar {
+      padding: var(--space-1) var(--space-2) 0;
+      gap: 0 var(--space-2);
+    }
+
+    .notice {
+      order: 3;
+      width: 100%;
+      margin: 0;
+      padding: 0.25rem 0 var(--space-1);
+    }
+
+    nav {
+      width: 100%;
+    }
+
+    ul {
+      width: 100%;
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    nav a {
+      min-height: 2.75rem;
+      padding: 0 0.35rem;
+      font-size: var(--step--1);
+    }
   }
 </style>

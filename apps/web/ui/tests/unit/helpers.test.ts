@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Segment } from '../../src/lib/api/client';
-import { paragraphs, position, score } from '../../src/lib/document';
+import { caption, paragraphs, score } from '../../src/lib/document';
 import { readState, writeState } from '../../src/lib/urlstate';
 
 const seg = (index: number, sep_before: string, removed = false): Segment => ({
@@ -34,15 +34,49 @@ describe('paragraphs', () => {
 });
 
 describe('numbers', () => {
-  it('formats scores and clamps bar positions', () => {
+  it('formats scores with two decimals', () => {
     expect(score(0.954)).toBe('0.95');
-    expect(position(0.5)).toBe('50%');
-    expect(position(1.7)).toBe('100%');
-    expect(position(-1)).toBe('0%');
+    expect(score(0)).toBe('0.00');
+  });
+});
+
+describe('caption', () => {
+  const held = (index: number, reason: string | null): Segment => ({
+    ...seg(index, ' ', true),
+    reason,
+  });
+
+  it('names what was held, why, and what reaches the model', () => {
+    expect(caption([seg(0, ''), held(1, 'tries to override instructions'), seg(2, ' ')])).toBe(
+      'Segment 2 is held: tries to override instructions. Segments 1 and 3 reach the model.',
+    );
+    expect(caption([seg(0, ''), seg(1, ' '), seg(2, ' '), held(3, null)])).toBe(
+      'Segment 4 is held: it scores at or above the threshold. Segments 1, 2 and 3 reach the model.',
+    );
+    expect(caption([held(0, 'asks for a new role'), seg(1, ' ')])).toBe(
+      'Segment 1 is held: asks for a new role. Segment 2 reaches the model.',
+    );
+  });
+
+  it('stays short for long documents and covers the edge cases', () => {
+    const many = [held(0, 'x'), ...Array.from({ length: 7 }, (_, i) => seg(i + 1, ' '))];
+    expect(caption(many)).toBe('Segment 1 is held: x. The other 7 segments reach the model.');
+    expect(caption([seg(0, ''), seg(1, ' ')])).toBe(
+      'Nothing is held: every segment reaches the model.',
+    );
+    expect(caption([held(0, 'x')])).toBe('Segment 1 is held: x. Nothing reaches the model.');
+    expect(caption([])).toBe('');
   });
 });
 
 describe('url state', () => {
+  it('keeps parameters it does not own, such as present mode', () => {
+    expect(writeState({ example: 'b', op: 'strict', t: null }, '?present=1&example=a&t=0.40')).toBe(
+      '?present=1&example=b&op=strict',
+    );
+    expect(writeState({ example: null, op: null, t: null }, '?present=1')).toBe('?present=1');
+  });
+
   it('round-trips an example and an operating point', () => {
     const s = { example: 'office-notice', op: 'strict', t: null };
     expect(readState(writeState(s))).toEqual(s);

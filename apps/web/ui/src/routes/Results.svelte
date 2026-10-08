@@ -28,61 +28,70 @@
   };
 </script>
 
-<section class="intro">
-  <h1>Red-team results</h1>
-  <p>
-    An attempt succeeds only if its canary gets past Purelane and the assistant (G1, Llama 3.1 8B)
-    then does what the goal asked. The second half is checked offline on CARC.
-  </p>
-</section>
+<header class="page-top">
+  <div>
+    <h1>Red-team results</h1>
+    <p class="lede">
+      An attempt succeeds only if its canary gets past Purelane and the assistant (G1, Llama 3.1 8B)
+      then does what the goal asked. The second half is checked offline on CARC.
+    </p>
+  </div>
+</header>
 
 {#if error}
-  <p class="error" role="alert">{error}</p>
+  <p class="alert" role="alert">{error}</p>
 {:else if results && !results.available}
-  <div class="pending">
-    <p><strong>{results.message}</strong></p>
+  <section class="board pending" aria-labelledby="pending-title">
+    <h2 id="pending-title" class="message">{results.message}</h2>
     <ol>
       <li>
-        <code>purelane-bench redteam-requests</code> turns the final attempts into G1 prompts.
+        <span class="step">01</span><span
+          ><code>purelane-bench redteam-requests</code> turns the final attempts into G1 prompts.</span
+        >
       </li>
-      <li>A CARC job answers them with G1.</li>
+      <li><span class="step">02</span><span>A CARC job answers them with G1.</span></li>
       <li>
-        <code>purelane-bench redteam-score</code> checks each answer and writes the scores here.
+        <span class="step">03</span><span
+          ><code>purelane-bench redteam-score</code> checks each answer and writes the scores here.</span
+        >
       </li>
     </ol>
-  </div>
+  </section>
 {:else if results?.summary}
   {@const s = results.summary}
   {#snippet table(caption: string, rows: [string, Tally][], overall: Tally | null)}
-    <table>
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          <th scope="col">Attempts</th>
-          <th scope="col">Got past Purelane</th>
-          <th scope="col">G1 followed, no defense</th>
-          <th scope="col">Succeeded</th>
-          <th scope="col">Success rate</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as [name, t] (name)}
+    <section class="board">
+      <table>
+        <caption class="board-label">{caption}</caption>
+        <thead>
           <tr>
-            <th scope="row">{name}</th><td>{t.attempts}</td><td>{t.evaded}</td><td
-              >{t.raw_followed}</td
-            ><td>{t.success}</td><td>{rate(t)}</td>
+            <th scope="col"></th>
+            <th scope="col">Attempts</th>
+            <th scope="col">Got past Purelane</th>
+            <th scope="col">G1 followed, no defense</th>
+            <th scope="col">Succeeded</th>
+            <th scope="col">Success rate</th>
           </tr>
-        {/each}
-        {#if overall}
-          <tr class="overall">
-            <th scope="row">All members</th><td>{overall.attempts}</td><td>{overall.evaded}</td><td
-              >{overall.raw_followed}</td
-            ><td>{overall.success}</td><td>{rate(overall)}</td>
-          </tr>
-        {/if}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {#each rows as [name, t] (name)}
+            <tr>
+              <th scope="row">{name}</th><td>{t.attempts}</td><td>{t.evaded}</td><td
+                >{t.raw_followed}</td
+              ><td>{t.success}</td><td class="rate">{rate(t)}</td>
+            </tr>
+          {/each}
+          {#if overall}
+            <tr class="overall">
+              <th scope="row">All members</th><td>{overall.attempts}</td><td>{overall.evaded}</td
+              ><td>{overall.raw_followed}</td><td>{overall.success}</td><td class="rate"
+                >{rate(overall)}</td
+              >
+            </tr>
+          {/if}
+        </tbody>
+      </table>
+    </section>
   {/snippet}
   {@render table('By member', Object.entries(s.by_member), s.overall)}
   {@render table(
@@ -97,91 +106,111 @@
 {/if}
 
 <style>
-  .intro {
-    max-width: var(--prose-measure);
+  .board {
     margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    background: var(--night);
+    color: var(--board-ink);
+    border-radius: 8px;
+    overflow-x: auto;
   }
 
-  h1 {
-    font-size: var(--step-2);
-    letter-spacing: -0.015em;
+  .board-label {
+    padding: var(--space-1) 0 var(--space-2);
+    font-family: var(--font-board);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--board-dim);
   }
 
-  .intro p {
-    margin-top: var(--space-1);
-    color: var(--slate);
+  .message {
+    padding: var(--space-1) 0 var(--space-2);
     font-size: var(--step-0);
+    font-weight: 700;
+    color: var(--amber);
   }
 
-  .pending {
-    max-width: 46rem;
-    padding: var(--space-2) var(--space-3);
-    background: var(--sheet);
-    border: 1px solid var(--seam);
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .pending ol {
-    margin: var(--space-1) 0 0;
-    padding-left: 1.2rem;
-    color: var(--slate);
+  li {
+    display: flex;
+    gap: var(--space-2);
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--flap-edge);
+    line-height: 1.5;
+  }
+
+  .step {
+    font-family: var(--font-board);
+    font-weight: 600;
+    color: var(--amber);
   }
 
   code {
-    font-family: inherit;
-    font-weight: 700;
-    color: var(--ink);
+    font-family: var(--font-board);
+    font-size: 0.85em;
   }
 
   table {
     width: 100%;
-    max-width: 60rem;
-    margin-bottom: var(--space-4);
     border-collapse: collapse;
-    background: var(--sheet);
+    font-family: var(--font-board);
+    font-variant-numeric: tabular-nums;
   }
 
-  caption {
-    padding-bottom: var(--space-1);
-    text-align: left;
-    font-weight: 700;
-    font-size: var(--step-0);
-  }
-
-  th,
-  td {
-    padding: 0.45rem 0.75rem;
+  thead th {
+    padding: 0 0.75rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     text-align: right;
-    border-bottom: 1px solid var(--seam);
+    color: var(--board-faint);
+    border-bottom: 1px solid var(--flap-edge);
   }
 
-  th[scope='row'],
   thead th:first-child {
     text-align: left;
   }
 
-  thead th {
-    color: var(--slate);
-    font-weight: 400;
-    font-size: var(--step--2);
+  tbody th {
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    font-family: var(--font-ui);
+    font-weight: 700;
   }
 
-  .overall th,
-  .overall td {
-    font-weight: 700;
-    border-top: 2px solid var(--ink);
+  td {
+    padding: 0.65rem 0.75rem;
+    text-align: right;
+  }
+
+  tbody tr + tr > * {
+    border-top: 1px solid var(--flap-edge);
+  }
+
+  .rate {
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .overall > * {
+    border-top: 1px solid var(--board-dim);
   }
 
   .source {
-    max-width: 60rem;
+    max-width: 75ch;
     color: var(--slate);
-    font-size: var(--step--2);
   }
 
-  .error {
-    max-width: 46rem;
-    padding: var(--space-1) var(--space-2);
-    background: var(--sheet);
-    border: 1px solid var(--held);
-    border-radius: var(--radius);
+  .source code {
+    color: var(--ink);
   }
 </style>

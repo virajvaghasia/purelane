@@ -6,7 +6,7 @@ import { mkdir } from 'node:fs/promises';
 const out = process.argv[2] ?? 'shots';
 const base = process.argv[3] ?? 'http://127.0.0.1:8765';
 const states = [
-  { name: 'explore-empty', path: '/' },
+  { name: 'explore-default', path: '/' },
   { name: 'explore-planted', path: '/?example=office-notice-planted&op=balanced' },
   { name: 'explore-system', path: '/?example=travel-policy-planted&op=balanced' },
   { name: 'explore-clean', path: '/?example=printer-howto&op=balanced' },
@@ -26,7 +26,7 @@ for (const w of widths) {
   const page = await browser.newPage({ viewport: { width: w.width, height: w.height } });
   for (const s of states) {
     await page.goto(base + s.path, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(600); // the held-lane motion
+    await page.waitForTimeout(600); // the status flip
     await page.screenshot({ path: `${out}/${s.name}-${w.tag}.png`, fullPage: true });
   }
   // The red-team flow, when the server runs with --redteam.

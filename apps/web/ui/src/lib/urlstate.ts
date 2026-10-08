@@ -16,8 +16,11 @@ export function readState(search: string): ViewState {
   };
 }
 
-export function writeState(state: ViewState): string {
-  const q = new URLSearchParams();
+/** The state as a query string; other parameters already in `current` (such as present=1)
+ * are kept. */
+export function writeState(state: ViewState, current = ''): string {
+  const q = new URLSearchParams(current);
+  for (const key of ['example', 'op', 't']) q.delete(key);
   if (state.example) q.set('example', state.example);
   if (state.t !== null) q.set('t', state.t.toFixed(2));
   else if (state.op) q.set('op', state.op);

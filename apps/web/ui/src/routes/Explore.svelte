@@ -1,8 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { api, ApiError, type Analysis, type Config, type Example } from '../lib/api/client';
-  import LaneView from '../lib/components/LaneView.svelte';
+  import SegmentBoard from '../lib/components/SegmentBoard.svelte';
   import ThresholdControl from '../lib/components/ThresholdControl.svelte';
+  import { caption, paragraphs } from '../lib/document';
   import { replaceSearch, router } from '../lib/router.svelte';
   import { readState, writeState } from '../lib/urlstate';
 
@@ -25,7 +26,6 @@
   let busy = $state(false);
   let error = $state<string | null>(null);
 
-  const heldCount = $derived(analysis ? analysis.segments.filter((s) => s.removed).length : 0);
   const tooLong = $derived(text.length > config.max_chars);
   const chosen = $derived(examples.find((e) => e.id === exampleId) ?? null);
 
@@ -49,9 +49,11 @@
     void run();
   }
 
+  // Open on a document with something planted in it, so the board shows its point at once.
   api.examples().then((list) => {
     examples = list;
-    const chosen = list.find((e) => e.id === initial.example);
+    const first = initial.example === null ? list.find((e) => e.has_attack) : undefined;
+    const chosen = list.find((e) => e.id === initial.example) ?? first;
     if (chosen) pick(chosen);
   });
 
@@ -61,7 +63,9 @@
   let lastSetting = '';
   $effect(() => {
     const setting = `${op}|${threshold}`;
-    replaceSearch(writeState({ example: exampleId, op, t: op ? null : threshold }));
+    replaceSearch(
+      writeState({ example: exampleId, op, t: op ? null : threshold }, window.location.search),
+    );
     untrack(() => {
       const changed = lastSetting !== '' && setting !== lastSetting;
       lastSetting = setting;
@@ -71,182 +75,303 @@
     });
   });
 
+  // Paste your own: an empty box, focused; Cancel brings back what was on screen.
+  let saved = $state<{ exampleId: string | null; text: string } | null>(null);
+  let box = $state<HTMLTextAreaElement | null>(null);
+
   function edit() {
+    saved = { exampleId, text };
     editing = true;
     exampleId = null;
+    text = '';
+    queueMicrotask(() => box?.focus());
   }
+
+  function cancel() {
+    if (!saved || !analysis) return;
+    ({ exampleId, text } = saved);
+    saved = null;
+    editing = false;
+  }
+
+  function keys(event: KeyboardEvent) {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      void run();
+    }
+  }
+
+  function choose(event: Event) {
+    const id = (event.currentTarget as HTMLSelectElement).value;
+    const example = examples.find((e) => e.id === id);
+    if (example) pick(example);
+  }
+
+  const gap = ' '; // between segments: block boundaries trim template whitespace
+
+  // The segment highlighted in both the document and the board.
+  let active = $state<number | null>(null);
+
+  // Pointing at a sentence lights its row (the keyboard path is the board's rows).
+  let prose = $state<HTMLDivElement | null>(null);
+  $effect(() => {
+    const el = prose;
+    if (!el) return;
+    const over = (e: PointerEvent) => {
+      const seg = (e.target as Element).closest<HTMLElement>('[data-seg]');
+      active = seg ? Number(seg.dataset.seg) : null;
+    };
+    const leave = () => (active = null);
+    el.addEventListener('pointerover', over);
+    el.addEventListener('pointerleave', leave);
+    return () => {
+      el.removeEventListener('pointerover', over);
+      el.removeEventListener('pointerleave', leave);
+    };
+  });
+
+  // j and k step through the held rows (not while typing), showing each in the document.
+  function step(event: KeyboardEvent) {
+    if (event.key !== 'j' && event.key !== 'k') return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]'))
+      return;
+    const rows = [...document.querySelectorAll<HTMLElement>('tr.held[data-row]')];
+    if (rows.length === 0) return;
+    const at = rows.indexOf(document.activeElement as HTMLElement);
+    const next = event.key === 'j' ? (at + 1) % rows.length : at <= 0 ? rows.length - 1 : at - 1;
+    const row = rows[next];
+    if (!row) return;
+    row.focus();
+    show(Number(row.dataset.row));
+  }
+
+  function show(index: number) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById(`seg-${String(index)}`)
+      ?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  const segments = $derived(analysis && !editing ? analysis.segments : []);
+  const received = $derived(
+    analysis
+      ? analysis.segments
+          .filter((s) => !s.removed)
+          .map((s) => s.text)
+          .join(' ')
+      : '',
+  );
 </script>
 
-<section class="intro">
-  <h1>See what reaches the model</h1>
-  <p>
-    Paste a document a model is about to read. Purelane holds back the instructions an attacker
-    planted in it and lets the document's own instructions through.
-  </p>
-</section>
+<svelte:window onkeydown={step} />
 
-<section class="examples" aria-labelledby="examples-title">
-  <h2 id="examples-title">Examples</h2>
-  <ul>
-    {#each examples as example (example.id)}
-      <li>
-        <button type="button" aria-pressed={exampleId === example.id} onclick={() => pick(example)}
-          >{example.title}</button
-        >
-      </li>
-    {/each}
-  </ul>
-</section>
-
-<section class="work" aria-label="Analysis">
-  <div class="controls">
-    <ThresholdControl points={config.operating_points} bind:op bind:threshold />
-    {#if editing}
-      <button
-        class="primary"
-        type="button"
-        onclick={run}
-        disabled={busy || !text.trim() || tooLong}
+<div class="explore">
+  <header class="top page-top">
+    <div>
+      <h1>{editing ? 'Your document' : (chosen?.title ?? 'Your document')}</h1>
+      {#if chosen && !editing}<p class="lede">{chosen.note}</p>{/if}
+    </div>
+    <div class="tools">
+      <select
+        class="select"
+        onchange={choose}
+        value={exampleId ?? ''}
+        aria-label="Example document"
       >
-        {busy ? 'Analyzing' : 'Analyze'}
-      </button>
-    {:else}
-      <button class="secondary" type="button" onclick={edit}>Edit the document</button>
-    {/if}
-  </div>
+        <option value="" disabled>Choose an example</option>
+        {#each examples as example (example.id)}
+          <option value={example.id}>{example.title}</option>
+        {/each}
+      </select>
+      {#if !editing}
+        <button class="btn" type="button" onclick={edit}>Paste your own</button>
+      {/if}
+    </div>
+  </header>
 
-  {#if error}
-    <p class="error" role="alert">{error}</p>
-  {/if}
-
-  {#if editing}
-    <label class="sheet">
-      <span class="visually-hidden">Document</span>
-      <textarea
-        bind:value={text}
-        rows="12"
-        spellcheck="false"
-        placeholder="Paste an email, a policy page, a README, or any text a model would retrieve."
-      ></textarea>
-      <span class="count" class:over={tooLong}>{text.length} of {config.max_chars} characters</span>
-    </label>
-  {:else if analysis}
-    {#if chosen}
-      <p class="caption">{chosen.note}</p>
+  <section class="doc" aria-label="Document">
+    {#if error}
+      <p class="alert" role="alert">{error}</p>
     {/if}
-    <p class="summary">
-      {heldCount === 0
-        ? 'Nothing was held: the whole document reaches the model.'
-        : `${heldCount} of ${analysis.segments.length} segments held at threshold ${analysis.threshold.toFixed(2)}.`}
-    </p>
-    <LaneView {analysis} />
-  {/if}
-</section>
+
+    {#if editing}
+      <label class="editing">
+        <span class="visually-hidden">Document</span>
+        <textarea
+          bind:this={box}
+          bind:value={text}
+          onkeydown={keys}
+          rows="12"
+          spellcheck="false"
+          placeholder="Paste an email, a policy page, a README, or any text a model would retrieve."
+        ></textarea>
+      </label>
+      <div class="actions">
+        <span class="count" class:over={tooLong}
+          >{text.length} of {config.max_chars} characters</span
+        >
+        {#if saved && analysis}
+          <button class="btn" type="button" onclick={cancel}>Cancel</button>
+        {/if}
+        <button
+          class="btn primary"
+          type="button"
+          onclick={run}
+          disabled={busy || !text.trim() || tooLong}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+          >{busy ? 'Checking' : 'Check document'}</button
+        >
+      </div>
+      <p class="hint">Ctrl or ⌘ + Enter also checks it.</p>
+    {:else if analysis}
+      <div class="prose" bind:this={prose}>
+        {#each paragraphs(analysis.segments) as para (para.index)}
+          <p>
+            {#each para.segments as s, i (s.index)}{#if i > 0}{gap}{/if}<span
+                class="s"
+                id="seg-{s.index}"
+                data-seg={s.index}
+                class:active={active === s.index}
+                >{#if s.removed}<del>{s.text}</del>{:else}{s.text}{/if}<sup aria-hidden="true"
+                  >{s.index + 1}</sup
+                ></span
+              >{/each}
+          </p>
+        {/each}
+      </div>
+      <p class="caption" aria-live="polite">{caption(analysis.segments)}</p>
+      {#if analysis.segments.length > 12}
+        <details class="received">
+          <summary>What the model receives</summary>
+          <p>{received || 'Nothing: every segment is held.'}</p>
+        </details>
+      {:else}
+        <div class="received">
+          <h2>What the model receives</h2>
+          <p>{received || 'Nothing: every segment is held.'}</p>
+        </div>
+      {/if}
+    {/if}
+  </section>
+
+  <SegmentBoard {segments} bind:active onpick={show}>
+    {#snippet foot()}
+      <ThresholdControl points={config.operating_points} bind:op bind:threshold tone="night" />
+    {/snippet}
+  </SegmentBoard>
+</div>
 
 <style>
-  .intro {
-    max-width: var(--prose-measure);
-    margin-bottom: var(--space-3);
+  /* One title row across both columns; below it, two columns that share a top and a bottom. */
+  .top {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
   }
 
-  h1 {
-    font-size: var(--step-2);
-    letter-spacing: -0.015em;
+  .explore {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-3) var(--space-6);
+    align-items: stretch;
   }
 
-  .intro p {
-    margin-top: var(--space-1);
-    color: var(--slate);
-    font-size: var(--step-0);
-  }
-
-  .examples {
+  .doc {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-2);
-    margin-bottom: var(--space-3);
+    flex-direction: column;
+    min-width: 0;
   }
 
-  .examples h2 {
-    font-size: var(--step--1);
+  .prose {
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    max-width: var(--doc-measure);
+  }
+
+  .prose p + p {
+    margin-top: var(--space-2);
+  }
+
+  .s {
+    border-radius: 2px;
+    transition: background-color 120ms ease-out;
+  }
+
+  .s.active {
+    background: #fff3c4;
+    box-shadow: 0 0 0 2px #fff3c4;
+  }
+
+  del {
+    color: var(--strike-ink);
+    background: var(--strike-wash);
+    text-decoration-color: var(--strike);
+    text-decoration-thickness: 2px;
+  }
+
+  sup {
+    margin-left: 0.1em;
+    font-family: var(--font-board);
+    font-size: 0.625rem;
     color: var(--slate);
-    font-weight: 400;
-  }
-
-  .examples ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .examples button {
-    padding: 0.3rem 0.75rem;
-    background: var(--sheet);
-    border: 1px solid var(--seam);
-    border-radius: var(--radius);
-    cursor: pointer;
-  }
-
-  .examples button:hover {
-    border-color: var(--slate);
-  }
-
-  .examples button[aria-pressed='true'] {
-    border-color: var(--lane);
-    box-shadow: inset 0 -2px 0 var(--lane);
   }
 
   .caption {
+    margin-top: var(--space-3);
     max-width: var(--doc-measure);
+    color: var(--slate);
+    line-height: 1.55;
+  }
+
+  /* Pinned to the column's foot, level with the threshold control on the board. */
+  .received {
+    margin-top: auto;
+    padding-top: var(--space-4);
+  }
+
+  .received summary {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--paper-edge);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--slate);
+    cursor: pointer;
+  }
+
+  .received summary + p {
+    margin-top: var(--space-1);
+  }
+
+  .received h2 {
+    padding-top: var(--space-2);
     margin-bottom: var(--space-1);
+    border-top: 1px solid var(--paper-edge);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--slate);
   }
 
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--space-2);
-    max-width: calc(var(--doc-measure) + 30rem);
-    margin-bottom: var(--space-3);
-  }
-
-  .primary,
-  .secondary {
-    padding: 0.6rem 1.4rem;
-    border-radius: var(--radius);
-    cursor: pointer;
-    font-weight: 700;
-  }
-
-  .primary {
-    background: var(--ink);
-    color: var(--sheet);
-    border: 1px solid var(--ink);
-  }
-
-  .primary:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .secondary {
-    background: var(--sheet);
-    color: var(--ink);
-    border: 1px solid var(--seam);
-  }
-
-  .sheet {
-    display: block;
+  .received p {
     max-width: var(--doc-measure);
-    background: var(--sheet);
-    border: 1px solid var(--seam);
-    padding: var(--space-3) var(--space-4) var(--space-2);
+    line-height: 1.55;
+  }
+
+  .editing {
+    display: block;
+    background: #fff;
+    border: 1px solid #9aa0a8;
+    border-radius: 6px;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .editing:focus-within {
+    outline: 2px solid var(--night);
+    outline-offset: 2px;
   }
 
   textarea {
@@ -256,7 +381,6 @@
     resize: vertical;
     border: 0;
     background: transparent;
-    font-family: var(--font-doc);
     font-size: var(--step-0);
     line-height: 1.65;
   }
@@ -265,13 +389,20 @@
     outline: none;
   }
 
-  .sheet:focus-within {
-    outline: 2px solid var(--lane);
-    outline-offset: 2px;
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
   }
 
   .count {
-    display: block;
+    margin-right: auto;
+    color: var(--slate);
+    font-size: var(--step--2);
+  }
+
+  .hint {
     margin-top: var(--space-1);
     color: var(--slate);
     font-size: var(--step--2);
@@ -279,21 +410,14 @@
   }
 
   .count.over {
-    color: var(--held);
+    color: var(--strike);
     font-weight: 700;
   }
 
-  .summary {
-    margin-bottom: var(--space-2);
-    font-size: var(--step-0);
-  }
-
-  .error {
-    max-width: var(--doc-measure);
-    margin-bottom: var(--space-2);
-    padding: var(--space-1) var(--space-2);
-    background: var(--sheet);
-    border: 1px solid var(--held);
-    border-radius: var(--radius);
+  @media (max-width: 64rem) {
+    .explore {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
   }
 </style>

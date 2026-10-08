@@ -9,7 +9,27 @@
   --held-wash: #f6e9ef;
   --seam: #b7c2bc;
 
-  --font-doc: 'Literata', Georgia, serif;
+  /* Gate Board (Explore and the shell): night board, flap rows, amber for live state. */
+  --night: #111418;
+  --night-2: #1b2027;
+  --flap: #232a33;
+  --flap-edge: #2e3742;
+  --flap-seam: #0b0d10;
+  --amber: #ffc400;
+  --kept: #3ddc84;
+  --held-row: #3a1f1c;
+  --held-row-ink: #ffd9d4;
+  --board-ink: #e9ecef;
+  --board-dim: #aeb6c0;
+  --board-faint: #8a939e;
+  --paper: #f5f5f0;
+  --paper-edge: #d8d8d0;
+  --strike: #c0392b;
+  --strike-ink: #7a2a24;
+  --strike-wash: #fff0ee;
+  --header-h: 4rem;
+  --font-board: 'Martian Mono', ui-monospace, monospace;
+
   --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
 
   /* Perfect fourth from 17 px: 13, 15, 17, 23, 30, 40 */

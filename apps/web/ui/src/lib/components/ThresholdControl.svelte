@@ -5,7 +5,13 @@
     points,
     op = $bindable(),
     threshold = $bindable(),
-  }: { points: Record<string, number>; op: string | null; threshold: number } = $props();
+    tone = 'paper',
+  }: {
+    points: Record<string, number>;
+    op: string | null;
+    threshold: number;
+    tone?: 'paper' | 'night';
+  } = $props();
 
   const order = ['strict', 'balanced', 'permissive'];
   const names = $derived(Object.keys(points).sort((a, b) => order.indexOf(a) - order.indexOf(b)));
@@ -26,8 +32,9 @@
   }
 </script>
 
-<fieldset class="control">
-  <legend>Operating point</legend>
+<fieldset class="control" class:night={tone === 'night'}>
+  <legend class:visually-hidden={tone === 'night'}>Operating point</legend>
+  {#if tone === 'night'}<span class="lbl" aria-hidden="true">Threshold</span>{/if}
   <div class="points">
     {#each names as name (name)}
       <button
@@ -40,8 +47,20 @@
     {/each}
   </div>
   <label class="slider">
-    <span>Threshold <output>{score(threshold)}</output></span>
-    <input type="range" min="0" max="1" step="0.01" value={threshold} oninput={slide} />
+    <span
+      >{#if tone !== 'night'}<span class="word">Threshold</span>{/if}<output
+        >{score(threshold)}</output
+      ></span
+    >
+    <input
+      type="range"
+      aria-label="Threshold"
+      min="0"
+      max="1"
+      step="0.01"
+      value={threshold}
+      oninput={slide}
+    />
   </label>
 </fieldset>
 
@@ -94,6 +113,10 @@
     font-size: var(--step--2);
   }
 
+  .word {
+    margin-right: 0.3em;
+  }
+
   output {
     color: var(--ink);
     font-weight: 700;
@@ -102,5 +125,76 @@
   input[type='range'] {
     accent-color: var(--lane);
     width: 100%;
+  }
+
+  /* On the board's foot (Explore): label, points, slider and value on one centered row. */
+  .night {
+    align-items: center;
+  }
+
+  .lbl {
+    font-family: var(--font-board);
+    font-size: var(--step--2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--board-dim);
+  }
+
+  .night .slider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 12rem;
+  }
+
+  .night .slider span {
+    order: 2;
+    min-width: 2.75rem;
+    text-align: right;
+  }
+
+  .night legend,
+  .night .slider {
+    color: var(--board-dim);
+  }
+
+  .night .points {
+    border-color: var(--flap-edge);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .night .points button {
+    background: transparent;
+    color: var(--board-ink);
+    border-right-color: var(--flap-edge);
+    font-weight: 700;
+    min-height: 2.5rem;
+  }
+
+  .night .points button:hover {
+    background: var(--night-2);
+  }
+
+  .night .points button[aria-pressed='true'] {
+    background: var(--amber);
+    color: var(--night);
+  }
+
+  .night .slider {
+    flex: 1;
+  }
+
+  .night output {
+    color: var(--amber);
+    font-family: var(--font-board);
+  }
+
+  .night input[type='range'] {
+    accent-color: var(--amber);
+  }
+
+  .night :focus-visible {
+    outline-color: var(--amber);
   }
 </style>

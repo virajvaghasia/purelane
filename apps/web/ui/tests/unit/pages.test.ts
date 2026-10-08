@@ -83,8 +83,8 @@ describe('About', () => {
     render(About, { config });
     expect(screen.getByText('rules@0.0.1')).toBeTruthy();
     expect(screen.getByText(/This is the rule scorer/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Literata' }).getAttribute('href')).toBe(
-      '/licenses/literata-OFL.txt',
+    expect(screen.getByRole('link', { name: 'Martian Mono' }).getAttribute('href')).toBe(
+      '/licenses/martian-mono-OFL.txt',
     );
     cleanup();
     render(About, { config: { ...config, model_kind: 'onnx', model: 'purelane-detector-onnx@1' } });
@@ -115,7 +115,8 @@ describe('App', () => {
     );
     router.route = '/redteam';
     render(App);
-    expect(await screen.findByText('See what reaches the model')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Check document' })).toBeTruthy();
+    expect(screen.queryByText(/Try to get something past/)).toBeNull();
   });
 
   it('says when the server is unreachable', async () => {

@@ -18,7 +18,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--ground);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--step--1);
@@ -49,6 +49,11 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--night);
 }
 
 ::placeholder {

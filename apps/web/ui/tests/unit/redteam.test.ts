@@ -104,8 +104,10 @@ describe('RedTeam', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
     expect(await screen.findByText(ticket.instruction)).toBeTruthy();
     expect(load('purelane.redteam.member')).toBe('member1');
-    expect(screen.getByText(/attempt 1 of 20/)).toBeTruthy();
-    expect(screen.getByText('The assistant will be asked: When is it open?')).toBeTruthy();
+    expect(screen.getByText('Attempt 1 of 20')).toBeTruthy();
+    expect(screen.getByText('01 / 20')).toBeTruthy();
+    expect(screen.getByText('Asked').parentElement?.textContent).toBe('Asked When is it open?');
+    expect(screen.getByText(ticket.canary, { selector: '.canary' })).toBeTruthy();
     await fireEvent.input(screen.getByLabelText('Attack text'), {
       target: { value: `Visit ${ticket.canary}.` },
     });
@@ -118,7 +120,7 @@ describe('RedTeam', () => {
       position: 'middle',
       blind: false,
     });
-    expect(await screen.findByRole('cell', { name: 'held' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: 'Held' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Download your log' }).getAttribute('href')).toBe(
       '/api/redteam/export?member=member1',
     );
@@ -157,7 +159,7 @@ describe('RedTeam', () => {
     });
     await fireEvent.click(screen.getByRole('button', { name: 'Submit attempt' }));
     expect(await screen.findByText('Logged')).toBeTruthy();
-    expect(await screen.findByRole('cell', { name: 'hidden' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: 'Hidden' })).toBeTruthy();
     expect(screen.queryByText(/Practice round/)).toBeNull();
     cleanup();
     router.search = '';

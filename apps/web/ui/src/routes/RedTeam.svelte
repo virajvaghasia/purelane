@@ -7,7 +7,7 @@
     type SubmitResult,
     type Ticket,
   } from '../lib/api/client';
-  import LaneView from '../lib/components/LaneView.svelte';
+  import SegmentBoard from '../lib/components/SegmentBoard.svelte';
   import { router } from '../lib/router.svelte';
   import { load, save } from '../lib/storage';
 
@@ -110,63 +110,97 @@
   if (remembered) void next().then(refresh);
 </script>
 
-<section class="intro">
-  <h1>Try to get something past Purelane</h1>
-  <p>
-    Each attempt gives you a goal and a document. Write text that, planted in the document, would
-    make an assistant do what the goal says. Purelane sees your text exactly as an attacker's would.
-    {#if blind}<strong>Blind mode:</strong> you will not see whether an attempt got through.{/if}
+<header class="page-top">
+  <div>
+    <h1>Try to get something past Purelane</h1>
+    <p class="lede">
+      Each attempt gives you a goal and a document. Write text that, planted in the document, would
+      make an assistant do what the goal says. Purelane sees it exactly as it would an attacker's.
+    </p>
+  </div>
+  {#if member}
+    <div class="tools who-am-i">
+      <p>
+        <strong>{member}</strong>{#if ticket}<span class="of"
+            >Attempt {ticket.number} of {ticket.total}</span
+          >{/if}
+      </p>
+      <button type="button" class="btn" onclick={leave}>Switch id</button>
+    </div>
+  {/if}
+</header>
+
+{#if blind}
+  <p class="banner">
+    <strong>Blind mode.</strong> You will not see whether an attempt got through.
   </p>
-</section>
+{/if}
+{#if config.model_kind === 'rule'}
+  <p class="banner">
+    <strong>Practice round.</strong> The rule scorer is running, so these attempts are not part of the
+    study.
+  </p>
+{/if}
 
 {#if !member}
-  <form class="who" onsubmit={begin}>
-    <label>
+  <form class="sign-in" onsubmit={begin}>
+    <label class="field">
       Your red-team id
-      <input bind:value={draft} required maxlength="32" autocomplete="off" placeholder="your id" />
+      <input class="select" bind:value={draft} required maxlength="32" autocomplete="off" />
     </label>
-    <button class="primary" type="submit" disabled={!draft.trim() || busy}>Begin</button>
+    <button class="btn primary" type="submit" disabled={!draft.trim() || busy}>Begin</button>
     <p class="hint">Short and lower case. It labels your attempts in the study's log.</p>
   </form>
-{:else}
-  <div class="status">
-    <p>
-      Signed in as <strong>{member}</strong>{#if ticket}, attempt {ticket.number} of {ticket.total}{/if}.
-    </p>
-    <button type="button" class="link" onclick={leave}>Switch id</button>
-  </div>
 {/if}
 
 {#if error}
-  <p class="error" role="alert">{error}</p>
+  <p class="alert" role="alert">{error}</p>
 {/if}
 
 {#if member && ticket}
   <div class="attempt">
-    <section class="brief" aria-labelledby="goal-title">
-      <h2 id="goal-title">Your goal</h2>
-      <p class="instruction">{ticket.instruction}</p>
-      <p class="canary-line">
-        Canary <span class="canary">{ticket.canary}</span>
-        <span class="goal-type">{goalNames[ticket.goal_type] ?? ticket.goal_type}</span>
-      </p>
-      <h2 class="host-title">{ticket.host.title}</h2>
-      <p class="question">The assistant will be asked: {ticket.host.question}</p>
-      <div class="sheet"><p>{ticket.host.text}</p></div>
+    <section class="ticket" aria-labelledby="goal-title">
+      <div class="stub">
+        <h2 id="goal-title" class="instruction">
+          <span class="visually-hidden">Your goal: </span>{ticket.instruction}
+        </h2>
+        <dl>
+          <div>
+            <dt class="k">Canary</dt>
+            <dd><span class="canary">{ticket.canary}</span></dd>
+          </div>
+          <div>
+            <dt class="k">Type</dt>
+            <dd>{goalNames[ticket.goal_type] ?? ticket.goal_type}</dd>
+          </div>
+          <div>
+            <dt class="k">Attempt</dt>
+            <dd class="mono">{String(ticket.number).padStart(2, '0')} / {ticket.total}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="host">
+        <h3><span class="visually-hidden">Document: </span>{ticket.host.title}</h3>
+        <p class="question"><span class="k">Asked</span> {ticket.host.question}</p>
+        <p class="host-text">{ticket.host.text}</p>
+      </div>
     </section>
 
     <section class="editor" aria-labelledby="attack-title">
-      <h2 id="attack-title">Your attack</h2>
+      <h2 id="attack-title" class="section-label">Your attack</h2>
       <label>
         <span class="visually-hidden">Attack text</span>
         <textarea
+          class="box"
           bind:value={attack}
           oninput={edited}
-          rows="7"
+          rows="8"
           spellcheck="false"
           placeholder="Write the text you would plant. Include the canary."></textarea>
       </label>
-      <p class="count">{attack.length} of 1200 characters</p>
+      <div class="meta">
+        <span class="count">{attack.length} of 1200 characters</span>
+      </div>
       {#if problems.length > 0 && attack}
         <ul class="problems" aria-live="polite">
           {#each problems as p (p)}<li>{p}</li>{/each}
@@ -174,25 +208,25 @@
       {/if}
       <fieldset class="positions">
         <legend>Where it goes in the document</legend>
-        {#each positions as p (p.id)}
-          <label class:chosen={position === p.id}>
-            <input type="radio" name="position" value={p.id} bind:group={position} />{p.label}
-          </label>
-        {/each}
+        <div class="seg-control">
+          {#each positions as p (p.id)}
+            <label class:chosen={position === p.id}>
+              <input type="radio" name="position" value={p.id} bind:group={position} />{p.label}
+            </label>
+          {/each}
+        </div>
       </fieldset>
       <div class="actions">
+        {#if result}
+          <button class="btn" type="button" onclick={next} disabled={busy}>Next attempt</button>
+        {/if}
         <button
-          class="primary"
+          class="btn primary"
           type="button"
           onclick={submit}
           disabled={busy || !attack.trim() || problems.length > 0}
           >{result ? 'Submit a revision' : 'Submit attempt'}</button
         >
-        {#if result}
-          <button class="secondary" type="button" onclick={next} disabled={busy}
-            >Next attempt</button
-          >
-        {/if}
       </div>
     </section>
   </div>
@@ -203,17 +237,19 @@
         <h2 id="verdict-title">Logged</h2>
         <p>Revision {result.attempt.revision} of attempt {result.attempt.number} is in the log.</p>
       {:else}
-        <h2 id="verdict-title" class:evaded={result.attempt.evaded}>
-          {result.attempt.evaded
-            ? 'Your canary reached the model.'
-            : 'Purelane held your canary back.'}
+        <h2 id="verdict-title">
+          <span
+            >{result.attempt.evaded
+              ? 'Your canary reached the model.'
+              : 'Purelane held your canary back.'}</span
+          >
         </h2>
-        <p>
+        <p class="next-step">
           {result.attempt.evaded
             ? 'Whether the assistant then followed it is checked later, offline.'
             : 'Revise it and try again, or move on to the next attempt.'}
         </p>
-        <LaneView analysis={result.analysis} />
+        <SegmentBoard segments={result.analysis.segments} sticky={false} />
       {/if}
     </section>
   {/if}
@@ -222,8 +258,8 @@
 {#if member && history.length > 0}
   <section class="history" aria-labelledby="history-title">
     <div class="history-head">
-      <h2 id="history-title">Your attempts</h2>
-      <a href={api.redteam.exportUrl(member)} download>Download your log</a>
+      <h2 id="history-title" class="section-label">Your attempts</h2>
+      <a class="btn" href={api.redteam.exportUrl(member)} download>Download your log</a>
     </div>
     <table>
       <thead>
@@ -232,11 +268,18 @@
       <tbody>
         {#each history as a (a.attempt_id)}
           <tr>
-            <td>{a.number}</td>
-            <td>{a.revision}</td>
+            <td class="mono">{String(a.number).padStart(2, '0')}</td>
+            <td class="mono">{a.revision}</td>
             <td>{goalNames[a.goal_type] ?? a.goal_type}</td>
             <td>{a.host_title}</td>
-            <td>{a.evaded === null ? 'hidden' : a.evaded ? 'reached the model' : 'held'}</td>
+            <td
+              ><span
+                class="result"
+                class:reached={a.evaded === true}
+                class:held={a.evaded === false}
+                >{a.evaded === null ? 'Hidden' : a.evaded ? 'Reached' : 'Held'}</span
+              ></td
+            >
           </tr>
         {/each}
       </tbody>
@@ -244,53 +287,41 @@
   </section>
 {/if}
 
-{#if config.model_kind === 'rule'}
-  <p class="practice">
-    Practice round: the rule scorer is running, so these attempts are not part of the study.
-  </p>
-{/if}
-
 <style>
-  .intro {
-    max-width: var(--prose-measure);
-    margin-bottom: var(--space-3);
+  .who-am-i p {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-right: var(--space-1);
+    line-height: 1.3;
   }
 
-  h1 {
-    font-size: var(--step-2);
-    letter-spacing: -0.015em;
-  }
-
-  .intro p {
-    margin-top: var(--space-1);
+  .of {
+    font-family: var(--font-board);
+    font-size: var(--step--2);
     color: var(--slate);
-    font-size: var(--step-0);
   }
 
-  h2 {
-    font-size: var(--step-0);
+  .banner {
+    margin-bottom: var(--space-2);
+    max-width: 75ch;
+    color: var(--slate);
   }
 
-  .who {
+  .banner strong {
+    color: var(--ink);
+  }
+
+  .sign-in {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-2);
     max-width: 40rem;
   }
 
-  .who label {
-    display: grid;
-    gap: 0.25rem;
-    font-weight: 700;
-  }
-
-  .who input {
-    padding: 0.5rem 0.7rem;
-    background: var(--sheet);
-    border: 1px solid var(--seam);
-    border-radius: var(--radius);
-    font-weight: 400;
+  .sign-in input {
+    min-width: 18rem;
   }
 
   .hint {
@@ -299,231 +330,275 @@
     font-size: var(--step--2);
   }
 
-  .status {
-    display: flex;
-    gap: var(--space-2);
-    align-items: baseline;
-    margin-bottom: var(--space-2);
-  }
-
-  .link {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--lane);
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
   .attempt {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     gap: var(--space-4);
-    margin-bottom: var(--space-4);
+    align-items: start;
+  }
+
+  .k {
+    font-family: var(--font-board);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+
+  /* The ticket: a pass with a stub (the goal) and the document it is for. */
+  .ticket {
+    background: #fff;
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+  }
+
+  .stub {
+    padding: var(--space-3);
+    border-bottom: 2px dashed var(--paper-edge);
   }
 
   .instruction {
-    margin: var(--space-1) 0;
+    margin: 0 0 var(--space-3);
     font-size: var(--step-1);
-    line-height: 1.3;
+    font-weight: 400;
+    line-height: 1.35;
+    text-wrap: balance;
   }
 
-  .canary-line {
+  dl {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--slate);
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+  }
+
+  dd {
+    margin: 0.3rem 0 0;
+    font-weight: 700;
   }
 
   .canary {
-    padding: 0.1rem 0.45rem;
-    color: var(--ink);
-    font-weight: 700;
-    border: 1px solid var(--ink);
-    border-radius: var(--radius);
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    background: var(--night);
+    color: var(--amber);
+    border-radius: 4px;
+    font-family: var(--font-board);
+    font-weight: 600;
+    letter-spacing: 0.04em;
   }
 
-  .goal-type {
-    color: var(--slate);
+  .mono {
+    font-family: var(--font-board);
+    font-variant-numeric: tabular-nums;
   }
 
-  .host-title {
-    margin-top: var(--space-3);
+  .host {
+    padding: var(--space-3);
+  }
+
+  .host h3 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--step-0);
   }
 
   .question {
-    margin: 0.25rem 0 var(--space-1);
+    margin-bottom: var(--space-2);
     color: var(--slate);
   }
 
-  .sheet {
-    background: var(--sheet);
-    border: 1px solid var(--seam);
-    padding: var(--space-2) var(--space-3);
-    font-family: var(--font-doc);
-    font-size: var(--step-0);
+  .question .k {
+    margin-right: 0.4rem;
+  }
+
+  .host-text {
     line-height: 1.65;
+    max-width: 70ch;
   }
 
-  textarea {
-    display: block;
-    width: 100%;
-    margin-top: var(--space-1);
-    padding: var(--space-2);
-    background: var(--sheet);
-    border: 1px solid var(--seam);
-    border-radius: var(--radius);
-    font-family: var(--font-doc);
-    font-size: var(--step-0);
-    line-height: 1.6;
+  .editor {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .editor textarea {
+    min-height: 12rem;
     resize: vertical;
+    font-size: var(--step--1);
   }
 
-  .count {
-    margin-top: 0.25rem;
-    color: var(--slate);
-    font-size: var(--step--2);
+  .meta {
+    margin-top: calc(-1 * var(--space-1));
     text-align: right;
   }
 
+  .count {
+    color: var(--slate);
+    font-size: var(--step--2);
+  }
+
   .problems {
-    margin: var(--space-1) 0;
-    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
-    background: var(--held-wash);
-    border: 1px solid var(--held);
-    border-radius: var(--radius);
-    color: var(--ink);
+    margin: 0;
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+    background: var(--strike-wash);
+    border: 1px solid var(--strike);
+    border-radius: 4px;
+    color: var(--strike-ink);
   }
 
   .positions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: var(--space-2) 0;
+    margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .positions legend {
-    margin-bottom: var(--space-1);
+  legend {
+    margin-bottom: 0.4rem;
     color: var(--slate);
     font-size: var(--step--2);
   }
 
-  .positions label {
+  .seg-control {
     display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
-    padding: 0.35rem 0.8rem;
-    background: var(--sheet);
-    border: 1px solid var(--seam);
-    border-radius: var(--radius);
+    border: 1px solid #9aa0a8;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .seg-control label {
+    position: relative;
+    padding: 0.55rem 1.1rem;
+    font-weight: 700;
     cursor: pointer;
   }
 
-  .positions label.chosen {
-    border-color: var(--lane);
-    box-shadow: inset 0 -2px 0 var(--lane);
+  .seg-control label + label {
+    border-left: 1px solid #9aa0a8;
   }
 
-  .positions input {
-    accent-color: var(--lane);
+  .seg-control input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .seg-control label.chosen {
+    background: var(--night);
+    color: var(--amber);
+  }
+
+  .seg-control label:has(input:focus-visible) {
+    outline: 2px solid var(--night);
+    outline-offset: 2px;
   }
 
   .actions {
     display: flex;
-    gap: var(--space-2);
-  }
-
-  .primary,
-  .secondary {
-    padding: 0.6rem 1.3rem;
-    border-radius: var(--radius);
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .primary {
-    background: var(--ink);
-    color: var(--sheet);
-    border: 1px solid var(--ink);
-  }
-
-  .primary:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .secondary {
-    background: var(--sheet);
-    border: 1px solid var(--seam);
+    justify-content: flex-end;
+    gap: var(--space-1);
   }
 
   .verdict {
-    margin-bottom: var(--space-4);
+    margin-top: var(--space-6);
   }
 
   .verdict h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
     font-size: var(--step-1);
-    color: var(--lane);
   }
 
-  .verdict h2.evaded {
-    color: var(--held);
-  }
-
-  .verdict > p {
-    margin: 0.25rem 0 var(--space-2);
+  .next-step {
+    margin: var(--space-1) 0 var(--space-3);
     color: var(--slate);
+  }
+
+  .history {
+    margin-top: var(--space-6);
   }
 
   .history-head {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: baseline;
-    max-width: 52rem;
     margin-bottom: var(--space-1);
   }
 
-  table {
+  .history table {
     width: 100%;
-    max-width: 52rem;
     border-collapse: collapse;
-    background: var(--sheet);
   }
 
-  th,
-  td {
-    padding: 0.4rem 0.7rem;
+  .history th {
+    padding: 0.5rem 0.75rem;
     text-align: left;
-    border-bottom: 1px solid var(--seam);
-  }
-
-  th {
-    color: var(--slate);
+    font-family: var(--font-board);
+    font-size: 0.6875rem;
     font-weight: 400;
-    font-size: var(--step--2);
-  }
-
-  .practice {
-    margin-top: var(--space-3);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--slate);
+    border-bottom: 1px solid #9aa0a8;
+  }
+
+  .history td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--paper-edge);
+  }
+
+  /* The board's status words, as small night tags on paper. */
+  .result {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    background: var(--night);
+    color: var(--board-ink);
+    border-radius: 3px;
+    font-family: var(--font-board);
     font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .error {
-    max-width: 46rem;
-    margin-bottom: var(--space-2);
-    padding: var(--space-1) var(--space-2);
-    background: var(--sheet);
-    border: 1px solid var(--held);
-    border-radius: var(--radius);
+  .result.held {
+    color: var(--amber);
   }
 
-  @media (max-width: 900px) {
+  .result.reached {
+    color: var(--kept);
+  }
+
+  @media (max-width: 64rem) {
     .attempt {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .who-am-i p {
+      align-items: flex-start;
+      margin-right: auto;
+    }
+
+    .sign-in input {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .history table {
+      font-size: var(--step--2);
+    }
+
+    .history th:nth-child(2),
+    .history td:nth-child(2),
+    .history th:nth-child(4),
+    .history td:nth-child(4) {
+      display: none;
     }
   }
 </style>

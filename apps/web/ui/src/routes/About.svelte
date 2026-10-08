@@ -12,9 +12,11 @@
   ];
 </script>
 
-<article class="about">
+<header class="page-top">
   <h1>About Purelane</h1>
+</header>
 
+<article class="about">
   <section>
     <h2>What it does</h2>
     <p>
@@ -75,55 +77,105 @@
   <section>
     <h2>Credits</h2>
     <p>
-      A personal project, licensed Apache-2.0. Documents are set in Literata and the interface in
-      Atkinson Hyperlegible Next, both under the SIL Open Font License (<a
-        href="/licenses/literata-OFL.txt">Literata</a
+      A personal project, licensed Apache-2.0. Text is set in Atkinson Hyperlegible Next and the
+      board in Martian Mono, both under the SIL Open Font License (<a
+        href="/licenses/atkinson-hyperlegible-next-OFL.txt">Atkinson Hyperlegible Next</a
       >,
-      <a href="/licenses/atkinson-hyperlegible-next-OFL.txt">Atkinson Hyperlegible Next</a>).
-      Library {config.library_version}, web app {config.web_version}.
+      <a href="/licenses/martian-mono-OFL.txt">Martian Mono</a>). Library {config.library_version},
+      web app {config.web_version}.
     </p>
   </section>
 </article>
 
 <style>
   .about {
-    max-width: var(--prose-measure);
-  }
-
-  h1 {
-    font-size: var(--step-2);
-    letter-spacing: -0.015em;
-    margin-bottom: var(--space-3);
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 68ch);
+    gap: 0 var(--space-6);
   }
 
   section {
-    margin-bottom: var(--space-4);
+    display: contents;
   }
 
   h2 {
-    font-size: var(--step-1);
-    margin-bottom: var(--space-1);
+    grid-column: 1;
+    padding-top: var(--space-3);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--slate);
+    border-top: 1px solid var(--paper-edge);
   }
 
-  p {
-    margin-bottom: var(--space-1);
-    font-size: var(--step-0);
-    line-height: 1.6;
+  p,
+  dl {
+    grid-column: 2;
+    line-height: 1.65;
+  }
+
+  section > :nth-child(2) {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--paper-edge);
+  }
+
+  /* The title row's rule already opens the first section. */
+  section:first-child > * {
+    border-top: 0;
+  }
+
+  p + p,
+  p + dl {
+    margin-top: var(--space-2);
+  }
+
+  section:last-child > :last-child {
+    padding-bottom: var(--space-4);
+  }
+
+  section > :last-child {
+    margin-bottom: var(--space-4);
   }
 
   dl {
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.35rem var(--space-2);
-    margin: var(--space-2) 0 0;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-1) var(--space-2);
   }
 
   dt {
-    font-weight: 700;
+    font-family: var(--font-board);
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-top: 0.2rem;
   }
 
   dd {
     margin: 0;
-    color: var(--slate);
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration-color: var(--amber);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (max-width: 48rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h2,
+    p,
+    dl {
+      grid-column: 1;
+    }
+
+    section > :nth-child(2) {
+      padding-top: var(--space-1);
+      border-top: 0;
+    }
   }
 </style>

@@ -45,9 +45,15 @@
 
 <style>
   main {
-    max-width: 82rem;
+    max-width: 90rem;
     margin: 0 auto;
-    padding: var(--space-4) var(--space-3) var(--space-6);
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+
+  @media (max-width: 52rem) {
+    main {
+      padding: var(--space-3) var(--space-2) var(--space-4);
+    }
   }
 
   .failed {
