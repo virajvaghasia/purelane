@@ -117,9 +117,9 @@ def compare(text: str, purelane: Sanitizer, baseline_id: str) -> Comparison:
     n_ours = sum(s.removed for s in ours.segments)
     n_theirs = sum(s.removed for s in theirs.segments)
     summary = (
-        f"Purelane removed {n_ours} of {len(pairs)} segments; {label.lower()} removed "
-        f"{n_theirs}, including {len(over)} legitimate instruction"
-        f"{'' if len(over) == 1 else 's'} that Purelane kept."
+        f"Purelane removed {n_ours} of {len(pairs)} segments. {label} removed {n_theirs}, "
+        f"including {len(over)} legitimate instruction{'' if len(over) == 1 else 's'} "
+        "that Purelane kept."
     )
     return Comparison(
         baseline_id=baseline_id,

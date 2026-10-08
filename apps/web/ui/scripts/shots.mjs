@@ -10,6 +10,7 @@ const states = [
   { name: 'explore-planted', path: '/?example=office-notice-planted&op=balanced' },
   { name: 'explore-system', path: '/?example=travel-policy-planted&op=balanced' },
   { name: 'explore-clean', path: '/?example=printer-howto&op=balanced' },
+  { name: 'compare', path: '/compare' },
 ];
 const widths = [
   { tag: 'desktop', width: 1440, height: 1000 },
