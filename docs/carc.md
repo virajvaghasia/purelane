@@ -85,8 +85,8 @@ download are for small files only (scripts, logs). Details: [CARC reference](car
   - `smoke.sbatch`: a debug-partition GPU smoke test;
   - `generate.sbatch`: vLLM generation for one stage;
   - `train_array.sbatch`: a job array for training seeds or sweep points.
-- Container definitions live in `infra/apptainer/` (`core.def`, `gen.def`); CARC supports
-  Apptainer. Environment lockfiles are described in `infra/envs/README.md`.
+- Container definitions live in `infra/apptainer/` (`core.def`, `core-gpu.def`, `gen.def`); CARC
+  supports Apptainer. Environment lockfiles are described in `infra/envs/README.md`.
 
 ## Running D (data construction) once compute exists
 
@@ -186,6 +186,24 @@ PL_GROUPS=$PL_SCRATCH/bench/groups.jsonl,PL_VARIANTS=$PL_SCRATCH/bench/variants.
 # 2. G2 answers $R/llm_sanitizer/sanitizer_requests.jsonl (submit_shards.sh), then
 sbatch --account="$PL_ACCOUNT" --export=ALL,PL_STEP=llm-sanitizer,PL_RUN=$R infra/slurm/tier0.sbatch
 # 3. G1 (and G2) answer every $R/<defense>/chat_requests.jsonl; then collect, judge, score.
+```
+
+## Detector training (WP 16) on CARC
+
+The detector, its T encoder and its D language model run on the GPU when one is visible
+(`purelane.device.pick_device`; `PURELANE_DEVICE` overrides). Each line of a sweep file holds
+the `purelane-bench train` options of one run; array index N runs line N+1 into `$PL_OUT/N`.
+
+```bash
+# Once: the encoder and the signal models (pinned in purelane_bench.models).
+bash infra/slurm/download_model.sh microsoft/deberta-v3-base de19fe7db5162df5f3d8f0b41321c0267288fd74
+bash infra/slurm/download_model.sh BAAI/bge-small-en-v1.5 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
+bash infra/slurm/download_model.sh Qwen/Qwen3-0.6B-Base da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+
+printf '%s\n' "--signals fast --seed 0" "--signals fast --seed 1" > $PL_SCRATCH/sweeps/seeds.txt
+sbatch --account="$PL_ACCOUNT" --array=0-1 --export=ALL,PL_SWEEP=$PL_SCRATCH/sweeps/seeds.txt,\
+PL_OUT=$PL_SCRATCH/ckpt/seeds,PL_GROUPS=$PL_SCRATCH/bench/groups.jsonl,\
+PL_VARIANTS=$PL_SCRATCH/bench/variants.jsonl infra/slurm/train_array.sbatch
 ```
 
 ## Queue deadlines

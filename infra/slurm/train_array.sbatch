@@ -1,22 +1,37 @@
 #!/usr/bin/env bash
-# Detector sweep as a job array: one array index per config line (PLAN §8, §14).
-# Template: the training command lands with WP 16. Sweeps default to Kaggle; CARC runs the
-# final 3-seed models on one platform and precision.
-#   sbatch --account="$PL_ACCOUNT" --array=0-17%4 \
-#     --export=ALL,PL_SWEEP=research/configs/<sweep>.txt infra/slurm/train_array.sbatch
+# Detector training (WP 16; PLAN §8) on one GPU in core-gpu.sif, as a job array: line N+1 of
+# PL_SWEEP holds the `purelane-bench train` options of array index N (for example
+# `--signals fast --seed 1`), and that checkpoint goes to $PL_OUT/<N>. Without --array, line 1
+# runs. The encoder and the signal models must already be in $HF_HOME (download_model.sh).
+#   sbatch --account="$PL_ACCOUNT" --array=0-5%2 \
+#     --export=ALL,PL_SWEEP=<options.txt>,PL_OUT=<dir>,PL_GROUPS=<groups>,PL_VARIANTS=<variants> \
+#     infra/slurm/train_array.sbatch
 #SBATCH --job-name=pl-train
 #SBATCH --partition=gpu
 #SBATCH --ntasks=1
-#SBATCH --gpus-per-task=a100:1
+#SBATCH --gpus-per-task=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
 #SBATCH --output=pl-train-%A_%a.out
 
 source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
-: "${PL_SWEEP:?set PL_SWEEP to a file with one config path per line}"
+: "${PL_SWEEP:?set PL_SWEEP to a file with one line of train options per run}"
+: "${PL_OUT:?set PL_OUT to the directory for the checkpoints}"
+: "${PL_GROUPS:?set PL_GROUPS}"
+: "${PL_VARIANTS:?set PL_VARIANTS}"
 
-config="$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$PL_SWEEP")"
-: "${config:?no config on line $((SLURM_ARRAY_TASK_ID + 1)) of $PL_SWEEP}"
-echo "would train: $config (WP 16)" >&2
-exit 1
+index="${SLURM_ARRAY_TASK_ID:-0}"
+line="$(sed -n "$((index + 1))p" "$PL_SWEEP")"
+: "${line:?no options on line $((index + 1)) of $PL_SWEEP}"
+read -ra options <<< "$line"
+out="$PL_OUT/$index"
+mkdir -p "$out"
+printf '%s\n' "$line" > "$out/options.txt"
+echo "train $index: $line" >&2
+
+apptainer exec --cleanenv --nv --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}" \
+  --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
+  --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
+  "$PL_IMAGES/${PL_CORE_IMAGE:-core-gpu.sif}" \
+  purelane-bench train --groups "$PL_GROUPS" --variants "$PL_VARIANTS" --out "$out" "${options[@]}"
