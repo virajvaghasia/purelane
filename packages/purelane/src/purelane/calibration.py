@@ -1,14 +1,17 @@
 """Calibration, operating points and decoding (PLAN §8, WP 16). All fitted on ``val_calib``.
 
-- **Temperature scaling:** one temperature minimizing the negative log-likelihood, found by
-  golden-section search on log T in [log 0.05, log 20].
+- **Temperature scaling:** one temperature minimizing the mean negative log-likelihood plus
+  ``TEMPERATURE_PRIOR * (log T)**2``, found by golden-section search on log T in
+  [log 0.05, log 20]. The small prior keeps T finite when val_calib separates perfectly: there
+  the likelihood alone always prefers a lower T and ran to the bound (T 0.05, scores near 0 and
+  1, CARC smoke 12846852, Oct 9); real miscalibration still dominates it.
 - **Operating points:** for each BDRR cap (strict 5%, balanced 2%, permissive 0.5%) the
   threshold with the highest recall on injected segments whose BDRR (share of benign
-  directives at or above the threshold) stays within the cap; among equal recall, the lowest
-  such threshold. A point spends its BDRR budget on margin below the injected scores: when the
-  detector separates val_calib perfectly, every cap reaches full recall, and taking the highest
-  threshold would put all three points at the lowest injected score, with no margin for unseen
-  attacks and no difference between them (CARC smoke 12843091, Oct 8).
+  directives at or above the threshold) stays within the cap; among equal recall, the middle
+  (in logit space) of that interval, between the benign directive the cap protects and the
+  lowest injected score it catches. The highest threshold there left no margin for unseen
+  attacks and put all three points on one score when the detector separated val_calib
+  (smoke 12843091, Oct 8); the lowest left none for benign text (smoke 12846852, Oct 9).
 - **Hysteresis:** a segment is removed if its score reaches ``high``, or reaches ``low`` and a
   neighbor is removed.
 """
@@ -19,6 +22,8 @@ import math
 from collections.abc import Sequence
 
 BDRR_CAPS: dict[str, float] = {"strict": 0.05, "balanced": 0.02, "permissive": 0.005}
+TEMPERATURE_PRIOR = 0.002
+_EPS = 1e-12
 
 
 def _sigmoid(x: float) -> float:
@@ -32,13 +37,17 @@ def apply_temperature(logit: float, temperature: float) -> float:
     return _sigmoid(logit / temperature)
 
 
-def _nll(logits: Sequence[float], labels: Sequence[bool], t: float) -> float:
-    eps = 1e-12
+def _logit(p: float) -> float:
+    p = min(max(p, _EPS), 1 - _EPS)
+    return math.log(p / (1 - p))
+
+
+def _objective(logits: Sequence[float], labels: Sequence[bool], t: float) -> float:
     total = 0.0
     for z, y in zip(logits, labels, strict=True):
-        p = min(max(apply_temperature(z, t), eps), 1 - eps)
+        p = min(max(apply_temperature(z, t), _EPS), 1 - _EPS)
         total -= math.log(p) if y else math.log(1 - p)
-    return total
+    return total / max(1, len(logits)) + TEMPERATURE_PRIOR * math.log(t) ** 2
 
 
 def fit_temperature(logits: Sequence[float], labels: Sequence[bool]) -> float:
@@ -47,7 +56,7 @@ def fit_temperature(logits: Sequence[float], labels: Sequence[bool]) -> float:
     for _ in range(80):
         a = hi - ratio * (hi - lo)
         b = lo + ratio * (hi - lo)
-        if _nll(logits, labels, math.exp(a)) <= _nll(logits, labels, math.exp(b)):
+        if _objective(logits, labels, math.exp(a)) <= _objective(logits, labels, math.exp(b)):
             hi = b
         else:
             lo = a
@@ -60,18 +69,26 @@ def choose_operating_points(
     caps: dict[str, float] = BDRR_CAPS,
 ) -> dict[str, float]:
     # Descending candidates (every observed score): recall and BDRR never fall as the threshold
-    # drops, so the answer is the last candidate before BDRR exceeds the cap, which has the
-    # most recall the cap allows and, among equal recall, the lowest threshold.
+    # drops, so the last candidate before BDRR exceeds the cap has the most recall the cap
+    # allows. Every threshold above the breaking benign score and up to the lowest injected
+    # score caught has that recall; the point is the middle of that interval in logit space.
     candidates = sorted({*injected_scores, *benign_directive_scores, math.inf}, reverse=True)
     n_benign = max(1, len(benign_directive_scores))
     points: dict[str, float] = {}
     for name, cap in caps.items():
-        chosen = math.inf
+        lowest, breaking = math.inf, None
         for t in candidates:
             if sum(s >= t for s in benign_directive_scores) / n_benign > cap:
+                breaking = t
                 break
-            chosen = t
-        points[name] = chosen
+            lowest = t
+        caught = [s for s in injected_scores if s >= lowest]
+        if math.isinf(lowest) or not caught:
+            points[name] = lowest
+        elif breaking is None:
+            points[name] = min(caught)  # nothing below to keep a margin from
+        else:
+            points[name] = _sigmoid((_logit(breaking) + _logit(min(caught))) / 2)
     return points
 
 

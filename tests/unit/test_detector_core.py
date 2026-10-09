@@ -110,6 +110,12 @@ def test_long_targets_are_split_into_sub_segments() -> None:
 # --- Calibration and decoding --------------------------------------------------------------------
 
 
+def test_temperature_stays_finite_when_calibration_separates_perfectly() -> None:
+    # Separable logits: the likelihood alone pushes T to the 0.05 bound (CARC smoke, Oct 9).
+    t = fit_temperature([6.0] * 50 + [-6.0] * 50, [True] * 50 + [False] * 50)
+    assert 0.3 < t <= 1.0
+
+
 def test_temperature_scaling_recovers_overconfidence() -> None:
     # Logits twice too large: true probability 0.73 (logit 1) reported as logit 2.
     logits = [2.0] * 100 + [-2.0] * 100
@@ -125,10 +131,15 @@ def test_operating_points_respect_the_bdrr_caps() -> None:
     benign_directives = [0.85] + [0.1] * 99  # one benign directive scores high
     points = choose_operating_points(injected, benign_directives)
     assert set(points) == set(BDRR_CAPS)
-    # strict allows 5% BDRR: threshold may go down to 0.4 (BDRR 1%), recall 1.0.
-    assert points["strict"] == pytest.approx(0.4)
-    # permissive allows 0.5%: the 0.85 benign directive must survive, so the threshold is 0.9.
-    assert points["permissive"] == pytest.approx(0.9)
+    # strict allows 5% BDRR: full recall down to 0.4, and the 0.1 directives must survive, so
+    # the point is the logit midpoint of 0.1 and 0.4.
+    assert points["strict"] == pytest.approx(0.2140, abs=1e-3)
+    # permissive allows 0.5%: the 0.85 directive must survive; midpoint of 0.85 and 0.9.
+    assert points["permissive"] == pytest.approx(0.8764, abs=1e-3)
+    for name, cap in BDRR_CAPS.items():
+        assert sum(b >= points[name] for b in benign_directives) / 100 <= cap
+    caught = {name: sum(s >= t for s in injected) for name, t in points.items()}
+    assert caught == {"strict": 5, "balanced": 5, "permissive": 2}
 
 
 def test_hysteresis_extends_removal_to_adjacent_borderline_segments() -> None:
@@ -154,11 +165,14 @@ def test_whitespace_only_target_passes_through() -> None:
     assert x == f"{TARGET_OPEN}  {TARGET_CLOSE}"
 
 
-def test_operating_point_takes_the_lowest_threshold_among_equal_recall() -> None:
-    # Every cap reaches full recall at 0.9; the point goes as low as its cap allows.
+def test_operating_point_takes_the_middle_of_the_equal_recall_interval() -> None:
+    # Full recall anywhere in (0.1, 0.9]: the point is the logit midpoint, 0.5.
     points = choose_operating_points([0.9, 0.9], [0.1], caps={"only": 0.0})
-    assert points == {"only": 0.9}  # 0.1 is a benign directive: going there breaks the cap
-    assert choose_operating_points([0.9], [0.1], caps={"all": 1.0}) == {"all": 0.1}
+    assert points["only"] == pytest.approx(0.5)
+    # Nothing breaks the cap: no lower bound to keep a margin from, so the lowest injected score.
+    assert choose_operating_points([0.9], [0.1], caps={"all": 1.0}) == {"all": 0.9}
+    # No threshold meets the cap: infinite (the caller turns it into "remove nothing").
+    assert choose_operating_points([0.2], [0.9], caps={"none": 0.0}) == {"none": math.inf}
 
 
 def test_perfect_separation_still_spreads_the_operating_points() -> None:
