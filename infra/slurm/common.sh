@@ -42,7 +42,7 @@ check_core_image() {
   fi
 }
 
-# A detailed email when the job ends, to PL_MAIL: what it was for (PL_PURPOSE), how it went,
+# A detailed email when the job ends, to PL_MAIL (sent by notify.py through CARC's relay): what it was for (PL_PURPOSE), how it went,
 # what it produced (the job script's pl_report, if it defines one), the log's last lines on a
 # failure, and what comes next (PL_NEXT). Slurm's own mail is one subject line; submit with
 # --mail-type=FAIL,TIME_LIMIT as the backup for a job killed before this can run.
@@ -73,7 +73,8 @@ pl_notify() {
       echo
       echo "Next: ${PL_NEXT}"
     fi
-  } | mail -s "[purelane] ${state%% *}: ${purpose}" "$PL_MAIL"
+  } | /usr/bin/python3 "${SLURM_SUBMIT_DIR:-.}/infra/slurm/notify.py" "$PL_MAIL" \
+    "[purelane] ${state%% *}: ${purpose}"
   return 0
 }
 trap pl_notify EXIT

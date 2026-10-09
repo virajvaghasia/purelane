@@ -223,8 +223,9 @@ Set `PL_MAIL=<netid>@usc.edu` when submitting. Each job then emails a report whe
 "answer shard_00.jsonl with Llama-3.1-8B-Instruct"), the result and run time, the git commit,
 what it produced (answered N of M requests; the training curve and operating points; the
 Tier-0 files), the log's last lines on a failure, and `PL_NEXT` when set. Slurm's own mail is
-kept for FAIL and TIME_LIMIT only, as a backup. Mail goes out from compute nodes (tested
-Oct 8, job 12847790); the login nodes cannot send it.
+kept for FAIL and TIME_LIMIT only, as a backup. The nodes' `mail` command reports success
+but delivers nothing (their postfix has no postfix user), so `infra/slurm/notify.py` hands the
+report straight to the relay postfix names (tested Oct 8, job 12849340).
 
 ## Queue deadlines
 
