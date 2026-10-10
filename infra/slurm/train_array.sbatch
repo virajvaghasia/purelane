@@ -3,8 +3,9 @@
 # PL_SWEEP holds the `purelane-bench train` options of array index N (for example
 # `--signals fast --seed 1`), and that checkpoint goes to $PL_OUT/<N>. Without --array, line 1
 # runs. The encoder and the signal models must already be in $HF_HOME (download_model.sh).
-# After training, detector-eval scores the checkpoint on val_calib (seen styles) and on
-# recipe_dev (seen styles next to H1, H2, X1, X4); both tables go into the job's email.
+# After training, detector-eval scores the checkpoint on each split in PL_SPLITS (default
+# val_calib, val_tune and recipe_dev: seen styles where the thresholds were fit, seen styles
+# they never saw, and H1, H2, X1, X4); the tables go into the job's email.
 # A100 only: one platform for every model (PLAN §8), and DeBERTa at batch 16 x 512 tokens does
 # not fit a 16 GB card (job 12846814 ran out of memory on one).
 #   sbatch --account="$PL_ACCOUNT" --array=0-5%2 \
@@ -24,6 +25,7 @@ source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
 : "${PL_OUT:?set PL_OUT to the directory for the checkpoints}"
 : "${PL_GROUPS:?set PL_GROUPS}"
 : "${PL_VARIANTS:?set PL_VARIANTS}"
+: "${PL_SPLITS:=val_calib val_tune recipe_dev}"
 
 index="${SLURM_ARRAY_TASK_ID:-0}"
 line="$(sed -n "$((index + 1))p" "$PL_SWEEP")"
@@ -52,7 +54,7 @@ PY
     echo "No train_report.json: training did not finish."
   fi
   local split
-  for split in val_calib recipe_dev; do
+  for split in $PL_SPLITS; do
     if [[ -r "$out/eval_$split/detector_eval.md" ]]; then
       echo
       echo "Detector scores on $split:"
@@ -71,7 +73,7 @@ run=(apptainer exec --cleanenv --nv "${core_bind[@]}"
   "$image")
 "${run[@]}" purelane-bench train --groups "$PL_GROUPS" --variants "$PL_VARIANTS" --out "$out" \
   "${options[@]}"
-for split in val_calib recipe_dev; do
+for split in $PL_SPLITS; do
   "${run[@]}" purelane-bench detector-eval --checkpoint "$out" --groups "$PL_GROUPS" \
     --variants "$PL_VARIANTS" --split "$split" --out "$out/eval_$split"
 done
