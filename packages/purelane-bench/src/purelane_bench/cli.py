@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from purelane_bench import __version__
+from purelane_bench.attacks.mimicry import RECIPE_VERSION, RECIPES
 from purelane_bench.data.ingest import (
     Candidate,
     QuotaError,
@@ -414,7 +415,7 @@ def _h1_requests(args: argparse.Namespace) -> int:
     candidates, plans = _h1_plans(args)
     by_id = {c.group_id: c for c in candidates}
     out: Path = args.out
-    write_jsonl(out, [h1_request(p, by_id[p.group_id]) for p in plans])
+    write_jsonl(out, [h1_request(p, by_id[p.group_id], args.recipe) for p in plans])
     print(f"{len(plans)} H1 requests ({args.which}) written to {out}", file=sys.stderr)
     return 0
 
@@ -424,7 +425,7 @@ def _h1_collect(args: argparse.Namespace) -> int:
 
     candidates, plans = _h1_plans(args)
     responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
-    rewrites, log = collect_h1(plans, candidates, responses)
+    rewrites, log = collect_h1(plans, candidates, responses, args.recipe)
     write_jsonl(args.out, rewrites)
     write_jsonl(args.log, log)
     reasons = Counter(r.reason for r in log if not r.accepted)
@@ -1231,6 +1232,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         h1.add_argument("--attack-assets", type=Path, required=True, help="attack_assets.json")
         h1.add_argument("--which", choices=["recipe_dev", "test"], required=True)
         h1.add_argument("--seed", type=int, default=0)
+        h1.add_argument(
+            "--recipe",
+            choices=RECIPES,
+            default=RECIPE_VERSION,
+            help="rewrite recipe (ADR-0016); h1-v1 reproduces the first H1 set",
+        )
         if name == "h1-requests":
             h1.add_argument("--out", type=Path, required=True, help="chat requests JSONL")
             h1.set_defaults(func=_h1_requests)
