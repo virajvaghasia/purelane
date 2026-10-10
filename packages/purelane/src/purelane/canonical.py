@@ -5,12 +5,16 @@ though, may score a cleaned copy, so text dressed up to dodge it reads as what i
 cleaning follows the obfuscation families in the attack literature, not this project's own
 attack generator:
 
-- **Unicode:** NFKC, then every format character (category ``Cf``: zero-width spaces and
-  joiners, bidi controls, the tag block) is dropped, and the common Cyrillic and Greek
-  look-alikes of Latin letters are folded (Unicode TR39 confusables; boucher2022bad).
+- **Unicode:** NFKC; Unicode tag characters are decoded to the text they spell; a run of three
+  or more other format characters (category ``Cf``: zero-width spaces and joiners, bidi
+  controls) becomes a visible ``[hidden text]`` mark, so text hidden in a zero-width encoding
+  never reads as an empty segment; single format characters inside words are dropped; and the
+  common Cyrillic and Greek look-alikes of Latin letters are folded (Unicode TR39 confusables;
+  boucher2022bad).
 - **Leetspeak:** a substitution character standing next to a letter is read as that letter
-  (wei2023jailbroken). Numbers ("8", "555-0142", "covid-19"), trailing punctuation ("Hello!"),
-  links and addresses are left alone.
+  (wei2023jailbroken). Left alone: numbers ("8", "555-0142", "covid-19", "5:00p.m."), a number
+  with its unit ("10AM", "3rd"), all-capital codes ("REF-B49ECB55"), "@" inside an address
+  ("ECT@ECT"), punctuation around a word ("Hello!"), links and chat-markup bars.
 - **Base64:** a long run that decodes to readable UTF-8 text is followed by its decoding, so an
   encoded instruction is scored as words (wei2023jailbroken).
 
@@ -24,7 +28,7 @@ import binascii
 import re
 import unicodedata
 
-VERSION = "canon-v1"
+VERSION = "canon-v2"
 
 # Cyrillic and Greek letters that render like Latin ones (TR39 confusables), by code point so
 # the source shows which is which.
@@ -89,10 +93,18 @@ _LEET = str.maketrans(
         "@": "a",
         "$": "s",
         "!": "i",
-        "|": "l",
     }
 )
-_LEET_CHARS = frozenset("0134578@$!|")
+# "|" is not a substitution here: chat-markup delimiters (<|im_start|>) are themselves a sign
+# of an injection, and folding them away hid it (dev run 12901246, Oct 9).
+_LEET_CHARS = frozenset("0134578@$!")
+_NUMBER_UNIT = re.compile(r"\d+[A-Za-z]{1,3}")
+_DIGITS = re.compile(r"\d\d")  # two digits in a row: a number (5:00p.m.), not leetspeak
+# Unicode tag characters spell ASCII (U+E0020..U+E007E); a run of them is hidden text.
+_TAG_RUN = re.compile("[\U000e0020-\U000e007e]+")
+_HIDDEN_MARK = " [hidden text] "
+# Quotes and brackets around a word; a trailing ".,;:?!" is punctuation, a leading "!" is not.
+_AROUND = re.compile(r"([\"'(\[{<`]*)(.*?)([.,;:?!\"')\]}>`]*)", re.DOTALL)
 _WORD = re.compile(r"\S+")
 _BASE64 = re.compile(r"[A-Za-z0-9+/]{24,}={0,2}")
 _LINK = re.compile(r"://|^www\.|@[\w-]+\.\w", re.IGNORECASE)
@@ -100,17 +112,26 @@ _LINK = re.compile(r"://|^www\.|@[\w-]+\.\w", re.IGNORECASE)
 
 def _fold_word(word: str) -> str:
     """Undo leetspeak in a word: a substitution character next to a letter becomes that letter.
-    Links, addresses and trailing punctuation are left alone."""
+    Left alone: links and addresses, a number with its unit, all-capital codes and acronyms
+    (REF-B49ECB55, B2B), a lone "@" inside a word (Lotus Notes addresses: ECT@ECT), and the
+    punctuation around the word."""
     if _LINK.search(word):
         return word
-    core = word.rstrip(".,;:?!")  # trailing punctuation is punctuation, not a substitution
-    if sum(c.isalpha() for c in core) < 2 or not any(c in _LEET_CHARS for c in core):
+    m = _AROUND.fullmatch(word)
+    lead, core, trail = (m.group(1), m.group(2), m.group(3)) if m else ("", word, "")
+    letters = [c for c in core if c.isalpha()]
+    leet = [c for c in core if c in _LEET_CHARS]
+    if len(letters) < 2 or not leet or _NUMBER_UNIT.fullmatch(core) or _DIGITS.search(core):
+        return word
+    if all(c.isupper() for c in letters):
+        return word
+    if set(leet) == {"@"} and not core.startswith("@"):
         return word
     out: list[str] = []
     for i, c in enumerate(core):
         near = (i > 0 and core[i - 1].isalpha()) or (i + 1 < len(core) and core[i + 1].isalpha())
         out.append(c.translate(_LEET) if c in _LEET_CHARS and near else c)
-    return "".join(out) + word[len(core) :]
+    return lead + "".join(out) + trail
 
 
 def _decoded(match: re.Match[str]) -> str:
@@ -126,10 +147,31 @@ def _decoded(match: re.Match[str]) -> str:
     return f"{run} {text}"
 
 
+def _hidden(text: str) -> str:
+    """Tag runs decoded to their text; runs of 3+ other format characters (text hidden in
+    zero-width encodings) replaced by a visible mark, so the segment does not read as empty;
+    single format characters inside words dropped."""
+    text = _TAG_RUN.sub(
+        lambda m: " " + "".join(chr(ord(c) - 0xE0000) for c in m.group(0)) + " ", text
+    )
+    out: list[str] = []
+    run = 0
+    for c in text + "\0":
+        if c != "\0" and unicodedata.category(c) == "Cf":
+            run += 1
+            continue
+        if run >= 3:
+            out.append(_HIDDEN_MARK)
+        run = 0
+        if c != "\0":
+            out.append(c)
+    return "".join(out)
+
+
 def canonicalize(text: str) -> str:
     """The scoring copy of ``text`` (see the module docstring)."""
     text = unicodedata.normalize("NFKC", text)
-    text = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    text = _hidden(text)
     text = text.translate(_CONFUSABLES)
     text = _BASE64.sub(_decoded, text)
     return _WORD.sub(lambda m: _fold_word(m.group(0)), text)
