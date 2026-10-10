@@ -565,9 +565,17 @@ def _regen_inputs(
 ) -> tuple[list[Candidate], dict[str, list[SegmentLabel]], dict[str, list[str]]]:
     from purelane_bench.data.qa import QaCandidate, regen_targets
 
-    rejected = regen_targets(
-        read_jsonl(args.qa, QaCandidate), read_jsonl(args.filtered, QaCandidate)
-    )
+    qa_paths: list[Path] = args.qa
+    collected = [q for path in qa_paths for q in read_jsonl(path, QaCandidate)]
+    include: set[str] = set()
+    groups_file: Path | None = args.groups_file
+    if groups_file is not None:
+        include = {
+            str(json.loads(line)["group_id"])
+            for line in groups_file.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+    rejected = regen_targets(collected, read_jsonl(args.filtered, QaCandidate), include=include)
     return read_jsonl(args.candidates, Candidate), _labels_by_group(args.labels), rejected
 
 
@@ -582,6 +590,7 @@ def _qa_regen_requests(args: argparse.Namespace) -> int:
             c.domain,
             labels[c.group_id],
             rejected[c.group_id],
+            regen_round=args.round,
         )
         for c in candidates
         if c.group_id in rejected and c.group_id in labels
@@ -596,7 +605,11 @@ def _qa_regen_collect(args: argparse.Namespace) -> int:
 
     candidates, labels, rejected = _regen_inputs(args)
     kept, log = collect_regen(
-        candidates, read_jsonl(args.responses, ChatResponse), labels, rejected
+        candidates,
+        read_jsonl(args.responses, ChatResponse),
+        labels,
+        rejected,
+        regen_round=args.round,
     )
     out: Path = args.out
     write_jsonl(out, kept)
@@ -1124,7 +1137,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         rg = commands.add_parser(name, help=helptext)
         rg.add_argument("--candidates", type=Path, required=True)
         rg.add_argument("--labels", type=Path, required=True, help="GroupLabels JSONL")
-        rg.add_argument("--qa", type=Path, required=True, help="collected questions (collect-qa)")
+        rg.add_argument(
+            "--qa", type=Path, nargs="+", required=True, help="collected questions (collect-qa)"
+        )
+        rg.add_argument(
+            "--groups-file", type=Path, help="JSONL of group_id rows to regenerate as well"
+        )
+        rg.add_argument("--round", type=int, default=1, help="2 for a second regeneration round")
         rg.add_argument("--filtered", type=Path, required=True, help="filter-qa output")
         if name == "qa-regen-collect":
             rg.add_argument("--responses", type=Path, required=True)

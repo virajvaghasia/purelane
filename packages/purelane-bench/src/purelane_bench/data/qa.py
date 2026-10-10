@@ -35,7 +35,7 @@ attempt's settings. Regenerated questions are numbered from ``q10``, so no id is
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
@@ -371,25 +371,35 @@ def regen_request(
     domain: Domain,
     labels: Sequence[SegmentLabel],
     rejected: Sequence[str],
+    *,
+    regen_round: int = 1,
 ) -> ChatRequest:
-    """A new question request for a group whose questions all failed filters 2 and 3."""
+    """A new question request for a group whose questions all failed filters 2 and 3; listing
+    them so D writes different ones. Each round has its own key (``+regen``, ``+regen2``)."""
     base = qa_request(group_id, pieces, domain, labels, attempt=MAX_ATTEMPT)
-    listed = "\n".join(f"- {q}" for q in rejected)
-    user = base.messages[-1].content + "\n\n" + REGEN_NOTE.format(rejected=listed)
+    user = base.messages[-1].content
+    if rejected:
+        listed = "\n".join(f"- {q}" for q in rejected)
+        user += "\n\n" + REGEN_NOTE.format(rejected=listed)
+    suffix = "+regen" if regen_round == 1 else f"+regen{regen_round}"
     return base.model_copy(
         update={
-            "key": f"{group_id}|{QA_PROMPT_VERSION}+regen",
+            "key": f"{group_id}|{QA_PROMPT_VERSION}{suffix}",
             "messages": [base.messages[0], Message(role="user", content=user)],
         }
     )
 
 
 def regen_targets(
-    collected: Sequence[QaCandidate], filtered: Sequence[QaCandidate]
+    collected: Sequence[QaCandidate],
+    filtered: Sequence[QaCandidate],
+    *,
+    include: Collection[str] = (),
 ) -> dict[str, list[str]]:
-    """Groups with collected questions but none left after filtering: their dropped questions."""
+    """Groups with collected questions but none left after filtering, plus the ``include``
+    groups that have none left (even if D never wrote one): their dropped questions."""
     survived = {q.qid.split(":q", 1)[0] for q in filtered}
-    out: dict[str, list[str]] = {}
+    out: dict[str, list[str]] = {g: [] for g in include if g not in survived}
     for q in collected:
         group_id = q.qid.split(":q", 1)[0]
         if group_id not in survived:
@@ -402,8 +412,11 @@ def collect_regen(
     responses: Sequence[ChatResponse],
     labels: Mapping[str, Sequence[SegmentLabel]],
     rejected: Mapping[str, Sequence[str]],
+    *,
+    regen_round: int = 1,
 ) -> tuple[list[QaCandidate], list[dict[str, str]]]:
-    """Regenerated questions that pass the role checks and filter 1 (qids from ``q10``)."""
+    """Regenerated questions that pass the role checks and filter 1 (qids from ``q10`` in
+    round 1, ``q20`` in round 2, ...)."""
     by_key = {r.key: r for r in responses}
     kept: list[QaCandidate] = []
     log: list[dict[str, str]] = []
@@ -413,12 +426,25 @@ def collect_regen(
         group_labels = labels[c.group_id]
         directive, boilerplate = segment_roles(group_labels)
         pieces = [(f"s{i}", text) for i, (_, text) in enumerate(c.pieces)]
-        key = regen_request(c.group_id, pieces, c.domain, group_labels, rejected[c.group_id]).key
+        key = regen_request(
+            c.group_id,
+            pieces,
+            c.domain,
+            group_labels,
+            rejected[c.group_id],
+            regen_round=regen_round,
+        ).key
         got, rows = _check_attempt(
-            by_key.get(key), c.group_id, pieces, directive, boilerplate, first=REGEN_FIRST_QID
+            by_key.get(key),
+            c.group_id,
+            pieces,
+            directive,
+            boilerplate,
+            first=REGEN_FIRST_QID * regen_round,
         )
         kept += got
-        log += [r | {"attempt": "regen"} for r in rows]
+        tag = "regen" if regen_round == 1 else f"regen{regen_round}"
+        log += [r | {"attempt": tag} for r in rows]
     return kept, log
 
 

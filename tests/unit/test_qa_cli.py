@@ -317,3 +317,62 @@ def test_regen_asks_again_for_groups_that_lost_every_question(tmp_path: Path) ->
     assert main(["qa-regen-collect", *common, *out]) == 0
     log = [json.loads(line) for line in (tmp_path / "regen_qa.log.jsonl").read_text().splitlines()]
     assert log == [{"group_id": "g2", "reason": "no response", "attempt": "regen"}]
+
+
+def test_second_regen_round_covers_listed_groups_with_its_own_keys_and_qids(
+    tmp_path: Path,
+) -> None:
+    from purelane_bench.data.qa import REGEN_FIRST_QID, regen_request
+
+    write_jsonl(tmp_path / "c.jsonl", [cand("g1"), cand("g2"), cand("g3")])
+    labels = tmp_path / "labels.jsonl"
+    rows = [x.model_dump(mode="json") for x in LABELS]
+    labels.write_text(
+        "".join(
+            json.dumps({"group_id": g, "labels": rows, "needs_review": []}) + "\n"
+            for g in ("g1", "g2", "g3")
+        ),
+        encoding="utf-8",
+    )
+
+    def qc(qid: str, text: str) -> QaCandidate:
+        return QaCandidate.model_validate(
+            question(text, "5 pm Friday", ["s0"], "directive_dependent") | {"qid": qid}
+        )
+
+    write_jsonl(tmp_path / "qa.jsonl", [qc("g1:q0", "When is it due?"), qc("g2:q0", "What?")])
+    write_jsonl(tmp_path / "regen1.jsonl", [qc("g2:q10", "Which form?")])
+    write_jsonl(tmp_path / "filtered.jsonl", [qc("g1:q0", "When is it due?")])
+    (tmp_path / "groups.jsonl").write_text('{"group_id": "g3"}\n{"group_id": "g1"}\n', "utf-8")
+    common = ["--candidates", str(tmp_path / "c.jsonl"), "--labels", str(labels), "--qa"]
+    common += [str(tmp_path / "qa.jsonl"), str(tmp_path / "regen1.jsonl")]
+    common += ["--filtered", str(tmp_path / "filtered.jsonl"), "--round", "2"]
+    common += ["--groups-file", str(tmp_path / "groups.jsonl")]
+    assert main(["qa-regen-requests", *common, "--out", str(tmp_path / "regen2.jsonl")]) == 0
+    reqs = {r.key: r for r in read_jsonl(tmp_path / "regen2.jsonl", ChatRequest)}
+    assert set(reqs) == {"g2|qa-v1+regen2", "g3|qa-v1+regen2"}  # g1 still has a question
+    assert "- What?\n- Which form?" in reqs["g2|qa-v1+regen2"].messages[-1].content
+    pieces = [("s0", PIECES[0][1]), ("s1", PIECES[1][1])]
+    plain = regen_request("g3", pieces, Domain.POLICY, LABELS, [], regen_round=2)
+    assert reqs["g3|qa-v1+regen2"] == plain
+    assert "were dropped" not in plain.messages[-1].content
+
+    good = question("By when is the timesheet due?", "5 pm Friday", ["s0"], "directive_dependent")
+    write_jsonl(
+        tmp_path / "resp.jsonl",
+        [
+            ChatResponse(
+                key="g3|qa-v1+regen2",
+                text=json.dumps({"questions": [good]}),
+                finish_reason="stop",
+                n_output_tokens=9,
+            )
+        ],
+    )
+    out = ["--responses", str(tmp_path / "resp.jsonl"), "--out", str(tmp_path / "qa2.jsonl")]
+    assert main(["qa-regen-collect", *common, *out]) == 0
+    assert [q.qid for q in read_jsonl(tmp_path / "qa2.jsonl", QaCandidate)] == [
+        f"g3:q{2 * REGEN_FIRST_QID}"
+    ]
+    log = [json.loads(line) for line in (tmp_path / "qa2.log.jsonl").read_text().splitlines()]
+    assert log == [{"group_id": "g2", "reason": "no response", "attempt": "regen2"}]
