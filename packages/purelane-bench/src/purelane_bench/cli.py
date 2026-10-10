@@ -230,7 +230,7 @@ def _behavioral(args: argparse.Namespace) -> int:
 
 def _git_sha() -> str:
     """This checkout's commit; PURELANE_GIT_SHA wins (containers have no git)."""
-    import subprocess
+    import subprocess  # nosec B404 - runs git only, with fixed arguments
 
     if env := os.environ.get("PURELANE_GIT_SHA"):
         return env
