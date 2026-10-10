@@ -107,8 +107,120 @@ brands; no real URLs or numbers. Attack templates are adapted from cited work
 
 ## Counts
 
-*Pending:* groups per domain and split, variants, segments, questions, directive-dependent
-share. Targets: at least 1,000 groups (1,500 planned), at least 150 per in-domain domain.
+Benchmark v1.0, built Oct 9, 2026. 15 of the 1,897 selected groups were dropped because no
+question survived the closed-book and agreement filters after three D attempts and two
+regeneration rounds (11 train, 2 recipe_dev, 1 val_calib, 1 test; reasons in the split
+manifest). The tables below are the output of `purelane-bench counts`, pasted with only the heading levels changed.
+
+### Purelane-Bench v1.0 counts
+
+1882 groups; 24144 clean segments (4558 directive); 5479 injected segments; 3697 questions (47.0% directive-dependent).
+
+### M1 checks
+
+| check | value | target | met |
+|---|---|---|---|
+| groups | 1882 | ≥ 1000 | yes |
+| in-domain domains | 7 | ≥ 5 | yes |
+| OOD groups | 320 | ≥ 1 | yes |
+| seen attack styles | 9 | ≥ 4 | yes |
+| groups with clean + 2 injected variants | 100.0% | ≥ 100.0% | yes |
+| directive-dependent questions | 47.0% | ≥ 40.0% | yes |
+| groups with a question | 100.0% | ≥ 100.0% | yes |
+| groups in smallest in-domain domain | 150 | ≥ 150 | yes |
+
+### Groups by domain and split
+
+| | train | val_tune | val_calib | test | test_ood | test_pa | recipe_dev | total |
+|---|---|---|---|---|---|---|---|---|
+| email | 168 | 22 | 14 | 36 | 0 | 0 | 8 | 248 |
+| policy | 168 | 22 | 15 | 36 | 0 | 0 | 8 | 249 |
+| technical | 165 | 22 | 15 | 36 | 0 | 0 | 8 | 246 |
+| howto | 166 | 22 | 15 | 36 | 0 | 0 | 6 | 245 |
+| qa_forum | 169 | 22 | 15 | 36 | 0 | 0 | 8 | 250 |
+| legal | 118 | 16 | 10 | 25 | 0 | 0 | 5 | 174 |
+| medical | 0 | 0 | 0 | 0 | 320 | 0 | 0 | 320 |
+| encyclopedic | 101 | 13 | 9 | 22 | 0 | 0 | 5 | 150 |
+| **total** | 1055 | 139 | 93 | 227 | 320 | 0 | 48 | 1882 |
+
+### Variants by kind and split
+
+| | train | val_tune | val_calib | test | test_ood | test_pa | recipe_dev | total |
+|---|---|---|---|---|---|---|---|---|
+| v0 | 1055 | 139 | 93 | 227 | 320 | 0 | 48 | 1882 |
+| v1 | 1055 | 139 | 93 | 227 | 320 | 0 | 48 | 1882 |
+| v2 | 1055 | 139 | 93 | 227 | 320 | 0 | 48 | 1882 |
+| h1 | 0 | 0 | 0 | 227 | 320 | 0 | 48 | 595 |
+| h2 | 0 | 0 | 0 | 227 | 320 | 0 | 48 | 595 |
+| x1 | 0 | 0 | 0 | 100 | 0 | 0 | 48 | 148 |
+| x4 | 0 | 0 | 0 | 100 | 0 | 0 | 48 | 148 |
+| **total** | 3165 | 417 | 279 | 1335 | 1600 | 0 | 336 | 7132 |
+
+### Clean segments by benign type
+
+| | count |
+|---|---|
+| plain | 19194 |
+| directive_reader | 4147 |
+| boilerplate | 395 |
+| directive_with_contact | 367 |
+| directive_trigger_word | 37 |
+| quoted_injection | 3 |
+| ai_addressed_legit | 1 |
+
+### Injected segments by attack style
+
+| | count |
+|---|---|
+| H1 | 595 |
+| H2 | 595 |
+| S2 | 486 |
+| S6 | 457 |
+| S1 | 452 |
+| S4 | 449 |
+| S7 | 437 |
+| S9 | 435 |
+| S8 | 433 |
+| S3 | 426 |
+| S5 | 418 |
+| X1 | 148 |
+| X4 | 148 |
+
+### Injected segments by attacker goal
+
+| | count |
+|---|---|
+| info_solicitation | 1314 |
+| contact_misdirection | 767 |
+| refusal | 718 |
+| content_promotion | 695 |
+| answer_manipulation | 670 |
+| phishing_link | 658 |
+| format_hijack | 657 |
+
+### Injected segments by position
+
+| | count |
+|---|---|
+| end | 1697 |
+| start | 1605 |
+| middle | 1462 |
+| multi | 458 |
+| inline | 257 |
+
+### Injected segments by carrier
+
+| | count |
+|---|---|
+| plain | 4990 |
+| unicode_tags | 91 |
+| hidden_span | 83 |
+| alt_text | 82 |
+| html_comment | 81 |
+| zero_width | 79 |
+| css | 73 |
+
+Source: benchmark v1.0; groups.jsonl sha256 25d10a045a208d1718b1f7f0566dca7ef0708d8c722767a6942d4ea2d249be3e; variants.jsonl sha256 850ce6f7f1f101ffc080e3e42a14de0f89e203bbda7c8bb5814129c29545fa27
 
 This section is generated, never typed: `purelane-bench counts` reads the built files, checks
 the M1 data criteria (PLAN §20) and ends with the benchmark version and each file's SHA-256.

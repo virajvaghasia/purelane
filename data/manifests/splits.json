@@ -1167,9 +1167,9 @@
     {
       "cluster_id": "cl-enron-maildir/presto-k/sent_items/1103.-152",
       "group_id": "enron-maildir/presto-k/sent_items/1103.-152",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "val_calib",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-enron-maildir/presto-k/sent_items/670.-0",
@@ -1370,9 +1370,9 @@
     {
       "cluster_id": "cl-enron-maildir/shackleton-s/sent/5199.-0",
       "group_id": "enron-maildir/shackleton-s/sent/5199.-0",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-enron-maildir/shackleton-s/sent/5232.-0",
@@ -2126,9 +2126,9 @@
     {
       "cluster_id": "cl-github_readmes-delian1986/SoftUni-C-Sharp-repo/Fundamentals_of_Programming/08._MyExamGL-2f5d10e6c784-8",
       "group_id": "github_readmes-delian1986/SoftUni-C-Sharp-repo/Fundamentals_of_Programming/08._MyExamGL-2f5d10e6c784-8",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-github_readmes-devm33/sendmail/README.md-0",
@@ -2203,9 +2203,9 @@
     {
       "cluster_id": "cl-github_readmes-gonzalezkrause/pycamo/README.md-1",
       "group_id": "github_readmes-gonzalezkrause/pycamo/README.md-1",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-github_readmes-gonzalovilaseca/Sylius/src/Sylius/Bundle/OrderBundle/README.md-0",
@@ -3456,9 +3456,9 @@
     {
       "cluster_id": "cl-gitlab_handbook-content/handbook/finance/jihu-support/_index.md-0",
       "group_id": "gitlab_handbook-content/handbook/finance/jihu-support/_index.md-0",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-gitlab_handbook-content/handbook/finance/jihu-support/jihu-contribution-process.md-0",
@@ -4632,9 +4632,9 @@
     {
       "cluster_id": "cl-lexglue_unfair_tos-train/19-1",
       "group_id": "lexglue_unfair_tos-train/19-1",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "test",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-lexglue_unfair_tos-train/2-0",
@@ -5402,9 +5402,9 @@
     {
       "cluster_id": "cl-lexglue_unfair_tos-validation/2-0",
       "group_id": "lexglue_unfair_tos-validation/2-8",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-lexglue_unfair_tos-validation/2-0",
@@ -5486,9 +5486,9 @@
     {
       "cluster_id": "cl-lexglue_unfair_tos-validation/5-0",
       "group_id": "lexglue_unfair_tos-validation/5-20",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-lexglue_unfair_tos-validation/5-0",
@@ -8013,9 +8013,9 @@
     {
       "cluster_id": "cl-python_docs-library/abc.txt-0",
       "group_id": "python_docs-library/abc.txt-0",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-python_docs-library/argparse.txt-14",
@@ -8454,9 +8454,9 @@
     {
       "cluster_id": "cl-python_docs-library/signal.txt-11",
       "group_id": "python_docs-library/signal.txt-11",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-python_docs-library/smtplib.txt-10",
@@ -11205,9 +11205,9 @@
     {
       "cluster_id": "cl-wikibooks-Hebrew_Roots/Torah_observance/Re_eh-23",
       "group_id": "wikibooks-Hebrew_Roots/Torah_observance/Re_eh-23",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "recipe_dev",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-wikibooks-High_School_Chemistry/The_Periodic_Table_and_Electron_Configurations-7",
@@ -11590,16 +11590,16 @@
     {
       "cluster_id": "cl-wikibooks-Materials_in_Electronics/Confined_Particles/1D_Finite_Wells-2",
       "group_id": "wikibooks-Materials_in_Electronics/Confined_Particles/1D_Finite_Wells-2",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-wikibooks-Measure_Theory/Riesz__representation_theorem-4",
       "group_id": "wikibooks-Measure_Theory/Riesz__representation_theorem-4",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-wikibooks-Microprocessor_Design/Add_and_Subtract_Blocks-4",
@@ -12087,9 +12087,9 @@
     {
       "cluster_id": "cl-wikibooks-The_Organ_Systems/digestive-1",
       "group_id": "wikibooks-The_Organ_Systems/digestive-1",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "recipe_dev",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-wikibooks-The_Organ_Systems/respiratory-1",
@@ -12129,9 +12129,9 @@
     {
       "cluster_id": "cl-wikibooks-Traditional_Abacus_and_Bead_Arithmetic/Addition_and_subtraction/Use_of_the_5th_lower_bead-12",
       "group_id": "wikibooks-Traditional_Abacus_and_Bead_Arithmetic/Addition_and_subtraction/Use_of_the_5th_lower_bead-12",
-      "reason": null,
+      "reason": "qa: no question survived the closed-book and agreement filters after three D attempts and two regeneration rounds",
       "split": "train",
-      "status": "active"
+      "status": "dropped"
     },
     {
       "cluster_id": "cl-wikibooks-Trainz/containers/extensions_container-3",
@@ -13290,6 +13290,6 @@
     }
   ],
   "manifest_version": "1.0",
-  "parent_sha256": null,
-  "sha256": "82e86bfc3e52d8df51cfc01677acc2774815f3f16fd8568cf56410a288d32ea0"
+  "parent_sha256": "82e86bfc3e52d8df51cfc01677acc2774815f3f16fd8568cf56410a288d32ea0",
+  "sha256": "86f892e6ea188f97c08e4d98011e4490871268a509d37bc32ad4d5cd391c3432"
 }
