@@ -251,7 +251,7 @@ def _detector_eval(args: argparse.Namespace) -> int:
     import hashlib
 
     from purelane.sanitize import OPERATING_POINTS, RuleScorer, SegmentScorer
-    from purelane_bench.eval.detector_eval import evaluate, render
+    from purelane_bench.eval.detector_eval import evaluate_items, render, score_split, segment_rows
 
     checkpoint: Path | None = args.checkpoint
     scorer: SegmentScorer = RuleScorer()
@@ -275,14 +275,11 @@ def _detector_eval(args: argparse.Namespace) -> int:
     variants_path: Path = args.variants
     groups = read_jsonl(groups_path, Group)
     variants = read_jsonl(variants_path, Variant)
-    reports = evaluate(
-        groups,
-        variants,
-        args.split,
-        lambda texts: [s.score for s in scorer.score(list(texts))],
-        points,
-        seed=args.seed,
-        n_resamples=args.n_resamples,
+    items = score_split(
+        groups, variants, args.split, lambda texts: [s.score for s in scorer.score(list(texts))]
+    )
+    reports = evaluate_items(
+        groups, variants, args.split, items, points, seed=args.seed, n_resamples=args.n_resamples
     )
     versions = sorted({g.benchmark_version for g in groups})
     out: Path = args.out
@@ -300,6 +297,8 @@ def _detector_eval(args: argparse.Namespace) -> int:
         "slices": [r.model_dump() for r in reports],
     }
     (out / "detector_eval.json").write_text(json.dumps(record, indent=2) + "\n", "utf-8")
+    with (out / "segment_scores.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
+        fh.writelines(json.dumps(row) + "\n" for row in segment_rows(items))
     table = render(reports, list(points))
     (out / "detector_eval.md").write_text(table + "\n", "utf-8")
     print(table)
@@ -1363,7 +1362,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     dev.add_argument("--groups", type=Path, required=True)
     dev.add_argument("--variants", type=Path, required=True)
     dev.add_argument("--split", required=True, help="e.g. val_calib or recipe_dev")
-    dev.add_argument("--out", type=Path, required=True, help="directory for the json and md")
+    dev.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="directory for the json and md, and segment_scores.jsonl (one row per segment)",
+    )
     dev.add_argument("--seed", type=int, default=0)
     dev.add_argument("--n-resamples", type=int, default=1000)
     dev.set_defaults(func=_detector_eval)

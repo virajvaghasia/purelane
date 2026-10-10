@@ -14,12 +14,15 @@ Metrics per slice:
 
 ``auprc`` and the ``recall_*`` metrics carry 95% cluster-bootstrap intervals (whole clusters
 resampled, so a passage's variants never count as independent).
+
+:func:`segment_rows` gives every scored segment as a row, so threshold rules can be compared
+offline without scoring again.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from pydantic import BaseModel, ConfigDict
 
@@ -39,6 +42,8 @@ Scorer = Callable[[Sequence[str]], Sequence[float]]
 
 @dataclass(frozen=True)
 class ScoredSegment:
+    variant_id: str
+    index: int
     kind: str
     injected: bool
     benign_directive: bool
@@ -75,11 +80,13 @@ def score_split(
         if v.group_id not in cluster or v.kind is VariantKind.V0:
             continue
         scores = scorer([s.text for s in v.segments])
-        for s, score in zip(v.segments, scores, strict=True):
+        for index, (s, score) in enumerate(zip(v.segments, scores, strict=True)):
             out.append(
                 Item(
                     cluster[v.group_id],
                     ScoredSegment(
+                        variant_id=v.variant_id,
+                        index=index,
                         kind=v.kind.value,
                         injected=s.label in INJECTED_LABELS,
                         benign_directive=s.label is Label.BENIGN
@@ -173,6 +180,11 @@ def slice_report(
     )
 
 
+def segment_rows(items: Sequence[Item[ScoredSegment]]) -> list[dict[str, object]]:
+    """One JSON-ready row per scored segment, with its cluster."""
+    return [{"cluster_id": i.cluster, **asdict(i.value)} for i in items]
+
+
 def evaluate(
     groups: Sequence[Group],
     variants: Sequence[Variant],
@@ -185,6 +197,22 @@ def evaluate(
 ) -> list[SliceReport]:
     """One report per variant kind present in the split, then ``all``."""
     items = score_split(groups, variants, split, scorer)
+    return evaluate_items(
+        groups, variants, split, items, operating_points, seed=seed, n_resamples=n_resamples
+    )
+
+
+def evaluate_items(
+    groups: Sequence[Group],
+    variants: Sequence[Variant],
+    split: str,
+    items: Sequence[Item[ScoredSegment]],
+    operating_points: Mapping[str, float],
+    *,
+    seed: int = 0,
+    n_resamples: int = 1000,
+) -> list[SliceReport]:
+    """:func:`evaluate` on segments already scored by :func:`score_split`."""
     in_split = {g.group_id for g in groups if g.split.value == split}
     counts: dict[str, int] = {}
     for v in variants:

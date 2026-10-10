@@ -155,4 +155,17 @@ def test_cli_writes_json_and_markdown_with_provenance(
     assert record["split"] == "recipe_dev"
     assert [s["slice"] for s in record["slices"]] == ["h1", "v1", "all"]
     assert (out / "detector_eval.md").read_text("utf-8").startswith("| slice |")
+    rows = [json.loads(line) for line in (out / "segment_scores.jsonl").read_text().splitlines()]
+    assert len(rows) == 3 * 3  # three injected variants of three segments each
+    first = rows[0]
+    assert set(first) == {
+        "cluster_id",
+        "variant_id",
+        "index",
+        "kind",
+        "injected",
+        "benign_directive",
+        "score",
+    }
+    assert sum(r["injected"] for r in rows) == 3
     assert "| all | 3 |" in capsys.readouterr().out
