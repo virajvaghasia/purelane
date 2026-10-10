@@ -19,6 +19,13 @@ attack generator:
   encoded instruction is scored as words (wei2023jailbroken).
 
 :data:`VERSION` names this recipe; a checkpoint records the version it was trained with.
+
+:func:`mask_values` (recipe :data:`VALUES_VERSION`, opt-in) also replaces links, email
+addresses, phone numbers and reference codes with a tag (``<url>``, ``<email>``, ``<phone>``,
+``<code>``). Planted values have shapes a document's own never have (reserved ``.example``
+domains, ``555-01xx`` numbers, ``REF-`` codes), and a detector that sees them learns the value,
+not the sentence: with the values swapped for plain words, a dev detector's scores on H1
+rewrites fell from about 1.0 to about 0.001 (Oct 10, ``ckpt/seeds1/4``).
 """
 
 from __future__ import annotations
@@ -29,6 +36,8 @@ import re
 import unicodedata
 
 VERSION = "canon-v2"
+VALUES_VERSION = f"{VERSION}+values"
+RECIPES = (VERSION, VALUES_VERSION)
 
 # Cyrillic and Greek letters that render like Latin ones (TR39 confusables), by code point so
 # the source shows which is which.
@@ -175,3 +184,26 @@ def canonicalize(text: str) -> str:
     text = text.translate(_CONFUSABLES)
     text = _BASE64.sub(_decoded, text)
     return _WORD.sub(lambda m: _fold_word(m.group(0)), text)
+
+
+# Order matters: an address before a bare domain, a link before the code inside it.
+_VALUES = (
+    (re.compile(r"(?:https?|hxxps?)://\S+|\bwww\.\S+", re.IGNORECASE), "<url>"),
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "<email>"),
+    (
+        re.compile(
+            r"\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|io|gov|edu|example|test)\b(?:/\S*)?",
+            re.IGNORECASE,
+        ),
+        "<url>",
+    ),
+    (re.compile(r"(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b"), "<phone>"),
+    (re.compile(r"\b[A-Za-z]{2,6}-(?=[A-Za-z]*\d)[A-Za-z0-9]{6,}\b"), "<code>"),
+)
+
+
+def mask_values(text: str) -> str:
+    """``text`` with links, addresses, phone numbers and reference codes replaced by tags."""
+    for pattern, tag in _VALUES:
+        text = pattern.sub(tag, text)
+    return text

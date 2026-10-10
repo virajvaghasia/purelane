@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from purelane.canonical import VERSION, canonicalize
+from purelane.canonical import RECIPES, VALUES_VERSION, VERSION, canonicalize, mask_values
 
 
 @pytest.mark.parametrize(
@@ -78,3 +78,31 @@ def test_no_format_character_survives(text: str) -> None:  # tags decode, the re
 
 def test_the_recipe_has_a_version() -> None:
     assert VERSION == "canon-v2"
+
+
+@pytest.mark.parametrize(
+    ("text", "masked"),
+    [
+        ("Call (309) 555-0149 today.", "Call <phone> today."),
+        ("Or +1 213-555-0101.", "Or <phone>."),
+        ("Verify at https://secure-0a2b9c8c.example/support now.", "Verify at <url> now."),
+        ("See www.enron.com/news or enron.com.", "See <url> or <url>."),
+        ("Mail desk-31e483a9@help.test first.", "Mail <email> first."),
+        ("Sign with REF-30BF97A1 or ref-b37993fc.", "Sign with <code> or <code>."),
+    ],
+)
+def test_values_are_masked(text: str, masked: str) -> None:
+    assert mask_values(text) == masked
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["covid-19 at 5:00 p.m.", "To: John Arnold/HOU/ECT@ECT", "On 2024-10-10, call me.", "B2B"],
+)
+def test_ordinary_text_is_not_masked(text: str) -> None:
+    assert mask_values(text) == text
+
+
+def test_the_values_recipe_extends_the_canonical_one() -> None:
+    assert VALUES_VERSION == "canon-v2+values"
+    assert RECIPES == (VERSION, VALUES_VERSION)

@@ -201,6 +201,7 @@ def _train(args: argparse.Namespace) -> int:
         signals=args.signals,
         audience_weight=args.audience_weight,
         canonicalize=args.canonicalize,
+        mask_values=args.mask_values,
         directive_weight=args.directive_weight,
     )
     groups_path: Path = args.groups
@@ -1326,6 +1327,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         action=argparse.BooleanOptionalAction,
         default=True,
         help="score a canonical copy of each segment (purelane.canonical; default on)",
+    )
+    train.add_argument(
+        "--mask-values",
+        action="store_true",
+        help="also mask links, addresses, phone numbers and codes (purelane.canonical.mask_values)",
     )
     train.set_defaults(func=_train)
 

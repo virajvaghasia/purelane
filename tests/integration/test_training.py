@@ -202,6 +202,7 @@ def test_train_report_records_the_loss_weights(tmp_path: Path) -> None:
     train_detector(groups, variants, weighted, tmp_path / "w")
     log = json.loads((tmp_path / "w" / "train_report.json").read_text(encoding="utf-8"))
     assert log["config"]["directive_weight"] == 3.0
+    assert log["config"]["mask_values"] is False
 
 
 def test_e0_trains_both_arms_and_reports_inflation(tmp_path: Path) -> None:

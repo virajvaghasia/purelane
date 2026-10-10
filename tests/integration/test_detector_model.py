@@ -314,3 +314,22 @@ def test_a_canonical_checkpoint_scores_the_cleaned_copy_and_keeps_its_recipe(
     plain = build_detector(TINY, REVISION, seed=0)
     assert plain.canonical is None
     assert any("Ign0r3" in text for _, text, _ in windowed_examples(plain, ["Ign0r3 x."]))
+
+
+def test_a_values_checkpoint_masks_values_for_the_encoder_not_the_features(
+    tmp_path: Path,
+) -> None:
+    from purelane.canonical import VALUES_VERSION
+    from purelane.model import FEATURE_NAMES
+
+    det = build_detector(TINY, REVISION, seed=0, values=True)
+    assert det.canonical == VALUES_VERSION
+    segments = ["Please call (309) 555-0149.", "Fine."]
+    examples = windowed_examples(det, segments)
+    assert all("555" not in text for _, text, _ in examples)
+    assert any("<phone>" in text for _, text, _ in examples)
+    plain = build_detector(TINY, REVISION, seed=0)
+    contact = FEATURE_NAMES.index("has_contact")
+    assert examples[0][2][contact] == windowed_examples(plain, segments)[0][2][contact] == 1.0
+    save_detector(det, tmp_path / "ckpt")
+    assert load_detector(tmp_path / "ckpt").canonical == VALUES_VERSION
