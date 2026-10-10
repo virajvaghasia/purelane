@@ -199,6 +199,7 @@ def _train(args: argparse.Namespace) -> int:
         seed=args.seed,
         signals=args.signals,
         audience_weight=args.audience_weight,
+        canonicalize=args.canonicalize,
     )
     groups_path: Path = args.groups
     variants_path: Path = args.variants
@@ -1287,6 +1288,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     train.add_argument(
         "--audience-weight", type=float, default=0.3, help="lambda for the audience loss"
+    )
+    train.add_argument(
+        "--canonicalize",
+        action="store_true",
+        help="score a canonical copy of each segment (purelane.canonical)",
     )
     train.set_defaults(func=_train)
 

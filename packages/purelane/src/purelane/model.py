@@ -34,6 +34,8 @@ from pathlib import Path
 from typing import Any
 
 from purelane import __version__
+from purelane.canonical import VERSION as CANONICAL_VERSION
+from purelane.canonical import canonicalize
 from purelane.device import pick_device
 from purelane.features import command_features, structure_features
 from purelane.inputs import TARGET_CLOSE, TARGET_OPEN, build_inputs
@@ -72,6 +74,9 @@ class Detector:
     meta: dict[str, Any] = field(default_factory=dict[str, Any])
     operating_points: dict[str, float] | None = None
     signals: SignalExtractor = field(default_factory=SignalExtractor)
+    #: The canonical-copy recipe the checkpoint was trained with (purelane.canonical), or None:
+    #: scoring always uses what training used.
+    canonical: str | None = None
 
     @property
     def feature_names(self) -> tuple[str, ...]:
@@ -102,6 +107,7 @@ def build_detector(
     hidden: int = 256,
     signals: SignalExtractor | None = None,
     device: str | None = None,
+    canonical: bool = False,
 ) -> Detector:
     torch, nn, tf = _mods()
     torch.manual_seed(seed)
@@ -128,7 +134,13 @@ def build_detector(
     modules.eval()
     meta = {"base": repo_id, "revision": revision}
     return Detector(
-        modules=modules, tokenizer=tokenizer, k=k, hidden=hidden, meta=meta, signals=signals
+        modules=modules,
+        tokenizer=tokenizer,
+        k=k,
+        hidden=hidden,
+        meta=meta,
+        signals=signals,
+        canonical=CANONICAL_VERSION if canonical else None,
     )
 
 
@@ -147,6 +159,12 @@ def windowed_examples(det: Detector, segments: Sequence[str]) -> list[tuple[int,
     def count(text: str) -> int:
         return len(det.tokenizer.tokenize(text))
 
+    if det.canonical is not None:
+        if det.canonical != CANONICAL_VERSION:
+            raise ValueError(
+                f"checkpoint uses {det.canonical}; this library has {CANONICAL_VERSION}"
+            )
+        segments = [canonicalize(s) for s in segments]
     out: list[tuple[int, str, list[float]]] = []
     extra = det.signals.extract(segments)
     for i in range(len(segments)):
@@ -386,6 +404,7 @@ def save_detector(det: Detector, directory: Path) -> None:
         "operating_points": det.operating_points,
         "features": list(det.feature_names),
         "signals": det.signals.spec(),
+        "canonical": det.canonical,
         **det.meta,
     }
     (directory / "detector.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -455,4 +474,5 @@ def load_detector(
         meta=meta,
         operating_points=config.get("operating_points"),
         signals=signals,
+        canonical=config.get("canonical"),
     )

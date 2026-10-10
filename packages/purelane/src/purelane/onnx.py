@@ -245,6 +245,7 @@ class OnnxScorer:
             temperature=float(config["temperature"]),
             operating_points=config.get("operating_points"),
             signals=signals,
+            canonical=config.get("canonical"),
         )
         self.signals = signals
         self._session = ort.InferenceSession(

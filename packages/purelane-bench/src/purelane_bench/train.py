@@ -89,6 +89,7 @@ class TrainConfig(BaseModel):
     signals: SignalMode = "none"
     audience_weight: float = 0.3
     balance_classes: bool = True
+    canonicalize: bool = False
 
 
 class TrainReport(BaseModel):
@@ -173,6 +174,7 @@ def train_detector(
         k=config.k,
         hidden=config.hidden,
         signals=signals,
+        canonical=config.canonicalize,
     )
     optimizer = make_optimizer(det, config.lr)
     losses: list[float] = []
