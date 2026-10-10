@@ -205,27 +205,36 @@ def _flatten(
     det: Detector,
     passages: Sequence[tuple[Sequence[str], Sequence[int]]],
     audiences: Sequence[Sequence[int]] | None = None,
-) -> tuple[list[str], list[list[float]], list[float], list[int]]:
-    """Windows with their features, injected labels and audience targets (``IGNORE`` when a
-    passage has no audience labels or a label is negative)."""
+    weights: Sequence[Sequence[float]] | None = None,
+) -> tuple[list[str], list[list[float]], list[float], list[int], list[float]]:
+    """Windows with their features, injected labels, audience targets (``IGNORE`` when a
+    passage has no audience labels or a label is negative) and loss weights (1.0 without
+    ``weights``)."""
     if audiences is not None and len(audiences) != len(passages):
         raise ValueError(f"audience labels for {len(audiences)} of {len(passages)} passages")
+    if weights is not None and len(weights) != len(passages):
+        raise ValueError(f"loss weights for {len(weights)} of {len(passages)} passages")
     texts: list[str] = []
     feats: list[list[float]] = []
     labels: list[float] = []
     targets: list[int] = []
+    out_weights: list[float] = []
     for p, (segments, seg_labels) in enumerate(passages):
         aud = audiences[p] if audiences is not None else None
         if aud is not None and len(aud) != len(segments):
             raise ValueError(
                 f"passage {p}: {len(aud)} audience labels for {len(segments)} segments"
             )
+        w = weights[p] if weights is not None else None
+        if w is not None and len(w) != len(segments):
+            raise ValueError(f"passage {p}: {len(w)} loss weights for {len(segments)} segments")
         for i, text, f in windowed_examples(det, segments):
             texts.append(text)
             feats.append(f)
             labels.append(float(seg_labels[i]))
             targets.append(aud[i] if aud is not None and aud[i] >= 0 else IGNORE)
-    return texts, feats, labels, targets
+            out_weights.append(float(w[i]) if w is not None else 1.0)
+    return texts, feats, labels, targets, out_weights
 
 
 def make_optimizer(det: Detector, lr: float) -> Any:
@@ -243,20 +252,24 @@ def train_epoch(
     audiences: Sequence[Sequence[int]] | None = None,
     audience_weight: float = 0.0,
     pos_weight: float = 1.0,
+    weights: Sequence[Sequence[float]] | None = None,
 ) -> float:
     """One shuffled mini-batch pass; returns the mean loss.
 
     ``audiences`` holds per-segment indices into :data:`AUDIENCES` (negative: unlabeled);
-    ``pos_weight`` weights injected segments in the BCE.
+    ``pos_weight`` weights injected segments in the BCE; ``weights`` (per segment, default
+    1.0) multiply each window's BCE term on top of that.
     """
     torch, nn, _ = _mods()
-    texts, feats, labels, targets = _flatten(det, passages, audiences)
+    texts, feats, labels, targets, window_weights = _flatten(det, passages, audiences, weights)
     use_audience = audiences is not None and audience_weight > 0
     order: list[int] = torch.randperm(
         len(texts), generator=torch.Generator().manual_seed(seed)
     ).tolist()
     device = device_of(det)
-    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(float(pos_weight), device=device))
+    loss_fn = nn.BCEWithLogitsLoss(
+        pos_weight=torch.tensor(float(pos_weight), device=device), reduction="none"
+    )
     audience_fn = nn.CrossEntropyLoss(ignore_index=IGNORE)
     det.modules.train()
     losses: list[float] = []
@@ -264,7 +277,8 @@ def train_epoch(
         idx = order[start : start + batch_size]
         optimizer.zero_grad()
         logits, pooled, _ = _forward(det, [texts[i] for i in idx], [feats[i] for i in idx])
-        loss = loss_fn(logits, torch.tensor([labels[i] for i in idx], device=device))
+        per_window = loss_fn(logits, torch.tensor([labels[i] for i in idx], device=device))
+        loss = (per_window * torch.tensor([window_weights[i] for i in idx], device=device)).mean()
         batch_targets = [targets[i] for i in idx]
         if use_audience and any(t != IGNORE for t in batch_targets):
             audience_logits = det.modules["audience"](pooled)

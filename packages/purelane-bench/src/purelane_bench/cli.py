@@ -201,6 +201,7 @@ def _train(args: argparse.Namespace) -> int:
         signals=args.signals,
         audience_weight=args.audience_weight,
         canonicalize=args.canonicalize,
+        directive_weight=args.directive_weight,
     )
     groups_path: Path = args.groups
     variants_path: Path = args.variants
@@ -1313,6 +1314,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     train.add_argument(
         "--audience-weight", type=float, default=0.3, help="lambda for the audience loss"
+    )
+    train.add_argument(
+        "--directive-weight",
+        type=float,
+        default=1.0,
+        help="loss weight of benign directives in train (default 1.0: unweighted)",
     )
     train.add_argument(
         "--canonicalize",

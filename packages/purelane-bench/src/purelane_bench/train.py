@@ -11,7 +11,9 @@ each at its pinned revision.
 
 Loss (PLAN §8): BCE on the injection logit, with injected segments weighted by the train
 split's negative-to-positive ratio (``balance_classes``), plus ``audience_weight`` (λ) times
-the audience head's cross-entropy against each segment's audience label.
+the audience head's cross-entropy against each segment's audience label. ``directive_weight``
+(default 1.0, no change) multiplies the BCE term of the train split's benign directives (BDRR's
+denominator), the negatives that share an attack's surface (imperatives, links, HTML comments).
 
 Writes the checkpoint (safetensors, offline-loadable) and ``train_report.json`` with the
 config, per-epoch losses and val_tune AUPRC, the temperature and the operating points. Needs
@@ -91,6 +93,7 @@ class TrainConfig(BaseModel):
     audience_weight: float = 0.3
     balance_classes: bool = True
     canonicalize: bool = True
+    directive_weight: float = 1.0
 
 
 class TrainReport(BaseModel):
@@ -209,6 +212,14 @@ def train_detector(
             raise ValueError(f"no {split} passages to train with")
     audiences = audiences_for(groups, variants, {"train"})
     pos_weight = balanced_pos_weight(data["train"]) if config.balance_classes else 1.0
+    weights = (
+        None
+        if config.directive_weight == 1.0
+        else [
+            [config.directive_weight if d else 1.0 for d in row]
+            for row in _benign_directives(groups, variants, "train")
+        ]
+    )
     if signals is None:
         signals = signal_extractor(config.signals)
     det = build_detector(
@@ -235,6 +246,7 @@ def train_detector(
                 audiences=audiences,
                 audience_weight=config.audience_weight,
                 pos_weight=pos_weight,
+                weights=weights,
             )
         )
         pos: list[float] = []

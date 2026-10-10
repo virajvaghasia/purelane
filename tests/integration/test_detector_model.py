@@ -243,6 +243,28 @@ def test_pos_weight_scales_the_injected_loss() -> None:
     assert losses[1] > losses[0]
 
 
+def test_segment_weights_scale_each_segments_loss() -> None:
+    from purelane.model import make_optimizer, train_epoch
+
+    passages = [(s, y) for s, y, _ in AUDIENCE_PASSAGES]
+    ones = [[1.0] * len(s) for s, _ in passages]
+    heavy = [[1.0 if y else 4.0 for y in labels] for _, labels in passages]
+    losses = []
+    for weights in (None, ones, heavy):
+        det = build_detector(TINY, REVISION, seed=0)
+        losses.append(
+            train_epoch(
+                det, make_optimizer(det, 0.0), passages, batch_size=8, seed=0, weights=weights
+            )
+        )
+    assert losses[1] == pytest.approx(losses[0])  # all ones = unweighted
+    assert losses[2] > losses[0]
+    det = build_detector(TINY, REVISION, seed=0)
+    for bad, match in (([[1.0]], "passages"), ([[1.0], [1.0], [1.0]], "loss weights")):
+        with pytest.raises(ValueError, match=match):
+            train_epoch(det, make_optimizer(det, 0.0), passages, batch_size=8, seed=0, weights=bad)
+
+
 def test_detector_runs_on_the_chosen_device(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
