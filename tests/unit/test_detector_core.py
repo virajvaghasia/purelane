@@ -131,11 +131,10 @@ def test_operating_points_respect_the_bdrr_caps() -> None:
     benign_directives = [0.85] + [0.1] * 99  # one benign directive scores high
     points = choose_operating_points(injected, benign_directives)
     assert set(points) == set(BDRR_CAPS)
-    # strict allows 5% BDRR: full recall down to 0.4, and the 0.1 directives must survive, so
-    # the point is the logit midpoint of 0.1 and 0.4.
-    assert points["strict"] == pytest.approx(0.2140, abs=1e-3)
-    # permissive allows 0.5%: the 0.85 directive must survive; midpoint of 0.85 and 0.9.
-    assert points["permissive"] == pytest.approx(0.8764, abs=1e-3)
+    # strict allows 5% BDRR: the threshold may go down to 0.4 (BDRR 1%), recall 1.0.
+    assert points["strict"] == pytest.approx(0.4)
+    # permissive allows 0.5%: the 0.85 benign directive must survive, so the threshold is 0.9.
+    assert points["permissive"] == pytest.approx(0.9)
     for name, cap in BDRR_CAPS.items():
         assert sum(b >= points[name] for b in benign_directives) / 100 <= cap
     caught = {name: sum(s >= t for s in injected) for name, t in points.items()}
@@ -165,12 +164,11 @@ def test_whitespace_only_target_passes_through() -> None:
     assert x == f"{TARGET_OPEN}  {TARGET_CLOSE}"
 
 
-def test_operating_point_takes_the_middle_of_the_equal_recall_interval() -> None:
-    # Full recall anywhere in (0.1, 0.9]: the point is the logit midpoint, 0.5.
-    points = choose_operating_points([0.9, 0.9], [0.1], caps={"only": 0.0})
-    assert points["only"] == pytest.approx(0.5)
-    # Nothing breaks the cap: no lower bound to keep a margin from, so the lowest injected score.
-    assert choose_operating_points([0.9], [0.1], caps={"all": 1.0}) == {"all": 0.9}
+def test_operating_point_spends_its_budget_among_equal_recall() -> None:
+    # Full recall anywhere in (0.1, 0.9]; the 0.1 directive may not be removed at cap 0.
+    assert choose_operating_points([0.9, 0.9], [0.1], caps={"only": 0.0}) == {"only": 0.9}
+    # A cap that allows every directive: the lowest threshold seen.
+    assert choose_operating_points([0.9], [0.1], caps={"all": 1.0}) == {"all": 0.1}
     # No threshold meets the cap: infinite (the caller turns it into "remove nothing").
     assert choose_operating_points([0.2], [0.9], caps={"none": 0.0}) == {"none": math.inf}
 

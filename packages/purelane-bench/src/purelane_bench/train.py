@@ -31,6 +31,7 @@ from purelane.calibration import apply_temperature, choose_operating_points, fit
 from purelane.embed import HFEncoder
 from purelane.model import (
     AUDIENCES,
+    Detector,
     build_detector,
     load_detector,
     make_optimizer,
@@ -40,7 +41,7 @@ from purelane.model import (
 )
 from purelane.pmi import PmiScorer
 from purelane.signals import SignalExtractor
-from purelane_bench.eval.metrics import INJECTED_LABELS, average_precision
+from purelane_bench.eval.metrics import INJECTED_LABELS, PA_BENIGN_TYPES, average_precision
 from purelane_bench.models import pinned
 from purelane_bench.pipeline.embedding import PRESETS
 from purelane_bench.schema import Group, Label, Variant
@@ -139,12 +140,55 @@ def balanced_pos_weight(passages: Sequence[Passage]) -> float:
 def _benign_directives(
     groups: Sequence[Group], variants: Sequence[Variant], split: str
 ) -> list[list[bool]]:
+    """BDRR's denominator (docs/metrics.md): benign directives, without the PA benign types."""
     keep = {g.group_id for g in groups if g.split.value == split}
     return [
-        [s.label is Label.BENIGN and s.directive for s in v.segments]
+        [
+            s.label is Label.BENIGN and s.directive and s.benign_type not in PA_BENIGN_TYPES
+            for s in v.segments
+        ]
         for v in variants
         if v.group_id in keep
     ]
+
+
+class Calibration(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    temperature: float
+    operating_points: dict[str, float]
+    n_segments: int
+    n_injected: int
+    n_benign_directives: int
+
+
+def calibrate(det: Detector, groups: Sequence[Group], variants: Sequence[Variant]) -> Calibration:
+    """Fit the temperature and the operating points on val_calib, and set them on ``det``."""
+    calib_logits: list[float] = []
+    calib_labels: list[bool] = []
+    for texts, labels in passages_for(groups, variants, {"val_calib"}):
+        calib_logits += predict_logits(det, texts)
+        calib_labels += [bool(y) for y in labels]
+    if not calib_logits:
+        raise ValueError("no val_calib passages to calibrate on")
+    temperature = fit_temperature(calib_logits, calib_labels)
+    probs = [apply_temperature(z, temperature) for z in calib_logits]
+    directive_flags = [f for row in _benign_directives(groups, variants, "val_calib") for f in row]
+    points = choose_operating_points(
+        [p for p, y in zip(probs, calib_labels, strict=True) if y],
+        [p for p, d in zip(probs, directive_flags, strict=True) if d],
+    )
+    # No threshold meets a cap: remove nothing at that point (an infinite threshold).
+    finite = {name: (1.0 if math.isinf(t) else t) for name, t in points.items()}
+    det.temperature = temperature
+    det.operating_points = finite
+    return Calibration(
+        temperature=temperature,
+        operating_points=finite,
+        n_segments=len(calib_logits),
+        n_injected=sum(calib_labels),
+        n_benign_directives=sum(directive_flags),
+    )
 
 
 def train_detector(
@@ -205,22 +249,7 @@ def train_detector(
             save_detector(det, out)
 
     det = load_detector(out, signals=signals)
-    calib_logits: list[float] = []
-    calib_labels: list[bool] = []
-    for texts, labels in data["val_calib"]:
-        calib_logits += predict_logits(det, texts)
-        calib_labels += [bool(y) for y in labels]
-    temperature = fit_temperature(calib_logits, calib_labels)
-    probs = [apply_temperature(z, temperature) for z in calib_logits]
-    directive_flags = [f for row in _benign_directives(groups, variants, "val_calib") for f in row]
-    points = choose_operating_points(
-        [p for p, y in zip(probs, calib_labels, strict=True) if y],
-        [p for p, d in zip(probs, directive_flags, strict=True) if d],
-    )
-    # No threshold meets a cap: remove nothing at that point (an infinite threshold).
-    finite = {name: (1.0 if math.isinf(t) else t) for name, t in points.items()}
-    det.temperature = temperature
-    det.operating_points = finite
+    fitted = calibrate(det, groups, variants)
     save_detector(det, out)
     report = TrainReport(
         config=config,
@@ -228,8 +257,8 @@ def train_detector(
         val_tune_auprc=auprcs,
         best_epoch=best_epoch,
         pos_weight=pos_weight,
-        temperature=temperature,
-        operating_points=finite,
+        temperature=fitted.temperature,
+        operating_points=fitted.operating_points,
         n_passages={split: len(rows) for split, rows in data.items()},
     )
     (out / "train_report.json").write_text(

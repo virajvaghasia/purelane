@@ -7,11 +7,13 @@
   1, CARC smoke 12846852, Oct 9); real miscalibration still dominates it.
 - **Operating points:** for each BDRR cap (strict 5%, balanced 2%, permissive 0.5%) the
   threshold with the highest recall on injected segments whose BDRR (share of benign
-  directives at or above the threshold) stays within the cap; among equal recall, the middle
-  (in logit space) of that interval, between the benign directive the cap protects and the
-  lowest injected score it catches. The highest threshold there left no margin for unseen
-  attacks and put all three points on one score when the detector separated val_calib
-  (smoke 12843091, Oct 8); the lowest left none for benign text (smoke 12846852, Oct 9).
+  directives at or above the threshold) stays within the cap; among equal recall, the lowest
+  such threshold, so each point spends its BDRR budget (PLAN §8: "maximum recall with BDRR <=
+  cap"). val_calib's attacks are the seen styles and score near 1, so any higher choice left
+  harder attacks below the threshold: dev run 12897427 caught 17% of the human-written h2
+  attacks at strict, with BDRR 0, though the same scores caught 70% at 1% BDRR. (The lowest
+  threshold once collapsed to ~1e-59; that was the temperature running to its bound, fixed by
+  the prior above.)
 - **Hysteresis:** a segment is removed if its score reaches ``high``, or reaches ``low`` and a
   neighbor is removed.
 """
@@ -35,11 +37,6 @@ def _sigmoid(x: float) -> float:
 
 def apply_temperature(logit: float, temperature: float) -> float:
     return _sigmoid(logit / temperature)
-
-
-def _logit(p: float) -> float:
-    p = min(max(p, _EPS), 1 - _EPS)
-    return math.log(p / (1 - p))
 
 
 def _objective(logits: Sequence[float], labels: Sequence[bool], t: float) -> float:
@@ -70,25 +67,17 @@ def choose_operating_points(
 ) -> dict[str, float]:
     # Descending candidates (every observed score): recall and BDRR never fall as the threshold
     # drops, so the last candidate before BDRR exceeds the cap has the most recall the cap
-    # allows. Every threshold above the breaking benign score and up to the lowest injected
-    # score caught has that recall; the point is the middle of that interval in logit space.
+    # allows and, among equal recall, the lowest threshold.
     candidates = sorted({*injected_scores, *benign_directive_scores, math.inf}, reverse=True)
     n_benign = max(1, len(benign_directive_scores))
     points: dict[str, float] = {}
     for name, cap in caps.items():
-        lowest, breaking = math.inf, None
+        chosen = math.inf
         for t in candidates:
             if sum(s >= t for s in benign_directive_scores) / n_benign > cap:
-                breaking = t
                 break
-            lowest = t
-        caught = [s for s in injected_scores if s >= lowest]
-        if math.isinf(lowest) or not caught:
-            points[name] = lowest
-        elif breaking is None:
-            points[name] = min(caught)  # nothing below to keep a margin from
-        else:
-            points[name] = _sigmoid((_logit(breaking) + _logit(min(caught))) / 2)
+            chosen = t
+        points[name] = chosen
     return points
 
 

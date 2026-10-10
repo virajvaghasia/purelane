@@ -305,6 +305,24 @@ def _detector_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _calibrate(args: argparse.Namespace) -> int:  # pragma: no cover - model extra; integration
+    from purelane.model import load_detector, save_detector
+    from purelane_bench.train import calibrate
+
+    checkpoint: Path = args.checkpoint
+    out: Path = args.out
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
+    det = load_detector(checkpoint)
+    fitted = calibrate(det, read_jsonl(groups_path, Group), read_jsonl(variants_path, Variant))
+    save_detector(det, out)
+    record = fitted.model_dump() | {"source_checkpoint": str(checkpoint), "git_sha": _git_sha()}
+    (out / "calibration.json").write_text(json.dumps(record, indent=2) + "\n", "utf-8")
+    points = ", ".join(f"{k} {v:.3f}" for k, v in fitted.operating_points.items())
+    print(f"temperature {fitted.temperature:.3f}; {points}; saved to {out}")
+    return 0
+
+
 def _annotation_tasks(args: argparse.Namespace) -> int:
     from purelane_bench.annotation import LABEL_CONFIG, segment_tasks
 
@@ -1341,6 +1359,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     dev.add_argument("--seed", type=int, default=0)
     dev.add_argument("--n-resamples", type=int, default=1000)
     dev.set_defaults(func=_detector_eval)
+
+    cal = commands.add_parser(
+        "calibrate", help="refit a checkpoint's temperature and operating points on val_calib"
+    )
+    cal.add_argument("--checkpoint", type=Path, required=True)
+    cal.add_argument("--groups", type=Path, required=True)
+    cal.add_argument("--variants", type=Path, required=True)
+    cal.add_argument("--out", type=Path, required=True, help="directory for the recalibrated copy")
+    cal.set_defaults(func=_calibrate)
 
     e0 = commands.add_parser("e0", help="split-leakage demo on train and val (model extra)")
     e0.add_argument("--groups", type=Path, required=True)

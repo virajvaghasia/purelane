@@ -97,6 +97,31 @@ def test_train_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(args) == 0
     assert "best epoch 1" in capsys.readouterr().out
 
+    # calibrate refits a copy on val_calib and leaves the original alone.
+    before = json.loads((tmp_path / "ckpt" / "detector.json").read_text("utf-8"))
+    common = ["--groups", str(tmp_path / "g.jsonl"), "--variants", str(tmp_path / "v.jsonl")]
+    assert (
+        main(
+            [
+                "calibrate",
+                "--checkpoint",
+                str(tmp_path / "ckpt"),
+                *common,
+                "--out",
+                str(tmp_path / "cal"),
+            ]
+        )
+        == 0
+    )
+    assert "temperature" in capsys.readouterr().out
+    record = json.loads((tmp_path / "cal" / "calibration.json").read_text("utf-8"))
+    assert set(record["operating_points"]) == {"strict", "balanced", "permissive"}
+    assert record["n_injected"] == 2
+    assert record["source_checkpoint"] == str(tmp_path / "ckpt")
+    assert load_detector(tmp_path / "cal").operating_points == record["operating_points"]
+    after = json.loads((tmp_path / "ckpt" / "detector.json").read_text("utf-8"))
+    assert after == before
+
 
 def test_signal_modes_map_to_the_pinned_models(monkeypatch: pytest.MonkeyPatch) -> None:
     from purelane_bench import train
