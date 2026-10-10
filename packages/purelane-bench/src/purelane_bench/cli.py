@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
@@ -224,6 +225,82 @@ def _behavioral(args: argparse.Namespace) -> int:
     report = run_suite(scorer, threshold=args.threshold, seed=args.seed)
     print(report.model_dump_json(indent=2, exclude={"failures"}))
     return 0 if report.passed else 1
+
+
+def _git_sha() -> str:
+    """This checkout's commit; PURELANE_GIT_SHA wins (containers have no git)."""
+    import subprocess
+
+    if env := os.environ.get("PURELANE_GIT_SHA"):
+        return env
+    try:
+        return subprocess.run(  # nosec B603 B607
+            ["git", "rev-parse", "HEAD"],  # noqa: S607
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def _detector_eval(args: argparse.Namespace) -> int:
+    import hashlib
+
+    from purelane.sanitize import OPERATING_POINTS, RuleScorer, SegmentScorer
+    from purelane_bench.eval.detector_eval import evaluate, render
+
+    checkpoint: Path | None = args.checkpoint
+    scorer: SegmentScorer = RuleScorer()
+    meta: dict[str, object] = {"scorer": "rules"}
+    if checkpoint is not None:  # pragma: no cover - needs the model extra; integration job
+        from purelane.model import DetectorScorer, load_detector
+
+        detector = load_detector(checkpoint)
+        scorer = DetectorScorer(detector)
+        config = (checkpoint / "detector.json").read_bytes()
+        meta = {
+            "scorer": "purelane-detector",
+            "checkpoint": str(checkpoint),
+            "detector_json_sha256": hashlib.sha256(config).hexdigest(),
+            "base": detector.meta.get("base"),
+            "revision": detector.meta.get("revision"),
+            "temperature": detector.temperature,
+        }
+    points = dict(getattr(scorer, "operating_points", OPERATING_POINTS))
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
+    groups = read_jsonl(groups_path, Group)
+    variants = read_jsonl(variants_path, Variant)
+    reports = evaluate(
+        groups,
+        variants,
+        args.split,
+        lambda texts: [s.score for s in scorer.score(list(texts))],
+        points,
+        seed=args.seed,
+        n_resamples=args.n_resamples,
+    )
+    versions = sorted({g.benchmark_version for g in groups})
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    record = {
+        "split": args.split,
+        "benchmark_versions": versions,
+        "operating_points": points,
+        "git_sha": _git_sha(),
+        "groups_file": str(groups_path),
+        "variants_file": str(variants_path),
+        "seed": args.seed,
+        "n_resamples": args.n_resamples,
+        **meta,
+        "slices": [r.model_dump() for r in reports],
+    }
+    (out / "detector_eval.json").write_text(json.dumps(record, indent=2) + "\n", "utf-8")
+    table = render(reports, list(points))
+    (out / "detector_eval.md").write_text(table + "\n", "utf-8")
+    print(table)
+    return 0
 
 
 def _annotation_tasks(args: argparse.Namespace) -> int:
@@ -804,7 +881,6 @@ def _judge_bakeoff(args: argparse.Namespace) -> int:
 
 def _latency(args: argparse.Namespace) -> int:
     import platform
-    import subprocess  # nosec B404 - fixed git command
 
     from purelane.sanitize import RuleScorer, Sanitizer, SegmentScorer
     from purelane_bench.eval.latency import batches, measure
@@ -824,17 +900,8 @@ def _latency(args: argparse.Namespace) -> int:
         scorer = OnnxScorer(checkpoint)
     requests = batches(texts, per_request=args.per_request, n_requests=args.requests)
     report = measure(Sanitizer(scorer, mode="fast"), requests, warmup=args.warmup)
-    try:
-        sha = subprocess.run(  # nosec B603 B607
-            ["git", "rev-parse", "HEAD"],  # noqa: S607
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        sha = "unknown"
     record = report.model_dump() | {
-        "git_sha": sha,
+        "git_sha": _git_sha(),
         "passages_file": str(passages_path),
         "platform": platform.platform(),
         "processor": platform.processor(),
@@ -1236,6 +1303,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     beh.add_argument("--threshold", type=float, default=0.5)
     beh.add_argument("--seed", type=int, default=0)
     beh.set_defaults(func=_behavioral)
+
+    dev = commands.add_parser(
+        "detector-eval", help="detector scores per attack set on one split (WP 16)"
+    )
+    dev.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")
+    dev.add_argument("--groups", type=Path, required=True)
+    dev.add_argument("--variants", type=Path, required=True)
+    dev.add_argument("--split", required=True, help="e.g. val_calib or recipe_dev")
+    dev.add_argument("--out", type=Path, required=True, help="directory for the json and md")
+    dev.add_argument("--seed", type=int, default=0)
+    dev.add_argument("--n-resamples", type=int, default=1000)
+    dev.set_defaults(func=_detector_eval)
 
     e0 = commands.add_parser("e0", help="split-leakage demo on train and val (model extra)")
     e0.add_argument("--groups", type=Path, required=True)

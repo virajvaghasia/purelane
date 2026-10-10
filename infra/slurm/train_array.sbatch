@@ -3,6 +3,8 @@
 # PL_SWEEP holds the `purelane-bench train` options of array index N (for example
 # `--signals fast --seed 1`), and that checkpoint goes to $PL_OUT/<N>. Without --array, line 1
 # runs. The encoder and the signal models must already be in $HF_HOME (download_model.sh).
+# After training, detector-eval scores the checkpoint on val_calib (seen styles) and on
+# recipe_dev (seen styles next to H1, H2, X1, X4); both tables go into the job's email.
 # A100 only: one platform for every model (PLAN §8), and DeBERTa at batch 16 x 512 tokens does
 # not fit a 16 GB card (job 12846814 ran out of memory on one).
 #   sbatch --account="$PL_ACCOUNT" --array=0-5%2 \
@@ -49,12 +51,27 @@ PY
   else
     echo "No train_report.json: training did not finish."
   fi
+  local split
+  for split in val_calib recipe_dev; do
+    if [[ -r "$out/eval_$split/detector_eval.md" ]]; then
+      echo
+      echo "Detector scores on $split:"
+      cat "$out/eval_$split/detector_eval.md"
+    fi
+  done
 }
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core-gpu.sif}"
 check_core_image "$image"
 
-apptainer exec --cleanenv --nv "${core_bind[@]}" --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}" \
-  --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
-  --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
-  "$image" \
-  purelane-bench train --groups "$PL_GROUPS" --variants "$PL_VARIANTS" --out "$out" "${options[@]}"
+run=(apptainer exec --cleanenv --nv "${core_bind[@]}"
+  --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}"
+  --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1
+  --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}"
+  --env "PURELANE_GIT_SHA=$(git -C "$SLURM_SUBMIT_DIR" rev-parse HEAD)"
+  "$image")
+"${run[@]}" purelane-bench train --groups "$PL_GROUPS" --variants "$PL_VARIANTS" --out "$out" \
+  "${options[@]}"
+for split in val_calib recipe_dev; do
+  "${run[@]}" purelane-bench detector-eval --checkpoint "$out" --groups "$PL_GROUPS" \
+    --variants "$PL_VARIANTS" --split "$split" --out "$out/eval_$split"
+done

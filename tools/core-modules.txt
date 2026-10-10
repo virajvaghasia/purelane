@@ -7,6 +7,7 @@
 */purelane_bench/pipeline/formats.py
 */purelane_bench/models.py
 */purelane_bench/eval/metrics.py
+*/purelane_bench/eval/detector_eval.py
 */purelane_bench/eval/align.py
 */purelane_bench/eval/stats.py
 */purelane/segment.py
