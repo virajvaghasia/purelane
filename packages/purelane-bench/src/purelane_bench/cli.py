@@ -1310,8 +1310,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     train.add_argument(
         "--canonicalize",
-        action="store_true",
-        help="score a canonical copy of each segment (purelane.canonical)",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="score a canonical copy of each segment (purelane.canonical; default on)",
     )
     train.set_defaults(func=_train)
 

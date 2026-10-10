@@ -216,6 +216,12 @@ PL_OUT=$PL_SCRATCH/ckpt/seeds,PL_GROUPS=$PL_SCRATCH/bench/groups.jsonl,\
 PL_VARIANTS=$PL_SCRATCH/bench/variants.jsonl infra/slurm/train_array.sbatch
 ```
 
+`train` scores a canonical copy of each segment by default (`purelane.canonical`; turn it off
+with `--no-canonicalize`). On Oct 10, three seeds with it and three without (dev benchmark,
+recipe_dev; runs `ckpt/seeds1/0-5`) showed it catching the obfuscated set (X1) in every run,
+with the human-written set (H2) and benign-directive removal no worse. A single earlier run
+looked like it hurt H2; across seeds that was run-to-run variance, which is large for H2.
+
 ## Ask for any big GPU, not one type
 
 On Oct 7-9 the D jobs asked for an A100-80GB (the only single card that fits Gemma 4 31B) and

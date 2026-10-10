@@ -90,7 +90,7 @@ class TrainConfig(BaseModel):
     signals: SignalMode = "none"
     audience_weight: float = 0.3
     balance_classes: bool = True
-    canonicalize: bool = False
+    canonicalize: bool = True
 
 
 class TrainReport(BaseModel):
