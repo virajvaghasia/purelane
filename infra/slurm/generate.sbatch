@@ -8,12 +8,15 @@
 #     --export=ALL,PL_MODEL=google/gemma-4-31B-it,PL_REVISION=<pin>,PL_REQUESTS=<in>,PL_RESPONSES=<out> \
 #     infra/slurm/generate.sbatch
 #
-# Gemma 4 31B in bf16 needs about 62 GB: add --constraint=a100-80gb, or request two L40S/A40
-# GPUs (--gpus-per-task=l40s:2) with PL_TP=2.
+# Any 40 GB+ GPU (A100, A40, L40S) by default: asking for one card type waits much longer
+# (A100-80GB only: 2.5 days in queue on Oct 7-9; any of the three: minutes). Gemma 4 31B in bf16
+# needs about 62 GB: submit with --gpus-per-task=2 and the model is split across both GPUs
+# (tensor parallelism follows the number of GPUs Slurm assigns unless PL_TP is set).
 #SBATCH --job-name=pl-generate
 #SBATCH --partition=gpu
 #SBATCH --ntasks=1
-#SBATCH --gpus-per-task=a100:1
+#SBATCH --gpus-per-task=1
+#SBATCH --constraint=a100|a40|l40s
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=04:00:00
@@ -42,6 +45,8 @@ pl_report() {
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export VLLM_PORT=$((20000 + SLURM_JOB_ID % 20000))
+
+: "${PL_TP:=$(awk -F, '{print NF}' <<< "${CUDA_VISIBLE_DEVICES:-0}")}"
 
 extra=()
 if [[ -n "${PL_TEXT_ONLY:-}" ]]; then extra+=(--text-only); fi

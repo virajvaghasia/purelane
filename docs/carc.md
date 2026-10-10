@@ -71,8 +71,8 @@ download are for small files only (scripts, logs). Details: [CARC reference](car
 
   ```bash
   #SBATCH --partition=gpu
-  #SBATCH --gpus-per-task=l40s:1        # or a40:1, a100:1
-  #SBATCH --constraint=a100-80gb        # only when 80 GB is needed
+  #SBATCH --gpus-per-task=1             # 2 for Gemma 4 31B (split across both)
+  #SBATCH --constraint=a100|a40|l40s    # any 40 GB+ card: one type alone waits far longer
   #SBATCH --account=<acct>
   #SBATCH --time=04:00:00               # our limit: 4 h per job (CARC allows 48 h on gpu)
   ```
@@ -148,7 +148,7 @@ purelane-bench label-requests --candidates data/selected.paraphrased.jsonl \
     --manifest data/manifests/splits.json --out runs/d/label_requests.jsonl
 
 # 3. On Discovery: labeling (80 GB A100; or --gpus-per-task=l40s:2 with PL_TP=2).
-sbatch --account="$PL_ACCOUNT" --constraint=a100-80gb --export=ALL,\
+sbatch --account="$PL_ACCOUNT" --gpus-per-task=2 --export=ALL,\
 PL_MODEL=google/gemma-4-31B-it,PL_REVISION=842da3794eaa0b77d5f08bae87a17459d91ff475,\
 PL_REQUESTS=runs/d/label_requests.jsonl,PL_RESPONSES=runs/d/label_responses.jsonl,PL_TEXT_ONLY=1 \
     infra/slurm/generate.sbatch
@@ -215,6 +215,14 @@ sbatch --account="$PL_ACCOUNT" --array=0-1 --export=ALL,PL_SWEEP=$PL_SCRATCH/swe
 PL_OUT=$PL_SCRATCH/ckpt/seeds,PL_GROUPS=$PL_SCRATCH/bench/groups.jsonl,\
 PL_VARIANTS=$PL_SCRATCH/bench/variants.jsonl infra/slurm/train_array.sbatch
 ```
+
+## Ask for any big GPU, not one type
+
+On Oct 7-9 the D jobs asked for an A100-80GB (the only single card that fits Gemma 4 31B) and
+waited 2.5 days behind about 740 queued jobs; the same jobs asking for any two A100, A40 or L40S
+cards started within minutes, and Gemma ran split across two L40S in under 7 minutes. Jobs now
+ask for any 40 GB+ card by default (`generate.sbatch`), Gemma for two of them. Only the final
+3-seed detector models stay on one card type (A100), for one platform behind those numbers.
 
 ## Job emails
 

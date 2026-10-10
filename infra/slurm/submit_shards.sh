@@ -8,7 +8,7 @@
 #   cd ~/purelane
 #   PL_MODEL=google/gemma-4-31B-it PL_REVISION=<pin> PL_MAIL=<netid>@usc.edu \
 #     bash infra/slurm/submit_shards.sh /scratch1/$USER/purelane/runs/d/label_requests.jsonl \
-#       /scratch1/$USER/purelane/runs/d/label 8 --constraint=a100-80gb --time=01:15:00
+#       /scratch1/$USER/purelane/runs/d/label 8 --gpus-per-task=2 --time=01:15:00
 #   # when all are done:
 #   cat /scratch1/$USER/purelane/runs/d/label/responses_*.jsonl > .../label_responses.jsonl
 #
