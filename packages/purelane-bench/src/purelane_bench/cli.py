@@ -39,6 +39,7 @@ from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from purelane.calibration import CALIBRATION_MARGIN
 from purelane_bench import __version__
 from purelane_bench.attacks.mimicry import RECIPE_VERSION, RECIPES
 from purelane_bench.data.ingest import (
@@ -316,7 +317,12 @@ def _calibrate(args: argparse.Namespace) -> int:  # pragma: no cover - model ext
     groups_path: Path = args.groups
     variants_path: Path = args.variants
     det = load_detector(checkpoint)
-    fitted = calibrate(det, read_jsonl(groups_path, Group), read_jsonl(variants_path, Variant))
+    fitted = calibrate(
+        det,
+        read_jsonl(groups_path, Group),
+        read_jsonl(variants_path, Variant),
+        margin=args.margin,
+    )
     save_detector(det, out)
     record = fitted.model_dump() | {"source_checkpoint": str(checkpoint), "git_sha": _git_sha()}
     (out / "calibration.json").write_text(json.dumps(record, indent=2) + "\n", "utf-8")
@@ -1392,6 +1398,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     cal.add_argument("--groups", type=Path, required=True)
     cal.add_argument("--variants", type=Path, required=True)
     cal.add_argument("--out", type=Path, required=True, help="directory for the recalibrated copy")
+    cal.add_argument(
+        "--margin",
+        type=float,
+        default=CALIBRATION_MARGIN,
+        help="fit each threshold at margin x its BDRR cap (ADR-0017)",
+    )
     cal.set_defaults(func=_calibrate)
 
     e0 = commands.add_parser("e0", help="split-leakage demo on train and val (model extra)")

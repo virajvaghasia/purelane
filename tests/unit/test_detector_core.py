@@ -184,3 +184,15 @@ def test_perfect_separation_still_spreads_the_operating_points() -> None:
         assert sum(b >= points[name] for b in benign_directives) / len(benign_directives) <= cap
     # With no benign directives to spend a budget on, every point is the lowest injected score.
     assert choose_operating_points(injected, []) == dict.fromkeys(BDRR_CAPS, 0.997)
+
+
+def test_margin_fits_the_threshold_below_the_cap() -> None:
+    # 100 benign directives, one every 0.01: at cap 5% the threshold may admit 5 of them.
+    injected = [0.99]
+    benign_directives = [i / 100 for i in range(100)]
+    caps = {"strict": 0.05}
+    exact = choose_operating_points(injected, benign_directives, caps=caps)["strict"]
+    margined = choose_operating_points(injected, benign_directives, caps=caps, margin=0.4)["strict"]
+    assert sum(b >= exact for b in benign_directives) == 5
+    assert sum(b >= margined for b in benign_directives) == 2  # 0.4 x 5% = 2%
+    assert margined > exact

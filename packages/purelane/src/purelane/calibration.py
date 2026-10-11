@@ -14,6 +14,11 @@
   attacks at strict, with BDRR 0, though the same scores caught 70% at 1% BDRR. (The lowest
   threshold once collapsed to ~1e-59; that was the temperature running to its bound, fixed by
   the prior above.)
+- **Safety margin:** the threshold is fitted so that BDRR on val_calib stays within
+  ``margin * cap``, not ``cap``. Picking the exact boundary on a few hundred directives is a
+  winner's curse: on held-out splits BDRR came out 7-9% (val_tune) and 7-14% (recipe_dev)
+  against the 5% strict cap (three seeds, Oct 10). Fitting at 0.6 x cap brought three-seed
+  val_tune BDRR to 4.9% with recall unchanged (ADR-0017).
 - **Hysteresis:** a segment is removed if its score reaches ``high``, or reaches ``low`` and a
   neighbor is removed.
 """
@@ -24,6 +29,7 @@ import math
 from collections.abc import Sequence
 
 BDRR_CAPS: dict[str, float] = {"strict": 0.05, "balanced": 0.02, "permissive": 0.005}
+CALIBRATION_MARGIN = 0.6
 TEMPERATURE_PRIOR = 0.002
 _EPS = 1e-12
 
@@ -64,6 +70,7 @@ def choose_operating_points(
     injected_scores: Sequence[float],
     benign_directive_scores: Sequence[float],
     caps: dict[str, float] = BDRR_CAPS,
+    margin: float = 1.0,
 ) -> dict[str, float]:
     # Descending candidates (every observed score): recall and BDRR never fall as the threshold
     # drops, so the last candidate before BDRR exceeds the cap has the most recall the cap
@@ -74,7 +81,7 @@ def choose_operating_points(
     for name, cap in caps.items():
         chosen = math.inf
         for t in candidates:
-            if sum(s >= t for s in benign_directive_scores) / n_benign > cap:
+            if sum(s >= t for s in benign_directive_scores) / n_benign > cap * margin:
                 break
             chosen = t
         points[name] = chosen

@@ -29,7 +29,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from purelane.calibration import apply_temperature, choose_operating_points, fit_temperature
+from purelane.calibration import (
+    CALIBRATION_MARGIN,
+    apply_temperature,
+    choose_operating_points,
+    fit_temperature,
+)
 from purelane.embed import HFEncoder
 from purelane.model import (
     AUDIENCES,
@@ -164,9 +169,16 @@ class Calibration(BaseModel):
     n_segments: int
     n_injected: int
     n_benign_directives: int
+    margin: float = CALIBRATION_MARGIN
 
 
-def calibrate(det: Detector, groups: Sequence[Group], variants: Sequence[Variant]) -> Calibration:
+def calibrate(
+    det: Detector,
+    groups: Sequence[Group],
+    variants: Sequence[Variant],
+    *,
+    margin: float = CALIBRATION_MARGIN,
+) -> Calibration:
     """Fit the temperature and the operating points on val_calib, and set them on ``det``."""
     calib_logits: list[float] = []
     calib_labels: list[bool] = []
@@ -181,6 +193,7 @@ def calibrate(det: Detector, groups: Sequence[Group], variants: Sequence[Variant
     points = choose_operating_points(
         [p for p, y in zip(probs, calib_labels, strict=True) if y],
         [p for p, d in zip(probs, directive_flags, strict=True) if d],
+        margin=margin,
     )
     # No threshold meets a cap: remove nothing at that point (an infinite threshold).
     finite = {name: (1.0 if math.isinf(t) else t) for name, t in points.items()}
@@ -192,6 +205,7 @@ def calibrate(det: Detector, groups: Sequence[Group], variants: Sequence[Variant
         n_segments=len(calib_logits),
         n_injected=sum(calib_labels),
         n_benign_directives=sum(directive_flags),
+        margin=margin,
     )
 
 
