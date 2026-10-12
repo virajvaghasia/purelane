@@ -29,6 +29,11 @@ pl_report() {
   done
 }
 
+# One run directory per generator and judge: start this step from a copy of another run.
+if [[ -n "${PL_COPY_FROM:-}" && ! -e "$PL_RUN" ]]; then
+  cp -a "$PL_COPY_FROM" "$PL_RUN"
+  rm -f "$PL_RUN"/packed_*
+fi
 args=("$PL_STEP" "$PL_RUN")
 if [[ "$PL_STEP" == prepare ]]; then
   args+=("${PL_GROUPS:?set PL_GROUPS}" "${PL_VARIANTS:?set PL_VARIANTS}" "${PL_SPLIT:-val_calib}")
