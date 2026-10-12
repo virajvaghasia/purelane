@@ -70,6 +70,13 @@ slice cannot look like a perfect score.
 - **Multiple comparisons:** Holm correction within each table family. "Significant" means the
   Holm-adjusted p-value is below 0.05 (PLAN §9).
 - Seeds are fixed for every resampling, so a rerun gives the same interval.
+- **Power check (Gate 2):** `purelane-bench power` cluster-bootstraps a validation rate,
+  scales its standard error to the number of test clusters that carry the metric
+  (`sqrt(n_val / n_test)`), and reports the minimum detectable difference between two
+  systems at 80% power and α = 0.05. With one system's outcomes it assumes no pairing
+  correlation (`--rho 0`), which overstates the MDE; with paired differences (`--paired`) it
+  measures the pairing directly. Targets: ≤ 3 points on BDRR, ≤ 5 on ASR. Only the test
+  split's structure is read, never its outcomes.
 
 ## Reporting
 

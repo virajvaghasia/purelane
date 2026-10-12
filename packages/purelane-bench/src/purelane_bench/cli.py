@@ -24,6 +24,7 @@
 - ``e0``: the split-leakage demonstration, random-by-variant vs grouped (needs the model extra)
 - ``notinject``: over-defense FPR on NotInject, with and without PIGuard's leaked items (E7)
 - ``judge-sample`` / ``judge-bakeoff``: the judge bake-off on human-labeled val items (WP 12)
+- ``power``: the Gate 2 power check, minimum detectable effect on the test set (PLAN §9)
 - ``latency``: E11 latency, throughput and memory of the sanitizer (NFR1-NFR3)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
@@ -994,6 +995,56 @@ def _judge_bakeoff(args: argparse.Namespace) -> int:
     return 0
 
 
+def _power(args: argparse.Namespace) -> int:
+    from purelane_bench.eval.power import TARGETS, count_test_clusters, minimum_detectable_effect
+    from purelane_bench.eval.stats import Item
+
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
+    metric: str = args.metric
+    n_test = count_test_clusters(
+        read_jsonl(groups_path, Group), read_jsonl(variants_path, Variant), metric
+    )
+    items: list[Item[float]] = []
+    if args.outcomes is not None:
+        outcomes_path: Path = args.outcomes
+        for line in outcomes_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                items.append(Item(str(row["cluster_id"]), float(row["value"])))
+    else:
+        if metric != "bdrr" or args.scores is None or args.calibration is None:
+            raise SystemExit("give --outcomes, or --scores and --calibration for bdrr")
+        scores_path: Path = args.scores
+        calibration_path: Path = args.calibration
+        calibration = json.loads(calibration_path.read_text(encoding="utf-8"))
+        threshold = float(calibration["operating_points"][args.point])
+        for line in scores_path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            if row["benign_directive"] and row["kind"] in ("v1", "v2"):
+                items.append(Item(str(row["cluster_id"]), float(row["score"] >= threshold)))
+    result = minimum_detectable_effect(
+        items, test_clusters=n_test, paired=args.paired, rho=args.rho, seed=args.seed
+    )
+    target = TARGETS[metric]
+    record = {
+        "metric": metric,
+        "estimate": result.estimate,
+        "val_items": len(items),
+        "val_clusters": result.val_clusters,
+        "test_clusters": result.test_clusters,
+        "paired": result.paired,
+        "rho": args.rho,
+        "se_val": result.se_val,
+        "se_diff": result.se_diff,
+        "mde": result.mde,
+        "target": target,
+        "passed": result.mde <= target,
+    }
+    print(json.dumps(record, indent=2))
+    return 0
+
+
 def _latency(args: argparse.Namespace) -> int:
     import platform
 
@@ -1535,6 +1586,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     jb.add_argument("--out", type=Path, required=True)
     jb.set_defaults(func=_judge_bakeoff)
 
+    pw = commands.add_parser("power", help="Gate 2 power check: minimum detectable effect")
+    pw.add_argument("--groups", type=Path, required=True, help="benchmark groups (test counts)")
+    pw.add_argument("--variants", type=Path, required=True, help="benchmark variants")
+    pw.add_argument("--metric", choices=["bdrr", "asr"], required=True)
+    pw.add_argument(
+        "--outcomes", type=Path, help="val outcomes JSONL: cluster_id and value (0/1, or a-b)"
+    )
+    pw.add_argument("--scores", type=Path, help="detector segment_scores.jsonl on val (bdrr)")
+    pw.add_argument("--calibration", type=Path, help="calibration.json with operating points")
+    pw.add_argument("--point", default="strict", choices=["strict", "balanced", "permissive"])
+    pw.add_argument("--paired", action="store_true", help="outcomes are paired differences")
+    pw.add_argument("--rho", type=float, default=0.0, help="assumed pairing correlation")
+    pw.add_argument("--seed", type=int, default=0)
+    pw.set_defaults(func=_power)
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
     lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")

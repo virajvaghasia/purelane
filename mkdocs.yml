@@ -71,6 +71,7 @@ nav:
       - adr/0014-carc-only-compute.md
       - adr/0015-web-ui-board.md
       - adr/0016-h1-v2-authors-voice.md
+      - adr/0017-calibration-margin.md
 
 markdown_extensions:
   - admonition
