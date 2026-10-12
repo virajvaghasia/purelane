@@ -1,6 +1,6 @@
 # ADR-0016: H1 rewrites in the author's voice (recipe h1-v2)
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-10-12)
 - **Date:** 2026-10-10
 
 ## Context

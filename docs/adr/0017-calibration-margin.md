@@ -1,6 +1,6 @@
 # ADR-0017: Fit operating points below their BDRR cap (calibration margin)
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-10-12)
 - **Date:** 2026-10-11
 
 ## Context
