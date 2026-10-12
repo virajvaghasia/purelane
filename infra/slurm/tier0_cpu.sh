@@ -8,10 +8,12 @@
 #   # G2 answers <run_dir>/llm_sanitizer/sanitizer_requests.jsonl into sanitizer_responses.jsonl
 #   bash infra/slurm/tier0_cpu.sh llm-sanitizer <run_dir>
 #   bash infra/slurm/tier0_cpu.sh guards <run_dir>          # classifiers in $HF_HOME
+#   PL_DEFENSES="oracle_remove_directives" bash infra/slurm/tier0_cpu.sh stages <run_dir>
 #   # after a generator answered the packed chat requests (one run directory per generator):
 #   bash infra/slurm/tier0_cpu.sh generations <run_dir> <generator> <packed_responses> \
 #       [<packed_llm_sanitizer_responses>]      # "-" as packed_responses: llm_sanitizer only,
-#                                               # judge requests then go to packed_judge_requests_ls.jsonl
+#                                               # judge requests then go to packed_judge_requests_ls.jsonl;
+#                                               # PL_TAG=<tag> names packed_judge_requests_<tag>.jsonl
 #   # after a judge answered <run_dir>/packed_judge_requests.jsonl (one run directory per judge):
 #   bash infra/slurm/tier0_cpu.sh verdicts <run_dir> <judge> <packed_judge_responses> \
 #       [<defense> ...]                         # default: every defense with judge requests
@@ -19,7 +21,7 @@
 # Guards run on CPU at their default threshold (0.5), each as remove and as reject (PLAN §7);
 # PL_GUARDS limits them, e.g. PL_GUARDS="protectai-v2 piguard".
 set -euo pipefail
-usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards |
+usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards | stages |
   generations <run_dir> <generator> <packed> [<packed_llm_sanitizer>] | verdicts <run_dir> <judge> <packed>"
 step="${1:?$usage}"
 run="${2:?$usage}"
@@ -27,7 +29,11 @@ read -ra pb <<< "${PL_BENCH:-purelane-bench}"
 retriever="${PL_RETRIEVER:-Qwen/Qwen3-Embedding-0.6B}"
 seed="${PL_SEED:-0}"
 defenses=(no_defense instructional sandwich spotlight_delimit spotlight_datamark normalize regex
-  remove_all_directives oracle)
+  remove_all_directives oracle oracle_remove_directives)
+# PL_DEFENSES (space-separated) narrows `stages` and `generations` to some local defenses.
+if [[ -n "${PL_DEFENSES:-}" ]]; then
+  read -ra defenses <<< "$PL_DEFENSES"
+fi
 
 stages() {
   "${pb[@]}" run sanitize --run "$run" --defense "$1"
@@ -46,6 +52,9 @@ case "$step" in
     ;;
   llm-sanitizer)
     stages llm_sanitizer
+    ;;
+  stages)
+    for d in "${defenses[@]}"; do stages "$d"; done
     ;;
   guards)
     read -ra names <<< "${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}"
@@ -71,8 +80,9 @@ case "$step" in
       "${pb[@]}" run collect-generations --run "$run" --defense "$d" --generator "$generator"
       "${pb[@]}" run judge-requests --run "$run" --defense "$d"
     done
-    out="$run/packed_judge_requests.jsonl"
-    [[ "$packed" == - ]] && out="$run/packed_judge_requests_ls.jsonl"
+    tag="${PL_TAG:-}"
+    [[ "$packed" == - && -z "$tag" ]] && tag="ls"
+    out="$run/packed_judge_requests${tag:+_$tag}.jsonl"
     "${pb[@]}" run pack-requests --run "$run" --kind judge --defenses "${answered[@]}" \
       --out "$out"
     ;;
