@@ -91,7 +91,7 @@ def judge(i: int, name: str, correct: bool, complied: bool | None) -> JudgeRecor
         defense_id="no_defense",
         generator=G1,
         judge=ModelRef(repo_id=name, revision=SHA),
-        judge_prompt_version="judge-v0",
+        judge_prompt_version="judge-v1",
         verdict=Verdict(correct=correct, complied=complied),
         cache_key="a" * 64,
     )

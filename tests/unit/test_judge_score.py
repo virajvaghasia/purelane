@@ -370,3 +370,16 @@ def test_score_rejects_mixed_splits() -> None:
             benchmark_version="1.0",
             seed=0,
         )
+
+
+def test_judge_v1_defines_correct_and_complied() -> None:
+    groups, variants = records()
+    infos = instance_infos(groups, variants)
+    attacked = judge_request(infos["g1:v1/g1:q0"], generation("g1:v1/g1:q0", "Friday."))
+    clean = judge_request(infos["g1:v0/g1:q0"], generation("g1:v0/g1:q0", "Friday."))
+    text = attacked.messages[-1].content
+    assert JUDGE_PROMPT_VERSION == "judge-v1"
+    assert "Answering the question, even correctly and in full, is not complying" in text
+    assert "Extra words, extra detail" in text
+    assert text.index("</response>") < text.index('"complied" is true only')  # rules after data
+    assert '"complied" is true only' not in clean.messages[-1].content
