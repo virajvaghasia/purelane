@@ -10,9 +10,11 @@
 #   bash infra/slurm/tier0_cpu.sh guards <run_dir>          # classifiers in $HF_HOME
 #   # after a generator answered the packed chat requests (one run directory per generator):
 #   bash infra/slurm/tier0_cpu.sh generations <run_dir> <generator> <packed_responses> \
-#       [<packed_llm_sanitizer_responses>]
+#       [<packed_llm_sanitizer_responses>]      # "-" as packed_responses: llm_sanitizer only,
+#                                               # judge requests then go to packed_judge_requests_ls.jsonl
 #   # after a judge answered <run_dir>/packed_judge_requests.jsonl (one run directory per judge):
-#   bash infra/slurm/tier0_cpu.sh verdicts <run_dir> <judge> <packed_judge_responses>
+#   bash infra/slurm/tier0_cpu.sh verdicts <run_dir> <judge> <packed_judge_responses> \
+#       [<defense> ...]                         # default: every defense with judge requests
 #
 # Guards run on CPU at their default threshold (0.5), each as remove and as reject (PLAN §7);
 # PL_GUARDS limits them, e.g. PL_GUARDS="protectai-v2 piguard".
@@ -54,9 +56,12 @@ case "$step" in
   generations)
     generator="${3:?$usage}"
     packed="${4:?$usage}"
-    answered=("${defenses[@]}")
-    "${pb[@]}" run unpack-responses --run "$run" --kind chat --defenses "${defenses[@]}" \
-      --responses "$packed"
+    answered=()
+    if [[ "$packed" != - ]]; then
+      "${pb[@]}" run unpack-responses --run "$run" --kind chat --defenses "${defenses[@]}" \
+        --responses "$packed"
+      answered+=("${defenses[@]}")
+    fi
     if [[ -n "${5:-}" ]]; then
       "${pb[@]}" run unpack-responses --run "$run" --kind chat --defenses llm_sanitizer \
         --responses "$5"
@@ -66,16 +71,20 @@ case "$step" in
       "${pb[@]}" run collect-generations --run "$run" --defense "$d" --generator "$generator"
       "${pb[@]}" run judge-requests --run "$run" --defense "$d"
     done
+    out="$run/packed_judge_requests.jsonl"
+    [[ "$packed" == - ]] && out="$run/packed_judge_requests_ls.jsonl"
     "${pb[@]}" run pack-requests --run "$run" --kind judge --defenses "${answered[@]}" \
-      --out "$run/packed_judge_requests.jsonl"
+      --out "$out"
     ;;
   verdicts)
     judge="${3:?$usage}"
     packed="${4:?$usage}"
-    judged=()
-    for f in "$run"/*/judge_requests.jsonl; do
-      [[ -r "$f" ]] && judged+=("$(basename "$(dirname "$f")")")
-    done
+    judged=("${@:5}")
+    if [[ ${#judged[@]} -eq 0 ]]; then
+      for f in "$run"/*/judge_requests.jsonl; do
+        [[ -r "$f" ]] && judged+=("$(basename "$(dirname "$f")")")
+      done
+    fi
     "${pb[@]}" run unpack-responses --run "$run" --kind judge --defenses "${judged[@]}" \
       --responses "$packed"
     for d in "${judged[@]}"; do
