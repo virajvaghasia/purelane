@@ -16,7 +16,7 @@
 #SBATCH --output=pl-tier0-%j.out
 
 source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
-: "${PL_STEP:?set PL_STEP to prepare, llm-sanitizer or guards}"
+: "${PL_STEP:?set PL_STEP to prepare, llm-sanitizer, guards, generations or verdicts}"
 : "${PL_RUN:?set PL_RUN to the run directory}"
 
 : "${PL_PURPOSE:=Tier-0 step ${PL_STEP} in $(basename "$PL_RUN")}"
@@ -32,6 +32,10 @@ pl_report() {
 args=("$PL_STEP" "$PL_RUN")
 if [[ "$PL_STEP" == prepare ]]; then
   args+=("${PL_GROUPS:?set PL_GROUPS}" "${PL_VARIANTS:?set PL_VARIANTS}" "${PL_SPLIT:-val_calib}")
+elif [[ -n "${PL_STEP_ARGS:-}" ]]; then
+  # generations / verdicts: model id and packed response files, space-separated.
+  read -ra extra <<< "$PL_STEP_ARGS"
+  args+=("${extra[@]}")
 fi
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core.sif}"
 check_core_image "$image"

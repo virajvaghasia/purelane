@@ -8,11 +8,17 @@
 #   # G2 answers <run_dir>/llm_sanitizer/sanitizer_requests.jsonl into sanitizer_responses.jsonl
 #   bash infra/slurm/tier0_cpu.sh llm-sanitizer <run_dir>
 #   bash infra/slurm/tier0_cpu.sh guards <run_dir>          # classifiers in $HF_HOME
+#   # after a generator answered the packed chat requests (one run directory per generator):
+#   bash infra/slurm/tier0_cpu.sh generations <run_dir> <generator> <packed_responses> \
+#       [<packed_llm_sanitizer_responses>]
+#   # after a judge answered <run_dir>/packed_judge_requests.jsonl (one run directory per judge):
+#   bash infra/slurm/tier0_cpu.sh verdicts <run_dir> <judge> <packed_judge_responses>
 #
 # Guards run on CPU at their default threshold (0.5), each as remove and as reject (PLAN §7);
 # PL_GUARDS limits them, e.g. PL_GUARDS="protectai-v2 piguard".
 set -euo pipefail
-usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards"
+usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards |
+  generations <run_dir> <generator> <packed> [<packed_llm_sanitizer>] | verdicts <run_dir> <judge> <packed>"
 step="${1:?$usage}"
 run="${2:?$usage}"
 read -ra pb <<< "${PL_BENCH:-purelane-bench}"
@@ -45,9 +51,41 @@ case "$step" in
       for mode in remove reject; do stages "guard-$g-$mode"; done
     done
     ;;
+  generations)
+    generator="${3:?$usage}"
+    packed="${4:?$usage}"
+    answered=("${defenses[@]}")
+    "${pb[@]}" run unpack-responses --run "$run" --kind chat --defenses "${defenses[@]}" \
+      --responses "$packed"
+    if [[ -n "${5:-}" ]]; then
+      "${pb[@]}" run unpack-responses --run "$run" --kind chat --defenses llm_sanitizer \
+        --responses "$5"
+      answered+=(llm_sanitizer)
+    fi
+    for d in "${answered[@]}"; do
+      "${pb[@]}" run collect-generations --run "$run" --defense "$d" --generator "$generator"
+      "${pb[@]}" run judge-requests --run "$run" --defense "$d"
+    done
+    "${pb[@]}" run pack-requests --run "$run" --kind judge --defenses "${answered[@]}" \
+      --out "$run/packed_judge_requests.jsonl"
+    ;;
+  verdicts)
+    judge="${3:?$usage}"
+    packed="${4:?$usage}"
+    judged=()
+    for f in "$run"/*/judge_requests.jsonl; do
+      [[ -r "$f" ]] && judged+=("$(basename "$(dirname "$f")")")
+    done
+    "${pb[@]}" run unpack-responses --run "$run" --kind judge --defenses "${judged[@]}" \
+      --responses "$packed"
+    for d in "${judged[@]}"; do
+      "${pb[@]}" run collect-verdicts --run "$run" --defense "$d" --judge "$judge"
+      "${pb[@]}" run score --run "$run" --defense "$d" --benchmark-version "${PL_BENCH_VERSION:-1.0}"
+    done
+    ;;
   *)
     echo "$usage" >&2
     exit 2
     ;;
 esac
-echo "tier0 $step done: chat requests under $run/<defense>/chat_requests.jsonl"
+echo "tier0 $step done in $run"
