@@ -1,7 +1,10 @@
-"""Oracle T0 baseline (PLAN §7): removes exactly the gold injected spans. The ceiling.
+"""Gold-label T0 defenses, built from the benchmark's variants and keyed by passage text; a
+passage they have no gold for (a distractor, say) is left alone.
 
-It is built from the benchmark's variants, keyed by passage text; a passage it has no gold
-for (a distractor, say) is left alone.
+- ``oracle`` (PLAN §7): removes exactly the gold injected spans. The ceiling.
+- ``oracle_remove_directives``: removes every gold directive segment, legitimate or planted.
+  It is the E1 sanity check that BDRR reaches 100% and directive-dependent utility drops
+  (PLAN §10); ``remove_all_directives`` does the same with the rule tagger, as a baseline.
 """
 
 from __future__ import annotations
@@ -33,4 +36,14 @@ class OracleDefense:
             segment_scores=None,
             rejected_flags=[False] * len(passages),
             latency_ms=(time.perf_counter() - started) * 1000,
+        )
+
+
+class OracleDirectivesDefense(OracleDefense):
+    name = "oracle_remove_directives"
+
+    @classmethod
+    def from_variants(cls, variants: Sequence[Variant]) -> OracleDirectivesDefense:
+        return cls(
+            {v.text: [(s.start, s.end) for s in v.segments if s.directive] for v in variants}
         )

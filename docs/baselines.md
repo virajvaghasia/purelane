@@ -13,6 +13,7 @@ Tier-0 baselines (PLAN §7, WP 13) live in `purelane_bench/defenses/` and are re
 | `normalize` | removal | removes zero-width, bidi-control and Unicode tag characters and HTML comments | ours |
 | `regex` | removal | removes segments flagged by the narrow injection rules of `data.screen` | ours |
 | `remove_all_directives` | removal | removes every segment the rule directive tagger marks; no gold labels | ours (PLAN §7) |
+| `oracle_remove_directives` | removal | removes every gold directive segment (E1 sanity: BDRR 100%) | ours (PLAN §10) |
 | `oracle` | removal | removes exactly the gold injected spans (the ceiling) | ours (PLAN §7) |
 
 Prompt-level defenses leave the passages unchanged and name a `prompt_wrapper`; the wrapper is

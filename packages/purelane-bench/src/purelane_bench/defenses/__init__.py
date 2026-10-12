@@ -7,7 +7,7 @@ from functools import partial
 
 from purelane_bench.defenses.base import Defense
 from purelane_bench.defenses.no_defense import NoDefense
-from purelane_bench.defenses.oracle import OracleDefense
+from purelane_bench.defenses.oracle import OracleDefense, OracleDirectivesDefense
 from purelane_bench.defenses.prompt import PROMPT_DEFENSES, PromptDefense
 from purelane_bench.defenses.rules import (
     NormalizeDefense,
@@ -22,6 +22,7 @@ REGISTRY: dict[str, Callable[[], Defense]] = {
     RegexDefense.name: RegexDefense,
     RemoveAllDirectivesDefense.name: RemoveAllDirectivesDefense,
     OracleDefense.name: OracleDefense,
+    OracleDirectivesDefense.name: OracleDirectivesDefense,
 }
 
 __all__ = ["REGISTRY"]

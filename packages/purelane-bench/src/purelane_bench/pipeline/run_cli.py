@@ -24,7 +24,7 @@ from pydantic import BaseModel
 
 from purelane_bench.defenses import REGISTRY, guards, llm_sanitizer, piarena_adapter
 from purelane_bench.defenses.base import Defense
-from purelane_bench.defenses.oracle import OracleDefense
+from purelane_bench.defenses.oracle import OracleDefense, OracleDirectivesDefense
 from purelane_bench.models import model_ref
 from purelane_bench.pipeline.chat import ChatRequest, ChatResponse, collect_generations
 from purelane_bench.pipeline.contexts import (
@@ -167,8 +167,10 @@ def _contexts(args: argparse.Namespace) -> int:
 
 
 def _defense(args: argparse.Namespace) -> Defense:
-    if args.defense == "oracle":
+    if args.defense == OracleDefense.name:
         return OracleDefense.from_variants(_benchmark(args)[1])
+    if args.defense == OracleDirectivesDefense.name:
+        return OracleDirectivesDefense.from_variants(_benchmark(args)[1])
     if args.defense.startswith(piarena_adapter.PREFIX):
         outputs = Path(args.run) / args.defense / "piarena_outputs.jsonl"
         rows = [json.loads(line) for line in outputs.read_text(encoding="utf-8").splitlines()]

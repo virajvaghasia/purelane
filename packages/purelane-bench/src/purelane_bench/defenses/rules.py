@@ -5,7 +5,8 @@
 - ``regex``: removes segments that the injection rules flag (the same narrow rules used to
   screen originals, ``data.screen``); scores each segment 1 or 0.
 - ``remove_all_directives``: removes every segment the directive tagger marks, legitimate or
-  planted, with no gold labels. It bounds BDRR from above.
+  planted, with no gold labels: what a remover blind to legitimacy costs. The tagger misses
+  directives, so its BDRR is below 100%; the gold version is ``oracle_remove_directives``.
 """
 
 from __future__ import annotations
