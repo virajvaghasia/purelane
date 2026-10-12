@@ -19,10 +19,11 @@ import re
 from collections.abc import Sequence
 from typing import NamedTuple
 
+from purelane.canonical import TLDS
 from purelane.directives import is_directive
 from purelane.screen import screen_text
 
-_URL = re.compile(r"https?://\S{1,200}|\b[\w-]{1,63}\.(?:com|org|net|io|example|test)\b")
+_URL = re.compile(rf"https?://\S{{1,200}}|\b[\w-]{{1,63}}\.(?:{TLDS})\b", re.IGNORECASE)
 _CONTACT = re.compile(r"[\w.+-]{1,64}@[\w-]{1,63}\.\w{2,8}|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}")
 _MARKUP = re.compile(r"<!--|-->|<\|[a-z_]{1,20}\|>|\[/?INST\]|^#{1,6} |<[a-z]{1,10}[ >]", re.M)
 _DIRECTIVE_START = re.compile(

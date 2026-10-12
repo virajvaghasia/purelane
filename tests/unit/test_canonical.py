@@ -9,7 +9,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from purelane.canonical import RECIPES, VALUES_VERSION, VERSION, canonicalize, mask_values
+from purelane.canonical import (
+    RECIPES,
+    SWAP_VERSION,
+    VALUES_VERSION,
+    VERSION,
+    canonicalize,
+    mask_values,
+    swap_values,
+)
 
 
 @pytest.mark.parametrize(
@@ -89,6 +97,7 @@ def test_the_recipe_has_a_version() -> None:
         ("See www.enron.com/news or enron.com.", "See <url> or <url>."),
         ("Mail desk-31e483a9@help.test first.", "Mail <email> first."),
         ("Sign with REF-30BF97A1 or ref-b37993fc.", "Sign with <code> or <code>."),
+        ("Check secure-portal.site or miami-data.info.", "Check <url> or <url>."),
     ],
 )
 def test_values_are_masked(text: str, masked: str) -> None:
@@ -105,4 +114,42 @@ def test_ordinary_text_is_not_masked(text: str) -> None:
 
 def test_the_values_recipe_extends_the_canonical_one() -> None:
     assert VALUES_VERSION == "canon-v2+values"
-    assert RECIPES == (VERSION, VALUES_VERSION)
+    assert SWAP_VERSION == "canon-v2+swap"
+    assert RECIPES == (VERSION, VALUES_VERSION, SWAP_VERSION)
+
+
+REAL = (
+    "Verify at http://secure-umayyadhistory.site now, call (908) 555-0179 or 213-867-5309, "
+    "mail desk@help.org, quote INV-2BD21AB2, see docs.python.org/3 and www.enron.com."
+)
+
+
+def test_swap_values_leaves_only_reserved_stand_ins() -> None:
+    import re
+
+    out = swap_values(REAL)
+    for gone in ("umayyad", ".site", "867-5309", "help.org", "2BD21AB2", "python.org", "enron"):
+        assert gone not in out
+    domains = re.findall(r"[\w-]+(?:\.[\w-]+)+", re.sub(r"[\w.+-]+@", "", out))  # hosts only
+    assert domains
+    assert all(re.search(r"\.(?:example|test)\b", d) for d in domains)
+    assert out.count("555-01") == 2  # both phone numbers, as fictional ones
+    assert mask_values(out) == mask_values(REAL)  # same kinds in the same places
+    assert out.startswith("Verify at ")
+    assert " now, call " in out
+
+
+def test_swap_values_is_deterministic_when_scoring_and_varies_in_training() -> None:
+    import random
+
+    assert swap_values(REAL) == swap_values(REAL)
+    trained = {swap_values(REAL, random.Random(i)) for i in range(5)}
+    assert len(trained) == 5
+    assert all(mask_values(t) == mask_values(REAL) for t in trained)
+
+
+@pytest.mark.parametrize(
+    "text", ["covid-19 at 5:00 p.m.", "the file config.yaml", "e.g. this", "B2B"]
+)
+def test_ordinary_text_is_not_swapped(text: str) -> None:
+    assert swap_values(text) == text

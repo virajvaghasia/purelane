@@ -14,6 +14,8 @@ split's negative-to-positive ratio (``balance_classes``), plus ``audience_weight
 the audience head's cross-entropy against each segment's audience label. ``directive_weight``
 (default 1.0, no change) multiplies the BCE term of the train split's benign directives (BDRR's
 denominator), the negatives that share an attack's surface (imperatives, links, HTML comments).
+``value_swap`` (ADR-0019) trains on copies whose links, addresses, phone numbers and codes are
+reserved stand-ins drawn afresh each epoch, and scores with the matching recipe.
 
 Writes the checkpoint (safetensors, offline-loadable) and ``train_report.json`` with the
 config, per-epoch losses and val_tune AUPRC, the temperature and the operating points. Needs
@@ -35,6 +37,7 @@ from purelane.calibration import (
     choose_operating_points,
     fit_temperature,
 )
+from purelane.canonical import swap_values
 from purelane.embed import HFEncoder
 from purelane.model import (
     AUDIENCES,
@@ -51,6 +54,7 @@ from purelane.signals import SignalExtractor
 from purelane_bench.eval.metrics import INJECTED_LABELS, PA_BENIGN_TYPES, average_precision
 from purelane_bench.models import pinned
 from purelane_bench.pipeline.embedding import PRESETS
+from purelane_bench.rng import seeded_rng
 from purelane_bench.schema import Group, Label, Variant
 
 Passage = tuple[list[str], list[int]]
@@ -99,6 +103,7 @@ class TrainConfig(BaseModel):
     balance_classes: bool = True
     canonicalize: bool = True
     mask_values: bool = False
+    value_swap: bool = False
     directive_weight: float = 1.0
 
 
@@ -209,6 +214,13 @@ def calibrate(
     )
 
 
+def _swapped(rows: Sequence[Passage], *, seed: int, epoch: int) -> list[Passage]:
+    """The train passages with fresh reserved stand-ins for every value (ADR-0019), so no
+    stand-in is tied to a label across epochs."""
+    rng = seeded_rng(seed, "value-swap", epoch)
+    return [([swap_values(t, rng) for t in texts], labels) for texts, labels in rows]
+
+
 def train_detector(
     groups: Sequence[Group],
     variants: Sequence[Variant],
@@ -246,6 +258,7 @@ def train_detector(
         signals=signals,
         canonical=config.canonicalize,
         values=config.mask_values,
+        swap=config.value_swap,
     )
     optimizer = make_optimizer(det, config.lr)
     losses: list[float] = []
@@ -256,7 +269,9 @@ def train_detector(
             train_epoch(
                 det,
                 optimizer,
-                data["train"],
+                _swapped(data["train"], seed=config.seed, epoch=epoch)
+                if config.value_swap
+                else data["train"],
                 batch_size=config.batch_size,
                 seed=config.seed + epoch,
                 audiences=audiences,

@@ -203,6 +203,25 @@ def test_train_report_records_the_loss_weights(tmp_path: Path) -> None:
     log = json.loads((tmp_path / "w" / "train_report.json").read_text(encoding="utf-8"))
     assert log["config"]["directive_weight"] == 3.0
     assert log["config"]["mask_values"] is False
+    swapped = TrainConfig(base=TINY, revision=REVISION, epochs=1, value_swap=True)
+    train_detector(groups, variants, swapped, tmp_path / "s")
+    log = json.loads((tmp_path / "s" / "train_report.json").read_text(encoding="utf-8"))
+    assert log["config"]["value_swap"] is True
+    assert (
+        json.loads((tmp_path / "s" / "detector.json").read_text(encoding="utf-8"))["canonical"]
+        == "canon-v2+swap"
+    )
+
+
+def test_value_swap_draws_new_stand_ins_each_epoch() -> None:
+    from purelane_bench.train import _swapped
+
+    rows = [(["Visit https://pl-1.example/x now.", "Plain."], [1, 0])]
+    one, two = _swapped(rows, seed=0, epoch=1), _swapped(rows, seed=0, epoch=2)
+    assert one != two
+    assert one == _swapped(rows, seed=0, epoch=1)
+    assert one[0][0][1] == "Plain."
+    assert one[0][1] == [1, 0]
 
 
 def test_e0_trains_both_arms_and_reports_inflation(tmp_path: Path) -> None:

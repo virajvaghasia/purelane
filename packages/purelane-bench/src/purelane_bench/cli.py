@@ -204,6 +204,7 @@ def _train(args: argparse.Namespace) -> int:
         audience_weight=args.audience_weight,
         canonicalize=args.canonicalize,
         mask_values=args.mask_values,
+        value_swap=args.value_swap,
         directive_weight=args.directive_weight,
     )
     groups_path: Path = args.groups
@@ -1463,6 +1464,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--mask-values",
         action="store_true",
         help="also mask links, addresses, phone numbers and codes (purelane.canonical.mask_values)",
+    )
+    train.add_argument(
+        "--value-swap",
+        action="store_true",
+        help="swap links, addresses, phone numbers and codes for reserved stand-ins (ADR-0019)",
     )
     train.set_defaults(func=_train)
 

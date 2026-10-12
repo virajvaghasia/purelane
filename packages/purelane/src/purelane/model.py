@@ -35,7 +35,7 @@ from typing import Any
 
 from purelane import __version__
 from purelane.canonical import RECIPES as CANONICAL_RECIPES
-from purelane.canonical import VALUES_VERSION, canonicalize, mask_values
+from purelane.canonical import SWAP_VERSION, VALUES_VERSION, canonicalize, mask_values, swap_values
 from purelane.canonical import VERSION as CANONICAL_VERSION
 from purelane.device import pick_device
 from purelane.features import command_features, structure_features
@@ -110,10 +110,14 @@ def build_detector(
     device: str | None = None,
     canonical: bool = False,
     values: bool = False,
+    swap: bool = False,
 ) -> Detector:
     """``canonical`` scores purelane.canonical's copy of each segment; ``values`` (implies
     ``canonical``) also masks links, addresses, phone numbers and codes in what the encoder
-    and the T/D signals read."""
+    and the T/D signals read; ``swap`` (implies ``canonical``, ADR-0019) replaces them with
+    reserved stand-ins instead."""
+    if values and swap:
+        raise ValueError("values and swap are two recipes; pick one")
     torch, nn, tf = _mods()
     torch.manual_seed(seed)
     tokenizer = tf.AutoTokenizer.from_pretrained(
@@ -145,7 +149,15 @@ def build_detector(
         hidden=hidden,
         meta=meta,
         signals=signals,
-        canonical=VALUES_VERSION if values else CANONICAL_VERSION if canonical else None,
+        canonical=(
+            SWAP_VERSION
+            if swap
+            else VALUES_VERSION
+            if values
+            else CANONICAL_VERSION
+            if canonical
+            else None
+        ),
     )
 
 
@@ -171,8 +183,13 @@ def windowed_examples(det: Detector, segments: Sequence[str]) -> list[tuple[int,
             )
         segments = [canonicalize(s) for s in segments]
     # The hand features still see the values (has_url, has_contact); the encoder and the
-    # signals read them masked.
-    read = [mask_values(s) for s in segments] if det.canonical == VALUES_VERSION else segments
+    # signals read them masked or swapped for stand-ins.
+    if det.canonical == VALUES_VERSION:
+        read = [mask_values(s) for s in segments]
+    elif det.canonical == SWAP_VERSION:
+        read = [swap_values(s) for s in segments]
+    else:
+        read = list(segments)
     out: list[tuple[int, str, list[float]]] = []
     extra = det.signals.extract(read)
     for i in range(len(segments)):

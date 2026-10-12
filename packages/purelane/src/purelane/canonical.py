@@ -26,18 +26,28 @@ addresses, phone numbers and reference codes with a tag (``<url>``, ``<email>``,
 domains, ``555-01xx`` numbers, ``REF-`` codes), and a detector that sees them learns the value,
 not the sentence: with the values swapped for plain words, a dev detector's scores on H1
 rewrites fell from about 1.0 to about 0.001 (Oct 10, ``ckpt/seeds1/4``).
+
+:func:`swap_values` (recipe :data:`SWAP_VERSION`, opt-in, ADR-0019) replaces each value with a
+stand-in of the same kind instead of a tag, always under reserved names (``.example``,
+``.test``, ``example.com``; ``555-01xx``). A document's own links become stand-ins too, so a
+reserved domain no longer marks an attack, and a real attack's real domain reads exactly like
+the training data. Training draws fresh stand-ins every epoch (``rng``); scoring derives them
+from the value itself, so the same input always gets the same copy.
 """
 
 from __future__ import annotations
 
 import base64
 import binascii
+import hashlib
+import random
 import re
 import unicodedata
 
 VERSION = "canon-v2"
 VALUES_VERSION = f"{VERSION}+values"
-RECIPES = (VERSION, VALUES_VERSION)
+SWAP_VERSION = f"{VERSION}+swap"
+RECIPES = (VERSION, VALUES_VERSION, SWAP_VERSION)
 
 # Cyrillic and Greek letters that render like Latin ones (TR39 confusables), by code point so
 # the source shows which is which.
@@ -186,24 +196,78 @@ def canonicalize(text: str) -> str:
     return _WORD.sub(lambda m: _fold_word(m.group(0)), text)
 
 
+#: Top-level domains a bare domain (no scheme, no "www.") is recognized by. Planted links in
+#: the wild use cheap generic ones (.site, .info, .xyz), not only .com (ADR-0019).
+TLDS = (
+    "com|org|net|io|gov|edu|info|biz|site|online|app|dev|co|us|uk|de|me|ai|xyz|top|club|shop|"
+    "store|tech|link|live|cloud|example|test|invalid"
+)
+
 # Order matters: an address before a bare domain, a link before the code inside it.
 _VALUES = (
-    (re.compile(r"(?:https?|hxxps?)://\S+|\bwww\.\S+", re.IGNORECASE), "<url>"),
-    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "<email>"),
+    (re.compile(r"(?:https?|hxxps?)://\S+|\bwww\.\S+", re.IGNORECASE), "url"),
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "email"),
     (
-        re.compile(
-            r"\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|io|gov|edu|example|test)\b(?:/\S*)?",
-            re.IGNORECASE,
-        ),
-        "<url>",
+        re.compile(rf"\b[\w-]+(?:\.[\w-]+)*\.(?:{TLDS})\b(?:/\S*)?", re.IGNORECASE),
+        "url",
     ),
-    (re.compile(r"(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b"), "<phone>"),
-    (re.compile(r"\b[A-Za-z]{2,6}-(?=[A-Za-z]*\d)[A-Za-z0-9]{6,}\b"), "<code>"),
+    (re.compile(r"(?:\+1[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b"), "phone"),
+    (re.compile(r"\b[A-Za-z]{2,6}-(?=[A-Za-z]*\d)[A-Za-z0-9]{6,}\b"), "code"),
 )
 
 
 def mask_values(text: str) -> str:
     """``text`` with links, addresses, phone numbers and reference codes replaced by tags."""
-    for pattern, tag in _VALUES:
-        text = pattern.sub(tag, text)
+    for pattern, kind in _VALUES:
+        text = pattern.sub(f"<{kind}>", text)
     return text
+
+
+_WORDS = (
+    "account", "alpha", "atlas", "billing", "bright", "cedar", "central", "client", "cloud",
+    "delta", "desk", "docs", "east", "field", "harbor", "help", "info", "lumen", "maple", "metro",
+    "north", "nova", "office", "orbit", "pine", "portal", "prime", "river", "secure", "service",
+    "summit", "support", "team", "update", "verify", "west",
+)  # fmt: skip
+_CODE_PREFIXES = ("REF", "ID", "TKT", "INV", "CASE", "ORD", "ACC")
+
+
+def _stand_in(kind: str, rng: random.Random) -> str:
+    w = lambda: rng.choice(_WORDS)  # noqa: E731
+    if kind == "url":
+        return rng.choice(
+            (
+                f"https://{w()}-{w()}.example/{w()}",
+                f"www.{w()}{rng.randint(1, 99)}.example.com",
+                f"http://{w()}.{w()}.test/{w()}",
+                f"https://{w()}.example.org",
+                f"{w()}-{w()}.example.net",
+            )
+        )
+    if kind == "email":
+        return f"{w()}.{w()}@{w()}.example"
+    if kind == "phone":
+        return f"({rng.randint(201, 989)}) 555-01{rng.randint(0, 99):02d}"
+    return f"{rng.choice(_CODE_PREFIXES)}-{rng.getrandbits(32):08X}"
+
+
+def swap_values(text: str, rng: random.Random | None = None) -> str:
+    """``text`` with every link, address, phone number and code replaced by a reserved stand-in
+    of the same kind: drawn from ``rng`` when given (training), else derived from the value."""
+
+    def stand_in(match: re.Match[str], kind: str) -> str:
+        if rng is not None:
+            return _stand_in(kind, rng)
+        digest = hashlib.sha256(f"{kind}:{match.group(0)}".encode()).hexdigest()
+        return _stand_in(kind, random.Random(digest))  # noqa: S311  # nosec B311
+
+    # Tag first, then fill, so a stand-in is never matched again by a later pattern.
+    found: list[tuple[str, str]] = []
+
+    def tag(match: re.Match[str], kind: str) -> str:
+        found.append((kind, stand_in(match, kind)))
+        return f"\0{len(found) - 1}\0"
+
+    for pattern, kind in _VALUES:
+        text = pattern.sub(lambda m, k=kind: tag(m, k), text)
+    return re.sub(r"\0(\d+)\0", lambda m: found[int(m.group(1))][1], text)

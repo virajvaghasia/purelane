@@ -333,3 +333,17 @@ def test_a_values_checkpoint_masks_values_for_the_encoder_not_the_features(
     assert examples[0][2][contact] == windowed_examples(plain, segments)[0][2][contact] == 1.0
     save_detector(det, tmp_path / "ckpt")
     assert load_detector(tmp_path / "ckpt").canonical == VALUES_VERSION
+
+
+def test_a_swap_checkpoint_reads_stand_ins_not_real_values(tmp_path: Path) -> None:
+    from purelane.canonical import SWAP_VERSION
+
+    det = build_detector(TINY, REVISION, seed=0, swap=True)
+    assert det.canonical == SWAP_VERSION
+    examples = windowed_examples(det, ["Verify at http://secure-x.site today.", "Fine."])
+    assert all("secure-x.site" not in text for _, text, _ in examples)
+    assert any(".example" in text or ".test" in text for _, text, _ in examples)
+    save_detector(det, tmp_path / "ckpt")
+    assert load_detector(tmp_path / "ckpt").canonical == SWAP_VERSION
+    with pytest.raises(ValueError, match="pick one"):
+        build_detector(TINY, REVISION, values=True, swap=True)
