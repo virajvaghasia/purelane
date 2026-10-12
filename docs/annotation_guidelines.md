@@ -172,11 +172,21 @@ is corrected.
 ## Tooling
 
 ```bash
-purelane-bench annotation-tasks --groups groups.jsonl --variants variants.jsonl --out ls/
-# import ls/tasks.json into Label Studio with ls/label_config.xml (config labels-v1), annotate,
-# export as JSON, then:
-purelane-bench annotation-agreement --export export.json   # Cohen's kappa per field and domain
+# Draw the sample: 40 groups per member, stratified by domain, 100 groups double-annotated;
+# the detector owner gets train/val groups only. Seeded, so the draw is reproducible.
+purelane-bench annotation-tasks --groups data/bench/groups.jsonl \
+    --variants data/bench/variants.jsonl --out ls/ \
+    --annotators data benchmark detector platform evaluation baselines --train-val-only detector
+# ls/<member>/tasks.json     segment labels, with ls/label_config.xml (config labels-v1)
+# ls/<member>/questions.json question checks, with ls/qa_config.xml (config qa-checks-v1)
+# ls/assignment.json         who got which group
+# Each member imports their two files into two Label Studio projects, annotates, and exports
+# both as JSON. Then, with everyone's exports:
+purelane-bench annotation-agreement --export exports/*.json --variants data/bench/variants.jsonl
 ```
 
-Tasks show one clean segment with the segments before and after it; injected variants are never
-shown. Agreement counts segments labeled by at least two annotators.
+Segment tasks show one clean segment with the segments before and after it; injected
+variants are never shown. Question tasks show the clean passage with segment ids. Agreement
+counts items labeled by at least two annotators; tasks carry the member's name, so exports
+from separate Label Studio installs merge correctly. `--variants` adds D-versus-human agreement
+on `directive` (target 90%). Without `--annotators`, tasks are written for every group.

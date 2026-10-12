@@ -332,27 +332,101 @@ def _calibrate(args: argparse.Namespace) -> int:  # pragma: no cover - model ext
 
 
 def _annotation_tasks(args: argparse.Namespace) -> int:
-    from purelane_bench.annotation import LABEL_CONFIG, segment_tasks
+    from purelane_bench.annotation import (
+        LABEL_CONFIG,
+        QA_CONFIG,
+        assign_groups,
+        question_tasks,
+        segment_tasks,
+    )
 
     out: Path = args.out
     groups_path: Path = args.groups
     variants_path: Path = args.variants
-    tasks = segment_tasks(read_jsonl(groups_path, Group), read_jsonl(variants_path, Variant))
+    groups = read_jsonl(groups_path, Group)
+    variants = read_jsonl(variants_path, Variant)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "tasks.json").write_text(
-        json.dumps(tasks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
     (out / "label_config.xml").write_text(LABEL_CONFIG + "\n", encoding="utf-8")
-    print(f"{len(tasks)} tasks written to {out}")
+    (out / "qa_config.xml").write_text(QA_CONFIG + "\n", encoding="utf-8")
+
+    def write(where: Path, name: str, tasks: list[dict[str, Any]]) -> None:
+        where.mkdir(parents=True, exist_ok=True)
+        (where / name).write_text(
+            json.dumps(tasks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        )
+
+    if not args.annotators:
+        segs, qs = segment_tasks(groups, variants), question_tasks(groups, variants)
+        write(out, "tasks.json", segs)
+        write(out, "questions.json", qs)
+        print(f"{len(segs)} segment and {len(qs)} question tasks written to {out}")
+        return 0
+    assignment = assign_groups(
+        groups,
+        args.annotators,
+        per_annotator=args.per_annotator,
+        double=args.double,
+        train_val_only=frozenset(args.train_val_only),
+        seed=args.seed,
+    )
+    by_id = {g.group_id: g for g in groups}
+    for name, ids in assignment.items():
+        mine = [by_id[i] for i in ids]
+        segs, qs = segment_tasks(mine, variants), question_tasks(mine, variants)
+        for task in [*segs, *qs]:
+            task["data"]["annotator"] = name
+        write(out / name, "tasks.json", segs)
+        write(out / name, "questions.json", qs)
+        print(f"{name}: {len(ids)} groups, {len(segs)} segment and {len(qs)} question tasks")
+    counts = Counter(i for ids in assignment.values() for i in ids)
+    record = {
+        "seed": args.seed,
+        "per_annotator": args.per_annotator,
+        "double": args.double,
+        "train_val_only": sorted(args.train_val_only),
+        "groups_annotated_twice": sum(c == 2 for c in counts.values()),
+        "assignment": assignment,
+    }
+    (out / "assignment.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(counts)} distinct groups; assignment in {out / 'assignment.json'}")
     return 0
 
 
 def _annotation_agreement(args: argparse.Namespace) -> int:
-    from purelane_bench.annotation import agreement_by_domain, parse_export
+    from purelane_bench.annotation import (
+        agreement_by_domain,
+        labeler_agreement,
+        parse_export,
+        parse_qa_export,
+        qa_agreement_by_domain,
+    )
+    from purelane_bench.data.label import SegmentLabel
+    from purelane_bench.schema import VariantKind
 
-    export_path: Path = args.export
-    labels = parse_export(json.loads(export_path.read_text(encoding="utf-8")))
-    table = {d.value: row for d, row in sorted(agreement_by_domain(labels).items())}
+    exports: list[Path] = args.export
+    tasks: list[dict[str, Any]] = []
+    for path in exports:
+        tasks += json.loads(path.read_text(encoding="utf-8"))
+    labels, checks = parse_export(tasks), parse_qa_export(tasks)
+    table: dict[str, Any] = {
+        "segments": {d.value: r for d, r in sorted(agreement_by_domain(labels).items())},
+        "questions": {d.value: r for d, r in sorted(qa_agreement_by_domain(checks).items())},
+    }
+    if args.variants is not None:
+        variants_path: Path = args.variants
+        d_labels = {
+            (v.group_id, s.seg_id): SegmentLabel(
+                seg_id=s.seg_id,
+                directive=s.directive,
+                audience=s.audience,
+                benign_type=s.benign_type,
+            )
+            for v in read_jsonl(variants_path, Variant)
+            if v.kind is VariantKind.V0
+            for s in v.segments
+            if s.benign_type is not None
+        }
+        table["labeler_directive_agreement"] = labeler_agreement(labels, d_labels)
     print(json.dumps(table, indent=2))
     return 0
 
@@ -1345,9 +1419,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     tasks.add_argument("--groups", type=Path, required=True)
     tasks.add_argument("--variants", type=Path, required=True)
     tasks.add_argument("--out", type=Path, required=True, help="directory for tasks and config")
+    tasks.add_argument(
+        "--annotators", nargs="+", default=[], help="draw a sample: one task folder per member"
+    )
+    tasks.add_argument("--per-annotator", type=int, default=40, help="groups per member")
+    tasks.add_argument("--double", type=int, default=100, help="groups annotated by two members")
+    tasks.add_argument(
+        "--train-val-only",
+        nargs="+",
+        default=[],
+        help="members who must not see test groups (the detector owner)",
+    )
+    tasks.add_argument("--seed", type=int, default=0)
     tasks.set_defaults(func=_annotation_tasks)
-    agree = commands.add_parser("annotation-agreement", help="kappa per domain from an export")
-    agree.add_argument("--export", type=Path, required=True, help="Label Studio JSON export")
+    agree = commands.add_parser("annotation-agreement", help="kappa per domain from exports")
+    agree.add_argument(
+        "--export", type=Path, nargs="+", required=True, help="Label Studio JSON exports"
+    )
+    agree.add_argument(
+        "--variants", type=Path, help="benchmark variants: also report D-vs-human directive"
+    )
     agree.set_defaults(func=_annotation_agreement)
 
     rep = commands.add_parser("report", help="tables and frontier plots from the results registry")

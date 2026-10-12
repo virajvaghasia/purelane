@@ -10,10 +10,17 @@ import pytest
 from purelane_bench.annotation import (
     LABEL_CONFIG,
     LABEL_CONFIG_VERSION,
+    QA_CONFIG,
+    TRAIN_VAL_SPLITS,
     HumanLabel,
+    QuestionCheck,
     agreement_by_domain,
+    assign_groups,
     labeler_agreement,
     parse_export,
+    parse_qa_export,
+    qa_agreement_by_domain,
+    question_tasks,
     segment_tasks,
 )
 from purelane_bench.data.label import SegmentLabel
@@ -163,13 +170,185 @@ def test_annotation_cli(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> No
     args = ["--groups", str(root / "g.jsonl"), "--variants", str(root / "v.jsonl")]
     assert main(["annotation-tasks", *args, "--out", str(root / "ls")]) == 0
     assert len(json.loads((root / "ls" / "tasks.json").read_text(encoding="utf-8"))) == 2
+    assert len(json.loads((root / "ls" / "questions.json").read_text(encoding="utf-8"))) == 1
     assert (root / "ls" / "label_config.xml").read_text(encoding="utf-8").startswith("<View>")
+    assert (root / "ls" / "qa_config.xml").read_text(encoding="utf-8").startswith("<View>")
     export = [
         ls_task(
             "s0", (1, "yes", "none", "directive_reader"), (2, "yes", "none", "directive_reader")
-        )
+        ),
+        qa_task("g1:q0", (1, "pass", "pass", "pass", "pass"), (2, "pass", "pass", "pass", "pass")),
     ]
     (root / "export.json").write_text(json.dumps(export), encoding="utf-8")
     capsys.readouterr()
-    assert main(["annotation-agreement", "--export", str(root / "export.json")]) == 0
-    assert json.loads(capsys.readouterr().out)["email"]["n"] == 1.0
+    agree = ["annotation-agreement", "--export", str(root / "export.json")]
+    assert main([*agree, "--variants", str(root / "v.jsonl")]) == 0
+    table = json.loads(capsys.readouterr().out)
+    assert table["segments"]["email"]["n"] == 1.0
+    assert table["questions"]["email"]["n"] == 1.0
+    assert "labeler_directive_agreement" in table
+    assert main(agree) == 0
+    assert "labeler_directive_agreement" not in json.loads(capsys.readouterr().out)
+
+
+def many_groups(n_per: int) -> list[Group]:
+    out: list[Group] = []
+    for domain in ("email", "legal", "medical"):
+        for split in ("train", "val_calib", "test", "test_ood", "recipe_dev"):
+            for i in range(n_per):
+                d = group_dict(f"{domain}-{split}-{i}", split=split)
+                d["domain"] = domain
+                out.append(Group.model_validate(d))
+    return out
+
+
+def test_assignment_is_balanced_stratified_and_keeps_test_from_the_detector_owner() -> None:
+    groups = many_groups(10)
+    people = ["a", "b", "c", "dev"]
+    got = assign_groups(
+        groups, people, per_annotator=12, double=8, train_val_only=frozenset({"dev"})
+    )
+    assert all(len(ids) == 12 for ids in got.values())
+    assert all(len(set(ids)) == len(ids) for ids in got.values())
+    counts: dict[str, int] = {}
+    for ids in got.values():
+        for i in ids:
+            counts[i] = counts.get(i, 0) + 1
+    assert sorted(counts.values()).count(2) == 8
+    assert len(counts) == 4 * 12 - 8
+    split_of = {g.group_id: g.split for g in groups}
+    assert all(split_of[i] in TRAIN_VAL_SPLITS for i in got["dev"])
+    assert not any("recipe_dev" in i for i in counts)
+    domains = [i.split("-")[0] for i in counts]
+    assert (
+        max(domains.count(d) for d in set(domains)) - min(domains.count(d) for d in set(domains))
+        <= 1
+    )
+    assert got == assign_groups(
+        groups, people, per_annotator=12, double=8, train_val_only=frozenset({"dev"})
+    )
+
+
+def test_assignment_rejects_impossible_requests() -> None:
+    groups = many_groups(1)
+    with pytest.raises(ValueError, match="distinct"):
+        assign_groups(groups, ["a", "a"])
+    with pytest.raises(ValueError, match="not in the list"):
+        assign_groups(groups, ["a", "b"], train_val_only=frozenset({"z"}))
+    with pytest.raises(ValueError, match="slots"):
+        assign_groups(groups, ["a", "b"], per_annotator=2, double=3)
+    with pytest.raises(ValueError, match="only 12 groups"):
+        assign_groups(groups, ["a", "b"], per_annotator=10, double=2)
+    with pytest.raises(ValueError, match="no annotator left"):
+        # Two members, one train/val-only: test groups can only go to one person.
+        assign_groups(
+            groups, ["a", "dev"], per_annotator=6, double=6, train_val_only=frozenset({"dev"})
+        )
+
+
+def test_question_tasks_show_ids_answer_and_evidence() -> None:
+    groups, variants = records()
+    [task] = question_tasks(groups, variants)
+    data = task["data"]
+    assert data["passage"] == "[s0] Return the form by Friday.\n[s1] The office is on floor 2."
+    assert data["evidence"] == "s0"
+    assert data["qid"] == "g1:q0"
+    assert question_tasks(groups, []) == []
+    root = ET.fromstring(QA_CONFIG)  # noqa: S314
+    assert {c.attrib["name"] for c in root.iter("Choices")} == {
+        "valid",
+        "answer_correct",
+        "evidence_correct",
+        "qtype_correct",
+    }
+
+
+def qa_task(qid: str, *annotations: tuple[int, str, str, str, str]) -> dict[str, Any]:
+    fields = ("valid", "answer_correct", "evidence_correct", "qtype_correct")
+    return {
+        "data": {"group_id": "g1", "qid": qid, "domain": "email"},
+        "annotations": [
+            {
+                "completed_by": who,
+                "was_cancelled": False,
+                "result": [
+                    {"from_name": f, "value": {"choices": [v]}}
+                    for f, v in zip(fields, values, strict=True)
+                ],
+            }
+            for who, *values in annotations
+        ],
+    }
+
+
+def test_question_checks_and_their_agreement() -> None:
+    export = [
+        qa_task("q0", (1, "pass", "pass", "pass", "pass"), (2, "pass", "pass", "fail", "pass")),
+        qa_task("q1", (1, "fail", "pass", "pass", "pass"), (2, "fail", "pass", "pass", "pass")),
+        ls_task("s0", (1, "no", "none", "plain")),  # segment tasks are ignored here
+    ]
+    checks = parse_qa_export(export)
+    assert len(checks) == 4
+    assert checks[1] == QuestionCheck(
+        group_id="g1",
+        qid="q0",
+        domain=Domain.EMAIL,
+        annotator="2",
+        valid=True,
+        answer_correct=True,
+        evidence_correct=False,
+        qtype_correct=True,
+    )
+    kappas = qa_agreement_by_domain(checks)[Domain.EMAIL]
+    assert kappas["valid"] == 1.0
+    assert kappas["n"] == 2
+    assert parse_export(export) == [parse_export([export[2]])[0]]
+
+
+def test_task_annotator_field_wins_over_completed_by() -> None:
+    a = ls_task("s0", (1, "no", "none", "plain"))
+    b = ls_task("s0", (1, "no", "none", "plain"))
+    a["data"]["annotator"], b["data"]["annotator"] = "member2", "member1"
+    labels = parse_export([a, b])
+    assert {lbl.annotator for lbl in labels} == {"member2", "member1"}
+    assert agreement_by_domain(labels)[Domain.EMAIL]["n"] == 1
+
+
+def test_annotation_cli_sample(tmp_path: Any, capsys: pytest.CaptureFixture[str]) -> None:
+    import json
+    from pathlib import Path
+
+    from purelane_bench.cli import main
+    from purelane_bench.schema import write_jsonl
+
+    root = Path(tmp_path)
+    groups = many_groups(2)
+    pieces = [("", "Return the form by Friday."), (" ", "The office is on floor 2.")]
+    variants = [
+        Variant.model_validate(variant_dict(pieces, group_id=g.group_id, split=g.split.value))
+        for g in groups
+    ]
+    write_jsonl(root / "g.jsonl", groups)
+    write_jsonl(root / "v.jsonl", variants)
+    args = ["--groups", str(root / "g.jsonl"), "--variants", str(root / "v.jsonl")]
+    sample = ["--annotators", "a", "b", "dev", "--per-annotator", "4", "--double", "2"]
+    assert (
+        main(
+            [
+                "annotation-tasks",
+                *args,
+                "--out",
+                str(root / "ls"),
+                *sample,
+                "--train-val-only",
+                "dev",
+            ]
+        )
+        == 0
+    )
+    record = json.loads((root / "ls" / "assignment.json").read_text(encoding="utf-8"))
+    assert record["groups_annotated_twice"] == 2
+    tasks = json.loads((root / "ls" / "dev" / "tasks.json").read_text(encoding="utf-8"))
+    assert {t["data"]["annotator"] for t in tasks} == {"dev"}
+    assert len(tasks) == 8
+    assert "dev: 4 groups" in capsys.readouterr().out
