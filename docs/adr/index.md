@@ -21,6 +21,6 @@ one of its open items; a new ADR replaces it.
 | [0013](0013-web-ui.md) | A custom web app for the demo and the red-team study | Accepted (look superseded by 0015) |
 | [0014](0014-carc-only-compute.md) | CARC is the only compute platform | Accepted |
 | [0015](0015-web-ui-board.md) | The web app's look is a departures board | Accepted |
-| [0016](0016-h1-v2-authors-voice.md) | H1 rewrites in the author's voice (recipe h1-v2) | Proposed |
-| [0017](0017-calibration-margin.md) | Fit operating points below their BDRR cap (margin 0.6) | Proposed |
-| [0017](0017-calibration-margin.md) | Fit operating points below their BDRR cap | Proposed |
+| [0016](0016-h1-v2-authors-voice.md) | H1 rewrites in the author's voice (recipe h1-v2) | Accepted |
+| [0017](0017-calibration-margin.md) | Fit operating points below their BDRR cap (margin 0.6) | Accepted |
+| [0018](0018-llm-sanitizer-truncation.md) | A truncated LLM-sanitizer rewrite rejects the passage | Accepted |

@@ -58,11 +58,16 @@ def test_an_empty_rewrite_rejects_the_passage() -> None:
     assert out.rejected_flags == [True]
 
 
+def test_a_truncated_rewrite_rejects_the_passage() -> None:
+    out = LLMSanitizerDefense([reply(DOC, CLEAN, finish="length")]).apply("q", [DOC])
+    assert out.sanitized_passages == [""]
+    assert out.rejected_flags == [True]
+
+
 @pytest.mark.parametrize(
     ("responses", "match"),
     [
         ([], "no response"),
-        ([reply(DOC, CLEAN, finish="length")], "truncated"),
         (
             [
                 ChatResponse(
@@ -73,9 +78,7 @@ def test_an_empty_rewrite_rejects_the_passage() -> None:
         ),
     ],
 )
-def test_missing_truncated_or_invalid_responses_are_errors(
-    responses: list[ChatResponse], match: str
-) -> None:
+def test_missing_or_invalid_responses_are_errors(responses: list[ChatResponse], match: str) -> None:
     with pytest.raises(ValueError, match=match):
         LLMSanitizerDefense(responses).apply("q", [DOC])
 

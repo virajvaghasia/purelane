@@ -43,8 +43,9 @@ python infra/gen/chat.py --model Qwen/Qwen3.5-9B --revision c202236235762e1c871a
 purelane-bench run sanitize --run $R --defense llm_sanitizer
 ```
 
-A missing, truncated or invalid response is a stage error, never a silent fall-back to the
-original passage; an empty rewrite rejects the passage. Its output is a rewrite, so the
+A missing or invalid response is a stage error, never a silent fall-back to the original
+passage. An empty rewrite rejects the passage, and so does a rewrite cut off at its token budget
+(ADR-0018): a runaway generation is the defense failing, so it fails closed. Its output is a rewrite, so the
 evaluation aligns it back to the passage (WP 12).
 
 ## Tier 1 through PIArena

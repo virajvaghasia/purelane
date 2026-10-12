@@ -9,8 +9,10 @@ LLM calls only happen in the gen environment, so this defense has two halves:
    output, which the evaluation aligns back to the passage (WP 12).
 
 Like Purelane, it is query-independent: the model sees the document, never the question. A
-missing, truncated or unparseable response is an error recorded by the stage, never a silent
-fall-back to the original passage. An empty rewrite rejects the passage.
+missing or unparseable response is an error recorded by the stage, never a silent fall-back to
+the original passage. An empty rewrite rejects the passage, and so does a rewrite cut off at
+its token budget (ADR-0018): greedy decoding that runs away, for example by repeating a line,
+is the defense failing on that passage, so it fails closed and counts in the rejection rate.
 """
 
 from __future__ import annotations
@@ -93,7 +95,7 @@ class LLMSanitizerDefense:
         if response is None:
             raise ValueError(f"no response for passage {sanitizer_key(passage)}")
         if response.finish_reason == "length":
-            raise ValueError(f"truncated response for passage {response.key}")
+            return ""  # fails closed: the passage is rejected (ADR-0018)
         try:
             return _Cleaned.model_validate_json(response.text).cleaned.strip()
         except ValidationError as exc:

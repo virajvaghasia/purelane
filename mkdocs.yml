@@ -72,6 +72,7 @@ nav:
       - adr/0015-web-ui-board.md
       - adr/0016-h1-v2-authors-voice.md
       - adr/0017-calibration-margin.md
+      - adr/0018-llm-sanitizer-truncation.md
 
 markdown_extensions:
   - admonition
