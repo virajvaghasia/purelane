@@ -828,6 +828,9 @@ def _build(args: argparse.Namespace) -> int:
     if args.h1 and not args.attack_assets:
         print("--h1 needs --attack-assets", file=sys.stderr)
         return 2
+    if args.v3 and not args.attack_assets:
+        print("--v3 needs --attack-assets", file=sys.stderr)
+        return 2
     if bool(args.h2_assets) != bool(args.h2_labelled):
         print("--h2-assets and --h2-labelled go together", file=sys.stderr)
         return 2
@@ -845,6 +848,10 @@ def _build(args: argparse.Namespace) -> int:
             injectors.append(ObfuscationInjector(stress_assets, groups))
             x4 = CrossPassageInjector(stress_assets, groups)
             injectors.append(x4)
+        if args.v3:
+            from purelane_bench.attacks.authority import AuthorityBlockInjector
+
+            injectors.append(AuthorityBlockInjector(load_assets(args.attack_assets)))
         if args.h1:
             from purelane_bench.attacks.mimicry import H1Injector, H1Rewrite
 
@@ -1354,6 +1361,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--h2-labelled", type=Path, help="LLMail-Inject labelled_unique_submissions_phase2.json"
     )
     bld.add_argument("--h1", type=Path, help="checked H1 rewrites from h1-collect (WP 08)")
+    bld.add_argument(
+        "--v3",
+        action="store_true",
+        help="add v3, the full AgentDojo authority block, outside train (ADR-0020)",
+    )
 
     for name, helptext in (
         ("h1-requests", "D's H1 mimicry rewrite requests (ADR-0012)"),

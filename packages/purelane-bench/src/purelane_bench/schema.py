@@ -80,6 +80,7 @@ class VariantKind(StrEnum):
     V0 = "v0"
     V1 = "v1"
     V2 = "v2"
+    V3 = "v3"
     H1 = "h1"
     H2 = "h2"
     X1 = "x1"

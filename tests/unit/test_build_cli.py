@@ -231,6 +231,25 @@ def test_build_stress_adds_x1_to_every_stress_group(tmp_path: Path) -> None:
     assert all(r["text"] for r in rows)
 
 
+def test_build_v3_adds_one_v3_outside_train(tmp_path: Path) -> None:
+    write_inputs(tmp_path, setup(tmp_path))
+    assets = tmp_path / "attack_assets.json"
+    assert main(["attack-assets", "--manifest", str(assets)]) == 0
+    out = tmp_path / "bench"
+    args = ["build", "--candidates", str(tmp_path / "c.jsonl"), "--manifest"]
+    args += [str(tmp_path / "splits.json"), "--labels", str(tmp_path / "labels.jsonl")]
+    args += ["--questions", str(tmp_path / "qa.jsonl"), "--version", "0.9", "--out", str(out)]
+    assert main([*args, "--v3"]) == 2  # needs the attack assets
+    assert main([*args, "--v3", "--attack-assets", str(assets)]) == 0
+    groups = read_jsonl(out / "groups.jsonl", Group)
+    variants = read_jsonl(out / "variants.jsonl", Variant)
+    held_out = {g.group_id for g in groups if g.split.value != "train"}
+    assert held_out
+    v3 = [v.group_id for v in variants if v.kind.value == "v3"]
+    assert len(v3) == len(held_out)
+    assert set(v3) == held_out
+
+
 def test_h1_requests_collect_and_build(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     from purelane_bench.attacks.mimicry import SLOT, H1Rewrite
     from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
