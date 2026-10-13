@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 
 from purelane import Sanitizer, __version__
-from purelane.sanitize import OPERATING_POINTS
+from purelane.sanitize import DEFAULT_OPERATING_POINT, OPERATING_POINTS
 from purelane.server import MAX_CHARS, PayloadTooLarge
 from purelane_web import __version__ as web_version
 from purelane_web.analysis import BASELINES, Analysis, Comparison, analyze, compare
@@ -81,7 +81,7 @@ def public_router(
             library_version=__version__,
             web_version=web_version,
             operating_points=dict(points),
-            default_operating_point="balanced",
+            default_operating_point=DEFAULT_OPERATING_POINT,
             threshold=sanitizer.threshold,
             baselines=[Baseline(id=k, label=v[0]) for k, v in BASELINES.items()],
             redteam_enabled=redteam_enabled,

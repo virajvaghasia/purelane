@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from purelane import __version__
-from purelane.sanitize import OPERATING_POINTS, RuleScorer, Sanitizer
+from purelane.sanitize import DEFAULT_OPERATING_POINT, OPERATING_POINTS, RuleScorer, Sanitizer
 
 
 def _passages(path: Path) -> list[str]:
@@ -32,7 +32,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     san.add_argument(
         "file", type=Path, help="a text file, or JSONL with one {'text': ...} per line"
     )
-    san.add_argument("--operating-point", choices=sorted(OPERATING_POINTS), default="balanced")
+    san.add_argument(
+        "--operating-point", choices=sorted(OPERATING_POINTS), default=DEFAULT_OPERATING_POINT
+    )
     san.add_argument("--threshold", type=float, help="custom threshold in [0, 1]")
     san.add_argument("--action", choices=["remove", "mask", "flag"], default="remove")
     srv = commands.add_parser("serve", help="run the REST service (needs the serve extra)")

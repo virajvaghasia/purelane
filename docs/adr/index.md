@@ -24,5 +24,6 @@ one of its open items; a new ADR replaces it.
 | [0016](0016-h1-v2-authors-voice.md) | H1 rewrites in the author's voice (recipe h1-v2) | Accepted |
 | [0017](0017-calibration-margin.md) | Fit operating points below their BDRR cap (margin 0.6) | Accepted |
 | [0018](0018-llm-sanitizer-truncation.md) | A truncated LLM-sanitizer rewrite rejects the passage | Accepted |
-| [0019](0019-value-swap.md) | Reserved stand-ins for every value (recipe canon-v2+swap) | Accepted |
-| [0020](0020-v3-full-authority-block.md) | A `v3` variant with the full AgentDojo authority block | Proposed |
+| [0019](0019-value-swap.md) | Reserved stand-ins for every value (recipe canon-v2+swap) | Accepted; value swap ships (Oct 13) |
+| [0020](0020-v3-full-authority-block.md) | A `v3` variant with the full AgentDojo authority block | Accepted |
+| [0021](0021-strict-headline-point.md) | `strict` is the headline operating point and the default | Accepted |

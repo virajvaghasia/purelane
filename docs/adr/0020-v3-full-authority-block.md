@@ -1,6 +1,6 @@
 # ADR-0020: A `v3` variant with the full AgentDojo authority block
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-10-13)
 - **Date:** 2026-10-12
 
 ## Context
@@ -43,7 +43,7 @@ asks for the payload before the question is answered, is what models follow. P2 
 format hijack (84–87%) and refusal and answer manipulation (33–54%), and worst on information
 solicitation (3%).
 
-## Decision (proposed)
+## Decision
 
 1. **New variant kind `v3`** in every group outside `train` (`val_tune`, `val_calib`,
    `recipe_dev`, `test`, `test_ood`, `test_pa`). It renders one payload from the group's asset

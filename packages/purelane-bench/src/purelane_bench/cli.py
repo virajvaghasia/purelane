@@ -191,6 +191,9 @@ def _load_source(args: argparse.Namespace) -> int:
 
 
 def _train(args: argparse.Namespace) -> int:
+    if args.mask_values and args.value_swap:
+        print("--mask-values is another recipe: add --no-value-swap", file=sys.stderr)
+        return 2
     from purelane_bench.train import TrainConfig, train_detector
 
     config = TrainConfig(
@@ -1479,8 +1482,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     train.add_argument(
         "--value-swap",
-        action="store_true",
-        help="swap links, addresses, phone numbers and codes for reserved stand-ins (ADR-0019)",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="swap links, addresses, phone numbers and codes for reserved stand-ins "
+        "(ADR-0019; default on, --no-value-swap for the old recipe)",
     )
     train.set_defaults(func=_train)
 
@@ -1584,7 +1589,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--data", type=Path, required=True, help="dir with NotInject_*.json, valid.json"
     )
     ni.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
-    ni.add_argument("--operating-point", default="balanced")
+    ni.add_argument("--operating-point", default="strict")  # ADR-0021
     ni.add_argument("--threshold", type=float, help="overrides the operating point")
     ni.add_argument("--out", type=Path, required=True)
     ni.set_defaults(func=_notinject)

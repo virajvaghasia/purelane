@@ -53,3 +53,13 @@ and the benchmark will be published).
 - If `--value-swap` costs recall on our own attack sets, that cost is the shortcut leaving;
   the report gives both recipes' numbers.
 - Re-run needed: the final training (six array tasks instead of three); nothing else.
+
+## Outcome (2026-10-13)
+
+Final training (job 12997920, benchmark v1.0; seeds 0-2 default, 3-5 `--value-swap`). The
+private real-link check (PIArena `squad_v2`, 200 attacks, injection at the end of the document)
+at `balanced`: default 118 / 139 / 120 caught (mean 125.7), value swap 114 / 126 / 141 (mean
+127.0). `val_tune` AUPRC is 1.000 for all six. Both conditions hold, so **`--value-swap` is the
+shipped recipe**. The margin is 1.3 attacks against a seed spread of 27, so the two recipes are
+about equal on attacks we did not write. Value swap costs recall on H2 (`recipe_dev`, `strict`:
+0.21-0.35 against 0.48-0.94), the cue this ADR removes; the report gives both recipes.

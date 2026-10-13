@@ -31,6 +31,9 @@ Action = Literal["remove", "mask", "flag"]
 Mode = Literal["auto", "full", "fast"]
 MASK_TEXT = "[removed]"
 OPERATING_POINTS: dict[str, float] = {"strict": 0.3, "balanced": 0.5, "permissive": 0.8}
+# The headline point and the default (ADR-0021): on attacks we did not write, the trained
+# detector's `balanced` threshold was unstable across seeds.
+DEFAULT_OPERATING_POINT = "strict"
 
 
 class _Model(BaseModel):
@@ -116,7 +119,7 @@ class Sanitizer:
         self,
         scorer: SegmentScorer,
         *,
-        operating_point: str = "balanced",
+        operating_point: str = DEFAULT_OPERATING_POINT,
         threshold: float | None = None,
         action: Action = "remove",
         mode: Mode = "auto",
@@ -159,7 +162,7 @@ class Sanitizer:
             return self
         return Sanitizer(
             self.scorer,
-            operating_point=operating_point or "balanced",
+            operating_point=operating_point or DEFAULT_OPERATING_POINT,
             threshold=self.threshold if threshold is None and not operating_point else threshold,
             action=action or self.action,
             mode=self.mode,
