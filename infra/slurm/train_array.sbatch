@@ -6,15 +6,17 @@
 # After training, detector-eval scores the checkpoint on each split in PL_SPLITS (default
 # val_calib, val_tune and recipe_dev: seen styles where the thresholds were fit, seen styles
 # they never saw, and H1, H2, X1, X4); the tables go into the job's email.
-# A100 only: one platform for every model (PLAN §8), and DeBERTa at batch 16 x 512 tokens does
-# not fit a 16 GB card (job 12846814 ran out of memory on one).
+# Any 40 GB+ card (A100, A40, L40S), all CARC and all fp32 for the detector (ADR-0014):
+# DeBERTa at batch 16 x 512 tokens does not fit a 16 GB card (job 12846814 ran out of memory
+# on one), and asking for A100 only waited much longer (the final 6 seeds all ran on A40s).
 #   sbatch --account="$PL_ACCOUNT" --array=0-5%2 \
 #     --export=ALL,PL_SWEEP=<options.txt>,PL_OUT=<dir>,PL_GROUPS=<groups>,PL_VARIANTS=<variants> \
 #     infra/slurm/train_array.sbatch
 #SBATCH --job-name=pl-train
 #SBATCH --partition=gpu
 #SBATCH --ntasks=1
-#SBATCH --gpus-per-task=a100:1
+#SBATCH --gpus-per-task=1
+#SBATCH --constraint=a100|a40|l40s
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
@@ -62,6 +64,7 @@ PY
     fi
   done
 }
+pl_requeue_if_gpu_busy
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core-gpu.sif}"
 check_core_image "$image"
 

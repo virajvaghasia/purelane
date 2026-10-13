@@ -36,6 +36,7 @@ pl_report() {
   done
 }
 
+pl_requeue_if_gpu_busy
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core-gpu.sif}"
 check_core_image "$image"
 run=(apptainer exec --cleanenv --nv "${core_bind[@]}"

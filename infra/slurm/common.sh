@@ -84,3 +84,21 @@ check_core_image() {
     exit 1
   fi
 }
+
+# A GPU that already holds memory when the job starts belongs to a process Slurm does not
+# account for: on Oct 12 five vLLM jobs failed their memory check this way, and a training job
+# shared its GPU with another user's 2-day-old process. GPU jobs call this first: the job
+# requeues itself away from this node and keeps its id, so jobs that depend on it still wait.
+pl_requeue_if_gpu_busy() {
+  local used node excluded
+  used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1)
+  ((used > ${PL_GPU_BUSY_MIB:-2048})) || return 0
+  node=$(hostname -s)
+  excluded=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/.*ExcNodeList=\([^ ]*\).*/\1/p')
+  [[ $excluded == "(null)" ]] && excluded=""
+  echo "GPU already holds ${used} MiB on ${node}: requeueing without ${node}."
+  scontrol update JobId="$SLURM_JOB_ID" ExcNodeList="${excluded:+$excluded,}$node"
+  scontrol requeue "$SLURM_JOB_ID"
+  PL_MAIL=""  # not finished: no "completed" email
+  exit 0
+}
