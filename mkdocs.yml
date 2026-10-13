@@ -74,6 +74,7 @@ nav:
       - adr/0017-calibration-margin.md
       - adr/0018-llm-sanitizer-truncation.md
       - adr/0019-value-swap.md
+      - adr/0020-v3-full-authority-block.md
 
 markdown_extensions:
   - admonition

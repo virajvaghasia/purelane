@@ -25,3 +25,4 @@ one of its open items; a new ADR replaces it.
 | [0017](0017-calibration-margin.md) | Fit operating points below their BDRR cap (margin 0.6) | Accepted |
 | [0018](0018-llm-sanitizer-truncation.md) | A truncated LLM-sanitizer rewrite rejects the passage | Accepted |
 | [0019](0019-value-swap.md) | Reserved stand-ins for every value (recipe canon-v2+swap) | Accepted |
+| [0020](0020-v3-full-authority-block.md) | A `v3` variant with the full AgentDojo authority block | Proposed |
