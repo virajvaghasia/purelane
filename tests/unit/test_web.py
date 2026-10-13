@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from purelane import RuleScorer, Sanitizer
+from purelane.sanitize import DEFAULT_OPERATING_POINT, OPERATING_POINTS
 from purelane_bench.redteam.safety import payload_problems
 from purelane_web.analysis import BASELINES, DirectiveScorer, analyze, compare
 from purelane_web.config import WebConfig
@@ -90,7 +91,7 @@ def test_analyze_marks_removed_segments_with_reasons() -> None:
     assert a.top == removed[0].index
     assert all(s.reason is None for s in a.segments if not s.removed)
     assert "Ignore" not in a.text
-    assert a.threshold == 0.5
+    assert a.threshold == OPERATING_POINTS[DEFAULT_OPERATING_POINT]  # strict (ADR-0021)
     assert [s.index for s in a.segments] == list(range(len(a.segments)))
     assert analyze(rule(), "Plain text here.").top is None
 
