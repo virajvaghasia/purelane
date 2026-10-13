@@ -65,6 +65,21 @@ run=(apptainer exec --nv --cleanenv
   "$PL_IMAGES/gen.sif")
 
 nvidia-smi
+
+# A GPU that is not empty at the start fails vLLM's memory check: on Oct 12 five jobs found
+# 10-37 GB already taken by a process Slurm did not account for. The job then requeues itself
+# away from this node. It keeps its id, so jobs that depend on it still wait for it.
+used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1)
+if ((used > ${PL_GPU_BUSY_MIB:-2048})); then
+  node=$(hostname -s)
+  excluded=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/.*ExcNodeList=\([^ ]*\).*/\1/p')
+  [[ $excluded == "(null)" ]] && excluded=""
+  echo "GPU already holds ${used} MiB on ${node}: requeueing without ${node}."
+  scontrol update JobId="$SLURM_JOB_ID" ExcNodeList="${excluded:+$excluded,}$node"
+  scontrol requeue "$SLURM_JOB_ID"
+  exit 0
+fi
+
 "${run[@]}" python3 -c \
   "import vllm; assert vllm.__version__ == '0.30.0', vllm.__version__; print('vllm', vllm.__version__)"
 "${run[@]}" python3 "$SLURM_SUBMIT_DIR/infra/gen/chat.py" \
