@@ -1,14 +1,9 @@
 # CARC guide
 
-> **Status (Oct 4):** we can log in and use the class storage, but `myaccount` reports *No
-> cluster accounts found*: there is no GPU account yet. CARC's **Class** compute allocation
-> (600,000 SU, free) must be requested by the project owner for project `<account>`; until it
-> exists, GPU work runs on Kaggle
-> ([ADR-0009](adr/0009-gate0-compute.md), `infra/kaggle/README.md`) until the reviewer confirms a
-> class compute allocation.
+> **Status:** the class compute allocation has been active since Oct 6. CARC is the only compute
+> platform for every model run ([ADR-0014](adr/0014-carc-only-compute.md)).
 
-How the project uses USC CARC Discovery (PLAN §14). Kaggle and Colab are the fallback, and the
-default for sweeps.
+How the project uses USC CARC Discovery (PLAN §14).
 
 ## Week-0 check (every member)
 
@@ -88,9 +83,9 @@ download are for small files only (scripts, logs). Details: [CARC reference](car
 - Container definitions live in `infra/apptainer/` (`core.def`, `core-gpu.def`, `gen.def`); CARC
   supports Apptainer. Environment lockfiles are described in `infra/envs/README.md`.
 
-## Running D (data construction) once compute exists
+## Running D (data construction)
 
-D (Gemma 4 31B, bf16) cannot run on Kaggle's T4s (ADR-0009, Oct 5 follow-up), so labeling, QA
+D (Gemma 4 31B, bf16) needs about 62 GB, so it runs on two GPUs; labeling, QA
 and paraphrases run here. The commands below are the whole sequence; each `sbatch` resumes if
 resubmitted.
 

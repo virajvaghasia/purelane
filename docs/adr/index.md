@@ -19,7 +19,7 @@ one of its open items; a new ADR replaces it.
 | [0011](0011-h2-goal-swap.md) | How H2 swaps LLMail-Inject's goal | Accepted |
 | [0012](0012-h1-d-reads-attack-text.md) | D rewrites attack text for H1 | Accepted |
 | [0013](0013-web-ui.md) | A custom web app for the demo and the red-team study | Accepted (look superseded by 0015) |
-| [0014](0014-carc-only-compute.md) | CARC is the only compute platform | Accepted |
+| [0014](0014-carc-only-compute.md) | CARC is the only compute platform | Accepted (Kaggle code removed by 0022) |
 | [0015](0015-web-ui-board.md) | The web app's look is a departures board | Accepted |
 | [0016](0016-h1-v2-authors-voice.md) | H1 rewrites in the author's voice (recipe h1-v2) | Accepted |
 | [0017](0017-calibration-margin.md) | Fit operating points below their BDRR cap (margin 0.6) | Accepted |
@@ -27,3 +27,4 @@ one of its open items; a new ADR replaces it.
 | [0019](0019-value-swap.md) | Reserved stand-ins for every value (recipe canon-v2+swap) | Accepted; value swap ships (Oct 13) |
 | [0020](0020-v3-full-authority-block.md) | A `v3` variant with the full AgentDojo authority block | Accepted |
 | [0021](0021-strict-headline-point.md) | `strict` is the headline operating point and the default | Accepted |
+| [0022](0022-checks-off-github-actions.md) | Checks run on CARC and locally; the Kaggle path is removed | Accepted |

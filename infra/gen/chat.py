@@ -11,7 +11,7 @@ JSONL written by ``purelane-bench`` and writes ChatResponse JSONL that the core 
 Settings follow PLAN §5: greedy decoding, safetensors only, no remote code, thinking off
 (``enable_thinking=False`` for templates that support it; other templates ignore it). Requests
 carrying a JSON schema (the judge) use structured outputs. Precision is bf16 by default; GPUs
-without bf16 (Kaggle's T4) run fp16, and ``run_meta.json`` next to the responses records the
+without bf16 run fp16, and ``run_meta.json`` next to the responses records the
 GPU, dtype and vLLM version, because a reported table never mixes platforms or precisions.
 """
 

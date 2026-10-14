@@ -2,7 +2,7 @@
 # it never imports purelane code.
 #   apptainer build --notest --fakeroot "$PL_IMAGES/gen.sif" infra/apptainer/gen.def
 # Base image pinned by digest at Gate 0 (ADR-0003): vllm/vllm-openai:v0.30.0, the same vLLM
-# version as infra/envs/gen.lock (which Kaggle and Colab install from).
+# version as infra/envs/gen.lock.
 Bootstrap: docker
 From: vllm/vllm-openai@sha256:8a69ffad015f138d7170c4ddc429e230a3bc1c1719f67e14324749df200a4b90
 

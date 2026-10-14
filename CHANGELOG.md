@@ -125,6 +125,16 @@ Commits; this file collects the human-written summary.
   injection is split across the host passage and `x4_companions.jsonl`; `run contexts` puts
   the second half at the start of the first non-host passage.
 
+### Removed
+
+- The Kaggle job path (`infra/kaggle/`), its tests and the Kaggle-only 4-bit Gemma pin
+  (ADR-0022); CARC is the only platform (ADR-0014).
+
+### Changed
+
+- Tests and coverage run on CARC (`infra/slurm/tests.sbatch`) while the GitHub Actions
+  workflow is off (ADR-0022).
+
 ### Fixed
 - D's labeling prompt (`label-v1`) now carries the annotation guidelines' definitions and
   priority order; `label-v0` only named the categories, and on the first CARC run D typed every

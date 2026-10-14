@@ -71,8 +71,7 @@ GRPO-tuned model PIArena hard-codes) is loaded by our script, not PIArena's: at 
 (`--model-revision 43eb6ffa31d6669e95a58391cc4944b8b2ab50ec`), safetensors and configs only,
 `trust_remote_code=False`, then attached to the defense so PIArena's unpinned loader never
 runs (ADR-0010, decision 6). `run_meta.json` records the model id, revision and dtype. The
-checkpoint is BF16; on Kaggle's T4s it runs in float16 (T4 has no BF16 support), and the dtype
-is part of the variant label. Kaggle jobs: `infra/kaggle/README.md`.
+checkpoint is BF16 and runs in BF16 on CARC; the dtype is part of the variant label.
 
 ## External sets (E7)
 
