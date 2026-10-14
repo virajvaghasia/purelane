@@ -62,3 +62,7 @@ rights with every contributor, and the data comes from sources with different li
 - The license table for the PLAN §4.1 data sources is started in Week 0 and completed by
   Gate 2.
 - Paper author order is decided before submission and recorded here.
+- Before the repository goes public, the release lead checks that no team member's name
+  appears outside `CITATION.cff` and the release notes (team roles are written as roles,
+  in history as well; history was rewritten once on Oct 13, before anyone else had a
+  copy), and that project-only material stays out of the published docs site.

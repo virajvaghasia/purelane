@@ -3,6 +3,22 @@
 > **Purelane** gives your documents a clean lane to your LLM. Planted instructions go out; everything that belongs stays in.
 > Project title: *"Purelane: Telling Commands That Belong in a Document from Commands That Were Planted There."*
 
+> **Changes since approval.** This plan is kept as approved; decisions taken since then are
+> architecture decision records (`docs/adr/`), and where they disagree with the text below,
+> the ADR wins.
+>
+> | Section | Change | ADR |
+> |---|---|---|
+> | §4.1 | Data sources after the license check | [0008](adr/0008-data-sources.md) |
+> | §4.4 | H2 swaps LLMail-Inject's goal; H1 is rewritten by D in the author's voice | [0011](adr/0011-h2-goal-swap.md), [0012](adr/0012-h1-d-reads-attack-text.md), [0016](adr/0016-h1-v2-authors-voice.md) |
+> | §4.5, §9 | A `v3` variant (AgentDojo's full authority block) in every group outside `train` | [0020](adr/0020-v3-full-authority-block.md) |
+> | §7 | Baseline fidelity; a truncated LLM-sanitizer rewrite rejects the passage | [0010](adr/0010-baseline-fidelity.md), [0018](adr/0018-llm-sanitizer-truncation.md) |
+> | §8 | Operating points fitted at 0.6 × their cap; the value-swap recipe ships | [0017](adr/0017-calibration-margin.md), [0019](adr/0019-value-swap.md) |
+> | §8, §9, §11 | `strict` is the headline operating point and the default; hypothesis (c) is tested at `strict` | [0021](adr/0021-strict-headline-point.md) |
+> | §12 | Checks run on CARC and in pre-commit hooks while the Actions workflow is off | [0022](adr/0022-checks-off-github-actions.md) |
+> | §13 | A custom web app for the demo and the red-team study | [0013](adr/0013-web-ui.md), [0015](adr/0015-web-ui-board.md) |
+> | §14 | CARC is the only compute platform; no Kaggle or Colab fallback | [0014](adr/0014-carc-only-compute.md), [0022](adr/0022-checks-off-github-actions.md) |
+
 ---
 
 ## 0. Context and fixed decisions
