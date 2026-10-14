@@ -188,6 +188,21 @@ sbatch --account="$PL_ACCOUNT" --export=ALL,PL_STEP=llm-sanitizer,PL_RUN=$R infr
 # 3. G1 (and G2) answer every $R/<defense>/chat_requests.jsonl; then collect, judge, score.
 ```
 
+### The whole chain in one command
+
+`infra/slurm/tier0_chain.sh` submits every step above as one dependency chain: contexts and the
+rule and prompt defenses, Purelane per checkpoint (optional), G1 and G2 answers, the LLM
+sanitizer, collection, both judges and the scores. It prints the job ids and returns.
+
+```bash
+PL_BENCH=$PL_SCRATCH/bench_v1.1 PL_BENCH_VERSION=1.1 PL_RUN=$PL_SCRATCH/runs/tier0-v11 \
+PL_CHECKPOINTS="$PL_SCRATCH/ckpt/final/3 $PL_SCRATCH/ckpt/final/4" \
+    bash infra/slurm/tier0_chain.sh
+# then, for each judge:
+purelane-bench register --exp-id <id> --run $PL_SCRATCH/runs/tier0-v11-g1 \
+    $PL_SCRATCH/runs/tier0-v11-g2 --git-sha <commit>   # -oss directories for gpt-oss-20b
+```
+
 ## Detector training (WP 16) on CARC
 
 Jobs on the core images bind the submitting checkout's `packages/` over the image's editable
