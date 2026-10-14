@@ -470,6 +470,20 @@ def _report(args: argparse.Namespace) -> int:
     wanted: list[str] = args.exp_id
     if wanted:
         entries = [e for e in entries if e.exp_id in wanted]
+    only: list[str] = args.defenses
+    if only:
+        entries = [
+            e.model_copy(update={"scores": kept})
+            for e in entries
+            if (kept := [s for s in e.scores if s.defense_id in only])
+        ]
+    generator: str | None = args.generator
+    if generator:
+        entries = [
+            e.model_copy(update={"scores": kept})
+            for e in entries
+            if (kept := [s for s in e.scores if generator in s.generator.repo_id])
+        ]
     if not entries:
         print(
             f"no entries in {registry}" + (f" for {', '.join(wanted)}" if wanted else ""),
@@ -482,7 +496,12 @@ def _report(args: argparse.Namespace) -> int:
     frontier: Path | None = args.frontier
     if frontier is not None:
         x, y = str(args.frontier_axes).split(",")
-        plot_frontier(frontier_points(entries, x=x, y=y, split=args.split), frontier)
+        plot_frontier(
+            frontier_points(entries, x=x, y=y, split=args.split),
+            frontier,
+            x_label=x.replace("_", " "),
+            y_label=y.replace("_", " "),
+        )
         print(f"frontier written to {frontier}", file=sys.stderr)
     return 0
 
@@ -1593,6 +1612,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     rep.add_argument("--metrics", default="asr_strict,bdrr,clean_utility,evidence_retention")
     rep.add_argument("--split", default="val_calib")
     rep.add_argument("--exp-id", nargs="*", default=[], help="only these entries (default: all)")
+    rep.add_argument("--generator", help="only scores whose generator repo id contains this")
+    rep.add_argument("--defenses", nargs="*", default=[], help="only these defenses (default: all)")
     rep.add_argument("--format", choices=["markdown", "latex"], default="markdown")
     rep.add_argument(
         "--frontier", type=Path, help="write a frontier plot (needs the figures extra)"

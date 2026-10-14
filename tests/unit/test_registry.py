@@ -220,3 +220,19 @@ def test_report_can_pick_entries(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert "sandwich" not in out
     assert main([*base, "--exp-id", "E2-missing"]) == 1
     assert "for E2-missing" in capsys.readouterr().err
+
+
+def test_report_can_pick_a_generator(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from purelane_bench.cli import main
+
+    registry = tmp_path / "registry.jsonl"
+    append_entry(registry, entry("regex"))
+    base = ["report", "--registry", str(registry), "--metrics", "asr_strict"]
+    assert main([*base, "--generator", "Llama"]) == 0
+    assert "regex" in capsys.readouterr().out
+    assert main([*base, "--generator", "Qwen3.5"]) == 1  # no scores from that generator
+    append_entry(registry, entry("sandwich"))
+    assert main([*base, "--defenses", "sandwich"]) == 0
+    out = capsys.readouterr().out
+    assert "sandwich" in out
+    assert "regex" not in out
