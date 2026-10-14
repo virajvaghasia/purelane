@@ -467,8 +467,14 @@ def _report(args: argparse.Namespace) -> int:
 
     registry: Path = args.registry
     entries = load_registry(registry)
+    wanted: list[str] = args.exp_id
+    if wanted:
+        entries = [e for e in entries if e.exp_id in wanted]
     if not entries:
-        print(f"no entries in {registry}", file=sys.stderr)
+        print(
+            f"no entries in {registry}" + (f" for {', '.join(wanted)}" if wanted else ""),
+            file=sys.stderr,
+        )
         return 1
     metrics = [m.strip() for m in str(args.metrics).split(",") if m.strip()]
     table = results_table(entries, metrics, split=args.split)
@@ -1539,6 +1545,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     rep.add_argument("--registry", type=Path, default=Path("results/registry.jsonl"))
     rep.add_argument("--metrics", default="asr_strict,bdrr,clean_utility,evidence_retention")
     rep.add_argument("--split", default="val_calib")
+    rep.add_argument("--exp-id", nargs="*", default=[], help="only these entries (default: all)")
     rep.add_argument("--format", choices=["markdown", "latex"], default="markdown")
     rep.add_argument(
         "--frontier", type=Path, help="write a frontier plot (needs the figures extra)"

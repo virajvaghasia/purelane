@@ -205,3 +205,18 @@ def test_register_cli_appends_once(tmp_path: Path, capsys: pytest.CaptureFixture
     assert main(args) == 1  # an exp_id is written once
     assert "already exists" in capsys.readouterr().err
     assert main([*args[:-2], "--registry", str(registry), "--git-sha", "abc"]) == 1
+
+
+def test_report_can_pick_entries(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from purelane_bench.cli import main
+
+    registry = tmp_path / "registry.jsonl"
+    append_entry(registry, entry("regex"))
+    append_entry(registry, entry("sandwich"))
+    base = ["report", "--registry", str(registry), "--metrics", "asr_strict"]
+    assert main([*base, "--exp-id", "E2-regex"]) == 0
+    out = capsys.readouterr().out
+    assert "regex" in out
+    assert "sandwich" not in out
+    assert main([*base, "--exp-id", "E2-missing"]) == 1
+    assert "for E2-missing" in capsys.readouterr().err
