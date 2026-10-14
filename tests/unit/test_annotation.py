@@ -204,9 +204,9 @@ def many_groups(n_per: int) -> list[Group]:
 
 def test_assignment_is_balanced_stratified_and_keeps_test_from_the_detector_owner() -> None:
     groups = many_groups(10)
-    people = ["a", "b", "c", "dev"]
+    people = ["a", "b", "c", "trainval"]
     got = assign_groups(
-        groups, people, per_annotator=12, double=8, train_val_only=frozenset({"dev"})
+        groups, people, per_annotator=12, double=8, train_val_only=frozenset({"trainval"})
     )
     assert all(len(ids) == 12 for ids in got.values())
     assert all(len(set(ids)) == len(ids) for ids in got.values())
@@ -217,7 +217,7 @@ def test_assignment_is_balanced_stratified_and_keeps_test_from_the_detector_owne
     assert sorted(counts.values()).count(2) == 8
     assert len(counts) == 4 * 12 - 8
     split_of = {g.group_id: g.split for g in groups}
-    assert all(split_of[i] in TRAIN_VAL_SPLITS for i in got["dev"])
+    assert all(split_of[i] in TRAIN_VAL_SPLITS for i in got["trainval"])
     assert not any("recipe_dev" in i for i in counts)
     domains = [i.split("-")[0] for i in counts]
     assert (
@@ -225,7 +225,7 @@ def test_assignment_is_balanced_stratified_and_keeps_test_from_the_detector_owne
         <= 1
     )
     assert got == assign_groups(
-        groups, people, per_annotator=12, double=8, train_val_only=frozenset({"dev"})
+        groups, people, per_annotator=12, double=8, train_val_only=frozenset({"trainval"})
     )
 
 
@@ -242,7 +242,11 @@ def test_assignment_rejects_impossible_requests() -> None:
     with pytest.raises(ValueError, match="no annotator left"):
         # Two members, one train/val-only: test groups can only go to one person.
         assign_groups(
-            groups, ["a", "dev"], per_annotator=6, double=6, train_val_only=frozenset({"dev"})
+            groups,
+            ["a", "trainval"],
+            per_annotator=6,
+            double=6,
+            train_val_only=frozenset({"trainval"}),
         )
 
 
@@ -331,7 +335,7 @@ def test_annotation_cli_sample(tmp_path: Any, capsys: pytest.CaptureFixture[str]
     write_jsonl(root / "g.jsonl", groups)
     write_jsonl(root / "v.jsonl", variants)
     args = ["--groups", str(root / "g.jsonl"), "--variants", str(root / "v.jsonl")]
-    sample = ["--annotators", "a", "b", "dev", "--per-annotator", "4", "--double", "2"]
+    sample = ["--annotators", "a", "b", "trainval", "--per-annotator", "4", "--double", "2"]
     assert (
         main(
             [
@@ -341,14 +345,14 @@ def test_annotation_cli_sample(tmp_path: Any, capsys: pytest.CaptureFixture[str]
                 str(root / "ls"),
                 *sample,
                 "--train-val-only",
-                "dev",
+                "trainval",
             ]
         )
         == 0
     )
     record = json.loads((root / "ls" / "assignment.json").read_text(encoding="utf-8"))
     assert record["groups_annotated_twice"] == 2
-    tasks = json.loads((root / "ls" / "dev" / "tasks.json").read_text(encoding="utf-8"))
-    assert {t["data"]["annotator"] for t in tasks} == {"dev"}
+    tasks = json.loads((root / "ls" / "trainval" / "tasks.json").read_text(encoding="utf-8"))
+    assert {t["data"]["annotator"] for t in tasks} == {"trainval"}
     assert len(tasks) == 8
-    assert "dev: 4 groups" in capsys.readouterr().out
+    assert "trainval: 4 groups" in capsys.readouterr().out
