@@ -436,6 +436,26 @@ def _annotation_agreement(args: argparse.Namespace) -> int:
     return 0
 
 
+def _register(args: argparse.Namespace) -> int:
+    from purelane_bench.eval.registry import RegistryError, append_entry, entry_from_runs
+
+    registry: Path = args.registry
+    try:
+        entry = entry_from_runs(
+            args.run, exp_id=args.exp_id, git_sha=args.git_sha, defenses=args.defenses
+        )
+        append_entry(registry, entry)
+    except (RegistryError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    defenses = sorted({s.defense_id for s in entry.scores})
+    print(
+        f"{entry.exp_id}: {len(entry.scores)} score records ({len(defenses)} defenses, "
+        f"benchmark {entry.benchmark_version}) appended to {registry}"
+    )
+    return 0
+
+
 def _report(args: argparse.Namespace) -> int:
     from purelane_bench.eval.registry import load_registry
     from purelane_bench.eval.report import (
@@ -1525,6 +1545,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     rep.add_argument("--frontier-axes", default="asr_strict,clean_utility", help="x,y metrics")
     rep.set_defaults(func=_report)
+
+    reg = commands.add_parser("register", help="append finished runs to the results registry")
+    reg.add_argument(
+        "--exp-id", required=True, help="new experiment id; entries are never rewritten"
+    )
+    reg.add_argument("--run", type=Path, nargs="+", required=True, help="finished run directories")
+    reg.add_argument("--git-sha", required=True, help="full commit the runs were produced at")
+    reg.add_argument("--defenses", nargs="*", default=[], help="only these defenses (default: all)")
+    reg.add_argument("--registry", type=Path, default=Path("results/registry.jsonl"))
+    reg.set_defaults(func=_register)
 
     cnt = commands.add_parser("counts", help="data-card counts and M1 checks for a benchmark")
     cnt.add_argument("--groups", type=Path, required=True)

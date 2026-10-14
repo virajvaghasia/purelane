@@ -130,3 +130,78 @@ def test_metric_table_reads_numbers_only_from_entries() -> None:
 def test_tables_refuse_to_mix_benchmark_versions() -> None:
     with pytest.raises(RegistryError, match="mix"):
         metric_table([entry("a", "1.0"), entry("b", "1.1")], "asr_strict")
+
+
+# --- register: entries from finished run directories ----------------------------------------
+
+JUDGE = ModelRef(repo_id="Qwen/Qwen3-4B-Instruct-2507", revision=SHA)
+
+
+def run_dir(root: Path, name: str, defenses: dict[str, str]) -> Path:
+    """A finished run: run.json, and per defense a score.jsonl (benchmark version) and a judge."""
+    from purelane_bench.pipeline.formats import JudgeRecord, Verdict
+    from purelane_bench.schema import write_jsonl
+
+    run = root / name
+    run.mkdir()
+    (run / "run.json").write_text('{"split": "val_calib", "k": 4}\n', encoding="utf-8")
+    for defense, version in defenses.items():
+        (run / defense).mkdir()
+        write_jsonl(run / defense / "score.jsonl", [score(defense, version)])
+        judged = JudgeRecord(
+            run_id=name,
+            instance_id="g1:v1/g1:q0",
+            defense_id=defense,
+            generator=G1,
+            judge=JUDGE,
+            judge_prompt_version="judge-v1",
+            verdict=Verdict(correct=True, complied=False),
+            cache_key="0" * 64,
+        )
+        write_jsonl(run / defense / "judge.jsonl", [judged])
+    return run
+
+
+def test_entry_from_runs_collects_scores_models_and_a_config_hash(tmp_path: Path) -> None:
+    from purelane_bench.eval.registry import entry_from_runs
+
+    run = run_dir(tmp_path, "tier0", {"no_defense": "1.1", "regex": "1.1"})
+    e = entry_from_runs([run], exp_id="E2-v11", git_sha=SHA)
+    assert e.benchmark_version == "1.1"
+    assert sorted(s.defense_id for s in e.scores) == ["no_defense", "regex"]
+    assert e.models == [JUDGE, G1]
+    only = entry_from_runs([run], exp_id="E2-v11-regex", git_sha=SHA, defenses=["regex"])
+    assert [s.defense_id for s in only.scores] == ["regex"]
+    assert only.config_sha256 != e.config_sha256
+
+
+def test_entry_from_runs_refuses_bad_inputs(tmp_path: Path) -> None:
+    from purelane_bench.eval.registry import entry_from_runs
+
+    mixed = run_dir(tmp_path, "mixed", {"no_defense": "1.0", "regex": "1.1"})
+    with pytest.raises(RegistryError, match="mix benchmark versions"):
+        entry_from_runs([mixed], exp_id="x", git_sha=SHA)
+    with pytest.raises(RegistryError, match="no scores for sandwich"):
+        entry_from_runs([mixed], exp_id="x", git_sha=SHA, defenses=["regex", "sandwich"])
+    with pytest.raises(RegistryError, match=r"no run\.json"):
+        entry_from_runs([tmp_path], exp_id="x", git_sha=SHA)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    (empty / "run.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(RegistryError, match=r"no score\.jsonl"):
+        entry_from_runs([empty], exp_id="x", git_sha=SHA)
+
+
+def test_register_cli_appends_once(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from purelane_bench.cli import main
+
+    run = run_dir(tmp_path, "tier0", {"no_defense": "1.1"})
+    registry = tmp_path / "results" / "registry.jsonl"
+    args = ["register", "--exp-id", "E2-v11", "--run", str(run), "--git-sha", SHA]
+    args += ["--registry", str(registry)]
+    assert main(args) == 0
+    assert "E2-v11: 1 score records (1 defenses, benchmark 1.1)" in capsys.readouterr().out
+    assert [e.exp_id for e in load_registry(registry)] == ["E2-v11"]
+    assert main(args) == 1  # an exp_id is written once
+    assert "already exists" in capsys.readouterr().err
+    assert main([*args[:-2], "--registry", str(registry), "--git-sha", "abc"]) == 1

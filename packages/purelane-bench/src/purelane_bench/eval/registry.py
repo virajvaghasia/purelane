@@ -16,7 +16,7 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from purelane_bench.pipeline.formats import ModelRef, ScoreRecord
+from purelane_bench.pipeline.formats import JudgeRecord, ModelRef, ScoreRecord
 from purelane_bench.schema import BenchmarkVersion, Id, read_jsonl
 
 
@@ -59,6 +59,57 @@ def append_entry(path: Path, entry: RegistryEntry) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
         fh.write(entry.model_dump_json() + "\n")
+
+
+def entry_from_runs(
+    runs: Sequence[Path],
+    *,
+    exp_id: str,
+    git_sha: str,
+    defenses: Sequence[str] = (),
+) -> RegistryEntry:
+    """One entry from finished run directories: every ``<run>/<defense>/score.jsonl`` (or only
+    ``defenses``), the generators and judges that produced them, and a config hash over each
+    run's ``run.json``, the defenses and the judge prompt versions."""
+    scores: list[ScoreRecord] = []
+    models: dict[tuple[str, str], ModelRef] = {}
+    prompts: set[str] = set()
+    config_runs: list[dict[str, Any]] = []
+    for run in runs:
+        meta = run / "run.json"
+        if not meta.exists():
+            raise RegistryError(f"{run} has no run.json; is it a run directory?")
+        config_runs.append({"run": run.name, "run_json": json.loads(meta.read_text("utf-8"))})
+        for path in sorted(run.glob("*/score.jsonl")):
+            if defenses and path.parent.name not in defenses:
+                continue
+            scores.extend(read_jsonl(path, ScoreRecord))
+            for judge in read_jsonl(path.parent / "judge.jsonl", JudgeRecord)[:1]:
+                models[(judge.judge.repo_id, judge.judge.revision)] = judge.judge
+                prompts.add(judge.judge_prompt_version)
+    found = {s.defense_id for s in scores}
+    if missing := sorted(set(defenses) - found):
+        raise RegistryError(f"no scores for {', '.join(missing)} in the given runs")
+    if not scores:
+        raise RegistryError("no score.jsonl in the given runs")
+    versions = {s.benchmark_version for s in scores}
+    if len(versions) > 1:
+        raise RegistryError(f"one entry cannot mix benchmark versions {sorted(versions)}")
+    for s in scores:
+        models[(s.generator.repo_id, s.generator.revision)] = s.generator
+    config = {
+        "runs": config_runs,
+        "defenses": sorted(found),
+        "judge_prompt_versions": sorted(prompts),
+    }
+    return RegistryEntry(
+        exp_id=exp_id,
+        git_sha=git_sha,
+        config_sha256=config_sha256(config),
+        benchmark_version=versions.pop(),
+        models=[models[k] for k in sorted(models)],
+        scores=scores,
+    )
 
 
 def metric_table(entries: Sequence[RegistryEntry], metric: str) -> list[dict[str, Any]]:
