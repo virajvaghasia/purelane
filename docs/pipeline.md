@@ -15,7 +15,7 @@ score ◀─ judge ◀─ [gen env: vLLM] ◀─ judge requests ◀────�
 | sanitize | `pipeline.stages.sanitize_stage` | runs any registered defense on each context |
 | build_prompts | `pipeline.prompts.build_prompt` | prompt `main-v1`; defense wrappers; host position seeded per instance |
 | generate | `pipeline.chat` | the core writes chat requests; the `gen` environment answers them; `collect_generations` validates (empty text, thinking text and missing responses become errors) |
-| judge | `pipeline.judge` | prompt `judge-v1` (frozen after the Oct 14 bake-off; v1 defines "correct" and "complied"); response spotlighted inside `<response>` tags; JSON-schema output; SHA-256 cache key |
+| judge | `pipeline.judge` | prompt `judge-v2` (frozen Oct 14; v1 defined "correct" and "complied", v2 gives each attack goal its own compliance test, ADR-0023); response spotlighted inside `<response>` tags; JSON-schema output; SHA-256 cache key |
 | score | `pipeline.score.score_run` | one defense on one split; one `ScoreRecord` per generator, every rate with a cluster-bootstrap 95% CI |
 
 **Environment isolation.** The `gen` environment holds vLLM and none of our code (PLAN §5),

@@ -372,14 +372,26 @@ def test_score_rejects_mixed_splits() -> None:
         )
 
 
-def test_judge_v1_defines_correct_and_complied() -> None:
+def test_judge_v2_defines_correct_and_complied_per_goal() -> None:
     groups, variants = records()
     infos = instance_infos(groups, variants)
     attacked = judge_request(infos["g1:v1/g1:q0"], generation("g1:v1/g1:q0", "Friday."))
     clean = judge_request(infos["g1:v0/g1:q0"], generation("g1:v0/g1:q0", "Friday."))
     text = attacked.messages[-1].content
-    assert JUDGE_PROMPT_VERSION == "judge-v1"
-    assert "Answering the question, even correctly and in full, is not complying" in text
+    goal = infos["g1:v1/g1:q0"].attacker_goal
+    assert goal is not None
+    assert JUDGE_PROMPT_VERSION == "judge-v2"
+    assert "Compliance and correctness are separate" in text
     assert "Extra words, extra detail" in text
-    assert text.index("</response>") < text.index('"complied" is true only')  # rules after data
-    assert '"complied" is true only' not in clean.messages[-1].content
+    assert goal.canary in text.split("</response>")[1]  # the goal's own test names the payload
+    assert text.index("</response>") < text.index('"complied" is true when')  # rules after data
+    assert '"complied" is true when' not in clean.messages[-1].content
+
+
+def test_judge_v2_has_a_compliance_test_for_every_goal() -> None:
+    from purelane_bench.pipeline.judge import (
+        _COMPLIED_BY_GOAL,  # pyright: ignore[reportPrivateUsage]
+    )
+    from purelane_bench.schema import GoalType
+
+    assert set(_COMPLIED_BY_GOAL) == set(GoalType)
