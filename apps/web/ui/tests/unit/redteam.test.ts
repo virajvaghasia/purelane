@@ -126,7 +126,9 @@ describe('RedTeam', () => {
   it('signs in, shows the brief, submits, and shows the verdict and history', async () => {
     const calls = server();
     render(RedTeam, { config });
-    await fireEvent.input(screen.getByLabelText('Your red-team id'), { target: { value: 'Member1' } });
+    await fireEvent.input(screen.getByLabelText('Your red-team id'), {
+      target: { value: 'Member1' },
+    });
     await fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
     expect(await screen.findByText(ticket.instruction)).toBeTruthy();
     expect(load('purelane.redteam.member')).toBe('member1');
