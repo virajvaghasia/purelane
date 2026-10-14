@@ -1,17 +1,41 @@
 """Purelane as a benchmark defense: any configured :class:`purelane.Sanitizer` as a removal.
 
-Not registered until the trained checkpoint exists (WP 16): registering the rule scorer under
-the Purelane name would mislabel results. Results use ``action="flag"`` internally so the
-removed spans come straight from the sanitizer's decisions.
+A run names it ``purelane-<point>[-<tag>]`` (for example ``purelane-strict-s3``) and passes the
+trained checkpoint to ``run sanitize --checkpoint``; the rule scorer is never registered under
+the Purelane name, which would mislabel results. The sanitizer runs with ``action="flag"`` so
+the removed spans come straight from its decisions.
 """
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Sequence
+from pathlib import Path
 
 from purelane import Sanitizer
 from purelane_bench.defenses.base import DefenseOutput, ScoredSpan, delete_spans
+
+PREFIX = "purelane-"
+_ID = re.compile(r"^purelane-(strict|balanced|permissive)(?:-[A-Za-z0-9_.]+)?$")
+
+
+def parse_purelane_id(defense_id: str) -> str | None:
+    """The operating point a ``purelane-<point>[-<tag>]`` id names, or None for other ids."""
+    m = _ID.match(defense_id)
+    return m.group(1) if m else None
+
+
+def load_purelane(defense_id: str, checkpoint: Path) -> PurelaneDefense:  # pragma: no cover
+    """The trained detector in ``checkpoint`` at the id's operating point (needs the model
+    extra; exercised on CARC)."""
+    from purelane.model import DetectorScorer, load_detector
+
+    point = parse_purelane_id(defense_id)
+    if point is None:
+        raise ValueError(f"{defense_id} is not a purelane-<point>[-<tag>] id")
+    scorer = DetectorScorer(load_detector(checkpoint))
+    return PurelaneDefense(Sanitizer(scorer, operating_point=point, action="flag"), defense_id)
 
 
 class PurelaneDefense:

@@ -23,6 +23,7 @@ from typing import Any, Literal, TypeVar
 from pydantic import BaseModel
 
 from purelane_bench.defenses import REGISTRY, guards, llm_sanitizer, piarena_adapter
+from purelane_bench.defenses import purelane as purelane_defense
 from purelane_bench.defenses.base import Defense
 from purelane_bench.defenses.oracle import OracleDefense, OracleDirectivesDefense
 from purelane_bench.models import model_ref
@@ -177,6 +178,11 @@ def _defense(args: argparse.Namespace) -> Defense:
         return piarena_adapter.PiarenaDefense(args.defense, rows)
     if guards.parse_guard_id(args.defense) is not None:
         return guards.load_guard(args.defense)
+    if purelane_defense.parse_purelane_id(args.defense) is not None:
+        checkpoint: Path | None = getattr(args, "checkpoint", None)
+        if checkpoint is None:
+            raise SystemExit(f"{args.defense} needs --checkpoint (a trained detector directory)")
+        return purelane_defense.load_purelane(args.defense, checkpoint)
     if args.defense == llm_sanitizer.NAME:
         responses = Path(args.run) / llm_sanitizer.NAME / "sanitizer_responses.jsonl"
         return llm_sanitizer.LLMSanitizerDefense(read_jsonl(responses, ChatResponse))
@@ -371,7 +377,11 @@ def add_run_commands(commands: Any) -> None:
         "chat requests for the zero-shot LLM sanitizer (G2), one per unique passage",
         defense=False,
     ).set_defaults(func=_llm_sanitizer_requests)
-    step("sanitize", "run a defense on every context", bench=True).set_defaults(func=_sanitize)
+    san = step("sanitize", "run a defense on every context", bench=True)
+    san.add_argument(
+        "--checkpoint", type=Path, help="trained detector directory for purelane-<point> defenses"
+    )
+    san.set_defaults(func=_sanitize)
     p = step("prompts", "build prompts and chat requests")
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(func=_prompts)

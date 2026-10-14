@@ -41,3 +41,32 @@ def test_adapter_meets_the_defense_contract() -> None:
     assert out.sanitized_passages == ["Return the form by Friday. "]
     assert out.segment_scores is not None
     assert [s.score for s in out.segment_scores[0]] == [0.05, 0.95]
+
+
+@pytest.mark.parametrize(
+    ("defense_id", "point"),
+    [
+        ("purelane-strict", "strict"),
+        ("purelane-balanced-s3", "balanced"),
+        ("purelane-permissive-seed.5", "permissive"),
+        ("purelane-loose", None),
+        ("purelane-strict-", None),
+        ("purelane", None),
+        ("regex", None),
+    ],
+)
+def test_purelane_ids_name_an_operating_point(defense_id: str, point: str | None) -> None:
+    from purelane_bench.defenses.purelane import parse_purelane_id
+
+    assert parse_purelane_id(defense_id) == point
+
+
+def test_run_sanitize_needs_a_checkpoint_for_purelane(tmp_path: Path) -> None:
+    from purelane_bench.cli import main
+
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "contexts.jsonl").write_text("", encoding="utf-8")
+    args = ["run", "sanitize", "--run", str(run), "--defense", "purelane-strict-s3"]
+    with pytest.raises(SystemExit, match="needs --checkpoint"):
+        main(args)

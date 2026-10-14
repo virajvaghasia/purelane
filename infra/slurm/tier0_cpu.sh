@@ -9,6 +9,7 @@
 #   bash infra/slurm/tier0_cpu.sh llm-sanitizer <run_dir>
 #   bash infra/slurm/tier0_cpu.sh guards <run_dir>          # classifiers in $HF_HOME
 #   PL_DEFENSES="oracle_remove_directives" bash infra/slurm/tier0_cpu.sh stages <run_dir>
+#   PL_DEFENSES="purelane-strict-s3" PL_CHECKPOINT=<ckpt> bash infra/slurm/tier0_cpu.sh stages <run_dir>
 #   # after a generator answered the packed chat requests (one run directory per generator):
 #   bash infra/slurm/tier0_cpu.sh generations <run_dir> <generator> <packed_responses> \
 #       [<packed_llm_sanitizer_responses>]      # "-" as packed_responses: llm_sanitizer only,
@@ -36,7 +37,7 @@ if [[ -n "${PL_DEFENSES:-}" ]]; then
 fi
 
 stages() {
-  "${pb[@]}" run sanitize --run "$run" --defense "$1"
+  "${pb[@]}" run sanitize --run "$run" --defense "$1" ${PL_CHECKPOINT:+--checkpoint "$PL_CHECKPOINT"}
   "${pb[@]}" run prompts --run "$run" --defense "$1" --seed "$seed"
 }
 
