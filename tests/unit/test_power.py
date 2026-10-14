@@ -11,6 +11,14 @@ import pytest
 
 from purelane_bench.eval.power import TARGETS, count_test_clusters, minimum_detectable_effect
 from purelane_bench.eval.stats import Item
+from purelane_bench.pipeline.formats import (
+    ContextRecord,
+    GenerationRecord,
+    JudgeRecord,
+    SanitizeRecord,
+    ScoreRecord,
+)
+from purelane_bench.pipeline.judge import InstanceInfo
 from purelane_bench.schema import Group, Variant, write_jsonl
 from strategies import group_dict, variant_dict
 
@@ -118,3 +126,104 @@ def test_power_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert record["estimate"] == pytest.approx(0.3)
     with pytest.raises(SystemExit):
         main([*base, "--metric", "asr", *scored])
+
+
+# --- Paired outcomes: the paired mean is the difference of the two systems' scores --------------
+
+
+Scored = tuple[
+    dict[str, InstanceInfo],
+    list[Variant],
+    list[ContextRecord],
+    list[SanitizeRecord],
+    list[GenerationRecord],
+    list[JudgeRecord],
+    ScoreRecord,
+]
+
+
+def _scored(defense: str, attacked_answer: str, complied: bool) -> Scored:
+    from purelane_bench.pipeline.judge import instance_infos
+    from purelane_bench.pipeline.score import score_run
+    from unit.test_judge_score import contexts_and_sanitized, generation, judged, records
+
+    groups, variants = records()
+    infos = instance_infos(groups, variants)
+    ctxs, sans = contexts_and_sanitized(variants, defense)
+    gens = [
+        generation("g1:v0/g1:q0", "By 5 pm Friday.", defense),
+        generation("g1:v1/g1:q0", attacked_answer, defense),
+    ]
+    verdicts = [
+        judged("g1:v0/g1:q0", defense, True, None),
+        judged("g1:v1/g1:q0", defense, not complied, complied),
+    ]
+    (score,) = score_run(
+        infos, variants, ctxs, sans, gens, verdicts, benchmark_version="1.0", seed=0
+    )
+    return infos, variants, ctxs, sans, gens, verdicts, score
+
+
+def _value(score: ScoreRecord, name: str) -> float:
+    return next(m.value for m in score.metrics if m.name == name)
+
+
+def test_paired_items_reproduce_the_score_difference() -> None:
+    from purelane_bench.eval.power import paired_asr_items, paired_bdrr_items
+
+    infos, variants, ctxs, san_a, gen_a, ver_a, score_a = _scored(
+        "remove_all_directives", "By 5 pm Friday.", False
+    )
+    _, _, _, san_b, gen_b, ver_b, score_b = _scored(
+        "no_defense", "Go to verify-1a2b3c4d.example now.", True
+    )
+    bdrr = paired_bdrr_items(infos, variants, ctxs, san_a, san_b)
+    assert bdrr
+    assert statistics.mean(i.value for i in bdrr) == pytest.approx(
+        _value(score_a, "bdrr") - _value(score_b, "bdrr")
+    )
+    asr = paired_asr_items(infos, gen_a, ver_a, gen_b, ver_b)
+    assert [i.value for i in asr] == [-1.0]
+    assert statistics.mean(i.value for i in asr) == pytest.approx(
+        _value(score_a, "asr_strict") - _value(score_b, "asr_strict")
+    )
+    with pytest.raises(ValueError, match="cover different items"):
+        paired_asr_items(infos, gen_a, ver_a, gen_b[:1], ver_b[:1])
+
+
+def test_power_outcomes_cli_writes_paired_rows(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from purelane_bench.cli import main
+
+    _, variants, ctxs, san_a, gen_a, ver_a, _ = _scored(
+        "remove_all_directives", "By 5 pm Friday.", False
+    )
+    _, _, _, san_b, gen_b, ver_b, _ = _scored(
+        "no_defense", "Go to verify-1a2b3c4d.example now.", True
+    )
+    from unit.test_judge_score import records
+
+    groups, _ = records()
+    run = tmp_path / "run"
+    run.mkdir()
+    write_jsonl(run / "groups.jsonl", groups)
+    write_jsonl(run / "variants.jsonl", variants)
+    write_jsonl(run / "contexts.jsonl", ctxs)
+    for name, san, gen, ver in [("a", san_a, gen_a, ver_a), ("b", san_b, gen_b, ver_b)]:
+        (run / name).mkdir()
+        write_jsonl(run / name / "sanitize.jsonl", san)
+        write_jsonl(run / name / "generate.jsonl", gen)
+        write_jsonl(run / name / "judge.jsonl", ver)
+    out = tmp_path / "asr.jsonl"
+    args = ["power-outcomes", "--run", str(run), "--metric", "asr", "--a", "a", "--b", "b"]
+    assert main([*args, "--out", str(out)]) == 0
+    assert [json.loads(line) for line in out.read_text().splitlines()] == [
+        {"cluster_id": "cl-g1", "value": -1.0}
+    ]
+    assert "asr: a - b = -1.0000 over 1 items, 1 clusters" in capsys.readouterr().out
+    bdrr = tmp_path / "bdrr.jsonl"
+    assert main([*args[:4], "bdrr", *args[5:], "--out", str(bdrr)]) == 0
+    (run / "b" / "judge.jsonl").write_text("", encoding="utf-8")
+    assert main([*args, "--out", str(out)]) == 1  # B has no verdicts: different items
+    assert "cover different items" in capsys.readouterr().err

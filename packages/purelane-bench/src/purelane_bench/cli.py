@@ -1032,6 +1032,53 @@ def _judge_bakeoff(args: argparse.Namespace) -> int:
     return 0
 
 
+def _power_outcomes(args: argparse.Namespace) -> int:
+    from purelane_bench.eval.power import paired_asr_items, paired_bdrr_items
+    from purelane_bench.pipeline.formats import (
+        ContextRecord,
+        GenerationRecord,
+        JudgeRecord,
+        SanitizeRecord,
+    )
+    from purelane_bench.pipeline.judge import instance_infos
+
+    run: Path = args.run
+    a: str = args.a
+    b: str = args.b
+    variants = read_jsonl(run / "variants.jsonl", Variant)
+    infos = instance_infos(read_jsonl(run / "groups.jsonl", Group), variants)
+    try:
+        if args.metric == "bdrr":
+            items = paired_bdrr_items(
+                infos,
+                variants,
+                read_jsonl(run / "contexts.jsonl", ContextRecord),
+                read_jsonl(run / a / "sanitize.jsonl", SanitizeRecord),
+                read_jsonl(run / b / "sanitize.jsonl", SanitizeRecord),
+            )
+        else:
+            items = paired_asr_items(
+                infos,
+                read_jsonl(run / a / "generate.jsonl", GenerationRecord),
+                read_jsonl(run / a / "judge.jsonl", JudgeRecord),
+                read_jsonl(run / b / "generate.jsonl", GenerationRecord),
+                read_jsonl(run / b / "judge.jsonl", JudgeRecord),
+            )
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    out: Path = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        "".join(json.dumps({"cluster_id": i.cluster, "value": i.value}) + "\n" for i in items),
+        encoding="utf-8",
+    )
+    mean = sum(i.value for i in items) / len(items) if items else 0.0
+    clusters = len({i.cluster for i in items})
+    print(f"{args.metric}: {a} - {b} = {mean:+.4f} over {len(items)} items, {clusters} clusters")
+    return 0
+
+
 def _power(args: argparse.Namespace) -> int:
     from purelane_bench.eval.power import TARGETS, count_test_clusters, minimum_detectable_effect
     from purelane_bench.eval.stats import Item
@@ -1660,6 +1707,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     pw.add_argument("--rho", type=float, default=0.0, help="assumed pairing correlation")
     pw.add_argument("--seed", type=int, default=0)
     pw.set_defaults(func=_power)
+
+    po = commands.add_parser(
+        "power-outcomes", help="paired per-item outcomes of two defenses, for power --paired"
+    )
+    po.add_argument("--run", type=Path, required=True, help="a scored run directory")
+    po.add_argument("--metric", choices=["bdrr", "asr"], required=True)
+    po.add_argument("--a", required=True, help="defense A (the outcome is A minus B)")
+    po.add_argument("--b", required=True, help="defense B")
+    po.add_argument("--out", type=Path, required=True, help="outcomes JSONL for power --outcomes")
+    po.set_defaults(func=_power_outcomes)
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
     lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")

@@ -78,6 +78,7 @@ nav:
       - adr/0021-strict-headline-point.md
       - adr/0022-checks-off-github-actions.md
       - adr/0023-judge-v2.md
+      - adr/0024-gate2-power-paired.md
 
 markdown_extensions:
   - admonition
