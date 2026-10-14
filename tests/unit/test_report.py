@@ -154,3 +154,44 @@ def test_report_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(args) == 0
     assert "| oracle | Llama-3.1-8B-Instruct | 0.000 [-0.020, 0.020] |" in capsys.readouterr().out
     assert out_png.exists()
+
+
+def test_frontier_helpers_name_color_and_space_labels() -> None:
+    from purelane_bench.eval.report import (
+        Point,
+        _spread,  # pyright: ignore[reportPrivateUsage]
+        axis_label,
+        display_name,
+        family,
+    )
+
+    assert display_name("purelane-strict-s3") == "Purelane strict (s3)"
+    assert display_name("purelane-balanced") == "Purelane balanced"
+    assert display_name("spotlight_datamark") == "Spotlight (datamark)"
+    assert display_name("brand_new") == "brand new"
+    assert family("purelane-strict-s3")[0] == "Purelane"
+    assert family("regex")[0] == "Rule-based removal"
+    assert family("mystery")[0] == "Other"
+    assert axis_label("bdrr").endswith("(lower is better)")
+    assert axis_label("clean_utility").endswith("(higher is better)")
+    spaced = _spread([0.5, 0.49, 0.1], gap=0.05, low=0.0, high=1.0)
+    assert spaced[0] == 0.5
+    assert spaced[1] == pytest.approx(0.45)
+    assert spaced[2] == 0.1
+    assert min(_spread([0.0, 0.0, 0.0], gap=0.1, low=0.0, high=1.0)) == pytest.approx(0.0)
+    # Both axes lower-is-better: the point closest to the origin wins.
+    pts = [
+        Point(defense=d, generator="g", x=x, y=y)
+        for d, x, y in [("a", 0.0, 0.1), ("b", 0.4, 0.05), ("c", 0.5, 0.5)]
+    ]
+    assert [p.defense for p in pareto_front(pts, x_lower=True, y_lower=True)] == ["a", "b"]
+
+
+def test_frontier_figure_with_intervals(tmp_path: Path) -> None:
+    pytest.importorskip("matplotlib")
+    from purelane_bench.eval.report import plot_frontier
+
+    out = tmp_path / "tradeoff.png"
+    points = frontier_points(ENTRIES, x="bdrr", y="asr_strict", split="val_calib")
+    plot_frontier(points, out, x_metric="bdrr", y_metric="asr_strict", title="t")
+    assert out.stat().st_size > 1000

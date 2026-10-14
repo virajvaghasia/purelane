@@ -499,8 +499,8 @@ def _report(args: argparse.Namespace) -> int:
         plot_frontier(
             frontier_points(entries, x=x, y=y, split=args.split),
             frontier,
-            x_label=x.replace("_", " "),
-            y_label=y.replace("_", " "),
+            x_metric=x,
+            y_metric=y,
         )
         print(f"frontier written to {frontier}", file=sys.stderr)
     return 0
