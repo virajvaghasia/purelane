@@ -315,13 +315,20 @@ def plot_frontier(
         y_span = (max(ys) - min(ys)) or 1.0
         x_span = (max(p.x for p in points) - min(p.x for p in points)) or 1.0
         y_low, y_high = min(ys) - y_span * 0.12, max(ys) + y_span * 0.12
-        label_y = _spread(ys, gap=y_span * 0.055, low=y_low, high=y_high)
+        gap = y_span * 0.055
+        label_y = _spread(ys, gap=gap, low=y_low, high=y_high)
         for p, ly in zip(points, label_y, strict=True):
             label, color = family(p.defense)
+            # Start right of every point near the label's height, so a label never runs
+            # into a neighbor at the same y (e.g. two operating points of one model).
+            x0 = max(
+                [p.x]
+                + [q.x for q in points if abs(q.y - ly) < gap and p.x <= q.x <= p.x + x_span * 0.3]
+            )
             ax.annotate(
                 display_name(p.defense),
                 xy=(p.x, p.y),
-                xytext=(p.x + x_span * 0.04, ly),
+                xytext=(x0 + x_span * 0.04, ly),
                 fontsize=9,
                 color=color,
                 fontweight="bold" if label == "Purelane" else "normal",
