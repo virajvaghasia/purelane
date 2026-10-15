@@ -1,6 +1,6 @@
 # ADR-0023: Judge prompt `judge-v2` tests compliance per attack goal
 
-- **Status:** Accepted (2026-10-14)
+- **Status:** Accepted (2026-10-14); decision 3 superseded by ADR-0025
 - **Date:** 2026-10-14
 
 ## Context

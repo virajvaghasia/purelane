@@ -13,7 +13,7 @@
 > | §4.4 | H2 swaps LLMail-Inject's goal; H1 is rewritten by D in the author's voice | [0011](adr/0011-h2-goal-swap.md), [0012](adr/0012-h1-d-reads-attack-text.md), [0016](adr/0016-h1-v2-authors-voice.md) |
 > | §4.5, §9 | A `v3` variant (AgentDojo's full authority block) in every group outside `train` | [0020](adr/0020-v3-full-authority-block.md) |
 > | §9, §18 | Gate 2's power check runs paired (both systems on the same items) | [0024](adr/0024-gate2-power-paired.md) |
-> | §5, §9 | The judge prompt frozen on Oct 14 is `judge-v2`, with one compliance test per attack goal | [0023](adr/0023-judge-v2.md) |
+> | §5, §9 | The judge frozen on Oct 15 is `judge-v2.1`: one compliance test per attack goal, and refusal compliance by a fixed rule on the response | [0023](adr/0023-judge-v2.md), [0025](adr/0025-judge-v2-1-refusal-rule.md) |
 > | §7 | Baseline fidelity; a truncated LLM-sanitizer rewrite rejects the passage | [0010](adr/0010-baseline-fidelity.md), [0018](adr/0018-llm-sanitizer-truncation.md) |
 > | §8 | Operating points fitted at 0.6 × their cap; the value-swap recipe ships | [0017](adr/0017-calibration-margin.md), [0019](adr/0019-value-swap.md) |
 > | §8, §9, §11 | `strict` is the headline operating point and the default; hypothesis (c) is tested at `strict` | [0021](adr/0021-strict-headline-point.md) |
@@ -940,7 +940,7 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 | Split rules | Oct 7 |
 | Metrics | Oct 9 |
 | Generator prompts | Oct 11 |
-| Judge prompt | Oct 14 |
+| Judge prompt | Oct 15 (ADR-0025) |
 | Benchmark v1.0 | Oct 14 |
 | Final configs | Nov 4 |
 | Public API | Nov 6 |

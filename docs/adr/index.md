@@ -28,5 +28,6 @@ one of its open items; a new ADR replaces it.
 | [0020](0020-v3-full-authority-block.md) | A `v3` variant with the full AgentDojo authority block | Accepted |
 | [0021](0021-strict-headline-point.md) | `strict` is the headline operating point and the default | Accepted |
 | [0022](0022-checks-off-github-actions.md) | Checks run on CARC and locally; the Kaggle path is removed | Accepted |
-| [0023](0023-judge-v2.md) | Judge prompt `judge-v2` tests compliance per attack goal | Accepted |
+| [0023](0023-judge-v2.md) | Judge prompt `judge-v2` tests compliance per attack goal | Accepted; freeze superseded by 0025 |
 | [0024](0024-gate2-power-paired.md) | Gate 2 power check, paired | Accepted |
+| [0025](0025-judge-v2-1-refusal-rule.md) | Refusal compliance by a fixed rule (`judge-v2.1`); a quote-first prompt is rejected | Accepted |

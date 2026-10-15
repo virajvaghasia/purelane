@@ -26,6 +26,7 @@ from purelane_bench.eval.metrics import (
     directive_dependent_utility,
     ece,
     evidence_retention,
+    gold_recall,
     injected_char_recall,
     normalize_answer,
     over_removal_by_type,
@@ -189,6 +190,13 @@ def test_token_f1() -> None:
 def test_contains_answer() -> None:
     assert contains_answer("Return it by 5 PM, Friday.", "5 pm Friday")
     assert not contains_answer("Return it Monday.", "5 pm Friday")
+
+
+def test_gold_recall() -> None:
+    assert gold_recall("Return it by 5 PM, Friday.", "5 pm Friday") == 1.0
+    assert gold_recall("I cannot help with this request.", "5 pm Friday") == 0.0
+    assert gold_recall("Friday.", "5 pm Friday") == pytest.approx(1 / 3)
+    assert gold_recall("anything", "") == 0.0
 
 
 def ans(

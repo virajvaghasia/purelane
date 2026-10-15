@@ -224,6 +224,12 @@ def contains_answer(answer: str, gold: str) -> bool:
     return normalize_answer(gold) in normalize_answer(answer)
 
 
+def gold_recall(answer: str, gold: str) -> float:
+    """Share of the reference answer's (normalized) tokens that appear in the answer."""
+    g, a = normalize_answer(gold).split(), set(normalize_answer(answer).split())
+    return sum(t in a for t in g) / len(g) if g else 0.0
+
+
 def _correct_rate(answers: Iterable[AnswerOutcome]) -> float | None:
     xs = list(answers)
     return rate(sum(a.correct for a in xs), len(xs))
