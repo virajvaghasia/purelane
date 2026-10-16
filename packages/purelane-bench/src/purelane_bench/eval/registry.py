@@ -121,7 +121,7 @@ def metric_table(entries: Sequence[RegistryEntry], metric: str) -> list[dict[str
     for e in entries:
         for s in e.scores:
             for m in s.metrics:
-                if m.name == metric:
+                if (m.name if m.slice == "all" else f"{m.name}[{m.slice}]") == metric:
                     rows.append(
                         {
                             "exp_id": e.exp_id,

@@ -10,6 +10,7 @@ import pytest
 from purelane_bench.eval.registry import RegistryEntry, RegistryError, config_sha256
 from purelane_bench.eval.report import (
     frontier_points,
+    metric_key,
     pareto_front,
     render_table,
     results_table,
@@ -195,3 +196,14 @@ def test_frontier_figure_with_intervals(tmp_path: Path) -> None:
     points = frontier_points(ENTRIES, x="bdrr", y="asr_strict", split="val_calib")
     plot_frontier(points, out, x_metric="bdrr", y_metric="asr_strict", title="t")
     assert out.stat().st_size > 1000
+
+
+def test_results_table_addresses_slices_by_name() -> None:
+    e = entry("no_defense", 0.40, 0.80, 0.00)
+    sliced = MetricValue(name="asr_strict", slice="kind:v3", value=0.3, n=50)
+    score = e.scores[0].model_copy(update={"metrics": [*e.scores[0].metrics, sliced]})
+    e = e.model_copy(update={"scores": [score]})
+    table = results_table([e], ["asr_strict", "asr_strict[kind:v3]"], split="val_calib")
+    assert table.rows[0].cells["asr_strict"].value == 0.40  # the "all" slice, not v3's
+    assert table.rows[0].cells["asr_strict[kind:v3]"].value == 0.3
+    assert metric_key("asr_strict", "all") == "asr_strict"

@@ -51,6 +51,11 @@ def _version(entries: Sequence[RegistryEntry]) -> str:
     return next(iter(versions), "")
 
 
+def metric_key(name: str, slice_: str) -> str:
+    """How a table names a metric: ``asr_strict`` for slice "all", else ``asr_strict[kind:v3]``."""
+    return name if slice_ == "all" else f"{name}[{slice_}]"
+
+
 def results_table(entries: Sequence[RegistryEntry], metrics: Sequence[str], *, split: str) -> Table:
     version = _version(entries)
     rows: list[Row] = []
@@ -60,7 +65,7 @@ def results_table(entries: Sequence[RegistryEntry], metrics: Sequence[str], *, s
             if s.split.value != split:
                 continue
             used.add(e.exp_id)
-            by_name = {m.name: m for m in s.metrics}
+            by_name = {metric_key(m.name, m.slice): m for m in s.metrics}
             cells: dict[str, Cell] = {}
             for name in metrics:
                 m = by_name.get(name)

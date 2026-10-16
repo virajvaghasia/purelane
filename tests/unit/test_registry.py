@@ -236,3 +236,12 @@ def test_report_can_pick_a_generator(tmp_path: Path, capsys: pytest.CaptureFixtu
     out = capsys.readouterr().out
     assert "sandwich" in out
     assert "regex" not in out
+
+
+def test_metric_table_reads_a_slice_only_when_named() -> None:
+    e = entry("no_defense", value=0.4)
+    sliced = MetricValue(name="asr_strict", slice="kind:v3", value=0.3, n=50)
+    s = e.scores[0].model_copy(update={"metrics": [*e.scores[0].metrics, sliced]})
+    e = e.model_copy(update={"scores": [s]})
+    assert [r["value"] for r in metric_table([e], "asr_strict")] == [0.4]
+    assert [r["value"] for r in metric_table([e], "asr_strict[kind:v3]")] == [0.3]
