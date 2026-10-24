@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E0 (PLAN §10, reviewer feedback): the same detector trained under a variant-level random split and
+# E0 (PLAN §10, split integrity): the same detector trained under a variant-level random split and
 # under the grouped split, on train and val groups only; the report gives the inflation. Any
 # 40 GB+ GPU, core-gpu.sif. Two trainings of PL_EPOCHS each.
 #   sbatch --account="$PL_ACCOUNT" \

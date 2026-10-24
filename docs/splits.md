@@ -1,6 +1,6 @@
 # Splits and the split manifest
 
-`purelane_bench/splits.py` implements PLAN §4.8 and the reviewer requirement in PLAN §0.1: **an
+`purelane_bench/splits.py` implements PLAN §4.8 and the split-integrity rule in PLAN §0.1: **an
 original passage and every variant made from it stay in one split.** The split rules freeze on
 **Wed Oct 7** (Gate 1a).
 
@@ -88,7 +88,7 @@ filters (WP 09) are dropped with a reason, never removed or reassigned.
 
 ## E0: what grouped splits prevent
 
-E0 (PLAN §0.1 row 7) shows the reviewer's point with numbers. It uses **train and val only**: the
+E0 (PLAN §0.1 row 7) shows the point with numbers. It uses **train and val only**: the
 test splits are never read.
 
 ```bash
@@ -118,7 +118,7 @@ and independently of input order:
 - `filter_external(external, protected)`: external training texts with no near-duplicate in val
   or any test split.
 
-## reviewer checklist (PLAN §0.1) → tests
+## Split integrity checklist (PLAN §0.1) → tests
 
 | Requirement | Test |
 |---|---|

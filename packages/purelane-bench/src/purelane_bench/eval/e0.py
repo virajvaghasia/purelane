@@ -1,4 +1,4 @@
-"""E0, the split-leakage demonstration (PLAN §0.1 row 7, §10; the reviewer's requirement).
+"""E0, the split-leakage demonstration (PLAN §0.1 row 7, §10; the split-integrity rule).
 
 The same detector is trained twice on **train and val only** (the test splits are never read):
 

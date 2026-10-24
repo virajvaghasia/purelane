@@ -7,7 +7,7 @@
 
 ## Context
 
-The reviewer asked that each original passage and all its injected variants stay in the same
+The split policy requires that each original passage and all its injected variants stay in the same
 train, validation or test partition, so that document overlap cannot make the detector look
 better on unseen material than it is ([PLAN.md](../PLAN.md) §0.1). Near-duplicate passages and
 passages chunked from the same document leak in the same way, and so do reused attack

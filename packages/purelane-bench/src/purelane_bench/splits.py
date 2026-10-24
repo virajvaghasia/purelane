@@ -3,7 +3,7 @@
 The split unit is the *cluster*: groups that share a ``source_doc_id`` or are near-duplicates
 (word-trigram Jaccard >= 0.8) are connected, and each connected component is one cluster.
 A group's variants inherit the group's split, so a passage and every variant made from it
-always land in the same split (reviewer requirement, PLAN §0.1).
+always land in the same split (split-integrity rule, PLAN §0.1).
 
 Assignment, for a first manifest:
 

@@ -1,4 +1,4 @@
-"""Hypothesis properties of the split assignment (PLAN §4.8, reviewer checklist §0.1)."""
+"""Hypothesis properties of the split assignment (PLAN §4.8, split integrity checklist §0.1)."""
 
 from __future__ import annotations
 

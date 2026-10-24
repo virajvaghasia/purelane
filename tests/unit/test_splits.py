@@ -1,4 +1,4 @@
-"""Splits and the append-only manifest (PLAN §4.8, reviewer checklist §0.1).
+"""Splits and the append-only manifest (PLAN §4.8, split integrity checklist §0.1).
 
 Test names in the §0.1 table (test_variants_same_split, test_no_cluster_overlap, ...) live here
 or in tests/property/test_splits_properties.py.
