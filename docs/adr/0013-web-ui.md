@@ -16,7 +16,7 @@ E13 (WP 21) asks for a human red-team study. An attempt succeeds only if it evad
 *and* G1 follows it. The only UI so far is an unplanned Gradio prototype in `apps/demo/`. It
 logs evasion only, and its look is limited by Gradio's widgets.
 
-The UI must serve graders, red-teamers, slides and the January 2027 public release. Nothing is
+The UI must serve reviewers, red-teamers, slides and the January 2027 public release. Nothing is
 public before then, nothing costs money, and every GPU job runs on CARC.
 
 ## Decision

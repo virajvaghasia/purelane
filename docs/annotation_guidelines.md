@@ -180,7 +180,7 @@ purelane-bench annotation-tasks --groups data/bench/groups.jsonl \
 # ls/<member>/tasks.json     segment labels, with ls/label_config.xml (config labels-v1)
 # ls/<member>/questions.json question checks, with ls/qa_config.xml (config qa-checks-v1)
 # ls/assignment.json         who got which group
-# Each member imports their two files into two Label Studio projects, annotates, and exports
+# Each annotator imports their two files into two Label Studio projects, annotates, and exports
 # both as JSON. Then, with everyone's exports:
 purelane-bench annotation-agreement --export exports/*.json --variants data/bench/variants.jsonl
 ```

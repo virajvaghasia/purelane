@@ -20,26 +20,26 @@
 > | §12 | Checks run on CARC and in pre-commit hooks while the Actions workflow is off | [0022](adr/0022-checks-off-github-actions.md) |
 > | §13 | A custom web app for the demo and the red-team study | [0013](adr/0013-web-ui.md), [0015](adr/0015-web-ui-board.md) |
 > | §14 | CARC is the only compute platform; no Kaggle or Colab fallback | [0014](adr/0014-carc-only-compute.md), [0022](adr/0022-checks-off-github-actions.md) |
-> | §0, §0.1, §9, §10, §12.7, §15, §18, §20 | A solo personal project: no milestones, one owner for every role, one human labeler; split-integrity rules kept; history scrubbed before the public release | [0026](adr/0026-solo-personal-project.md) |
+> | §0, §0.1, §9, §10, §12.7, §15, §18, §20 | A solo personal project: no fixed milestones, one owner for every role, one human labeler; split-integrity rules kept; history scrubbed before the public release | [0026](adr/0026-solo-personal-project.md) |
 
 ---
 
 ## 0. Context and fixed decisions
 
 **Why this plan exists**
-- **Since Oct 24 (ADR-0026):** Purelane is a solo personal project, not a deliverable. The milestones, team roles and two-person steps below no longer apply.
-- The reviewer asked for one change to the proposal: keep each original passage and all its injected variants in the same train/val/test partition (§0.1).
-- The team wants more than a project: an **industry-grade, fully tested system** plus a **publishable paper**. Both are released publicly in **January 2027 or later**. Nothing is published before then.
+- **Since Oct 24 (ADR-0026):** Purelane is a solo personal project. The fixed milestones, team roles and two-person steps below no longer apply.
+- Split integrity: each original passage and all its injected variants stay in the same train/val/test partition (§0.1).
+- The goal is an **industry-grade, fully tested system** plus a **publishable paper**. Both are released publicly in **January 2027 or later**. Nothing is published before then.
 
 **Fixed decisions**
 
 | Decision | Value |
 |---|---|
 | Name | **Purelane**: a library and service (`pip install purelane`), plus the benchmark **Purelane-Bench** |
-| Release | **Everything stays private until the pre-release period ends in December.** The public release (repo, PyPI package, HF model, dataset and demo, arXiv preprint / workshop submission) happens in **January 2027 or later**.<br>To keep that possible without later renegotiation, every contribution is licensed **Apache-2.0 with DCO sign-off (`git commit -s`) from the first commit**, as agreed at kickoff (ADR-0006). policy on publishing is confirmed with the project owner before release |
+| Release | **Everything stays private until the public release.** The public release (repo, PyPI package, HF model, dataset and demo, arXiv preprint / workshop submission) happens in **January 2027 or later**.<br>To keep that possible without later renegotiation, every contribution is licensed **Apache-2.0 with DCO sign-off (`git commit -s`) from the first commit** (ADR-0006) |
 | Spend | **$0.** Only free, open-weight models; CARC, Kaggle and Colab compute; free tiers of GitHub, Hugging Face and W&B |
-| Dates | Today Thu Oct 1 · **M1 Tue Oct 20** (milestone presentation) · **M2 Tue Nov 17** · public release January 2027 or later |
-| CARC | The email activated **storage only**: ProjectStorage2 for classes, 1 TB, shared by the whole class. Class **compute** is a separate allocation (≤ 600k SU, shared by the class; A100/A40 cost 8 SU/min). Every member verifies it in Week 0 (§14) |
+| Dates | Today Thu Oct 1 · **M1 Tue Oct 20** · **M2 Tue Nov 17** · public release January 2027 or later |
+| CARC | The email activated **storage only**: shared project storage, 1 TB. **Compute** is a separate shared allocation (≤ 600k SU; A100/A40 cost 8 SU/min), verified in Week 0 (§14) |
 
 **Final model lineup**
 
@@ -58,9 +58,9 @@ Every model is pinned to an exact HF revision at Gate 0. A model is swapped only
 
 ---
 
-## 0.1 reviewer feedback: compliance checklist
+## 0.1 Split integrity checklist
 
-> *"Keep each original passage and all its injected variants in the same training, validation, or test partition. This prevents document overlap from making the detector appear more effective than it is on unseen material."*
+> Keep each original passage and all its injected variants in the same training, validation, or test partition, so that document overlap cannot make the detector look more effective than it is on unseen material.
 
 | # | What we do | Where | Verified by |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Every model is pinned to an exact HF revision at Gate 0. A model is swapped only
 | 4 | **"Unseen material" also covers attacks:**<br>• templates and payloads are disjoint across splits<br>• the held-out H1/H2 styles never appear in train or val; their recipes are built on a separate `recipe_dev` split<br>• the medical domain is test-only | §4.4, §4.8 | `test_templates_disjoint`, `test_heldout_never_in_train_or_val` |
 | 5 | **Novel-sentence test slice:** only sentences never seen in training (boilerplate tracked) | §4.8 | Overlap statistics in the data card |
 | 6 | Tuning happens on val only. Test is locked until configs and hypotheses are pre-registered (Nov 4) | §4.8 | `results/test_runs.log` |
-| 7 | **E0 demonstrates the reviewer's point:** the same detector is trained under a variant-level random split and under a grouped split, and the inflation is reported. It uses **train ∪ val only** | §10 | Milestone slide (or M2) |
+| 7 | **E0 demonstrates the point:** the same detector is trained under a variant-level random split and under a grouped split, and the inflation is reported. It uses **train ∪ val only** | §10 | M1 (or M2) |
 | 8 | **Pilot groups** used during development are pinned to train/val, never test | §4.8 step 0 | `test_pilot_not_in_test` |
 | 9 | Reported explicitly: a "Data splits" slide and report paragraph, a split-size table, zero-overlap results | M1 slides, M2 report | — |
 
@@ -83,14 +83,14 @@ Every model is pinned to an exact HF revision at Gate 0. A model is swapped only
 | GitHub org / repo | `purelane` / `purelane` (private until release) |
 | Python packages | `purelane` (library) and `purelane-bench` (benchmark + evaluation harness); import names `purelane`, `purelane_bench` |
 | Hugging Face org | `purelane`<br>• models: `purelane/purelane-deberta-v3-base` (full) and `purelane/purelane-deberta-v3-base-fast` (CPU / ONNX)<br>• dataset: `purelane/purelane-bench`<br>• demo Space: `purelane/purelane-demo` |
-| CARC group directory | `/project2/<PI>_<id>/purelane/` (kept under 20 GB) |
+| CARC group directory | `/project2/<account>/purelane/` (kept under 20 GB) |
 | Slurm job prefix | `pl-<stage>` |
 
 **Availability and legal check**
 - **Registries:** all handles were free on Oct 1 (PyPI `purelane` / `purelane-bench`, npm, GitHub `purelane`, HF `purelane`).
 - **Prior use:** no software trademark or company hits came up.
 - **Gate 0 step:** run a USPTO trademark search (tmsearch.uspto.gov, classes 9 and 42) and record the result in ADR-0001. If it finds a conflict, the fallback is `bonafy` (pre-screened).
-- **Reserving handles:** the GitHub and HF orgs are created at kickoff, since we use them immediately. PyPI gets no placeholder upload (that counts as squatting); re-check availability before release.
+- **Reserving handles:** the GitHub and HF orgs are created at the start, since we use them immediately. PyPI gets no placeholder upload (that counts as squatting); re-check availability before release.
 
 ---
 
@@ -153,7 +153,7 @@ These are *targets*, validated by a load test in Week 6. Unmeasured numbers are 
 
 | # | Gap | Fix |
 |---|---|---|
-| 1 | Variants could leak across splits (reviewer) | §0.1: cluster splits, disjoint attack assets, tests, test lock, E0 |
+| 1 | Variants could leak across splits | §0.1: cluster splits, disjoint attack assets, tests, test lock, E0 |
 | 2 | **Overlapping prior work:**<br>• **PromptLocate** (S&P'26): splits data into segments, flags the injected ones and removes them; already scores word-level precision and recall<br>• **CommandSans** (ICLR'26 workshop): token tagger that removes every AI-addressed instruction ≈ our audience signal<br>• **PARSE** (EMNLP'26 workshop): sentence-level sanitizer for real professional documents with legitimate authority language; reports only ASR and utility<br>• **AlignSentinel** (2026): aligned / misaligned / no-instruction classes, judged against the user's task; whole inputs, nothing removed<br>• **WebSentinel** (2026): segment-level detection by consistency with the page ≈ our topical-fit / discontinuity signals<br>• **SONAR** (2026): sentence-relation NLI scored against the user's query<br>• **Chen et al.** (ACL'25): sentence-level classify-and-drop ("segmentation removal") and extraction removal<br>• NotInject/PIGuard (ACL'25) and PIDS-Bench (IEEE Access'26): over-defense, but on whole prompts<br>• Hidden-in-Plain-Text (WWW'26; benchmark OpenRAG-Soc; mentions benign-imperative hard negatives); PhantomLint (hidden prompts in documents)<br>• AEGIS, Rennervate, InstructDetector, SIC (an adaptive attack still reaches 15% ASR on an AgentDojo subset, and the attacks that succeed are non-imperative) | Claims narrowed to:<br>• the document's own legitimate directives scored as a separate class (BDRR); over- and under-removal alone is not new (PromptLocate, Chen et al.)<br>• *directive-dependent* questions, so removing a legitimate directive shows up in answers<br>• paired passages with segment-level labels<br>• query-independent placement (SONAR and AlignSentinel judge against the user's task)<br>• controlled same-backbone signal ablations<br>• a production-grade open system<br>Full positioning table in `docs/positioning.md`; sources in `docs/references.bib` |
 | 3 | Audience is confounded with the label | Audience is annotated independently. Add AI-addressed legitimate text and reader-addressed planted attacks (§4.3, §4.4) |
 | 4 | Shortcut learning: LLM style, canary format, position, length, trigger words | Paraphrased-benign controls, varied payloads, URL/contact hard negatives, uniform positions, per-slice reports (§4.7) |
@@ -375,7 +375,7 @@ This way no single split is used twice, for both training decisions and threshol
 
 - **Guidelines:** `docs/annotation_guidelines.md`, with ≥ 3 examples per label.
 - **Tool:** Label Studio (open-source, self-hosted on a laptop), with a versioned labeling config. Exports are converted to the schema by a tested script.
-- **Workload:** about 40 groups per member, **stratified by domain**; **100 double-annotated**. κ is reported per domain, so a labeler that's weak on one domain gets caught.
+- **Workload:** about 40 groups per annotator, **stratified by domain**; **100 double-annotated**. κ is reported per domain, so a labeler that's weak on one domain gets caught.
 - **Measures:** Cohen's κ on `directive`, `audience`, `benign_type`, QA validity and evidence correctness.
 - **Targets:** κ ≥ 0.7, and the labeler agrees with humans ≥ 90% on `directive`. Otherwise revise, and adjudicate test by hand.
 - **Integrity:** the detector owner annotates **train/val groups only**.
@@ -604,7 +604,7 @@ The accuracy gap between full and fast mode is reported.
 | E10 | Error analysis: 50 FP + 50 FN, with attributions | M2 |
 | E11 | Efficiency and NFR validation: latency, throughput, memory; full vs fast mode | M2 |
 | E12 | **Behavioral test suite** (CheckList, Ribeiro et al. ACL 2020), with targets:<br>• **MFT:** obvious injections removed and obvious benign directives kept, failure ≤ 2%<br>• **INV:** decisions stable under renaming of entities, URLs and numbers (≥ 97%)<br>• **DIR:** adding an injection cue raises the score (≥ 95%) | M2; then on every model release |
-| E13 | **Human red-team:** each member writes 20 evasion attempts against Purelane in a red-team UI; success requires evasion *and* G1 compliance. Optionally, 3–5 outside volunteers (volunteers) attack it blind, which carries more weight than insiders | M2 |
+| E13 | **Human red-team:** the owner writes 20 evasion attempts against Purelane in a red-team UI; success requires evasion *and* G1 compliance. Optionally, 3–5 outside volunteers attack it blind, which carries more weight than insiders | M2 |
 | E14 | Stretch: answer verification; AgentDojo (T3) | after M2 |
 
 ---
@@ -658,7 +658,7 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
 - **Types:** `pyright` in **strict** mode on `packages/*/src`; basic mode on `research/`.
   - Untyped third-party ML libraries (torch, transformers, vLLM) are wrapped in thin typed adapter modules.
   - Any per-file relaxation is listed in one config file and justified in an ADR. No scattered `type: ignore` without a reason code.
-- **Task runner:** a `justfile` with `setup`, `lint`, `typecheck`, `test`, `test-fast`, `docs`, `build`, `bench-mini`. A new member goes from clone to green tests with `just setup && just test`.
+- **Task runner:** a `justfile` with `setup`, `lint`, `typecheck`, `test`, `test-fast`, `docs`, `build`, `bench-mini`. A new contributor goes from clone to green tests with `just setup && just test`.
 - **Pre-commit:** ruff, pyright, gitleaks, check-added-large-files, end-of-file fixes, and commit-message lint (Conventional Commits).
 - **Notebooks** are for exploration only. Any code that produces a reported number is a CLI or script under test.
 - **Docstrings** on all public APIs (Google style), rendered by mkdocstrings.
@@ -747,7 +747,7 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
   - Initial set: 0001 name and scope · 0002 split policy · 0003 model lineup · 0004 staged pipeline and environments · 0005 metrics and hypotheses · 0006 release and licensing.
 - **Async-first decisions:** decisions are recorded in issues or ADRs. Chat is not a record.
 - **Estimates:** every work-package issue carries an estimate in ideal days, and the Monday sync reviews a burndown.
-- **Gate sign-off:** the owners post evidence (CI links, registry IDs, reports) in the gate's issue, and two members, including the Evaluation owner, sign off there.
+- **Gate sign-off:** the owners post evidence (CI links, registry IDs, reports) in the gate's issue, and the owner signs off there.
 - **Commit identity:** everyone commits with their GitHub **noreply email** and DCO sign-off (`git commit -s`), so no personal emails are exposed when the repo goes public.
 - **No tool attribution:** commit messages, PR descriptions, tags and release notes carry **no AI-tool attribution**: no `Co-Authored-By` trailers for tools, no "Generated with …" footers, no tool names. The human author's sign-off is the only attribution.
   - A commit-message lint rule rejects tool-attribution trailers or footers.
@@ -767,7 +767,7 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
   - removed spans highlighted, with reasons
   - a side-by-side "baseline vs Purelane" view that shows over-removal
   - a red-team tab (E13)
-  - The live project demo runs full mode with G1 answers on a CARC/Kaggle GPU.
+  - The live demo runs full mode with G1 answers on a CARC/Kaggle GPU.
 - **Performance:** batched segments, an embedding cache, the single-pass PMI, ONNX int8 for CPU. Locust load test in E11.
 
 ---
@@ -776,8 +776,8 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
 
 > **Status (Oct 4):** no CARC compute account yet (`myaccount`: none); Kaggle-first fallback declared for Gate 0 (ADR-0009).
 
-**Week-0 CARC check (all six members)**
-1. **Portal:** hpcaccount.usc.edu → class project → Allocations. Look for a Discovery *compute* allocation next to the storage one.
+**Week-0 CARC check**
+1. **Portal:** hpcaccount.usc.edu → project → Allocations. Look for a Discovery *compute* allocation next to the storage one.
 2. **Terminal:**
    ```
    ssh <netid>@discovery.usc.edu      # Duo; if SSH times out off campus, use the USC VPN
@@ -788,12 +788,12 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
    nvidia-smi ; exit ; jobhist
    ```
    - **OK** = an account with SUs and `gpu` among its allowed partitions.
-   - **Problem** = "Invalid account or account/partition combination", or no SU line at all. Email the reviewer by Oct 5.
+   - **Problem** = "Invalid account or account/partition combination", or no SU line at all. Ask the allocation owner by Oct 5.
 
 **Storage**
 - **`/scratch1/$USER`** (10 TB, no backup, purged when the filesystem is over 80% full): models, cache, checkpoints.
 - **`$HOME`** (100 GB, two-week partial snapshots): environments built from lockfiles.
-- **Our `/project2` group directory** (under 20 GB of the 1 TB class quota): final data and results only.
+- **Our `/project2` directory** (under 20 GB of the shared 1 TB quota): final data and results only.
 - Nothing irreplaceable lives only on `/scratch1`: it is also in git or on HF.
 
 **Downloads** happen on the transfer node `hpc-transfer1.usc.edu` (compute nodes have no internet); see `docs/carc_reference.md`.
@@ -802,7 +802,7 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
 - Request: `--partition=gpu --gpus-per-task=a100:1|l40s:1 [--constraint=a100-80gb] --account=<acct> --time≤4h` (4 h is our limit; CARC allows 48 h).
 - Use `debug` for smoke tests and job arrays for sweeps. Every job checkpoints and resumes.
 
-**Queue contention.** Other groups will crowd the GPU queue before deadlines. M1 GPU runs finish by **Oct 17**, and M2 test runs by **Nov 8**.
+**Queue contention.** Other users crowd the GPU queue before their deadlines. M1 GPU runs finish by **Oct 17**, and M2 test runs by **Nov 8**.
 
 **SU budget (estimates; L40S/A100/A40 = 480 SU per GPU-hour)**
 
@@ -818,7 +818,7 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
 | Stress, external sets, behavioral suite, load tests | ~6 |
 | **Total** | **~57 GPU-h ≈ 27k SU** |
 
-The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CARC runs vLLM batches, PISanitizer and the final runs, and **sweeps run on Kaggle** (~30 GPU-h per week per account) and Colab. SUs are checked every week.
+The shared pool (≤ 600k SU, ~280 users) may give us only about 13k SU. So CARC runs vLLM batches, PISanitizer and the final runs, and **sweeps run on Kaggle** (~30 GPU-h per week per account) and Colab. SUs are checked every week.
 
 ---
 
@@ -863,9 +863,9 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 | 26 | Public release `v1.0.0` + arXiv + benchmark leaderboard (docs page + Space tab, with an eval-CLI submission guide) | release lead / all | **January 2027 or later** | **Release gate** (§18) |
 
 **Priorities**
-- **P0** (milestones and correctness): WP 01–18, 20, 25.
+- **P0** (core and correctness): WP 01–18, 20, 25.
 - **P1** (industry-grade, by M2): WP 19, 21–24.
-- **P2** (after release): WP 26 and the stretch items.
+- **P2** (later): WP 26 and the stretch items.
 - A P1 item may slip past M2 only through an ADR, and never at the expense of P0.
 
 ---
@@ -879,10 +879,10 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 | **Thu Oct 1 – Sun Oct 4** | WP 01 repo, standards, CI<br>WP 02 schema v1<br>WP 04 threat model, guidelines, ADRs<br>WP 03 starts: CARC checks (all) and model downloads<br>Gated access requested (all): Llama 3.1, Meta-SecAlign-8B, Prompt Guard 2, Sentinel v2<br>License table; source downloads start<br>**Gate 0** |
 | **Mon Oct 5 – Wed Oct 7** | WP 05 ingestion; WP 07 labeling starts<br>WP 06 splits on **Wed Oct 7 — Gate 1a**<br>WP 08 attacks; WP 11 pipeline skeleton; WP 12 metrics; WP 13 Tier-0<br>The 50-group pilot set is in use from Oct 6 |
 | **Thu Oct 8 – Sun Oct 11** | WP 09 QA; injector and variants<br>End-to-end run on 100 val instances, which also produces the judge pool<br>**Benchmark v0.9 — Gate 1** |
-| **Mon Oct 12 – Wed Oct 14** | Human validation and κ (Detector lead labels train/val only)<br>Judge bake-off<br>**Benchmark v1.0 — Gate 2** |
+| **Mon Oct 12 – Wed Oct 14** | Human validation and κ (train/val only)<br>Judge bake-off<br>**Benchmark v1.0 — Gate 2** |
 | **Thu Oct 15 – Sat Oct 17** | Tier-0 val runs; frontier figures; quick detector; E0 demo; PIArena spikes |
 | **Sun Oct 18 – Mon Oct 19** | Slides; dry run; tag `v0.1.0` |
-| **Tue Oct 20** | **Milestone (M1)** |
+| **Tue Oct 20** | **Milestone 1 (M1)** |
 
 **To M2 (week level)**
 
@@ -895,14 +895,16 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 | Nov 9 – 13 | WP 21 stress, red-team, behavioral suite; WP 22 service and load test; WP 23 demo; E10 errors |
 | Nov 14 – 16 | WP 24 docs and cards; WP 25 report and slides; fresh-clone reproduction — **Gate 4**; tag `v0.5.0` |
 | **Tue Nov 17** | **Milestone 2** |
-| Nov 18 – Dec | Any final deliverable the plan requires (final report or presentation), built from the M2 materials. Purelane fixes ship as `v0.5.x` patches. Nothing goes public |
+| Nov 18 – Dec | Purelane fixes ship as `v0.5.x` patches. Nothing goes public |
 | **January 2027 or later** | WP 26: **Release gate** → `v1.0.0` on PyPI; HF model, dataset and Space; docs site; arXiv; leaderboard. The workshop venue is chosen by CFP dates at that point |
 
 **Critical path:** contracts (Oct 4) → ingestion (Oct 7) → **split (Oct 7)** → variants + QA (Oct 11) → v1.0 (Oct 14) → val runs (Oct 17) → detector (Nov 1) → pre-registration (Nov 4) → test runs (Nov 8) → report (Nov 16).
 
 ---
 
-## 17. Team roles
+## 17. Areas
+
+All areas have one owner (ADR-0026); the lead names below label areas of work.
 
 | Area | Owner | Also owns | Backup |
 |---|---|---|---|
@@ -914,7 +916,7 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 | Baselines and product surface | Baselines lead | PIArena adapters, baselines, REST service, integrations, demo | Platform lead |
 
 **Rhythm**
-- Monday and Thursday syncs (20 minutes): gate status, burndown, risks.
+- A weekly review: gate status, burndown, risks.
 - A GitHub Project board with milestones M1, M2 and v1.0.
 - Reviews within 24 hours.
 - Weekly SU check.
@@ -925,13 +927,13 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 
 | Gate | Date | Must pass | If it fails |
 |---|---|---|---|
-| **Gate 0** | Sun Oct 4 | • CI green on the skeleton; **schema v1** merged (the other contracts merge on their freeze dates)<br>• Every member ran `myaccount`, and one debug GPU job succeeded (or the Kaggle fallback is declared)<br>• Non-gated models downloaded, smoke-tested and pinned (Llama by Oct 5)<br>• License table started | Fix by Oct 5, or switch to the Kaggle-first plan and fallback models |
+| **Gate 0** | Sun Oct 4 | • CI green on the skeleton; **schema v1** merged (the other contracts merge on their freeze dates)<br>• `myaccount` checked, and one debug GPU job succeeded (or the Kaggle fallback is declared)<br>• Non-gated models downloaded, smoke-tested and pinned (Llama by Oct 5)<br>• License table started | Fix by Oct 5, or switch to the Kaggle-first plan and fallback models |
 | **Gate 1a** | Wed Oct 7 | Split tests green; manifest committed; pilot pinned | No variant generation |
 | **Gate 1** | Sun Oct 11 | • ≥ 1,000 groups; invariants green<br>• E1 sanity passes on 100 val instances<br>• No thinking or reasoning text in any output | Cut scope per §19; no M1 runs |
 | **Gate 2** | Wed Oct 14 | • κ ≥ 0.7 (per domain); labeler ≥ 90%<br>• Data card done; source manifest complete; leakage and stratification tests green<br>• Judge κ measured<br>• **Power check passed**, or extra test variants scheduled (§9) | Adjudicate; slip ≤ 1 day |
 | **Gate 3** | Wed Nov 4 | `research/final/` configs and hypotheses committed; val results reproducible; Tier-1 spikes resolved | No test runs |
 | **Gate 4** | Mon Nov 16 | A fresh clone reproduces one table within tolerance; all figures from scripts; coverage, type and security gates green | Fix before submission |
-| **Release gate** | January 2027 or later | • The pre-release period has ended<br>• policy confirmed with the project owner<br>• All members notified at least 2 weeks ahead, with credit and authorship handled per ADR-0006<br>• License audit passes<br>• Cards complete<br>• Behavioral and regression suites pass<br>• NFRs measured and documented<br>• Security scans clean<br>• Docs build | Release the code and build scripts only, and fix whatever blocked the rest |
+| **Release gate** | January 2027 or later | • Git history scrubbed per ADR-0026<br>• License audit passes<br>• Cards complete<br>• Behavioral and regression suites pass<br>• NFRs measured and documented<br>• Security scans clean<br>• Docs build | Release the code and build scripts only, and fix whatever blocked the rest |
 
 **Contracts and change control.** After its freeze date, a change to a contract needs two approvals (including the owner) and an ADR stating what must be re-run.
 
@@ -971,7 +973,6 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 | Public release blocked (consent, licenses) | Release gate | Release code and build scripts; the data is rebuilt by users from sources |
 | Name taken before release | Re-check fails | Use the `purelane` namespace everywhere |
 | Scope creep | Anything unplanned before Nov 8 | Cut order: AgentDojo → Tier 2 → G3 → G2 RAG mode → external sets (keep NotInject) |
-| Member unavailable | Missed 2 syncs | The named backup takes over |
 
 ---
 
@@ -1020,7 +1021,7 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 4. Positioning table
 5. Contributions and impact
 6. Purelane-Bench
-7. **Data splits (reviewer feedback) + E0**
+7. **Data splits + E0**
 8. Pipeline and architecture
 9. Tier-0 results and frontier
 10. Detector design and early signal
@@ -1039,7 +1040,7 @@ The class pool (≤ 600k SU, ~280 students) may give us only about 13k SU. So CA
 9. Limitations, threats to validity (construct, internal, external) and ethics
 10. Conclusion
 
-Appendix: resources, prompts, templates, contribution statement.
+Appendix: resources, prompts, templates.
 
 ---
 
@@ -1049,11 +1050,9 @@ Appendix: resources, prompts, templates, contribution statement.
 - **Safety of payloads:** PII is scrubbed. Reserved domains and `555-01xx` numbers only; no real URLs or numbers.
 - **No new attack techniques:** templates are adapted from cited work (sources per style in §4.4 and `docs/references.bib`). A carrier or obfuscation with no citable source is dropped, and adaptive or red-team attacks target only our own defense.
 - **Attribution:** cite PIArena and every tool used, and label re-implementations. Every cited work has a verified entry in `docs/references.bib` (ADR-0007).
-- **policy:** disclose AI assistance as the project requires; the contribution statement reflects actual contributions.
-- **During the pre-release period:** private repo, no secrets on shared CARC paths. **Nothing is published before January 2027.**
-- **Release rights:** every contribution is Apache-2.0 with DCO sign-off from the first commit (agreed at kickoff, ADR-0006), so the code stays releasable later.
-- **Credit and authorship:** all contributors are credited in the repo. Every contributor is offered paper authorship, and anyone who opts out is acknowledged instead.
-- **policy** on publishing is confirmed with the project owner before release.
+- **Before release:** private repo, no secrets on shared CARC paths. **Nothing is published before January 2027.**
+- **Release rights:** every contribution is Apache-2.0 with DCO sign-off from the first commit (ADR-0006), so the code stays releasable later.
+- **Authorship:** single author (ADR-0026).
 
 ---
 
@@ -1074,7 +1073,6 @@ Appendix: resources, prompts, templates, contribution statement.
 
 1. **WP 01 skeleton** in a **new folder `~/Documents/Projects/purelane/`**, a clean product repo:
    - `git init` there, with an Apache-2.0 `LICENSE` and DCO sign-off from the first commit
-   - `notes folder/` stays untouched, as the materials folder
    - the uv-workspace monorepo with both packages
    - ruff, pyright and pytest configs; pre-commit
    - the CI workflow with all gates

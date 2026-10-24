@@ -7,7 +7,7 @@
 ## Context
 
 ADR-0009 made Kaggle the fallback while we had no CARC account, and PLAN §14 sends detector
-sweeps to Kaggle and Colab to save SUs. The class allocation has been active since Oct 6, and
+sweeps to Kaggle and Colab to save SUs. The compute allocation has been active since Oct 6, and
 D, the QA filters and the Tier-0 preparation now run on CARC.
 
 Splitting runs across platforms puts different GPUs, drivers, precisions and package builds
@@ -15,7 +15,7 @@ behind numbers that end up in the same table. The Kaggle runs so far also showed
 problems of their own: Gemma 4 31B does not fit on two T4s, Triton attention needs more shared
 memory than a T4 has, an L4 shape silently ran on the CPU, and a kernel push drops its secrets.
 
-On Oct 8 the class pool had used 32,521 of 600,000 SU, and our jobs about 3.4 GPU-hours
+On Oct 8 the shared pool had used 32,521 of 600,000 SU, and our jobs about 3.4 GPU-hours
 (about 1,600 SU). PLAN §14 estimates our whole project at about 57 GPU-hours (27k SU).
 
 ## Decision
@@ -28,7 +28,7 @@ On Oct 8 the class pool had used 32,521 of 600,000 SU, and our jobs about 3.4 GP
    from CARC runs.
 3. **SUs are still checked every week** (`myaccount`, and our own GPU-hours from `sacct`). If
    our use nears the share PLAN §14 assumes, sweeps shrink (fewer grid points, the fast mode
-   first) instead of moving to another platform; the team decides that in a new ADR.
+   first) instead of moving to another platform; the owner decides that in a new ADR.
 4. **Queue deadlines stand** (docs/carc.md): M1 GPU runs finish by Oct 17, M2 test runs by
    Nov 8. Short jobs and shards are used so backfill can start them sooner.
 

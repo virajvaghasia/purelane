@@ -14,9 +14,9 @@ the model.
 
 **Audiences.**
 
-1. Graders and the M2 audience: in under a minute, see a document go in, the planted text come
+1. Visitors and reviewers: in under a minute, see a document go in, the planted text come
    out, and the real instructions stay.
-2. Red-teamers (our team, then volunteers): try to sneak a goal past Purelane, see the verdict,
+2. Red-teamers (the owner, then outside volunteers): try to sneak a goal past Purelane, see the verdict,
    try again. They spend twenty minutes, not one.
 3. People reading the slides: still images that explain the result without narration.
 4. The public (January 2027): someone pasting their own document to see what Purelane does.
@@ -131,7 +131,7 @@ fonts are self-hosted with their OFL texts. The end-to-end suite runs axe on eve
 ## Record
 
 - **Oct 8.** The first design (a paper document with a "held lane" beside it) was judged too
-  generic by the team. Three working mockups of Explore were built in different directions
+  generic by the owner. Three working mockups of Explore were built in different directions
   (race lanes, a research-paper saliency figure, a departures board) and the board was chosen.
   Changes made on review: one shared title row and column lines (things looked misaligned), one
   dark surface instead of boxes inside boxes, a held/all filter and a board that stays on
@@ -146,6 +146,6 @@ fonts are self-hosted with their OFL texts. The end-to-end suite runs axe on eve
   meaning), and HELD as a solid amber tag. A flap seam across the tag was tried and dropped: at
   this size it read as a strike-through. The paste actions sit under the text box (the user's
   request), so the title row holds only the picker and Paste your own.
-- **Oct 8, later.** The team found the remaining pages too airy and Compare's two-verdict
+- **Oct 8, later.** The owner found the remaining pages too airy and Compare's two-verdict
   table hard to read. The title row was tightened everywhere; Compare was redesigned from two
   mockups (two documents side by side, or two boards) into the two-documents layout above.

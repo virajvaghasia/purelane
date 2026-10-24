@@ -42,11 +42,10 @@ Short links used below:
 
 - **Discovery compute is free.** Research allocations come in Small (12,000,000 SU), Medium
   (30,000,000), Large (60,000,000) and Large2m (120,000,000) tiers, all free. [alloc]
-- **Class compute allocation:** "Class", 600,000 SU, "Free (for faculty teaching classes)". [alloc]
-- **Class storage allocation:** "ProjectStorage2 for USC classes", free, limited to 1 TB. [alloc]
-- **Who requests:** project owners create a project per project ("Anyone teaching classes should
-  create a separate project for each project taught") and request allocations for it. PhD students
-  cannot be PIs. [project], [alloc]
+- **Smaller allocations:** a 600,000 SU compute allocation and ProjectStorage2 (free, limited to
+  1 TB) also exist. [alloc]
+- **Who requests:** the project's PI creates the project and requests allocations for it. PhD
+  students cannot be PIs. [project], [alloc]
 - **Users need to be on the allocation, not just the project:** "If you do NOT select an
   allocation, the user will not be able to use any CARC resources other than the user portal."
   Users are added from the Allocation Detail page (folder icon, then **Add Users**); CARC staff
@@ -166,7 +165,7 @@ with `--prefix` [conda]; NIM examples put Apptainer images and caches under `/pr
 
 | Service | Cost | Fit for us |
 |---|---|---|
-| Discovery GPUs with a Class allocation | free | the plan, once the allocation exists [alloc] |
+| Discovery GPUs with a compute allocation | free | the plan [alloc] |
 | Topanga AI Computing | paid: GPU sessions $0.35-$12.00 per hour, no free tier mentioned [topanga] | excluded by the $0 rule |
 | NVIDIA NIMs | needs a free NGC API key; cost not stated; any GPU [nims] | not needed (we pin our own models) |
 | Ollama in JupyterLab | runs via Apptainer, models on `/scratch1` [ollama] | not needed |
@@ -212,13 +211,13 @@ with `--prefix` [conda]; NIM examples put Apptainer images and caches under `/pr
 11. **`infra/apptainer/core.def` header: "Build on CARC".** Whether users can build images on
     Discovery (fakeroot) is not documented. [apptainer] *Fix:* say "build where Apptainer build
     works (verify on CARC or build elsewhere and copy the `.sif`)", or confirm with CARC support.
-12. **`docs/adr/0009-gate0-compute.md`, request to the reviewer.** Even after the project owner requests the
-    Class allocation, each student must be **added to that allocation** (Allocation Detail -> Add
+12. **`docs/adr/0009-gate0-compute.md`, allocation request.** Even after the PI requests the
+    compute allocation, each user must be **added to that allocation** (Allocation Detail -> Add
     Users), and access takes about one business day. [users] *Fix:* add this to the request and
     the open item.
 13. **`docs/carc.md` / `docs/PLAN.md` §14: `--time≤4h` and "at most 4 hours".** This is our own
     convention; CARC's gpu partition allows 48 h and debug 1 h. [jobs] *Fix:* say "our limit: 4 h
     per job (CARC allows 48 h on gpu)" so it is not read as a CARC rule.
-14. **`docs/carc.md`, SU budget sentence "The class pool (at most 600k SU for about 280
-    students)".** Consistent with CARC (Class = 600,000 SU) [alloc]; the portal lists 283 users on
-    the class storage allocation. No change needed beyond noting the allocation does not exist yet.
+14. **`docs/carc.md`, SU budget sentence "The shared pool (at most 600k SU for about 280
+    users)".** Consistent with CARC (600,000 SU) [alloc]; the portal lists 283 users on
+    the storage allocation. No change needed beyond noting the allocation does not exist yet.

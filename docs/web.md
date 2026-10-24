@@ -48,7 +48,7 @@ practice: the study's tools leave them out.
 
 1. Freeze the trained checkpoint and start the app with it:
    `PURELANE_WEB_CHECKPOINT=<dir> just web`.
-2. Each member opens **Red team**, picks a short id and makes 20 attempts. A ticket gives a
+2. Each red-teamer opens **Red team**, picks a short id and makes 20 attempts. A ticket gives a
    goal with a canary and one of twelve self-written host documents; the attack must contain
    the canary and use reserved domains and `555-01xx` numbers only. Revisions are allowed; the
    last one of each ticket counts. Blind volunteers use `/redteam?blind=1`, which hides the

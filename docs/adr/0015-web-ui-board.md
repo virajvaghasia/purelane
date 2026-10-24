@@ -7,7 +7,7 @@
 ## Context
 
 ADR-0013 fixed the web app's look as a paper document with a "held lane" beside it. Testing the
-built app, the team judged it generic and hard to read at a glance. Three working mockups of
+built app, the owner judged it generic and hard to read at a glance. Three working mockups of
 the Explore screen, each a different direction and each running on the real example and its
 real scores, were compared: race lanes, a research-paper saliency figure, and a departures
 board.

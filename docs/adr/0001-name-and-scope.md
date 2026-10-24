@@ -23,7 +23,7 @@ trying to defend ([PLAN.md](../PLAN.md) §0, §0.2, §1, §3).
 
 - All handles were free on Oct 1 (PyPI, npm, GitHub, Hugging Face), and no software trademark
   or company hits came up.
-- The GitHub and Hugging Face orgs are created at kickoff because we use them immediately.
+- The GitHub and Hugging Face orgs are created at the start because we use them immediately.
   PyPI gets no placeholder upload; availability is re-checked before release.
 
 **Scope** (PLAN §1, §3).

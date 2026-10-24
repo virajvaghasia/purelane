@@ -1,13 +1,13 @@
 # CARC guide
 
-> **Status:** the class compute allocation has been active since Oct 6. CARC is the only compute
+> **Status:** the compute allocation has been active since Oct 6. CARC is the only compute
 > platform for every model run ([ADR-0014](adr/0014-carc-only-compute.md)).
 
 How the project uses USC CARC Discovery (PLAN §14).
 
-## Week-0 check (every member)
+## Week-0 check
 
-1. **Portal:** hpcaccount.usc.edu → class project → Allocations. Look for a Discovery
+1. **Portal:** hpcaccount.usc.edu → project → Allocations. Look for a Discovery
    **compute** allocation next to the storage one.
 2. **Terminal:** either CARC OnDemand (**https://ondemand.carc.usc.edu/**, then Clusters ->
    Discovery shell; easiest) or SSH. Both need the USC VPN or USC Secure Wireless, and Duo.
@@ -22,11 +22,11 @@ How the project uses USC CARC Discovery (PLAN §14).
    ```
 
 - **OK:** an account with SUs, and `gpu` among its allowed partitions.
-- **Problem:** "Invalid account or account/partition combination", or no SU line at all. Email
-  the reviewer by **Oct 5**.
+- **Problem:** "Invalid account or account/partition combination", or no SU line at all. Ask
+  the allocation owner.
 
-The storage allocation (ProjectStorage2 for classes, 1 TB) is shared by the whole class. Class
-**compute** is a separate allocation (at most 600k SU, also shared by the class).
+The storage allocation (ProjectStorage2, 1 TB) is shared with other users. **Compute** is a
+separate allocation (at most 600k SU, also shared).
 
 ## Storage
 
@@ -34,7 +34,7 @@ The storage allocation (ProjectStorage2 for classes, 1 TB) is shared by the whol
 |---|---|---|---|
 | `/scratch1/$USER` | 10 TB | No; purged when the filesystem is over 80% full | Models, caches, checkpoints |
 | `$HOME` | 100 GB | Two-week snapshots (partial) | Environments built from lockfiles |
-| `/project2/<account>/purelane/` (historical name, ADR-0026) | Keep under 20 GB of the class's 1 TB | Two-week snapshots (partial) | Final data and results only |
+| `/project2/$PL_ACCOUNT/<our directory>/` | Keep under 20 GB of the shared 1 TB | Two-week snapshots (partial) | Final data and results only |
 
 Nothing irreplaceable lives only on `/scratch1`: it is also in git or on Hugging Face.
 
@@ -275,12 +275,12 @@ Estimates. L40S, A100 and A40 cost 8 SU per minute (480 SU per GPU-hour); V100 a
 | Stress, external sets, behavioral suite, load tests | ~6 |
 | **Total** | **~57 GPU-h ≈ 27k SU** |
 
-The class pool (at most 600k SU for about 280 students) may give us only about 13k SU. So:
+The shared pool (at most 600k SU for about 280 users) may give us only about 13k SU. So:
 
 - every run, sweeps included, stays on CARC (ADR-0014);
 - SUs are checked every week; if our use nears that share, sweeps shrink (ADR-0014).
 
-On Oct 8 the class had used 32,521 SU; our jobs about 3.4 GPU-hours.
+On Oct 8 the pool had used 32,521 SU; our jobs about 3.4 GPU-hours.
 
 ## Experiment tracking
 

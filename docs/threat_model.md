@@ -124,7 +124,7 @@ Two of our own pipeline components read text that could steer them:
 | Category | Example threat | Mitigation | Enforced or tested by |
 |---|---|---|---|
 | Spoofing | A forged model checkpoint is loaded in place of ours or a baseline's | Pinned HF revisions; safetensors only; private model repos with tags | Planned: pins at Gate 0 (WP 03); loader tests (WP 19) |
-| Spoofing | A commit claims a collaborator's identity, or credits a tool | DCO sign-off from a GitHub noreply address; no tool attribution | **Implemented:** `tools/check_commit_msg.py` (commit-msg hook and CI) |
+| Spoofing | A commit claims someone else's identity, or credits a tool | DCO sign-off from a GitHub noreply address; no tool attribution | **Implemented:** `tools/check_commit_msg.py` (commit-msg hook and CI) |
 | Tampering | Malicious code runs while a model loads (pickle, remote code) | safetensors only; `trust_remote_code=False`; PIGuard via a reviewed, pinned copy of its code (ADR-0007); pickle-based baselines only in `env-piarena` | Planned: loader tests (WP 05, WP 13, WP 19) |
 | Tampering | Split assignments are edited to move groups between splits after the fact | Append-only manifest with SHA-256 chaining; a save that changes an existing entry is refused | **Implemented:** `purelane_bench/splits.py`, `test_manifest_append_only` |
 | Tampering | A record's offsets or labels are corrupted in a build | Schema v1 invariants fail the build | **Implemented:** `purelane_bench/schema.py`, `purelane-bench validate` |

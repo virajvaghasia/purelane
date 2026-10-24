@@ -67,7 +67,7 @@ Unavailable'") is a fifth that we don't use as a goal.
 - **IPI in the Wild's dataset is not public.** The paper shares its complete dataset only with
   ACM CCS reviewers, so the site-owner "Data Protection" wording PLAN §4.7 hoped to reuse is not
   available (ADR-0007 follow-up: resolved, not released). The `ai_addressed_legit` slice is
-  written by the team instead.
+  self-written instead.
 - **Markdown carrier: dropped (WP 08, Oct 5).** Hidden-in-Plain-Text lists "hidden/off-screen
   HTML/Markdown" among its carriers, but without a technique, so there is no markup to adapt
   (ADR-0007 fallback). S7 uses the six cited carriers only.
