@@ -29,7 +29,7 @@ On Oct 8 the shared pool had used 32,521 of 600,000 SU, and our jobs about 3.4 G
 3. **SUs are still checked every week** (`myaccount`, and our own GPU-hours from `sacct`). If
    our use nears the share PLAN §14 assumes, sweeps shrink (fewer grid points, the fast mode
    first) instead of moving to another platform; the owner decides that in a new ADR.
-4. **Queue deadlines stand** (docs/carc.md): M1 GPU runs finish by Oct 17, M2 test runs by
+4. **Queue deadlines stand:** M1 GPU runs finish by Oct 17, M2 test runs by
    Nov 8. Short jobs and shards are used so backfill can start them sooner.
 
 ## Consequences

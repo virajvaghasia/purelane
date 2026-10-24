@@ -2,7 +2,7 @@
 # Split a chat-requests JSONL into shards and submit one generate.sbatch job per shard.
 #
 # Short jobs start sooner: Slurm's backfill scheduler fits them into gaps that a 4-hour job
-# never gets (docs/carc.md, Oct 6), and shards on different nodes run in parallel. Each job
+# never gets (first run, Oct 6), and shards on different nodes run in parallel. Each job
 # resumes from its own responses file, so a shard that times out is simply resubmitted.
 #
 #   cd ~/purelane

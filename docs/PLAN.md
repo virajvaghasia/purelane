@@ -796,7 +796,7 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
 - **Our `/project2` directory** (under 20 GB of the shared 1 TB quota): final data and results only.
 - Nothing irreplaceable lives only on `/scratch1`: it is also in git or on HF.
 
-**Downloads** happen on the transfer node `hpc-transfer1.usc.edu` (compute nodes have no internet); see `docs/carc_reference.md`.
+**Downloads** happen on the transfer node `hpc-transfer1.usc.edu` (compute nodes have no internet).
 
 **Slurm**
 - Request: `--partition=gpu --gpus-per-task=a100:1|l40s:1 [--constraint=a100-80gb] --account=<acct> --time≤4h` (4 h is our limit; CARC allows 48 h).
@@ -1080,7 +1080,7 @@ Appendix: resources, prompts, templates.
    - a README with the Purelane quickstart placeholder
 2. **WP 02 contracts first,** each with tests: the schema (pydantic) + build invariants, `DefenseOutput` + the contract suite, the stage JSONL formats, the metric definitions with hand-computed fixtures.
 3. **WP 06 split module** with property tests and the append-only manifest checks.
-4. **WP 04 docs:** threat model, annotation guidelines v0, ADRs 0001–0006, the positioning table, `docs/carc.md`.
+4. **WP 04 docs:** threat model, annotation guidelines v0, ADRs 0001–0006, the positioning table, the cluster runbook.
 5. **`infra/`:** Slurm templates, Apptainer definitions, environment lockfile stubs.
 
 **Needs a human:**

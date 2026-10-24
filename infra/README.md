@@ -1,7 +1,7 @@
 # Infrastructure
 
 Environments, Slurm templates and container definitions for CARC Discovery, the only compute
-platform (PLAN §5, §12.5, §14; ADR-0014). The CARC guide is [`docs/carc.md`](../docs/carc.md).
+platform (PLAN §5, §12.5, §14; ADR-0014).
 
 | Path | What it holds | Status |
 |---|---|---|

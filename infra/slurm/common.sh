@@ -59,7 +59,7 @@ export WANDB_DIR="${PL_SCRATCH}/wandb"
 mkdir -p "$HF_HOME" "$UV_CACHE_DIR" "$APPTAINER_CACHEDIR" "$PL_IMAGES" "$WANDB_DIR"
 
 # Apptainer is a module on Discovery, and only /home1 and /tmp are mounted automatically, so
-# scratch and the project directory are bound explicitly (docs/carc_reference.md).
+# scratch and the project directory are bound explicitly.
 # A job submitted from a non-login shell (a plain ssh command) inherits no `module` function.
 if ! declare -F module > /dev/null; then
   # shellcheck disable=SC1091  # CARC's module setup, on every node

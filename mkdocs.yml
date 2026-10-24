@@ -50,9 +50,6 @@ nav:
   - Web UI:
       - Using the web app: web.md
       - Design brief: design/brief.md
-  - Compute:
-      - CARC guide: carc.md
-      - CARC reference: carc_reference.md
   - Decisions:
       - adr/index.md
       - adr/0001-name-and-scope.md

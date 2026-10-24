@@ -45,7 +45,7 @@ CARC's allocation guide lists a free Discovery compute allocation (600,000 SU) t
 project owner can request; the project currently holds only the storage allocation. So the
 request is for the project owner to add that compute allocation, and then to add each user
 to it (Allocation Detail -> Add Users); access usually works within
-one business day (`docs/carc_reference.md`). CARC's paid
+one business day. CARC's paid
 Topanga AI service is excluded by the $0 rule.
 
 ## Follow-up (Oct 5, D on Kaggle)

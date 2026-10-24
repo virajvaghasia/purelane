@@ -95,8 +95,7 @@ Commits; this file collects the human-written summary.
 - E11 tooling: `purelane-bench latency` (p50/p95/p99, passages/s, peak RSS, git SHA) and a Locust
   file for `POST /v1/sanitize`.
 - CARC-ready D runs: `infra/slurm/generate.sbatch` runs `infra/gen/chat.py` in the gen image with
-  `--resume` (chunked appends), `download_model.sh` fetches pinned weights without pickles, and
-  `docs/carc.md` has the full D runbook.
+  `--resume` (chunked appends), `download_model.sh` fetches pinned weights without pickles.
 - E0 split-leakage demonstration: `purelane-bench e0` trains the same detector on a grouped and a
   random-by-variant split of train and val, and reports held-out AUPRC, leak share and inflation.
 - NotInject (E7): `purelane-bench notinject` reports over-defense FPR overall, per subset and without
@@ -142,7 +141,7 @@ Commits; this file collects the human-written summary.
   longer be a directive.
 - CARC: `generate.sbatch` runs the container with `--cleanenv` (host compiler paths broke
   torch.compile) and checks the vLLM version on the GPU node; `gen.def` has no `%test` (vLLM
-  segfaults on GPU-less login nodes) and calls `python3`. `docs/carc.md` records the first run.
+  segfaults on GPU-less login nodes) and calls `python3`.
 
 - `piarena.lock` could not be installed with `--require-hashes` (uv refuses the hashless PIArena
   git requirement); the git line is now split out and installed with `--no-deps`, pinned by commit.

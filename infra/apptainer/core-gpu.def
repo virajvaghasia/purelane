@@ -6,7 +6,7 @@
 # thread limit (Oct 8).
 #   APPTAINER_TMPDIR=$PL_SCRATCH/apptainer-tmp apptainer build --notest --fakeroot \
 #     --mksquashfs-args "-processors 2 -mem 1G" "$PL_IMAGES/core-gpu.sif" infra/apptainer/core-gpu.def
-# (the login node's /tmp is RAM, and the image is too big for it: docs/carc.md)
+# (the login node's /tmp is RAM, and the image is too big for it)
 # torch 2.14 runs some CUDA ops as Triton kernels (torch._native, e.g. the bmm outer product in
 # Qwen3's rotary embedding), and Triton compiles a CUDA helper with a C compiler on first use
 # (job 12823567). apt cannot unpack system packages under --fakeroot, so the base is the full
