@@ -1,6 +1,7 @@
 # ADR-0006: Release and licensing
 
-- **Status:** Accepted (policy on publishing is confirmed before release)
+- **Status:** Accepted (project and contributor clauses superseded by ADR-0026: single author,
+  not a project)
 - **Date:** 2026-10-02
 
 ## Context

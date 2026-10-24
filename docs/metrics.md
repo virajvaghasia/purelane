@@ -95,9 +95,11 @@ on both lower attack success and higher utility. Plots need the `figures` extra 
 
 ## Judge bake-off (Oct 14)
 
-PLAN §9: 200 stratified **val** items, labeled independently by two people; human-human kappa is
-reported, disagreements are adjudicated, then each candidate judge's kappa against the final
-labels decides the winner (target 0.8 on both `correct` and `complied`).
+PLAN §9: 200 stratified **val** items. Each candidate judge's kappa against the human labels
+decides the winner (target 0.8 on both `correct` and `complied`). With one labeler (ADR-0026),
+those labels are final and no human-human kappa is reported, which reports state as a
+limitation. With two labelers, human-human kappa is reported and disagreements are adjudicated
+first.
 
 ```bash
 purelane-bench judge-sample --run runs/val-g1 --defenses no_defense regex --n 200 \

@@ -1,7 +1,7 @@
 # Purelane — Project Plan
 
 > **Purelane** gives your documents a clean lane to your LLM. Planted instructions go out; everything that belongs stays in.
-> Project title: *"Purelane: Telling Commands That Belong in a Document from Commands That Were Planted There."*
+> Full title: *"Purelane: Telling Commands That Belong in a Document from Commands That Were Planted There."*
 
 > **Changes since approval.** This plan is kept as approved; decisions taken since then are
 > architecture decision records (`docs/adr/`), and where they disagree with the text below,
@@ -20,12 +20,14 @@
 > | §12 | Checks run on CARC and in pre-commit hooks while the Actions workflow is off | [0022](adr/0022-checks-off-github-actions.md) |
 > | §13 | A custom web app for the demo and the red-team study | [0013](adr/0013-web-ui.md), [0015](adr/0015-web-ui-board.md) |
 > | §14 | CARC is the only compute platform; no Kaggle or Colab fallback | [0014](adr/0014-carc-only-compute.md), [0022](adr/0022-checks-off-github-actions.md) |
+> | §0, §0.1, §9, §10, §12.7, §15, §18, §20 | A solo personal project: no milestones, one owner for every role, one human labeler; split-integrity rules kept; history scrubbed before the public release | [0026](adr/0026-solo-personal-project.md) |
 
 ---
 
 ## 0. Context and fixed decisions
 
 **Why this plan exists**
+- **Since Oct 24 (ADR-0026):** Purelane is a solo personal project, not a deliverable. The milestones, team roles and two-person steps below no longer apply.
 - The reviewer asked for one change to the proposal: keep each original passage and all its injected variants in the same train/val/test partition (§0.1).
 - The team wants more than a project: an **industry-grade, fully tested system** plus a **publishable paper**. Both are released publicly in **January 2027 or later**. Nothing is published before then.
 

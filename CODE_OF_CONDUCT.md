@@ -10,8 +10,7 @@ discriminatory language are not acceptable.
 
 ## Reporting
 
-Report unacceptable behavior privately to a maintainer who is not involved. While this is a
-project, you may also raise it with the staff. Reports are handled
+Report unacceptable behavior privately to a maintainer who is not involved. Reports are handled
 confidentially, and nobody faces retaliation for reporting in good faith.
 
 ## Enforcement

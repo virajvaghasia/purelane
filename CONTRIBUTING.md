@@ -47,8 +47,7 @@ Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `rever
 
 **No tool attribution.** Commit messages, PR descriptions, tags and release notes never credit
 an AI tool: no tool `Co-authored-by` trailers and no tool footers. Your sign-off is the only
-attribution. (The project's own AI-use disclosure goes in the report's contribution statement,
-PLAN §22.)
+attribution.
 
 The `commit-msg` hook (`tools/check_commit_msg.py`) checks all of this locally, and CI checks
 every commit, the PR title and the PR description again.

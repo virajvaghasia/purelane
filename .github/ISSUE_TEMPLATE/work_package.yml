@@ -51,6 +51,6 @@ body:
     id: priority
     attributes:
       label: Priority
-      options: ["P0: milestones and correctness", "P1: industry-grade, by M2", "P2: after release"]
+      options: ["P0: core and correctness", "P1: industry-grade", "P2: later"]
     validations:
       required: true

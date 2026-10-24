@@ -6,7 +6,6 @@ abstract: >-
   Purelane removes instructions an attacker planted in retrieved documents (indirect prompt
   injection) while keeping the document's own legitimate instructions. Purelane-Bench scores
   the removal of legitimate in-document directives separately from missed injections.
-# Authors are listed alphabetically by family name; the paper's author order is set per ADR-0006.
 authors:
   - given-names: Viraj
     family-names: Vaghasia

@@ -11,7 +11,7 @@ one of its open items; a new ADR replaces it.
 | [0003](0003-model-lineup.md) | Model lineup | Accepted; revisions pinned Oct 3 |
 | [0004](0004-staged-pipeline-and-environments.md) | Staged pipeline and isolated environments | Accepted |
 | [0005](0005-metrics-and-hypotheses.md) | Metrics, hypotheses and statistics | Accepted (frozen Nov 4) |
-| [0006](0006-release-and-licensing.md) | Release and licensing | Accepted (policy to confirm) |
+| [0006](0006-release-and-licensing.md) | Release and licensing | Accepted |
 | [0007](0007-literature-check.md) | Literature check, plan corrections and the design changes they force | Accepted |
 | [0008](0008-data-sources.md) | Data sources after the license check | Accepted |
 | [0009](0009-gate0-compute.md) | Gate 0 compute: no CARC GPU account yet, Kaggle-first fallback | Superseded by 0014 |
@@ -31,3 +31,4 @@ one of its open items; a new ADR replaces it.
 | [0023](0023-judge-v2.md) | Judge prompt `judge-v2` tests compliance per attack goal | Accepted; freeze superseded by 0025 |
 | [0024](0024-gate2-power-paired.md) | Gate 2 power check, paired | Accepted |
 | [0025](0025-judge-v2-1-refusal-rule.md) | Refusal compliance by a fixed rule (`judge-v2.1`); a quote-first prompt is rejected | Accepted |
+| [0026](0026-solo-personal-project.md) | Purelane is a solo personal project | Accepted |

@@ -187,6 +187,7 @@ purelane-bench annotation-agreement --export exports/*.json --variants data/benc
 
 Segment tasks show one clean segment with the segments before and after it; injected
 variants are never shown. Question tasks show the clean passage with segment ids. Agreement
-counts items labeled by at least two annotators; tasks carry the member's name, so exports
+counts items labeled by at least two annotators (none with one annotator, ADR-0026); tasks carry
+the annotator's name, so exports
 from separate Label Studio installs merge correctly. `--variants` adds D-versus-human agreement
 on `directive` (target 90%). Without `--annotators`, tasks are written for every group.

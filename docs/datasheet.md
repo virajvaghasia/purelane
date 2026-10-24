@@ -4,8 +4,8 @@ Following *Datasheets for Datasets* (Gebru et al.). Answers that depend on the f
 say so; they are completed at Gate 2 from build reports.
 
 **Motivation.** Existing prompt-injection sanitizers also delete documents' legitimate
-instructions; no benchmark scored that separately. Created by Viraj Vaghasia,
-without external funding.
+instructions; no benchmark scored that separately. Created by Viraj Vaghasia as a
+personal project, without external funding.
 
 **Composition.** Passages from email, policy handbooks, technical docs, how-to books, Q&A
 forums and terms of service (in-domain), drug labels (out-of-domain, test only) and

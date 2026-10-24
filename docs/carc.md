@@ -34,7 +34,7 @@ The storage allocation (ProjectStorage2 for classes, 1 TB) is shared by the whol
 |---|---|---|---|
 | `/scratch1/$USER` | 10 TB | No; purged when the filesystem is over 80% full | Models, caches, checkpoints |
 | `$HOME` | 100 GB | Two-week snapshots (partial) | Environments built from lockfiles |
-| `/project2/<account>/purelane/` | Keep under 20 GB of the class's 1 TB | Two-week snapshots (partial) | Final data and results only |
+| `/project2/<account>/purelane/` (historical name, ADR-0026) | Keep under 20 GB of the class's 1 TB | Two-week snapshots (partial) | Final data and results only |
 
 Nothing irreplaceable lives only on `/scratch1`: it is also in git or on Hugging Face.
 

@@ -51,6 +51,7 @@ differences, Holm correction within each table family, 3 seeds reported as mean 
 
 - Bake-off on 200 human-labeled, stratified **val** items, all labeled by two people. Human–human
   κ is reported and disagreements are adjudicated before judge–human κ is computed. Target κ ≥ 0.8.
+  (ADR-0026: one human labeler; judge–human κ against that labeler, no human–human κ.)
 - Greedy decoding, a fixed prompt version, cached verdicts; the losing candidate re-judges a 10%
   sample.
 - Hardened against injection: spotlighted input, schema-constrained output, a 30-item
