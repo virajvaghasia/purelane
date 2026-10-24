@@ -231,7 +231,7 @@ def _completed(
 ) -> list[tuple[Mapping[str, Any], str, dict[str, str]]]:
     """(task data, annotator, choices) per completed annotation of tasks that carry ``key``.
 
-    The annotator is the task's ``annotator`` field when present (each member runs their own
+    The annotator is the task's ``annotator`` field when present (each annotator runs their own
     Label Studio, so ``completed_by`` ids collide), otherwise ``completed_by``.
     """
     rows: list[tuple[Mapping[str, Any], str, dict[str, str]]] = []

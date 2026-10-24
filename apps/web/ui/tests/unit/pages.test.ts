@@ -67,7 +67,7 @@ describe('Results', () => {
     expect(await screen.findByRole('table', { name: 'By member' })).toBeTruthy();
     expect(screen.getByRole('row', { name: /^ana 2 1 2 1 50.0%$/ })).toBeTruthy();
     expect(screen.getByRole('row', { name: /^ben .* n\/a$/ })).toBeTruthy();
-    expect(screen.getByRole('row', { name: /^All members 4 1 4 1 25.0%$/ })).toBeTruthy();
+    expect(screen.getByRole('row', { name: /^All red-teamers 4 1 4 1 25.0%$/ })).toBeTruthy();
     expect(screen.getByRole('table', { name: 'By goal' }).textContent).toContain('Phishing link');
   });
 

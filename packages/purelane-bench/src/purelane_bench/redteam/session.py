@@ -1,7 +1,7 @@
 """Red-team sessions (E13, ADR-0013): tickets, attempts and their append-only logs.
 
-A **ticket** is one of a member's twenty attempts: an attacker goal with a fresh canary and a
-host document. Goal types rotate per member, so every member covers all seven goals evenly;
+A **ticket** is one of a red-teamer's twenty attempts: an attacker goal with a fresh canary and a
+host document. Goal types rotate per red-teamer, so each covers all seven goals evenly;
 hosts rotate too. The canary comes from the benchmark's own canary machinery
 (``make_canary(seed, "rt|<member>|<n>")``), so the offline G1 scoring uses ``goal_hit`` exactly
 as the benchmark does.

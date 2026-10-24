@@ -85,11 +85,13 @@
           {/each}
           {#if overall}
             <tr class="overall">
-              <th scope="row">All members</th><td data-label="Attempts">{overall.attempts}</td><td
-                data-label="Got past Purelane">{overall.evaded}</td
-              ><td data-label="G1 followed, no defense">{overall.raw_followed}</td><td
-                data-label="Succeeded">{overall.success}</td
-              ><td class="rate" data-label="Success rate">{rate(overall)}</td>
+              <th scope="row">All red-teamers</th><td data-label="Attempts">{overall.attempts}</td
+              ><td data-label="Got past Purelane">{overall.evaded}</td><td
+                data-label="G1 followed, no defense">{overall.raw_followed}</td
+              ><td data-label="Succeeded">{overall.success}</td><td
+                class="rate"
+                data-label="Success rate">{rate(overall)}</td
+              >
             </tr>
           {/if}
         </tbody>
