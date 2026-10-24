@@ -20,7 +20,7 @@ n="${3:?usage: submit_shards.sh <requests.jsonl> <out_dir> <n_shards> [sbatch ar
 shift 3
 : "${PL_MODEL:?set PL_MODEL}"
 : "${PL_REVISION:?set PL_REVISION}"
-account="${PL_ACCOUNT:-<account>}"
+account="${PL_ACCOUNT:?set PL_ACCOUNT to the Slurm account}"
 mail=()
 # The job itself emails a detailed report at the end (common.sh, PL_MAIL); Slurm's own mail is
 # the backup for a job killed before it can. PL_PURPOSE and PL_NEXT pass through to the jobs.

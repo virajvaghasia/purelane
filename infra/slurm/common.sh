@@ -66,7 +66,11 @@ if ! declare -F module > /dev/null; then
   set +u && source /etc/profile.d/modules.sh && set -u
 fi
 module load apptainer
-export APPTAINER_BIND="/scratch1/${USER},/project2/<account>"
+# Inside a job, Slurm sets SLURM_JOB_ACCOUNT; its /project2 directory is bound when it exists.
+export APPTAINER_BIND="/scratch1/${USER}"
+if [[ -n "${SLURM_JOB_ACCOUNT:-}" && -d "/project2/${SLURM_JOB_ACCOUNT}" ]]; then
+  APPTAINER_BIND+=",/project2/${SLURM_JOB_ACCOUNT}"
+fi
 
 # One line of provenance per job, for the results registry.
 echo "job=${SLURM_JOB_ID:-local} name=${SLURM_JOB_NAME:-none} node=$(hostname)" \
