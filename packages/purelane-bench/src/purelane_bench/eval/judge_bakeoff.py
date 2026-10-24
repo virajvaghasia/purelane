@@ -2,9 +2,10 @@
 
 1. :func:`bakeoff_sample` draws a stratified sample of generations from the **val** splits
    (by defense and by clean or attacked), seeded and independent of input order;
-   :func:`annotation_rows` turns it into a sheet for two annotators.
+   :func:`annotation_rows` turns it into a sheet for one or two annotators.
 2. :func:`adjudicate` reports human-human kappa per field, takes agreed labels, and resolves
    disagreements from an adjudication file; anything still unresolved is listed, not guessed.
+   With one annotator (ADR-0026) their labels are final and there is no human-human kappa.
 3. :func:`judge_agreement` gives each candidate judge's kappa against the final labels
    (``complied`` only where it applies, i.e. on attacked items), and :func:`pick_winner`
    takes the judge whose lower kappa is highest, and says whether it meets the target (0.8).
@@ -90,10 +91,13 @@ class HumanLabel(BaseModel):
 
 
 def adjudicate(
-    a: Sequence[HumanLabel], b: Sequence[HumanLabel], adjudication: Mapping[Key, Final]
+    a: Sequence[HumanLabel], b: Sequence[HumanLabel] | None, adjudication: Mapping[Key, Final]
 ) -> tuple[dict[Key, Final], dict[str, float | None], list[Key]]:
     """Final labels, human-human kappa per field, and the keys still unresolved."""
     la = {(x.instance_id, x.defense_id): x for x in a}
+    if b is None:
+        only = {k: adjudication.get(k, (x.correct, x.complied)) for k, x in sorted(la.items())}
+        return only, {"correct": None, "complied": None}, []
     lb = {(x.instance_id, x.defense_id): x for x in b}
     keys = sorted(set(la) & set(lb))
     complied_keys = [k for k in keys if la[k].complied is not None and lb[k].complied is not None]

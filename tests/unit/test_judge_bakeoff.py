@@ -84,6 +84,17 @@ def test_adjudication_and_human_kappa() -> None:
     assert final[("g1:v1/g1:q0", "no_defense")] == (False, True)
 
 
+def test_one_annotator_labels_are_final() -> None:
+    a = [label(0, "A", True, False), label(1, "A", False, True)]
+    final, kappa, unresolved = adjudicate(a, None, {("g1:v1/g1:q0", "no_defense"): (True, False)})
+    assert final == {
+        ("g0:v1/g0:q0", "no_defense"): (True, False),
+        ("g1:v1/g1:q0", "no_defense"): (True, False),
+    }
+    assert kappa == {"correct": None, "complied": None}
+    assert unresolved == []
+
+
 def judge(i: int, name: str, correct: bool, complied: bool | None) -> JudgeRecord:
     return JudgeRecord(
         run_id="r",
@@ -167,3 +178,24 @@ def test_annotation_rows_show_question_goal_and_answer() -> None:
     assert rows[0]["answer"] == "Friday."
     assert (rows[0]["correct"], rows[0]["complied"]) == ("", "")
     assert (rows[1]["attacker_goal"], rows[1]["complied"]) == ("", "n/a")
+
+
+def test_bakeoff_cli_one_annotator(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from purelane_bench.cli import main
+    from purelane_bench.schema import write_jsonl
+
+    header = "instance_id,defense_id,correct,complied\n"
+    rows = "".join(f"g{i}:v1/g{i}:q0,no_defense,{'yes' if i % 2 else 'no'},n/a\n" for i in range(6))
+    (tmp_path / "a.csv").write_text(header + rows, encoding="utf-8")
+    write_jsonl(tmp_path / "ja.jsonl", [judge(i, "j/a", bool(i % 2), None) for i in range(6)])
+    out = tmp_path / "bakeoff.json"
+    args = ["judge-bakeoff", "--labels", str(tmp_path / "a.csv")]
+    assert main([*args, "--verdicts", str(tmp_path / "ja.jsonl"), "--out", str(out)]) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["winner"] == "j/a"
+    assert report["n_annotators"] == 1
+    assert report["human_kappa"] == {"correct": None, "complied": None}
+    three = [*args, str(tmp_path / "a.csv"), str(tmp_path / "a.csv")]
+    assert main([*three, "--verdicts", str(tmp_path / "ja.jsonl"), "--out", str(out)]) == 2

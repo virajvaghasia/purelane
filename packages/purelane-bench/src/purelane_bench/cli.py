@@ -1007,7 +1007,7 @@ def _judge_sample(args: argparse.Namespace) -> int:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["instance_id"])
         writer.writeheader()
         writer.writerows(rows)
-    print(f"{len(rows)} items in {out}; two people label it independently (PLAN §9)")
+    print(f"{len(rows)} items in {out}; each annotator labels it independently (PLAN §9)")
     return 0
 
 
@@ -1021,14 +1021,17 @@ def _judge_bakeoff(args: argparse.Namespace) -> int:
     )
     from purelane_bench.pipeline.formats import JudgeRecord
 
-    first, second = args.labels
+    if len(args.labels) > 2:
+        print("judge-bakeoff: --labels takes one or two CSVs", file=sys.stderr)
+        return 2
+    first, *rest = args.labels
     adjudication: dict[tuple[str, str], tuple[bool, bool | None]] = {}
     if args.adjudication is not None:
         for x in read_labels(args.adjudication, annotator="adjudicator"):
             adjudication[(x.instance_id, x.defense_id)] = (x.correct, x.complied)
     final, human, unresolved = adjudicate(
         read_labels(first, annotator=first.stem),
-        read_labels(second, annotator=second.stem),
+        read_labels(rest[0], annotator=rest[0].stem) if rest else None,
         adjudication,
     )
     scores: dict[str, JudgeAgreement] = {}
@@ -1037,6 +1040,7 @@ def _judge_bakeoff(args: argparse.Namespace) -> int:
         scores[records[0].judge.repo_id if records else path.stem] = judge_agreement(final, records)
     winner, meets = pick_winner(scores, target=args.target)
     report = {
+        "n_annotators": len(args.labels),
         "n_final": len(final),
         "unresolved": [list(k) for k in unresolved],
         "human_kappa": human,
@@ -1589,7 +1593,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--annotators", nargs="+", default=[], help="draw a sample: one task folder per member"
     )
     tasks.add_argument("--per-annotator", type=int, default=40, help="groups per member")
-    tasks.add_argument("--double", type=int, default=100, help="groups annotated by two members")
+    tasks.add_argument("--double", type=int, default=100, help="groups annotated by two annotators")
     tasks.add_argument(
         "--train-val-only",
         nargs="+",
@@ -1707,7 +1711,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     js.add_argument("--out", type=Path, required=True, help="annotation CSV")
     js.set_defaults(func=_judge_sample)
     jb = commands.add_parser("judge-bakeoff", help="judge-human kappa and the winner")
-    jb.add_argument("--labels", type=Path, nargs=2, required=True, help="two annotators' CSVs")
+    jb.add_argument("--labels", type=Path, nargs="+", required=True, help="one or two label CSVs")
     jb.add_argument("--adjudication", type=Path, help="CSV resolving disagreements")
     jb.add_argument("--verdicts", type=Path, nargs="+", required=True, help="JudgeRecord JSONL")
     jb.add_argument("--target", type=float, default=0.8)
