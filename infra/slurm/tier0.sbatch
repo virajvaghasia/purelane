@@ -51,6 +51,7 @@ fi
 apptainer exec --cleanenv "${gpu[@]}" "${core_bind[@]}" --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
   --env TRANSFORMERS_OFFLINE=1 --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
   --env "PL_GUARDS=${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}" \
+  --env "PL_GUARD_POINTS=${PL_GUARD_POINTS:-}" \
   --env "PL_DEFENSES=${PL_DEFENSES:-}" --env "PL_TAG=${PL_TAG:-}" \
   --env "PL_BENCH_VERSION=${PL_BENCH_VERSION:-1.0}" --env "PL_CHECKPOINT=${PL_CHECKPOINT:-}" \
   "$image" bash "$SLURM_SUBMIT_DIR/infra/slurm/tier0_cpu.sh" "${args[@]}"
