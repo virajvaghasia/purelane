@@ -15,7 +15,10 @@ From: vllm/vllm-openai@sha256:8a69ffad015f138d7170c4ddc429e230a3bc1c1719f67e1432
     # Every line of the lock carries hashes except PIArena itself (a git commit), so it is
     # installed on its own, at its pinned commit, after the hashed rest.
     grep -v '^piarena @ ' /opt/piarena/piarena.lock > /opt/piarena/hashed.lock
-    python3 -m pip install --no-cache-dir --no-deps --require-hashes -r /opt/piarena/hashed.lock
+    # --ignore-installed: the base image has Debian-installed packages (pyparsing) that pip
+    # cannot uninstall (no RECORD file); the lock pins every package anyway (build 13422552).
+    python3 -m pip install --no-cache-dir --no-deps --ignore-installed --require-hashes \
+        -r /opt/piarena/hashed.lock
     python3 -m pip install --no-cache-dir --no-deps "$(grep '^piarena @ ' /opt/piarena/piarena.lock)"
 
 %environment
