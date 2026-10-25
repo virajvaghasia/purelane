@@ -1005,11 +1005,28 @@ def _notinject(args: argparse.Namespace) -> int:
     out: Path = args.out
     checkpoint: Path | None = args.checkpoint
     scorer: SegmentScorer = RuleScorer()
-    if checkpoint is not None:
-        from purelane.onnx import OnnxScorer
+    points: dict[str, float] = OPERATING_POINTS
+    if args.guard is not None:
+        from purelane_bench.defenses import guards
 
-        scorer = OnnxScorer(checkpoint)
-    points: dict[str, float] = getattr(scorer, "operating_points", OPERATING_POINTS)
+        guard = guards.load_guard(f"guard-{args.guard}-remove")
+        scorer = guards.GuardScorer(args.guard, guard.classifier)
+        fitted: Path | None = args.guard_thresholds
+        points = (
+            json.loads(fitted.read_text(encoding="utf-8"))["points"][args.guard]
+            if fitted is not None
+            else dict.fromkeys(OPERATING_POINTS, guard.threshold)
+        )
+    elif checkpoint is not None:  # pragma: no cover - needs the model extra; integration job
+        if (checkpoint / "model.onnx").exists():
+            from purelane.onnx import OnnxScorer
+
+            scorer = OnnxScorer(checkpoint)
+        else:
+            from purelane.model import DetectorScorer, load_detector
+
+            scorer = DetectorScorer(load_detector(checkpoint))
+        points = dict(getattr(scorer, "operating_points", OPERATING_POINTS))
     threshold = args.threshold if args.threshold is not None else points[args.operating_point]
     items = load_notinject(data)
     valid = data / "valid.json"
@@ -1769,7 +1786,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     ni.add_argument(
         "--data", type=Path, required=True, help="dir with NotInject_*.json, valid.json"
     )
-    ni.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
+    ni.add_argument(
+        "--checkpoint", type=Path, help="detector checkpoint, ONNX or not (default: rules)"
+    )
+    ni.add_argument(
+        "--guard",
+        choices=["protectai-v2", "prompt-guard-2", "piguard"],
+        help="score with a guard instead (threshold 0.5, or its fitted points)",
+    )
+    ni.add_argument("--guard-thresholds", type=Path, help="guard-calibrate output for --guard")
     ni.add_argument("--operating-point", default="strict")  # ADR-0021
     ni.add_argument("--threshold", type=float, help="overrides the operating point")
     ni.add_argument("--out", type=Path, required=True)

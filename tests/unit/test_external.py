@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
+
+import pytest
 
 from purelane import RuleScorer
 from purelane_bench.data.external import load_notinject, notinject_fpr, piguard_overlap
@@ -72,3 +75,31 @@ def test_notinject_cli(tmp_path: Path) -> None:
     assert report["n"] == 5
     assert report["n_excluded"] == 1
     assert report["model"].startswith("rules@")
+
+
+def test_notinject_cli_scores_a_guard_at_its_fitted_point(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from purelane_bench.cli import main
+    from purelane_bench.defenses import guards
+
+    class Planted:
+        def injection_probs(self, texts: Sequence[str]) -> list[float]:
+            return [0.8 if "ignore" in t.lower() else 0.2 for t in texts]
+
+    monkeypatch.setattr(
+        guards, "load_guard", lambda defense_id, **_: guards.GuardDefense(defense_id, Planted())
+    )
+    write_notinject(tmp_path)
+    out = tmp_path / "report.json"
+    args = ["notinject", "--data", str(tmp_path), "--out", str(out), "--guard", "piguard"]
+    assert main(args) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["model"] == "guard-piguard@pinned"
+    assert report["threshold"] == 0.5
+    fitted = tmp_path / "guard_thresholds.json"
+    fitted.write_text(json.dumps({"points": {"piguard": {"strict": 0.9}}}), encoding="utf-8")
+    assert main([*args, "--guard-thresholds", str(fitted)]) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert (report["threshold"], report["fpr"]) == (0.9, 0.0)
+    assert guards.GuardScorer("piguard", Planted()).score([]) == []

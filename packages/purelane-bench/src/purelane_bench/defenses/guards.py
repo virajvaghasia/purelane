@@ -20,6 +20,7 @@ from collections.abc import Mapping, Sequence
 from typing import Literal, NamedTuple, Protocol
 
 from purelane.calibration import BDRR_CAPS, CALIBRATION_MARGIN, choose_operating_points
+from purelane.sanitize import SegmentScore
 from purelane.segment import segment, segment_spans
 from purelane_bench.defenses.base import DefenseOutput, ScoredSpan
 from purelane_bench.defenses.rules import _merge, _removal  # pyright: ignore[reportPrivateUsage]
@@ -88,6 +89,21 @@ class GuardDefense:
 GUARD_NAMES = ("protectai-v2", "prompt-guard-2", "piguard")
 #: Fitted guard points in a run directory: ``{"split", "margin", "points": {name: {point: t}}}``.
 THRESHOLDS_FILE = "guard_thresholds.json"
+
+
+class GuardScorer:
+    """A guard as a :class:`purelane.sanitize.SegmentScorer`, for the external sets (E7)."""
+
+    version = "pinned"
+
+    def __init__(self, name: str, classifier: InjectionClassifier) -> None:
+        self.name = f"guard-{name}"
+        self.classifier = classifier
+
+    def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        if not segments:
+            return []
+        return [SegmentScore(score=p) for p in self.classifier.injection_probs(list(segments))]
 
 
 class GuardId(NamedTuple):
