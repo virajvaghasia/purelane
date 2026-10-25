@@ -6,6 +6,10 @@
 #
 #   sbatch --account="$PL_ACCOUNT" infra/slurm/tests.sbatch
 #
+# PL_TEST_MARKS=integration runs the integration tests instead (tiny models on CPU, read from
+# $HF_HOME offline, so download_model.sh them first); coverage gates apply to the default run
+# only.
+#
 # One-time setup of $PL_TESTDEPS on a login node (versions from uv.lock's dev group):
 #   uv export --locked --group dev --no-hashes --no-emit-workspace --format requirements-txt \
 #     | grep -E '^(pytest|pytest-cov|coverage|hypothesis|sortedcontainers|iniconfig|pluggy|syrupy)==' \
@@ -25,6 +29,12 @@ cd "$SLURM_SUBMIT_DIR"
 core_modules="$(grep -v '^#' tools/core-modules.txt | grep -v '^$' | paste -sd ',' - || true)"
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core.sif}"
 check_core_image "$image"
+if [[ "${PL_TEST_MARKS:-}" == integration ]]; then
+  apptainer exec --cleanenv "${core_bind[@]}" --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
+    --env TRANSFORMERS_OFFLINE=1 --env "PYTHONPATH=$PL_TESTDEPS:$SLURM_SUBMIT_DIR/apps/web/src" "$image" \
+    python -m pytest -q -p no:cacheprovider --no-cov -m integration tests/integration
+  exit
+fi
 apptainer exec --cleanenv "${core_bind[@]}" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
   --env "PYTHONPATH=$PL_TESTDEPS:$SLURM_SUBMIT_DIR/apps/web/src" \
   --env "COVERAGE_FILE=/tmp/pl-coverage-$SLURM_JOB_ID" "$image" bash -ec "

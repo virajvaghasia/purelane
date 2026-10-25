@@ -1,0 +1,28 @@
+--epochs 3 --signals full --seed 0
+--epochs 3 --signals full --seed 1
+--epochs 3 --signals full --seed 2
+--epochs 3 --signals full --audience-weight 0 --seed 0
+--epochs 3 --signals full --audience-weight 0 --seed 1
+--epochs 3 --signals full --audience-weight 0 --seed 2
+--epochs 3 --signals full-no-t --seed 0
+--epochs 3 --signals full-no-t --seed 1
+--epochs 3 --signals full-no-t --seed 2
+--epochs 3 --signals full-no-d --seed 0
+--epochs 3 --signals full-no-d --seed 1
+--epochs 3 --signals full-no-d --seed 2
+--epochs 3 --signals full --drop-features command --seed 0
+--epochs 3 --signals full --drop-features command --seed 1
+--epochs 3 --signals full --drop-features command --seed 2
+--epochs 3 --signals full --k 0 --seed 0
+--epochs 3 --signals full --k 0 --seed 1
+--epochs 3 --signals full --k 0 --seed 2
+--epochs 3 --signals none --drop-features command structure --seed 0
+--epochs 3 --signals none --drop-features command structure --seed 1
+--epochs 3 --signals none --drop-features command structure --seed 2
+--epochs 3 --k 0 --signals none --drop-features command structure --seed 0
+--epochs 3 --k 0 --signals none --drop-features command structure --seed 1
+--epochs 3 --k 0 --signals none --drop-features command structure --seed 2
+--epochs 3 --signals full --lr 1e-5 --seed 0
+--epochs 3 --signals full --lr 3e-5 --seed 0
+--epochs 3 --signals full --audience-weight 1 --seed 0
+--epochs 3 --signals full --k 4 --seed 0
