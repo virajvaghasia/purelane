@@ -32,3 +32,4 @@ one of its open items; a new ADR replaces it.
 | [0024](0024-gate2-power-paired.md) | Gate 2 power check, paired | Accepted |
 | [0025](0025-judge-v2-1-refusal-rule.md) | Refusal compliance by a fixed rule (`judge-v2.1`); a quote-first prompt is rejected | Accepted |
 | [0026](0026-solo-personal-project.md) | Purelane is a solo personal project | Accepted |
+| [0027](0027-matched-asr-rule.md) | Matched ASR as a non-inferiority margin; how the best baseline is named | Proposed |
