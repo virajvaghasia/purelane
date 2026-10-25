@@ -77,10 +77,10 @@ for g in g1 g2; do
   answers=$(generate "t0-$PL_TAG-$g" "$pack" "$model" "$requests" "$responses" "$text")
   col=$(step "t0-col-$PL_TAG-$g" "$answers" generations "$run" "${model%@*} $responses" \
     "$PL_DEFENSES" "$PL_RUN")
-  jq=$(generate "t0-jq-$PL_TAG-$g" "$col" "$QJ" "$run/packed_judge_requests.jsonl" \
-    "$run/packed_judge_responses_qwen4b.jsonl")
-  jo=$(generate "t0-jo-$PL_TAG-$g" "$col" "$OJ" "$run/packed_judge_requests.jsonl" \
-    "$run/packed_judge_responses_gptoss.jsonl")
+  # The collect step names its judge requests after PL_TAG (tier0_cpu.sh generations).
+  judge="$run/packed_judge_requests_$PL_TAG.jsonl"
+  jq=$(generate "t0-jq-$PL_TAG-$g" "$col" "$QJ" "$judge" "$run/packed_judge_responses_qwen4b.jsonl")
+  jo=$(generate "t0-jo-$PL_TAG-$g" "$col" "$OJ" "$judge" "$run/packed_judge_responses_gptoss.jsonl")
   vq=$(step "t0-vq-$PL_TAG-$g" "$jq" verdicts "$run" "${QJ%@*} $run/packed_judge_responses_qwen4b.jsonl" "")
   vo=$(step "t0-vo-$PL_TAG-$g" "$jo:$vq" verdicts "$run-oss" \
     "${OJ%@*} $run/packed_judge_responses_gptoss.jsonl" "" "$run")
