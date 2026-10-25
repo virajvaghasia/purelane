@@ -18,6 +18,9 @@ cd "$SLURM_SUBMIT_DIR"
 tmp="${SLURM_TMPDIR:-/tmp}/pl-build-${SLURM_JOB_ID}"
 mkdir -p "$tmp"
 export APPTAINER_TMPDIR="$tmp"
+# common.sh binds scratch for jobs; a build's %post container has no such directory (job
+# 13422497 failed on it).
+unset APPTAINER_BIND
 apptainer build --notest --fakeroot --force --mksquashfs-args "-processors 4 -mem 4G" \
   "$PL_IMAGES/$PL_TARGET.sif" "infra/apptainer/$PL_TARGET.def"
 rm -rf "$tmp"
