@@ -19,8 +19,10 @@
 #   bash infra/slurm/tier0_cpu.sh verdicts <run_dir> <judge> <packed_judge_responses> \
 #       [<defense> ...]                         # default: every defense with judge requests
 #
-# Guards run on CPU at their default threshold (0.5), each as remove and as reject (PLAN §7);
-# PL_GUARDS limits them, e.g. PL_GUARDS="protectai-v2 piguard".
+# Guards run at their default threshold (0.5), each as remove and as reject (PLAN §7);
+# PL_GUARDS limits them, e.g. PL_GUARDS="protectai-v2 piguard". PL_GUARD_POINTS (e.g. "strict
+# balanced") also fits those operating points on the run's val_calib segments, as Purelane's
+# are (guard-calibrate; PLAN §7 equal tuning), and runs guard-<name>-<mode>-<point> too.
 set -euo pipefail
 usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards | stages |
   generations <run_dir> <generator> <packed> [<packed_llm_sanitizer>] | verdicts <run_dir> <judge> <packed>"
@@ -59,8 +61,16 @@ case "$step" in
     ;;
   guards)
     read -ra names <<< "${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}"
+    read -ra points <<< "${PL_GUARD_POINTS:-}"
     for g in "${names[@]}"; do
-      for mode in remove reject; do stages "guard-$g-$mode"; done
+      if ((${#points[@]})); then
+        "${pb[@]}" guard-calibrate --guard "$g" --groups "$run/groups.jsonl" \
+          --variants "$run/variants.jsonl" --out "$run/guard_thresholds.json"
+      fi
+      for mode in remove reject; do
+        stages "guard-$g-$mode"
+        for point in "${points[@]}"; do stages "guard-$g-$mode-$point"; done
+      done
     done
     ;;
   generations)

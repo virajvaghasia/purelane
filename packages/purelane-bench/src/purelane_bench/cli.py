@@ -315,6 +315,36 @@ def _detector_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _guard_calibrate(args: argparse.Namespace) -> int:
+    from purelane_bench.defenses import guards
+
+    out: Path = args.out
+    record: dict[str, Any] = (
+        json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"points": {}}
+    )
+    if record.get("split", args.split) != args.split or record.get("margin", args.margin) != (
+        args.margin
+    ):
+        print(f"{out} was fitted on another split or margin; write a new file", file=sys.stderr)
+        return 2
+    guard = guards.load_guard(f"guard-{args.guard}-remove")
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
+    points = guards.calibrate_guard(
+        guard.classifier,
+        read_jsonl(groups_path, Group),
+        read_jsonl(variants_path, Variant),
+        split=args.split,
+        margin=args.margin,
+    )
+    record.update(split=args.split, margin=args.margin)
+    record["points"][args.guard] = points
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"{args.guard}: " + ", ".join(f"{k} {v:.4g}" for k, v in points.items()))
+    return 0
+
+
 def _calibrate(args: argparse.Namespace) -> int:  # pragma: no cover - model extra; integration
     from purelane.model import load_detector, save_detector
     from purelane_bench.train import calibrate
@@ -1690,6 +1720,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="fit each threshold at margin x its BDRR cap (ADR-0017)",
     )
     cal.set_defaults(func=_calibrate)
+
+    gcal = commands.add_parser(
+        "guard-calibrate",
+        help="fit a guard's operating points on val_calib as Purelane's are (PLAN §7 equal tuning)",
+    )
+    gcal.add_argument(
+        "--guard", required=True, choices=["protectai-v2", "prompt-guard-2", "piguard"]
+    )
+    gcal.add_argument("--groups", type=Path, required=True)
+    gcal.add_argument("--variants", type=Path, required=True)
+    gcal.add_argument("--split", default="val_calib")
+    gcal.add_argument(
+        "--margin",
+        type=float,
+        default=CALIBRATION_MARGIN,
+        help="fit each threshold at margin x its BDRR cap (ADR-0017)",
+    )
+    gcal.add_argument(
+        "--out", type=Path, required=True, help="thresholds file, e.g. <run>/guard_thresholds.json"
+    )
+    gcal.set_defaults(func=_guard_calibrate)
 
     e0 = commands.add_parser("e0", help="split-leakage demo on train and val (model extra)")
     e0.add_argument("--groups", type=Path, required=True)

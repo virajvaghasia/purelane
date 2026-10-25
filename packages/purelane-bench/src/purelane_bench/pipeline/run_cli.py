@@ -177,7 +177,13 @@ def _defense(args: argparse.Namespace) -> Defense:
         rows = [json.loads(line) for line in outputs.read_text(encoding="utf-8").splitlines()]
         return piarena_adapter.PiarenaDefense(args.defense, rows)
     if guards.parse_guard_id(args.defense) is not None:
-        return guards.load_guard(args.defense)
+        fitted: Path = (
+            getattr(args, "guard_thresholds", None) or Path(args.run) / guards.THRESHOLDS_FILE
+        )
+        thresholds = (
+            json.loads(fitted.read_text(encoding="utf-8"))["points"] if fitted.exists() else None
+        )
+        return guards.load_guard(args.defense, thresholds=thresholds)
     if purelane_defense.parse_purelane_id(args.defense) is not None:
         checkpoint: Path | None = getattr(args, "checkpoint", None)
         if checkpoint is None:
@@ -380,6 +386,12 @@ def add_run_commands(commands: Any) -> None:
     san = step("sanitize", "run a defense on every context", bench=True)
     san.add_argument(
         "--checkpoint", type=Path, help="trained detector directory for purelane-<point> defenses"
+    )
+    san.add_argument(
+        "--guard-thresholds",
+        type=Path,
+        help="fitted points for guard-<name>-<mode>-<point> defenses "
+        f"(default <run>/{guards.THRESHOLDS_FILE}, from guard-calibrate)",
     )
     san.set_defaults(func=_sanitize)
     p = step("prompts", "build prompts and chat requests")
