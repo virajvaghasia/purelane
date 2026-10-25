@@ -229,10 +229,25 @@ def test_assignment_is_balanced_stratified_and_keeps_test_from_the_detector_owne
     )
 
 
+def test_one_annotator_gets_a_single_annotated_sample() -> None:
+    groups = many_groups(10)
+    got = assign_groups(
+        groups, ["owner"], per_annotator=12, double=0, train_val_only=frozenset({"owner"})
+    )
+    ids = got["owner"]
+    assert len(ids) == len(set(ids)) == 12
+    split_of = {g.group_id: g.split for g in groups}
+    assert all(split_of[i] in TRAIN_VAL_SPLITS for i in ids)
+
+
 def test_assignment_rejects_impossible_requests() -> None:
     groups = many_groups(1)
     with pytest.raises(ValueError, match="distinct"):
         assign_groups(groups, ["a", "a"])
+    with pytest.raises(ValueError, match="distinct"):
+        assign_groups(groups, [])
+    with pytest.raises(ValueError, match="need two annotators"):
+        assign_groups(groups, ["a"], per_annotator=4, double=1)
     with pytest.raises(ValueError, match="not in the list"):
         assign_groups(groups, ["a", "b"], train_val_only=frozenset({"z"}))
     with pytest.raises(ValueError, match="slots"):

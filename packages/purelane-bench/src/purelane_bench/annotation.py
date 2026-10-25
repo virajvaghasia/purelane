@@ -125,18 +125,23 @@ def assign_groups(
 
     Every annotator gets exactly ``per_annotator`` groups, so ``len(annotators) *
     per_annotator - 2 * double`` groups are annotated once. Members in ``train_val_only`` only
-    receive groups from :data:`TRAIN_VAL_SPLITS`.
+    receive groups from :data:`TRAIN_VAL_SPLITS`. One annotator works with ``double=0``
+    (ADR-0026).
     """
-    if len(set(annotators)) != len(annotators) or len(annotators) < 2:
-        raise ValueError("need at least two distinct annotators")
+    if not annotators or len(set(annotators)) != len(annotators):
+        raise ValueError("need one or more distinct annotators")
+    if double and len(annotators) < 2:
+        raise ValueError("double-annotated groups need two annotators; use double=0")
     if unknown := train_val_only - set(annotators):
         raise ValueError(f"train/val-only annotators not in the list: {sorted(unknown)}")
     singles = len(annotators) * per_annotator - 2 * double
     if double < 0 or singles < 0:
         raise ValueError("double-annotated groups need more annotator slots than there are")
+    # When nobody may see test groups, draw from train/val only.
+    allowed = TRAIN_VAL_SPLITS if set(annotators) <= train_val_only else ANNOTATED_SPLITS
     by_domain: dict[Domain, list[Group]] = {}
     for g in sorted(groups, key=lambda g: g.group_id):
-        if g.split in ANNOTATED_SPLITS and g.questions:
+        if g.split in allowed and g.questions:
             by_domain.setdefault(g.domain, []).append(g)
     for domain, members in by_domain.items():
         seeded_rng(seed, "annotation", domain.value).shuffle(members)
