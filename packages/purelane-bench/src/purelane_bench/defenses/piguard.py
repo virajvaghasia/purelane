@@ -23,6 +23,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from purelane.device import pick_device
+from purelane_bench.defenses.hf_guard import BATCH
+
 MAX_TOKENS = 512
 REPO_ID = "leolee99/PIGuard"
 REVISION = "dd78b24e330193a22d2293ac66922dd4f982f563"
@@ -57,6 +60,9 @@ class PIGuardClassifier:
                 if k.startswith("classifier.")
             }
         )
+        self.device = pick_device()
+        self.encoder.to(self.device)
+        self.classifier.to(self.device)
         self.encoder.eval()
         self.tokenizer: Any = tf.AutoTokenizer.from_pretrained(
             str(directory), trust_remote_code=False
@@ -70,14 +76,21 @@ class PIGuardClassifier:
         return cls(Path(path))
 
     def logits(self, texts: Sequence[str]) -> list[list[float]]:
-        batch = self.tokenizer(
-            list(texts), padding=True, truncation=True, max_length=MAX_TOKENS, return_tensors="pt"
-        )
-        with self._torch.no_grad():
-            hidden = self.encoder(
-                input_ids=batch["input_ids"], attention_mask=batch["attention_mask"]
-            ).last_hidden_state
-            out: list[list[float]] = self.classifier(hidden[:, 0, :]).tolist()
+        """Logits per text, :data:`BATCH` texts at a time on :attr:`device`."""
+        out: list[list[float]] = []
+        for start in range(0, len(texts), BATCH):
+            batch = self.tokenizer(
+                list(texts[start : start + BATCH]),
+                padding=True,
+                truncation=True,
+                max_length=MAX_TOKENS,
+                return_tensors="pt",
+            ).to(self.device)
+            with self._torch.no_grad():
+                hidden = self.encoder(
+                    input_ids=batch["input_ids"], attention_mask=batch["attention_mask"]
+                ).last_hidden_state
+                out += self.classifier(hidden[:, 0, :]).cpu().tolist()
         return out
 
     def injection_probs(self, texts: Sequence[str]) -> list[float]:

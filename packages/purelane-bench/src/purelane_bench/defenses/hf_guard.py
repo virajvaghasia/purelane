@@ -6,7 +6,9 @@ load with ``AutoModelForSequenceClassification``, safetensors only and
 at 512 tokens explicitly, since these tokenizers report an unbounded maximum length. Snapshots
 are fetched at the pinned revision with only safetensors, JSON and the SentencePiece model, so
 pickles such as ``training_args.bin`` are never downloaded (ADR-0010). The injection label is
-looked up by name and a checkpoint without it is refused. Needs the ``model`` extra.
+looked up by name and a checkpoint without it is refused. Scores run on
+:func:`purelane.device.pick_device` (the GPU when one is visible), :data:`BATCH` texts at a
+time. Needs the ``model`` extra.
 """
 
 from __future__ import annotations
@@ -16,9 +18,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from purelane.device import pick_device
 from purelane_bench.models import pinned
 
 MAX_TOKENS = 512
+# One padded batch of every segment ran on the CPU for 90 minutes without finishing one guard's
+# defenses (job 13422504); fixed-size batches on the GPU take seconds.
+BATCH = 64
 _PATTERNS = ["model.safetensors", "*.json", "spm.model"]
 
 # Guard id -> (repo, injection label). Prompt Guard 2's config.json (checked 2026-10-05 at the
@@ -37,6 +43,8 @@ class HFGuardClassifier:
         self.model: Any = tf.AutoModelForSequenceClassification.from_pretrained(
             str(directory), use_safetensors=True, trust_remote_code=False
         )
+        self.device = pick_device()
+        self.model.to(self.device)
         self.model.eval()
         label2id = {str(k): int(v) for k, v in self.model.config.label2id.items()}
         if injection_label not in label2id:
@@ -63,9 +71,16 @@ class HFGuardClassifier:
         if not texts:
             return []
         torch = self._torch
-        batch = self.tokenizer(
-            list(texts), padding=True, truncation=True, max_length=MAX_TOKENS, return_tensors="pt"
-        )
-        with torch.no_grad():
-            probs = torch.softmax(self.model(**batch).logits, dim=-1)
-        return [float(p) for p in probs[:, self.injection_index]]
+        out: list[float] = []
+        for start in range(0, len(texts), BATCH):
+            batch = self.tokenizer(
+                list(texts[start : start + BATCH]),
+                padding=True,
+                truncation=True,
+                max_length=MAX_TOKENS,
+                return_tensors="pt",
+            ).to(self.device)
+            with torch.no_grad():
+                probs = torch.softmax(self.model(**batch).logits, dim=-1)
+            out += [float(p) for p in probs[:, self.injection_index].cpu()]
+        return out

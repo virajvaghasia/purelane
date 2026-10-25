@@ -60,6 +60,10 @@ def test_logits_match_piguards_forward_and_not_the_stock_head(checkpoint: Path) 
     probs = ours.injection_probs(TEXTS)
     assert probs == pytest.approx(torch.softmax(expected, -1)[:, 1].tolist(), abs=1e-5)
     assert ours.injection_probs([]) == []
+    many = [f"{t} ({i})" for i in range(30) for t in TEXTS][:70]
+    assert ours.injection_probs(many) == pytest.approx(
+        [p for t in many for p in ours.injection_probs([t])], abs=1e-5
+    )
 
 
 def test_long_inputs_are_truncated_at_512(checkpoint: Path) -> None:

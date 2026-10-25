@@ -45,6 +45,11 @@ def test_probs_match_the_stock_classifier(checkpoint: Path) -> None:
         expected = torch.softmax(ref(**batch).logits, -1)[:, 1].tolist()
     assert guard.injection_probs(TEXTS) == pytest.approx(expected, abs=1e-5)
     assert guard.injection_probs([]) == []
+    # Across batch boundaries the scores match scoring each text alone.
+    many = [f"{t} ({i})" for i in range(30) for t in TEXTS][:70]
+    assert guard.injection_probs(many) == pytest.approx(
+        [p for t in many for p in guard.injection_probs([t])], abs=1e-5
+    )
     (long,) = guard.injection_probs([" ".join(["word"] * 3000)])
     assert 0.0 <= long <= 1.0
 
