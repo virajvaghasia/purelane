@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from purelane import RuleScorer
+from purelane.sanitize import SegmentScore
 from purelane_bench.data.external import load_notinject, notinject_fpr, piguard_overlap
 
 
@@ -103,3 +104,21 @@ def test_notinject_cli_scores_a_guard_at_its_fitted_point(
     report = json.loads(out.read_text(encoding="utf-8"))
     assert (report["threshold"], report["fpr"]) == (0.9, 0.0)
     assert guards.GuardScorer("piguard", Planted()).score([]) == []
+
+
+def test_each_item_is_scored_as_its_own_passage(tmp_path: Path) -> None:
+    class Counting:
+        name = "counting"
+        version = "1"
+
+        def __init__(self) -> None:
+            self.sizes: list[int] = []
+
+        def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+            self.sizes.append(len(segments))
+            return [SegmentScore(score=0.0) for _ in segments]
+
+    write_notinject(tmp_path)
+    scorer = Counting()
+    notinject_fpr(scorer, load_notinject(tmp_path), threshold=0.5)
+    assert scorer.sizes == [1] * 5

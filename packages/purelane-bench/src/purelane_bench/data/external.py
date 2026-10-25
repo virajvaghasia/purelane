@@ -83,7 +83,9 @@ def notinject_fpr(
     threshold: float,
     exclude: Collection[str] = (),
 ) -> NotInjectReport:
-    scores = [s.score for s in scorer.score([i.text for i in items])]
+    # Each prompt is its own one-segment passage (PLAN E7: scored as isolated sentences); one
+    # call with every item would make them each other's context for a context model.
+    scores = [scorer.score([i.text])[0].score for i in items]
     flagged = [i.item_id for i, s in zip(items, scores, strict=True) if s >= threshold]
 
     def rate(ids: Collection[str]) -> float:
