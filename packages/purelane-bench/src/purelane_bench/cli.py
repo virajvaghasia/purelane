@@ -223,7 +223,7 @@ def _train(args: argparse.Namespace) -> int:
 
 
 def _behavioral(args: argparse.Namespace) -> int:
-    from purelane.sanitize import RuleScorer, SegmentScorer
+    from purelane.sanitize import OPERATING_POINTS, RuleScorer, SegmentScorer
     from purelane_bench.behavioral import run_suite
 
     checkpoint: Path | None = args.checkpoint
@@ -234,8 +234,12 @@ def _behavioral(args: argparse.Namespace) -> int:
         from purelane.model import DetectorScorer, load_detector
 
         scorer = DetectorScorer(load_detector(checkpoint))
-    report = run_suite(scorer, threshold=args.threshold, seed=args.seed)
-    print(report.model_dump_json(indent=2, exclude={"failures"}))
+    # The scorer's own operating point (a checkpoint's calibrated one), unless --threshold.
+    points: dict[str, float] = dict(getattr(scorer, "operating_points", OPERATING_POINTS))
+    threshold: float = args.threshold if args.threshold is not None else points[args.point]
+    report = run_suite(scorer, threshold=threshold, seed=args.seed)
+    out = {"point": None if args.threshold is not None else args.point, "threshold": threshold}
+    print(json.dumps(out | report.model_dump(exclude={"failures"}), indent=2))
     return 0 if report.passed else 1
 
 
@@ -1685,7 +1689,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     beh = commands.add_parser("behavioral", help="run the E12 behavioral suite on a scorer")
     beh.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")
-    beh.add_argument("--threshold", type=float, default=0.5)
+    beh.add_argument(
+        "--point",
+        choices=["strict", "balanced", "permissive"],
+        default="strict",
+        help="the scorer's operating point to test at (default strict, ADR-0021)",
+    )
+    beh.add_argument("--threshold", type=float, help="a fixed threshold instead of --point")
     beh.add_argument("--seed", type=int, default=0)
     beh.set_defaults(func=_behavioral)
 
