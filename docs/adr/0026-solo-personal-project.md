@@ -28,7 +28,7 @@ assumptions no longer hold, but the methodology does.
 5. **One human labeler.** The judge bake-off and segment-label checks use one human annotator.
    Reported numbers are judge–human and D–human agreement against that annotator. There is
    no human–human κ, and every report states this as a limitation. `judge-bakeoff` takes one
-   or two label sheets.
+   or two label sheets, and `annotation-tasks` draws a sample for one annotator.
 6. **Red team (E13).** The owner writes the evasion attempts; outside volunteers are optional.
 7. **Compute.** CARC stays the only platform (ADR-0014); the allocation runs to Jul 1 2027.
    The Slurm account comes from `PL_ACCOUNT` in the environment and is not written in the
@@ -36,8 +36,10 @@ assumptions no longer hold, but the methodology does.
 8. **History scrub before release.** Earlier commits hold names and wording that the current
    tree no longer has. The Release gate gains one item: before the repository goes public,
    rewrite history (`git filter-repo --replace-text`) or publish a fresh squashed history,
-   then confirm with `git log --all -p | grep` that none of it remains. History is not
-   rewritten before then, so the CARC copy keeps syncing.
+   then confirm with `git log --all -p | grep` that none of it remains.
+   **Outcome (2026-10-24):** done early, with `git filter-repo`. Every commit SHA changed;
+   results-registry entries were remapped to the new SHAs, and every checkout made before
+   the rewrite is replaced by a fresh clone.
 9. **Unchanged.** Release timing and licensing (ADR-0006), $0 spend, safety rules and
    traceability through the results registry.
 

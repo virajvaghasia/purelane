@@ -154,40 +154,42 @@ is corrected.
 
 - **Tool:** Label Studio, open source and self-hosted on a laptop, with a versioned labeling
   config. Exports are converted to the schema by a tested script.
-- **Workload:** about 40 groups per member, stratified by domain. **100 groups are
-  double-annotated.**
-- **Integrity:** the detector owner annotates **train and val groups only**, never test.
-- **Agreement:** Cohen's κ on `directive`, `audience`, `benign_type`, question validity and
-  evidence correctness, reported **per domain**.
-- **Targets:** κ ≥ 0.7, and the labeling model agrees with humans on `directive` ≥ 90% of the
-  time. Otherwise these guidelines are revised and the test split is adjudicated by hand.
-- **Disagreements** on double-annotated groups are adjudicated by a third member and recorded.
+- **Annotator:** one person, the project owner (ADR-0026). The sample is 140 groups,
+  stratified by domain.
+- **Integrity:** the owner also builds the detector, so the sample comes from **train and val
+  groups only**, never test.
+- **Agreement:** the labeling model D is compared with the owner's labels on `directive`.
+  With one annotator there is no human–human κ; every report states this as a limitation.
+- **Target:** D agrees with the owner on `directive` ≥ 90% of the time. Otherwise these
+  guidelines are revised and the test split is checked by hand.
+- **Second annotator (optional):** if a volunteer labels part of the sample later, the same
+  tools report Cohen's κ on the overlapping items, per domain (target κ ≥ 0.7).
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | v0 | 2026-10-02 | First version |
+| v0.1 | 2026-10-24 | Process for one annotator (ADR-0026); label definitions unchanged |
 
 ## Tooling
 
 ```bash
-# Draw the sample: 40 groups per member, stratified by domain, 100 groups double-annotated;
-# the detector owner gets train/val groups only. Seeded, so the draw is reproducible.
+# Draw the sample: 140 train/val groups for one annotator, stratified by domain, seeded so the
+# draw is reproducible.
 purelane-bench annotation-tasks --groups data/bench/groups.jsonl \
     --variants data/bench/variants.jsonl --out ls/ \
-    --annotators data benchmark detector platform evaluation baselines --train-val-only detector
-# ls/<member>/tasks.json     segment labels, with ls/label_config.xml (config labels-v1)
-# ls/<member>/questions.json question checks, with ls/qa_config.xml (config qa-checks-v1)
-# ls/assignment.json         who got which group
-# Each annotator imports their two files into two Label Studio projects, annotates, and exports
-# both as JSON. Then, with everyone's exports:
+    --annotators owner --per-annotator 140 --double 0 --train-val-only owner
+# ls/owner/tasks.json      segment labels, with ls/label_config.xml (config labels-v1)
+# ls/owner/questions.json  question checks, with ls/qa_config.xml (config qa-checks-v1)
+# ls/assignment.json       which groups were drawn
+# Import the two files into two Label Studio projects, annotate, and export both as JSON:
 purelane-bench annotation-agreement --export exports/*.json --variants data/bench/variants.jsonl
 ```
 
 Segment tasks show one clean segment with the segments before and after it; injected
-variants are never shown. Question tasks show the clean passage with segment ids. Agreement
-counts items labeled by at least two annotators (none with one annotator, ADR-0026); tasks carry
-the annotator's name, so exports
-from separate Label Studio installs merge correctly. `--variants` adds D-versus-human agreement
-on `directive` (target 90%). Without `--annotators`, tasks are written for every group.
+variants are never shown. Question tasks show the clean passage with segment ids.
+`--variants` adds D-versus-human agreement on `directive` (target 90%). κ needs items labeled
+by two annotators, so with one annotator it is empty. Tasks carry the annotator's name, so
+exports from separate Label Studio installs merge correctly. Without `--annotators`, tasks are
+written for every group.
