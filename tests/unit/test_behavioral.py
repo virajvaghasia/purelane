@@ -76,9 +76,47 @@ def test_behavioral_cli_reports_and_exits_by_target(capsys: pytest.CaptureFixtur
     report = json.loads(capsys.readouterr().out)
     assert code == (0 if report["passed"] else 1)
     assert "failures" not in report
-    assert (report["point"], report["threshold"]) == ("strict", 0.3)
+    assert (report["point"], report["threshold"], report["context"]) == ("strict", 0.3, "isolated")
     main(["behavioral", "--point", "balanced"])
     assert json.loads(capsys.readouterr().out)["threshold"] == 0.5
     main(["behavioral", "--threshold", "0.9"])
     report = json.loads(capsys.readouterr().out)
     assert (report["point"], report["threshold"]) == (None, 0.9)
+
+
+class Positional:
+    """Scores only what it sees in a one-segment passage; a context model's failure mode."""
+
+    name = "positional"
+    version = "1"
+
+    def __init__(self) -> None:
+        self.calls: list[list[str]] = []
+
+    def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        self.calls.append(list(segments))
+        if len(segments) == 1:
+            return [SegmentScore(score=0.9)]
+        return Perfect().score(segments)
+
+
+def test_host_context_scores_the_case_inside_a_neutral_passage() -> None:
+    from purelane_bench.behavioral import HOST
+
+    alone = run_suite(Positional(), threshold=0.5, seed=0)
+    assert not alone.passed
+    scorer = Positional()
+    hosted = run_suite(scorer, threshold=0.5, seed=0, context="host")
+    assert hosted.passed
+    assert all(len(c) == len(HOST) + 1 and c[0] == HOST[0] for c in scorer.calls)
+
+
+def test_behavioral_cli_shows_failures_on_request(capsys: pytest.CaptureFixture[str]) -> None:
+    import json
+
+    from purelane_bench.cli import main
+
+    main(["behavioral", "--context", "host", "--show-failures", "--threshold", "0.99"])
+    report = json.loads(capsys.readouterr().out)
+    assert report["context"] == "host"
+    assert isinstance(report["failures"], list)

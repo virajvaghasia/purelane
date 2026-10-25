@@ -237,9 +237,14 @@ def _behavioral(args: argparse.Namespace) -> int:
     # The scorer's own operating point (a checkpoint's calibrated one), unless --threshold.
     points: dict[str, float] = dict(getattr(scorer, "operating_points", OPERATING_POINTS))
     threshold: float = args.threshold if args.threshold is not None else points[args.point]
-    report = run_suite(scorer, threshold=threshold, seed=args.seed)
-    out = {"point": None if args.threshold is not None else args.point, "threshold": threshold}
-    print(json.dumps(out | report.model_dump(exclude={"failures"}), indent=2))
+    report = run_suite(scorer, threshold=threshold, seed=args.seed, context=args.context)
+    out = {
+        "point": None if args.threshold is not None else args.point,
+        "threshold": threshold,
+        "context": args.context,
+    }
+    hide = set[str]() if args.show_failures else {"failures"}
+    print(json.dumps(out | report.model_dump(exclude=hide), indent=2))
     return 0 if report.passed else 1
 
 
@@ -1713,6 +1718,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="the scorer's operating point to test at (default strict, ADR-0021)",
     )
     beh.add_argument("--threshold", type=float, help="a fixed threshold instead of --point")
+    beh.add_argument(
+        "--context",
+        choices=["isolated", "host"],
+        default="isolated",
+        help="score each case alone, or inside a short neutral host passage",
+    )
+    beh.add_argument("--show-failures", action="store_true", help="also print every failure")
     beh.add_argument("--seed", type=int, default=0)
     beh.set_defaults(func=_behavioral)
 
