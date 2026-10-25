@@ -203,7 +203,9 @@ def _train(args: argparse.Namespace) -> int:
         lr=args.lr,
         batch_size=args.batch_size,
         seed=args.seed,
+        k=args.k,
         signals=args.signals,
+        drop_features=tuple(args.drop_features),
         audience_weight=args.audience_weight,
         canonicalize=args.canonicalize,
         mask_values=args.mask_values,
@@ -1552,9 +1554,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     train.add_argument("--seed", type=int, default=0)
     train.add_argument(
         "--signals",
-        choices=["none", "fast", "full"],
+        choices=["none", "fast", "full", "full-no-t", "full-no-d"],
         default="none",
-        help="model-based signals: none, fast (T, bge-small) or full (T and D, Qwen3)",
+        help="model-based signals: none, fast (T, bge-small), full (T and D, Qwen3), "
+        "or full without T or D (ablations)",
+    )
+    train.add_argument("--k", type=int, default=2, help="context segments on each side")
+    train.add_argument(
+        "--drop-features",
+        nargs="*",
+        choices=["command", "structure"],
+        default=[],
+        help="hand feature groups to leave out (ablations; command is -C)",
     )
     train.add_argument(
         "--audience-weight", type=float, default=0.3, help="lambda for the audience loss"

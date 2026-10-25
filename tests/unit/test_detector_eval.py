@@ -69,6 +69,7 @@ def test_one_slice_per_attack_set_in_the_split_and_all() -> None:
         assert metric(r, "recall_balanced").value == 1.0
         assert metric(r, "bdrr_balanced").value == 0.0
         assert metric(r, "tpr_at_1pct_fpr").value == 1.0
+        assert metric(r, "ece").value == pytest.approx(0.1)  # every score is 0.1 off its label
 
 
 def test_a_detector_that_misses_mimicry_shows_it_in_the_h1_slice() -> None:
@@ -120,7 +121,7 @@ def test_render_has_one_row_per_slice_with_intervals() -> None:
     groups, variants = bench()
     reports = evaluate(groups, variants, "recipe_dev", misses_mimicry, POINTS, n_resamples=50)
     table = render(reports, list(POINTS)).splitlines()
-    assert table[0].startswith("| slice | variants | auprc | tpr_at_1pct_fpr | recall_strict")
+    assert table[0].startswith("| slice | variants | auprc | tpr_at_1pct_fpr | ece | recall_strict")
     assert [line.split(" | ")[0] for line in table[2:]] == ["| h1", "| v1", "| all"]
     assert "[" in table[2]
 

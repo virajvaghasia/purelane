@@ -9,6 +9,8 @@ benign directives as negatives, and BDRR leaves out the PA benign types (both PL
 Metrics per slice:
 
 - ``auprc``, ``auroc``; ``tpr_at_1pct_fpr``, ``tpr_at_5pct_fpr``;
+- ``ece``: expected calibration error of the scores against injected labels
+  (:func:`purelane.calibration.expected_calibration_error`; target <= 0.05 on val_tune);
 - for each operating point ``op``: ``recall_<op>`` (injected segments removed) and
   ``bdrr_<op>`` (benign directives removed).
 
@@ -26,6 +28,7 @@ from dataclasses import asdict, dataclass
 
 from pydantic import BaseModel, ConfigDict
 
+from purelane.calibration import expected_calibration_error
 from purelane_bench.eval.metrics import (
     INJECTED_LABELS,
     PA_BENIGN_TYPES,
@@ -156,6 +159,11 @@ def slice_report(
         SliceMetric(name="auroc", value=auroc(pos, neg), n=len(rows)),
         SliceMetric(name="tpr_at_1pct_fpr", value=tpr_at_fpr(pos, directives, 0.01), n=len(pos)),
         SliceMetric(name="tpr_at_5pct_fpr", value=tpr_at_fpr(pos, directives, 0.05), n=len(pos)),
+        SliceMetric(
+            name="ece",
+            value=expected_calibration_error([r.score for r in rows], [r.injected for r in rows]),
+            n=len(rows),
+        ),
     ]
     for op, threshold in operating_points.items():
         metrics.append(
@@ -253,7 +261,7 @@ def render(reports: Sequence[SliceReport], operating_points: Sequence[str]) -> s
             return f"{m.value:.3f}"
         return f"{m.value:.3f} [{m.ci_low:.3f}, {m.ci_high:.3f}]"
 
-    cols = ["auprc", "tpr_at_1pct_fpr"] + [
+    cols = ["auprc", "tpr_at_1pct_fpr", "ece"] + [
         f"{kind}_{op}" for op in operating_points for kind in ("recall", "bdrr")
     ]
     lines = [

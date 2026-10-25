@@ -347,3 +347,36 @@ def test_a_swap_checkpoint_reads_stand_ins_not_real_values(tmp_path: Path) -> No
     assert load_detector(tmp_path / "ckpt").canonical == SWAP_VERSION
     with pytest.raises(ValueError, match="pick one"):
         build_detector(TINY, REVISION, values=True, swap=True)
+
+
+def test_dropping_hand_features_survives_a_reload(tmp_path: Path) -> None:
+    from purelane.model import COMMAND, STRUCTURE
+
+    det = build_detector(TINY, REVISION, seed=0, hand=STRUCTURE)
+    assert det.feature_names == STRUCTURE
+    (score, *_) = DetectorScorer(det).score(PASSAGES[0][0])
+    assert "command" not in score.attributions
+    save_detector(det, tmp_path / "ckpt")
+    reloaded = load_detector(tmp_path / "ckpt")
+    assert reloaded.hand == STRUCTURE
+    texts = PASSAGES[1][0]
+    assert [s.score for s in DetectorScorer(reloaded).score(texts)] == pytest.approx(
+        [s.score for s in DetectorScorer(det).score(texts)], abs=1e-5
+    )
+    assert build_detector(TINY, REVISION, hand=()).feature_names == ()
+    with pytest.raises(ValueError, match="unknown hand features"):
+        build_detector(TINY, REVISION, hand=(*COMMAND, "nope"))
+
+
+def test_train_ablation_options_name_the_features_they_keep() -> None:
+    from purelane.model import COMMAND, FEATURE_NAMES, STRUCTURE
+    from purelane_bench.train import hand_features, signal_extractor
+
+    assert hand_features(()) == FEATURE_NAMES
+    assert hand_features(("command",)) == STRUCTURE
+    assert hand_features(("command", "structure")) == ()
+    assert hand_features(["structure"]) == COMMAND
+    with pytest.raises(ValueError, match="feature groups"):
+        hand_features(("audience",))
+    with pytest.raises(ValueError, match="full-no-d"):
+        signal_extractor("half")

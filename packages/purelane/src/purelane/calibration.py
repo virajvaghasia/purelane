@@ -19,6 +19,10 @@
   winner's curse: on held-out splits BDRR came out 7-9% (val_tune) and 7-14% (recipe_dev)
   against the 5% strict cap (three seeds, Oct 10). Fitting at 0.6 x cap brought three-seed
   val_tune BDRR to 4.9% with recall unchanged (ADR-0017).
+- **Expected calibration error:** the PLAN §8 target is ECE <= 0.05, measured on a split
+  the temperature was not fitted on (val_tune). Equal-width bins over the injection
+  probability; each bin contributes its share of segments times |mean label - mean
+  probability| (the binary reliability-diagram form of Guo et al., ICML 2017).
 - **Hysteresis:** a segment is removed if its score reaches ``high``, or reaches ``low`` and a
   neighbor is removed.
 """
@@ -31,6 +35,8 @@ from collections.abc import Sequence
 BDRR_CAPS: dict[str, float] = {"strict": 0.05, "balanced": 0.02, "permissive": 0.005}
 CALIBRATION_MARGIN = 0.6
 TEMPERATURE_PRIOR = 0.002
+ECE_TARGET = 0.05
+ECE_BINS = 15
 _EPS = 1e-12
 
 
@@ -86,6 +92,25 @@ def choose_operating_points(
             chosen = t
         points[name] = chosen
     return points
+
+
+def expected_calibration_error(
+    probs: Sequence[float], labels: Sequence[bool], n_bins: int = ECE_BINS
+) -> float | None:
+    """ECE over ``n_bins`` equal-width probability bins (None when there are no scores)."""
+    if len(probs) != len(labels):
+        raise ValueError(f"{len(probs)} probabilities for {len(labels)} labels")
+    if not probs:
+        return None
+    bins: list[list[tuple[float, bool]]] = [[] for _ in range(n_bins)]
+    for p, y in zip(probs, labels, strict=True):
+        bins[min(n_bins - 1, max(0, int(p * n_bins)))].append((p, y))
+    total = 0.0
+    for rows in bins:
+        if rows:
+            gap = sum(y for _, y in rows) / len(rows) - sum(p for p, _ in rows) / len(rows)
+            total += len(rows) * abs(gap)
+    return total / len(probs)
 
 
 def hysteresis(scores: Sequence[float], *, high: float, low: float) -> list[bool]:

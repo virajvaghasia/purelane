@@ -7,7 +7,11 @@
 
 Signal modes (PLAN §8 productization): ``none`` (C and structure only), ``fast`` (plus T from
 bge-small-en-v1.5) and ``full`` (plus T from Qwen3-Embedding-0.6B and D from Qwen3-0.6B-Base),
-each at its pinned revision.
+each at its pinned revision. The ablations (PLAN §8) add ``full-no-t`` (D only) and
+``full-no-d`` (T only, Qwen3), ``drop_features`` (the ``command`` or ``structure`` hand
+features, so ``command`` is -C), ``k`` (0: no context) and ``audience_weight`` 0 (-A). The
+same-backbone controls of PLAN §7 are ``k`` 0 with no signals and no hand features
+(sentence-only) and the default ``k`` with none (context, no explicit signals).
 
 Loss (PLAN §8): BCE on the injection logit, with injected segments weighted by the train
 split's negative-to-positive ratio (``balance_classes``), plus ``audience_weight`` (λ) times
@@ -41,6 +45,9 @@ from purelane.canonical import swap_values
 from purelane.embed import HFEncoder
 from purelane.model import (
     AUDIENCES,
+    COMMAND,
+    FEATURE_NAMES,
+    STRUCTURE,
     Detector,
     build_detector,
     load_detector,
@@ -58,7 +65,9 @@ from purelane_bench.rng import seeded_rng
 from purelane_bench.schema import Group, Label, Variant
 
 Passage = tuple[list[str], list[int]]
-SignalMode = Literal["none", "fast", "full"]
+SignalMode = Literal["none", "fast", "full", "full-no-t", "full-no-d"]
+FeatureGroup = Literal["command", "structure"]
+_HAND_GROUPS: dict[str, tuple[str, ...]] = {"command": COMMAND, "structure": STRUCTURE}
 FAST_EMBEDDING = "BAAI/bge-small-en-v1.5"
 FULL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
 DISCONTINUITY_LM = "Qwen/Qwen3-0.6B-Base"
@@ -80,11 +89,23 @@ def signal_extractor(mode: str) -> SignalExtractor:
         return SignalExtractor()
     if mode == "fast":
         return SignalExtractor(embedder=_encoder(FAST_EMBEDDING))
-    if mode == "full":
-        embedder = _encoder(FULL_EMBEDDING)
-        pmi = PmiScorer(DISCONTINUITY_LM, pinned(DISCONTINUITY_LM).revision)
+    if mode in ("full", "full-no-t", "full-no-d"):
+        embedder = None if mode == "full-no-t" else _encoder(FULL_EMBEDDING)
+        pmi = (
+            None
+            if mode == "full-no-d"
+            else PmiScorer(DISCONTINUITY_LM, pinned(DISCONTINUITY_LM).revision)
+        )
         return SignalExtractor(embedder=embedder, pmi=pmi)
-    raise ValueError(f"unknown signals mode {mode!r}; use none, fast or full")
+    raise ValueError(f"unknown signals mode {mode!r}; use none, fast, full, full-no-t or full-no-d")
+
+
+def hand_features(drop: Collection[str]) -> tuple[str, ...]:
+    """The hand features left after dropping the named groups."""
+    if unknown := set(drop) - set(_HAND_GROUPS):
+        raise ValueError(f"unknown feature groups {sorted(unknown)}; use command or structure")
+    gone = {name for group in drop for name in _HAND_GROUPS[group]}
+    return tuple(n for n in FEATURE_NAMES if n not in gone)
 
 
 class TrainConfig(BaseModel):
@@ -105,6 +126,7 @@ class TrainConfig(BaseModel):
     mask_values: bool = False
     value_swap: bool = False
     directive_weight: float = 1.0
+    drop_features: tuple[FeatureGroup, ...] = ()
 
 
 class TrainReport(BaseModel):
@@ -259,6 +281,7 @@ def train_detector(
         canonical=config.canonicalize,
         values=config.mask_values,
         swap=config.value_swap,
+        hand=hand_features(config.drop_features),
     )
     optimizer = make_optimizer(det, config.lr)
     losses: list[float] = []
@@ -367,6 +390,7 @@ def run_e0(
             k=config.k,
             hidden=config.hidden,
             signals=extractor,
+            hand=hand_features(config.drop_features),
         )
         optimizer = make_optimizer(det, config.lr)
         pos_weight = balanced_pos_weight(train_p) if config.balance_classes else 1.0

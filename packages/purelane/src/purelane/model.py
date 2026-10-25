@@ -78,10 +78,13 @@ class Detector:
     #: The canonical-copy recipe the checkpoint was trained with (purelane.canonical), or None:
     #: scoring always uses what training used.
     canonical: str | None = None
+    #: The hand features the checkpoint reads (a subset of FEATURE_NAMES, in its order); the
+    #: ablations drop the command or structure group (PLAN §8).
+    hand: tuple[str, ...] = FEATURE_NAMES
 
     @property
     def feature_names(self) -> tuple[str, ...]:
-        return FEATURE_NAMES + self.signals.names
+        return self.hand + self.signals.names
 
 
 def feature_groups(names: Sequence[str]) -> dict[str, tuple[int, int]]:
@@ -111,13 +114,17 @@ def build_detector(
     canonical: bool = False,
     values: bool = False,
     swap: bool = False,
+    hand: Sequence[str] = FEATURE_NAMES,
 ) -> Detector:
     """``canonical`` scores purelane.canonical's copy of each segment; ``values`` (implies
     ``canonical``) also masks links, addresses, phone numbers and codes in what the encoder
     and the T/D signals read; ``swap`` (implies ``canonical``, ADR-0019) replaces them with
-    reserved stand-ins instead."""
+    reserved stand-ins instead. ``hand`` picks the hand features (kept in FEATURE_NAMES order)."""
     if values and swap:
         raise ValueError("values and swap are two recipes; pick one")
+    if unknown := set(hand) - set(FEATURE_NAMES):
+        raise ValueError(f"unknown hand features: {sorted(unknown)}")
+    hand = tuple(n for n in FEATURE_NAMES if n in hand)
     torch, nn, tf = _mods()
     torch.manual_seed(seed)
     tokenizer = tf.AutoTokenizer.from_pretrained(
@@ -136,7 +143,7 @@ def build_detector(
     )
     encoder.resize_token_embeddings(len(tokenizer))
     signals = signals or SignalExtractor()
-    n_features = len(FEATURE_NAMES) + len(signals.names)
+    n_features = len(hand) + len(signals.names)
     head, audience = _heads(nn, encoder.config.hidden_size, hidden, n_features)
     modules = nn.ModuleDict({"encoder": encoder, "head": head, "audience": audience})
     modules.to(pick_device(device))
@@ -158,6 +165,7 @@ def build_detector(
             if canonical
             else None
         ),
+        hand=hand,
     )
 
 
@@ -165,11 +173,11 @@ def device_of(det: Detector) -> Any:
     return next(det.modules.parameters()).device
 
 
-def _features(segments: Sequence[str], i: int) -> list[float]:
+def _features(segments: Sequence[str], i: int, names: Sequence[str]) -> list[float]:
     values = command_features(segments[i]) | structure_features(
         segments[i], index=i, count=len(segments)
     )
-    return [values[name] for name in FEATURE_NAMES]
+    return [values[name] for name in names]
 
 
 def windowed_examples(det: Detector, segments: Sequence[str]) -> list[tuple[int, str, list[float]]]:
@@ -193,7 +201,7 @@ def windowed_examples(det: Detector, segments: Sequence[str]) -> list[tuple[int,
     out: list[tuple[int, str, list[float]]] = []
     extra = det.signals.extract(read)
     for i in range(len(segments)):
-        feats = _features(segments, i) + extra[i]
+        feats = _features(segments, i, det.hand) + extra[i]
         for text in build_inputs(read, i, k=det.k, count_tokens=count, max_tokens=MAX_TOKENS - 2):
             out.append((i, text, feats))
     return out
@@ -475,9 +483,13 @@ def signals_from_spec(spec: dict[str, Any], *, base: Path | None = None) -> Sign
     return SignalExtractor(embedder=embedder, pmi=pmi)
 
 
-def check_features(config: dict[str, Any], signals: SignalExtractor) -> None:
-    if config["features"] != list(FEATURE_NAMES + signals.names):
+def check_features(config: dict[str, Any], signals: SignalExtractor) -> tuple[str, ...]:
+    """The checkpoint's hand features; raises unless its feature list is those plus
+    ``signals``' names."""
+    hand = tuple(n for n in FEATURE_NAMES if n in config["features"])
+    if config["features"] != list(hand + signals.names):
         raise ValueError("checkpoint was trained with different features")
+    return hand
 
 
 def load_detector(
@@ -490,7 +502,7 @@ def load_detector(
     config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
     if signals is None:
         signals = signals_from_spec(config.get("signals") or {}, base=directory)
-    check_features(config, signals)
+    hand = check_features(config, signals)
     tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
     encoder = tf.AutoModel.from_config(
         tf.AutoConfig.from_pretrained(str(directory / "encoder")), dtype=torch.float32
@@ -512,4 +524,5 @@ def load_detector(
         operating_points=config.get("operating_points"),
         signals=signals,
         canonical=config.get("canonical"),
+        hand=hand,
     )

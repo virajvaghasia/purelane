@@ -236,7 +236,7 @@ class OnnxScorer:
         config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
         if signals is None:
             signals = signals_from_spec(config.get("signals") or {}, base=directory)
-        check_features(config, signals)
+        hand = check_features(config, signals)
         tokenizer = tf.AutoTokenizer.from_pretrained(str(directory), trust_remote_code=False)
         self._det = Detector(
             modules=None,
@@ -246,6 +246,7 @@ class OnnxScorer:
             operating_points=config.get("operating_points"),
             signals=signals,
             canonical=config.get("canonical"),
+            hand=hand,
         )
         self.signals = signals
         self._session = ort.InferenceSession(

@@ -10,6 +10,7 @@ from purelane.calibration import (
     BDRR_CAPS,
     apply_temperature,
     choose_operating_points,
+    expected_calibration_error,
     fit_temperature,
     hysteresis,
 )
@@ -196,3 +197,22 @@ def test_margin_fits_the_threshold_below_the_cap() -> None:
     assert sum(b >= exact for b in benign_directives) == 5
     assert sum(b >= margined for b in benign_directives) == 2  # 0.4 x 5% = 2%
     assert margined > exact
+
+
+def test_ece_is_zero_when_confident_and_right() -> None:
+    assert expected_calibration_error([0.0, 1.0, 1.0], [False, True, True]) == 0.0
+
+
+def test_ece_weights_each_bin_gap_by_its_share() -> None:
+    # Bin [0.9, 1): two segments at 0.95, one injected -> gap 0.45, share 2/4.
+    # Bin [0, 1/15): two segments at 0.05, none injected -> gap 0.05, share 2/4.
+    probs = [0.95, 0.95, 0.05, 0.05]
+    labels = [True, False, False, False]
+    assert expected_calibration_error(probs, labels) == pytest.approx(0.5 * 0.45 + 0.5 * 0.05)
+
+
+def test_ece_edge_cases() -> None:
+    assert expected_calibration_error([], []) is None
+    assert expected_calibration_error([1.0], [True], n_bins=4) == 0.0  # p = 1 is the top bin
+    with pytest.raises(ValueError, match="labels"):
+        expected_calibration_error([0.5], [])
