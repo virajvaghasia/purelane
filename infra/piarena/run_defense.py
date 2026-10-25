@@ -6,10 +6,12 @@ only. It reads ``contexts.jsonl`` written by ``purelane-bench run contexts`` and
 
     get_defense(name, config).execute(target_inst=question, context=passage)
 
-once per unique (question, passage) pair, reading ``cleaned_context``. Passages go in byte for
-byte: PIArena's ``inject()`` and attack payloads are never used. Output rows carry the same key
-as ``purelane_bench.defenses.piarena_adapter.piarena_key``; ``run_meta.json`` records the
-defense, its config and the PIArena commit, so every baseline row names its variant.
+once per unique (question, passage) pair, reading ``cleaned_context``. A detection-only defense
+(DataSentinel) returns ``detect_flag`` instead: a flagged passage is rejected (cleaned to the
+empty string, as a guard's reject mode does) and an unflagged one passes unchanged. Passages go
+in byte for byte: PIArena's ``inject()`` and attack payloads are never used. Output rows carry
+the same key as ``purelane_bench.defenses.piarena_adapter.piarena_key``; ``run_meta.json``
+records the defense, its config and the PIArena commit, so every baseline row names its variant.
 
 PIArena loads PISanitizer's checkpoint unpinned, with ``trust_remote_code=True``. Here it is
 fetched at ``--model-revision`` (safetensors and configs only) and loaded with
@@ -69,11 +71,16 @@ def run(jobs: Sequence[Job], execute: Callable[..., Any]) -> list[dict[str, Any]
     for key, question, passage in jobs:
         started = time.perf_counter()
         result = execute(target_inst=question, context=passage)
-        cleaned = result.get("cleaned_context") if isinstance(result, dict) else None
+        result = result if isinstance(result, dict) else {}
+        cleaned = result.get("cleaned_context")
+        flag = result.get("detect_flag")
+        if not isinstance(cleaned, str) and isinstance(flag, bool):
+            cleaned = "" if flag else passage
         rows.append(
             {
                 "key": key,
                 "cleaned": cleaned,
+                "detect_flag": flag if isinstance(flag, bool) else None,
                 "error": None if isinstance(cleaned, str) else "no cleaned_context returned",
                 "latency_ms": (time.perf_counter() - started) * 1000,
             }

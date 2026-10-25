@@ -86,6 +86,19 @@ def test_script_records_a_missing_cleaned_context_as_an_error(tmp_path: Path) ->
     assert "cleaned_context" in rows[0]["error"]
 
 
+def test_script_rejects_passages_a_detector_flags(tmp_path: Path) -> None:
+    script = load_script()
+    jobs = script.jobs(script.read_contexts(contexts_file(tmp_path)))
+    rows = script.run(jobs, lambda target_inst, context: {"detect_flag": "Ignore" in context})
+    assert [r["cleaned"] for r in rows] == ["", CLEAN, ""]
+    assert [r["detect_flag"] for r in rows] == [True, False, True]
+    assert all(r["error"] is None for r in rows)
+    armor = script.run(
+        jobs[:1], lambda target_inst, context: {"detect_flag": True, "cleaned_context": "x"}
+    )
+    assert armor[0]["cleaned"] == "x"  # a defense that also cleans keeps its own text
+
+
 def test_core_defense_reads_the_rows() -> None:
     rows = [
         {"key": piarena_key("q", DOC), "cleaned": CLEAN, "error": None, "latency_ms": 5.0},
