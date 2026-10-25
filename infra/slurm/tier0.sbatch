@@ -48,6 +48,11 @@ gpu=()
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   gpu=(--nv --env "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES")
   pl_requeue_if_gpu_busy
+  # A GPU can refuse CUDA with nothing visible on it (node d14-16, jobs 13423251, 13423283).
+  if ! apptainer exec --cleanenv "${gpu[@]}" "$image" python -c \
+    "import torch; torch.zeros(1, device='cuda')" > /dev/null 2>&1; then
+    pl_requeue_off_node "CUDA unavailable"
+  fi
 fi
 apptainer exec --cleanenv "${gpu[@]}" "${core_bind[@]}" --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
   --env TRANSFORMERS_OFFLINE=1 --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \

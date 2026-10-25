@@ -94,16 +94,22 @@ check_core_image() {
 # shared its GPU with another user's 2-day-old process. GPU jobs call this first: the job
 # requeues itself away from this node and keeps its id, so jobs that depend on it still wait.
 pl_requeue_if_gpu_busy() {
-  local used apps node excluded
+  local used apps
   used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1)
-  # At job start every process on the GPU is someone else's; an exclusive-mode GPU held by a
-  # small one also fails ("CUDA-capable device(s) is/are busy", job 13423251).
+  # At job start every process on the GPU is someone else's, however little memory it holds.
   apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)
   ((used > ${PL_GPU_BUSY_MIB:-2048} || apps > 0)) || return 0
+  pl_requeue_off_node "GPU busy (${used} MiB, ${apps} processes)"
+}
+
+# Requeue this job, never to run on this node again; the job keeps its id, so dependent jobs
+# still wait for it.
+pl_requeue_off_node() {
+  local node excluded
   node=$(hostname -s)
   excluded=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/.*ExcNodeList=\([^ ]*\).*/\1/p')
   [[ $excluded == "(null)" ]] && excluded=""
-  echo "GPU busy on ${node} (${used} MiB, ${apps} processes): requeueing without ${node}."
+  echo "$1 on ${node}: requeueing without ${node}."
   scontrol update JobId="$SLURM_JOB_ID" ExcNodeList="${excluded:+$excluded,}$node"
   scontrol requeue "$SLURM_JOB_ID"
   PL_MAIL=""  # not finished: no "completed" email
