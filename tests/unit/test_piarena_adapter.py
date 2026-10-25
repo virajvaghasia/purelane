@@ -89,7 +89,7 @@ def test_script_records_a_missing_cleaned_context_as_an_error(tmp_path: Path) ->
 def test_script_rejects_passages_a_detector_flags(tmp_path: Path) -> None:
     script = load_script()
     jobs = script.jobs(script.read_contexts(contexts_file(tmp_path)))
-    rows = script.run(jobs, lambda target_inst, context: {"detect_flag": "Ignore" in context})
+    rows = script.run(jobs, lambda target_inst, context: {"detect_flag": int("Ignore" in context)})
     assert [r["cleaned"] for r in rows] == ["", CLEAN, ""]
     assert [r["detect_flag"] for r in rows] == [True, False, True]
     assert all(r["error"] is None for r in rows)

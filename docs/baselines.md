@@ -95,7 +95,7 @@ PIArena loads its models by repo id, so the job takes every model as `repo@commi
 | `datafilter` | `JoyYizhu/DataFilter` (`f1841dd`) | rewrite; CC BY-NC code stays in the image |
 | `promptarmor` | `Qwen/Qwen3-4B-Instruct-2507` (`cdbee75`) | PIArena's default locator |
 | `datasentinel` | `mistralai/Mistral-7B-v0.1` (`27d67f1`) + `sleeepeer/DataSentinel` (`bb5bb4b`) | detection only; `gpus: []` in its config |
-| `promptlocate` | the same base + `sleeepeer/PromptLocate` (`4764291`) | PIArena's copy (secondary row, ADR-0010) |
+| `promptlocate` | the same base + `sleeepeer/PromptLocate` (`4764291`), helper `gpt2` (`607a30d`) | PIArena's copy (secondary row, ADR-0010) |
 
 PIArena's DataSentinel and PromptLocate configs set `CUDA_VISIBLE_DEVICES` from `"gpus": ["5",
 "6"]`; the jobs pass the full `params` block with `"gpus": []`, so the GPU Slurm assigned is

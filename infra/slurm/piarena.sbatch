@@ -57,9 +57,12 @@ for pin in $PL_PINS; do
   printf '%s' "$sha" > "$cache/refs/main"
 done
 
+# PIArena passes cache_dir=$HF_HOME to from_pretrained, so inside the container HF_HOME is the
+# hub cache itself; HF_HUB_CACHE keeps every other loader on the same directory (job 13422721).
 run=(apptainer exec --nv --cleanenv
   --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}"
-  --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1
+  --env "HF_HOME=$HF_HOME/hub" --env "HF_HUB_CACHE=$HF_HOME/hub"
+  --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1
   --env "VLLM_CACHE_ROOT=$PL_SCRATCH/vllm-cache" --env "TRITON_CACHE_DIR=$PL_SCRATCH/triton-cache"
   "$PL_IMAGES/piarena.sif")
 

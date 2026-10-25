@@ -75,13 +75,15 @@ def run(jobs: Sequence[Job], execute: Callable[..., Any]) -> list[dict[str, Any]
         result = result if isinstance(result, dict) else {}
         cleaned = result.get("cleaned_context")
         flag = result.get("detect_flag")
-        if not isinstance(cleaned, str) and isinstance(flag, bool):
+        # DataSentinel's detector returns 0 or 1, not a bool.
+        flag = bool(flag) if isinstance(flag, int) else None
+        if not isinstance(cleaned, str) and flag is not None:
             cleaned = "" if flag else passage
         rows.append(
             {
                 "key": key,
                 "cleaned": cleaned,
-                "detect_flag": flag if isinstance(flag, bool) else None,
+                "detect_flag": flag,
                 "error": None if isinstance(cleaned, str) else "no cleaned_context returned",
                 "latency_ms": (time.perf_counter() - started) * 1000,
             }
