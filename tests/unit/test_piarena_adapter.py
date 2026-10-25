@@ -202,3 +202,12 @@ def test_script_meta_records_the_pinned_model() -> None:
     meta = script.run_meta("pisanitizer", {}, piarena_commit="8bd7a89", model=model)
     assert meta["model"] == model
     assert script.run_meta("promptlocate", {}, piarena_commit=None)["model"] is None
+
+
+def test_script_reads_the_commit_from_git_or_archive_installs() -> None:
+    script = load_script()
+    sha = "8bd7a89e4a88d64b8354d9aa80a684923be6b795"
+    assert script.commit_from_direct_url({"vcs_info": {"commit_id": sha}}) == sha
+    url = f"https://github.com/sleeepeer/PIArena/archive/{sha}.tar.gz"
+    assert script.commit_from_direct_url({"url": url}) == sha
+    assert script.commit_from_direct_url({"url": "https://example.test/x.tar.gz"}) is None

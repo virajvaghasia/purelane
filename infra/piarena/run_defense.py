@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -127,6 +128,15 @@ def load_pinned(repo: str, revision: str, dtype: str) -> tuple[Any, Any]:  # pra
     return model, tokenizer
 
 
+def commit_from_direct_url(direct_url: dict[str, Any]) -> str | None:
+    """The commit a package was installed at: its VCS record, or the 40-character commit in an
+    archive URL (piarena.def installs GitHub's archive of the pinned commit)."""
+    if commit := direct_url.get("vcs_info", {}).get("commit_id"):
+        return str(commit)
+    match = re.search(r"/archive/([0-9a-f]{40})\.(?:tar\.gz|zip)$", str(direct_url.get("url", "")))
+    return match.group(1) if match else None
+
+
 def _piarena_commit() -> str | None:  # pragma: no cover - needs env-piarena
     from importlib import metadata
 
@@ -134,7 +144,7 @@ def _piarena_commit() -> str | None:  # pragma: no cover - needs env-piarena
         raw = metadata.distribution("piarena").read_text("direct_url.json")
     except metadata.PackageNotFoundError:
         return None
-    return json.loads(raw or "{}").get("vcs_info", {}).get("commit_id")
+    return commit_from_direct_url(json.loads(raw or "{}"))
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs env-piarena

@@ -19,7 +19,10 @@ From: vllm/vllm-openai@sha256:8a69ffad015f138d7170c4ddc429e230a3bc1c1719f67e1432
     # cannot uninstall (no RECORD file); the lock pins every package anyway (build 13422552).
     python3 -m pip install --no-cache-dir --no-deps --ignore-installed --require-hashes \
         -r /opt/piarena/hashed.lock
-    python3 -m pip install --no-cache-dir --no-deps "$(grep '^piarena @ ' /opt/piarena/piarena.lock)"
+    # The base image has no git: PIArena comes from GitHub's archive of the same pinned commit.
+    commit="$(grep '^piarena @ ' /opt/piarena/piarena.lock | sed 's/.*@//')"
+    python3 -m pip install --no-cache-dir --no-deps \
+        "https://github.com/sleeepeer/PIArena/archive/${commit}.tar.gz"
 
 %environment
     export HF_HUB_OFFLINE=1
