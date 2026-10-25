@@ -47,6 +47,7 @@ check_core_image "$image"
 gpu=()
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   gpu=(--nv --env "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES")
+  pl_requeue_if_gpu_busy
 fi
 apptainer exec --cleanenv "${gpu[@]}" "${core_bind[@]}" --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 \
   --env TRANSFORMERS_OFFLINE=1 --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
