@@ -31,6 +31,9 @@ run="${2:?$usage}"
 read -ra pb <<< "${PL_BENCH:-purelane-bench}"
 retriever="${PL_RETRIEVER:-Qwen/Qwen3-Embedding-0.6B}"
 seed="${PL_SEED:-0}"
+# PLAN §5: oracle-context (host + 4 distractors) is primary; full RAG is top-5 retrieval.
+mode="${PL_MODE:-oracle}"
+if [[ "$mode" == rag ]]; then k="${PL_K:-5}"; else k="${PL_K:-4}"; fi
 defenses=(no_defense instructional sandwich spotlight_delimit spotlight_datamark normalize regex
   remove_all_directives oracle oracle_remove_directives)
 # PL_DEFENSES (space-separated) narrows `stages` and `generations` to some local defenses.
@@ -49,7 +52,7 @@ case "$step" in
     variants="${4:?$usage}"
     split="${5:-val_calib}"
     "${pb[@]}" run contexts --run "$run" --groups "$groups" --variants "$variants" \
-      --split "$split" --mode oracle --k 4 --retriever "$retriever"
+      --split "$split" --mode "$mode" --k "$k" --retriever "$retriever"
     for d in "${defenses[@]}"; do stages "$d"; done
     "${pb[@]}" run llm-sanitizer-requests --run "$run"
     ;;
