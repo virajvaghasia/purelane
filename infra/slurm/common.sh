@@ -110,8 +110,11 @@ pl_requeue_off_node() {
   excluded=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/.*ExcNodeList=\([^ ]*\).*/\1/p')
   [[ $excluded == "(null)" ]] && excluded=""
   echo "$1 on ${node}: requeueing without ${node}."
+  # A running job's node list cannot be changed ("Job is no longer pending", job 13423433):
+  # requeue it held, exclude the node, then release it.
+  scontrol requeuehold "$SLURM_JOB_ID"
   scontrol update JobId="$SLURM_JOB_ID" ExcNodeList="${excluded:+$excluded,}$node"
-  scontrol requeue "$SLURM_JOB_ID"
+  scontrol release "$SLURM_JOB_ID"
   PL_MAIL=""  # not finished: no "completed" email
   exit 0
 }
