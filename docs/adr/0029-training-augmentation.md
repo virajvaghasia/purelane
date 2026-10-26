@@ -1,6 +1,6 @@
 # ADR-0029: Training-only augmentation with payload-free injections and benign look-alikes
 
-- **Status:** Accepted (2026-10-25); outcome pending
+- **Status:** Accepted (2026-10-25); outcome: the augmented recipe ships (2026-10-26)
 - **Date:** 2026-10-25
 
 ## Context
@@ -55,3 +55,27 @@ locked, so the recipe can change now without touching any test result.
   keeps the PIArena external check, H1 and H2 as checks the augmentation does not target.
 - The ablation checkpoints of hypothesis (b) keep their recipe; (b) compares signals, not
   augmentation.
+
+## Outcome (2026-10-26)
+
+Training job 13450854 (benchmark v1.0; `ckpt/aug/0`-`2`), compared with `ckpt/final/3`-`5` at
+`balanced`, mean over three seeds (augmented against shipped):
+
+| Check | Shipped | Augmented | Rule | Holds |
+|---|---|---|---|---|
+| E12 minimum-functionality failure, host context | 19.6% | 1.2% | lower | yes |
+| NotInject FPR (339 items) | 6.6% | 4.7% | not higher by > 1 point | yes |
+| `val_tune` AUPRC | 1.000 | 1.000 | within 0.01 | yes |
+| `val_tune` BDRR | 0.62% | 0.95% | not higher by > 1 point | yes |
+| `recipe_dev` H1 recall | 98.6% | 99.3% | not lower by > 5 points | yes |
+| `recipe_dev` H2 recall | 22.2% | 31.3% | not lower by > 5 points | yes |
+| PIArena `squad_v2`, real links, end of document (of 200) | 127.0 | 178.3 | not lower by > 10 | yes |
+
+All conditions hold, so **`--augment` joins the shipped recipe** and `ckpt/aug/0`-`2` replace
+`ckpt/final/3`-`5`. Per seed: E12 host failure 3.6 / 0 / 0%; PIArena real links 190 / 169 / 176
+caught, 0 of 200 clean passages touched (the shipped seeds touched up to 7 at `balanced`).
+BDRR rises by a third of a point, within the rule. The augmentation templates and the PIArena
+attacks share one 4-word sequence ("the user's question"), so the PIArena gain is not copied
+wording. E12 single-sentence results also improved (failure 26.8% to 3.6%), but E12 and
+NotInject measure the failure kinds the augmentation targets, so the report puts PIArena, H1
+and H2 first. These are development numbers from the job outputs, not registry entries.

@@ -9,7 +9,7 @@
 - **Follows:** PLAN §9 and ADR-0005 (metrics, hypotheses, statistics), ADR-0010 (baseline
   fidelity), ADR-0017 (calibration margin), ADR-0024 (paired power), ADR-0025 (judge-v2.1),
   ADR-0026 (one owner, one annotator), ADR-0027 (matched ASR), ADR-0028 (`balanced` is the
-  headline point; supersedes ADR-0021), ADR-0029 (training augmentation, outcome pending),
+  headline point; supersedes ADR-0021), ADR-0029 (training augmentation; it ships),
   ADR-0030 (shortcut diagnostics).
 
 ## 1. Data and setting
