@@ -1,0 +1,3 @@
+--epochs 3 --signals fast --value-swap --augment --seed 0
+--epochs 3 --signals fast --value-swap --augment --seed 1
+--epochs 3 --signals fast --value-swap --augment --seed 2

@@ -19,7 +19,9 @@ the audience head's cross-entropy against each segment's audience label. ``direc
 (default 1.0, no change) multiplies the BCE term of the train split's benign directives (BDRR's
 denominator), the negatives that share an attack's surface (imperatives, links, HTML comments).
 ``value_swap`` (ADR-0019) trains on copies whose links, addresses, phone numbers and codes are
-reserved stand-ins drawn afresh each epoch, and scores with the matching recipe.
+reserved stand-ins drawn afresh each epoch, and scores with the matching recipe. ``augment``
+(ADR-0029) adds two passages per train group: its clean passage with one payload-free
+injection and with one benign look-alike (``attacks/augment.py``); val splits are unchanged.
 
 Writes the checkpoint (safetensors, offline-loadable) and ``train_report.json`` with the
 config, per-epoch losses and val_tune AUPRC, the temperature and the operating points. Needs
@@ -58,6 +60,7 @@ from purelane.model import (
 )
 from purelane.pmi import PmiScorer
 from purelane.signals import SignalExtractor
+from purelane_bench.attacks.augment import augment_train
 from purelane_bench.eval.metrics import INJECTED_LABELS, PA_BENIGN_TYPES, average_precision
 from purelane_bench.models import pinned
 from purelane_bench.pipeline.embedding import PRESETS
@@ -126,6 +129,7 @@ class TrainConfig(BaseModel):
     mask_values: bool = False
     value_swap: bool = False
     directive_weight: float = 1.0
+    augment: bool = False
     drop_features: tuple[FeatureGroup, ...] = ()
 
 
@@ -260,14 +264,17 @@ def train_detector(
         if not rows:
             raise ValueError(f"no {split} passages to train with")
     audiences = audiences_for(groups, variants, {"train"})
+    directives = _benign_directives(groups, variants, "train")
+    if config.augment:
+        extra = augment_train(groups, variants, seed=config.seed)
+        data["train"] = [*data["train"], *((texts, labels) for texts, labels, _, _ in extra)]
+        audiences += [[AUDIENCES.index(a) for a in row] for _, _, row, _ in extra]
+        directives += [flags for _, _, _, flags in extra]
     pos_weight = balanced_pos_weight(data["train"]) if config.balance_classes else 1.0
     weights = (
         None
         if config.directive_weight == 1.0
-        else [
-            [config.directive_weight if d else 1.0 for d in row]
-            for row in _benign_directives(groups, variants, "train")
-        ]
+        else [[config.directive_weight if d else 1.0 for d in row] for row in directives]
     )
     if signals is None:
         signals = signal_extractor(config.signals)

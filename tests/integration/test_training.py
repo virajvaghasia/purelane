@@ -256,3 +256,13 @@ def test_e0_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     report = json.loads(out.read_text(encoding="utf-8"))
     assert set(report["arms"]) == {"grouped", "random"}
     assert "inflation" in capsys.readouterr().out
+
+
+def test_train_detector_adds_augmented_train_passages(tmp_path: Path) -> None:
+    groups, variants = bench()
+    config = TrainConfig(
+        base=TINY, revision=REVISION, epochs=1, lr=5e-3, batch_size=8, seed=0, augment=True
+    )
+    report = train_detector(groups, variants, config, tmp_path / "ckpt")
+    assert report.n_passages["train"] == 6 + 2 * 3  # two extra per train group
+    assert report.n_passages["val_tune"] == 6

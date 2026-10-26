@@ -80,6 +80,7 @@ nav:
       - adr/0026-solo-personal-project.md
       - adr/0027-matched-asr-rule.md
       - adr/0028-balanced-headline-point.md
+      - adr/0029-training-augmentation.md
 
 markdown_extensions:
   - admonition

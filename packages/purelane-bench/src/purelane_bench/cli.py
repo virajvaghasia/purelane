@@ -211,6 +211,7 @@ def _train(args: argparse.Namespace) -> int:
         mask_values=args.mask_values,
         value_swap=args.value_swap,
         directive_weight=args.directive_weight,
+        augment=args.augment,
     )
     groups_path: Path = args.groups
     variants_path: Path = args.variants
@@ -1649,6 +1650,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=True,
         help="swap links, addresses, phone numbers and codes for reserved stand-ins "
         "(ADR-0019; default on, --no-value-swap for the old recipe)",
+    )
+    train.add_argument(
+        "--augment",
+        action="store_true",
+        help="add payload-free injections and benign look-alikes to train (ADR-0029)",
     )
     train.set_defaults(func=_train)
 
