@@ -16,8 +16,10 @@ on validation-only checks before the test split was opened:
 2. **NotInject over-defense.** At `balanced` the seeds flag 3.2–10.3% of benign prompts that
    contain trigger words.
 
-There is no deadline (ADR-0026), and the test split is still locked, so the recipe can change
-now without touching any test result.
+The same shortcuts are reported for trained prompt-injection defenses in general
+(`li2026surface`, ADR-0030): trigger words in benign text raise false refusals, and position
+in the input changes decisions. There is no deadline (ADR-0026), and the test split is still
+locked, so the recipe can change now without touching any test result.
 
 ## Decision
 

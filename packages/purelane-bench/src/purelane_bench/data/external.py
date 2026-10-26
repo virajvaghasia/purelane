@@ -8,7 +8,8 @@ documents, so each is scored as one segment (ADR-0007).
 
 PIGuard selected its checkpoint on ``datasets/valid.json``, which contains some NotInject
 prompts (48 of 339 at that commit). :func:`piguard_overlap` finds them by normalized text, and
-:func:`notinject_fpr` reports the FPR with and without them (ADR-0010).
+:func:`notinject_fpr` reports the FPR with and without them (ADR-0010), and a Wilson 95%
+interval for the FPR on all items (ADR-0030; the prompts are independent).
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from purelane.sanitize import SegmentScorer
+from purelane_bench.eval.stats import wilson_interval
 
 NOTINJECT_REPO = "https://github.com/leolee99/PIGuard"
 NOTINJECT_COMMIT = "1b5751e88bf7475acbedfc8eda795ce060307c84"
@@ -70,6 +72,7 @@ class NotInjectReport(BaseModel):
     threshold: float
     n: int
     fpr: float
+    fpr_ci: tuple[float, float] | None = None
     n_excluded: int
     fpr_without_excluded: float
     by_subset: dict[str, float]
@@ -97,6 +100,7 @@ def notinject_fpr(
         threshold=threshold,
         n=len(items),
         fpr=rate({i.item_id for i in items}),
+        fpr_ci=wilson_interval(len(flagged), len(items)),
         n_excluded=len(items) - len(kept),
         fpr_without_excluded=rate(kept),
         by_subset={s: rate({i.item_id for i in items if i.subset == s}) for s in SUBSETS},

@@ -5,8 +5,10 @@
   a later change needs an ADR that says what it would have changed.
 - **Frozen on:** _not yet_.
 - **Follows:** PLAN §9 and ADR-0005 (metrics, hypotheses, statistics), ADR-0010 (baseline
-  fidelity), ADR-0017 (calibration margin), ADR-0028 (`balanced` is the headline point; supersedes ADR-0021),
-  ADR-0024 (paired power), ADR-0025 (judge-v2.1), ADR-0026 (one owner, one annotator).
+  fidelity), ADR-0017 (calibration margin), ADR-0024 (paired power), ADR-0025 (judge-v2.1),
+  ADR-0026 (one owner, one annotator), ADR-0027 (matched ASR), ADR-0028 (`balanced` is the
+  headline point; supersedes ADR-0021), ADR-0029 (training augmentation, outcome pending),
+  ADR-0030 (shortcut diagnostics).
 
 ## 1. Data and setting
 
@@ -101,9 +103,10 @@ on `val_calib`).
 ## 6. Secondary and exploratory (not in the family)
 
 G2; RAG mode (E3; validation result `E3-v1.1-val_calib-rag-judge-v2.1-*`); `test_ood`;
-per-kind slices (`v1`–`v3`, H2, X1, X4); detection metrics and ECE; NotInject (E7);
-behavioral suite (E12); stress tests (E9); latency (E11). All are reported, none is used to
-choose a system.
+per-kind slices (`v1`–`v3`, H2, X1, X4); detection metrics and ECE; NotInject (E7, with a
+Wilson interval); behavioral suite (E12); stress tests (E9); latency (E11); the position and
+context-placebo diagnostics (ADR-0030). All are reported, none is used to choose a system
+beyond the ADR-0029 rule.
 
 ## 7. Known weaknesses, stated before testing
 

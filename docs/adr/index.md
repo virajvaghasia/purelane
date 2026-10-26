@@ -35,3 +35,4 @@ one of its open items; a new ADR replaces it.
 | [0027](0027-matched-asr-rule.md) | Matched ASR as a non-inferiority margin; how the best baseline is named | Proposed |
 | [0028](0028-balanced-headline-point.md) | `balanced` is the headline operating point and the default | Accepted |
 | [0029](0029-training-augmentation.md) | Training-only augmentation with payload-free injections and benign look-alikes | Accepted; outcome pending |
+| [0030](0030-shortcut-diagnostics-and-roadmap.md) | Shortcut diagnostics, intervals on false-positive rates, and roadmap items | Accepted |

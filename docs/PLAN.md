@@ -23,6 +23,7 @@
 > | §0, §0.1, §9, §10, §12.7, §15, §18, §20 | A solo personal project: no fixed milestones, one owner for every role, one human labeler; split-integrity rules kept; history scrubbed before the public release | [0026](adr/0026-solo-personal-project.md) |
 > | §8, §9, §11 | `balanced` is the headline operating point and the default; all hypotheses are tested at `balanced` (supersedes 0021) | [0028](adr/0028-balanced-headline-point.md) |
 > | §8 | Training-only augmentation with payload-free injections and benign look-alikes; a fixed rule decides whether it ships | [0029](adr/0029-training-augmentation.md) |
+> | §9, §10 | Position and context-placebo diagnostics, Wilson intervals for external false-positive rates; agent-tool inputs on the roadmap | [0030](adr/0030-shortcut-diagnostics-and-roadmap.md) |
 
 ---
 

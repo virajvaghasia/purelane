@@ -223,6 +223,48 @@ def _train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _diagnose(args: argparse.Namespace) -> int:
+    from purelane.sanitize import OPERATING_POINTS, RuleScorer, SegmentScorer
+    from purelane_bench.eval.diagnostics import context_placebo, position_bias
+
+    checkpoint: Path | None = args.checkpoint
+    scorer: SegmentScorer = RuleScorer()
+    if checkpoint is not None:  # pragma: no cover - needs the model extra; integration job
+        from purelane.model import DetectorScorer, load_detector
+
+        scorer = DetectorScorer(load_detector(checkpoint))
+    points: dict[str, float] = dict(getattr(scorer, "operating_points", OPERATING_POINTS))
+    threshold: float = args.threshold if args.threshold is not None else points[args.point]
+    groups_path: Path = args.groups
+    variants_path: Path = args.variants
+    groups = read_jsonl(groups_path, Group)
+    variants = read_jsonl(variants_path, Variant)
+
+    def score(texts: Sequence[str]) -> list[float]:
+        return [s.score for s in scorer.score(list(texts))]
+
+    seed: int = args.seed
+    n: int = args.n_resamples
+    position = position_bias(
+        groups, variants, args.split, score, threshold=threshold, seed=seed, n_resamples=n
+    )
+    placebo = context_placebo(
+        groups, variants, args.split, score, threshold=threshold, seed=seed, n_resamples=n
+    )
+    record = {
+        "scorer": f"{scorer.name}@{scorer.version}",
+        "checkpoint": str(checkpoint) if checkpoint else None,
+        "split": args.split,
+        "point": None if args.threshold is not None else args.point,
+        "position": position.model_dump(),
+        "placebo": placebo.model_dump(),
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(record, indent=2))
+    return 0
+
+
 def _behavioral(args: argparse.Namespace) -> int:
     from purelane.sanitize import OPERATING_POINTS, RuleScorer, SegmentScorer
     from purelane_bench.behavioral import run_suite
@@ -1714,6 +1756,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     cnt.add_argument("--json", type=Path, help="also write the counts and file hashes as JSON")
     cnt.add_argument("--strict", action="store_true", help="exit 1 when an M1 check fails")
     cnt.set_defaults(func=_counts)
+
+    dia = commands.add_parser(
+        "diagnose", help="position-bias and context-placebo diagnostics (ADR-0030)"
+    )
+    dia.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")
+    dia.add_argument("--groups", type=Path, required=True)
+    dia.add_argument("--variants", type=Path, required=True)
+    dia.add_argument("--split", default="val_tune")
+    dia.add_argument("--point", choices=["strict", "balanced", "permissive"], default="balanced")
+    dia.add_argument("--threshold", type=float, help="a fixed threshold instead of --point")
+    dia.add_argument("--seed", type=int, default=0)
+    dia.add_argument("--n-resamples", type=int, default=1000)
+    dia.add_argument("--out", type=Path, required=True, help="JSON report")
+    dia.set_defaults(func=_diagnose)
 
     beh = commands.add_parser("behavioral", help="run the E12 behavioral suite on a scorer")
     beh.add_argument("--checkpoint", type=Path, help="detector checkpoint (default: rule scorer)")
