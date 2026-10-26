@@ -76,6 +76,10 @@ nav:
       - adr/0022-checks-off-github-actions.md
       - adr/0023-judge-v2.md
       - adr/0024-gate2-power-paired.md
+      - adr/0025-judge-v2-1-refusal-rule.md
+      - adr/0026-solo-personal-project.md
+      - adr/0027-matched-asr-rule.md
+      - adr/0028-balanced-headline-point.md
 
 markdown_extensions:
   - admonition

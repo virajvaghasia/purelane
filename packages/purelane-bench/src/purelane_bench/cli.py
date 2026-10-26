@@ -1714,8 +1714,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     beh.add_argument(
         "--point",
         choices=["strict", "balanced", "permissive"],
-        default="strict",
-        help="the scorer's operating point to test at (default strict, ADR-0021)",
+        default="balanced",
+        help="the scorer's operating point to test at (default balanced, ADR-0028)",
     )
     beh.add_argument("--threshold", type=float, help="a fixed threshold instead of --point")
     beh.add_argument(
@@ -1807,7 +1807,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="score with a guard instead (threshold 0.5, or its fitted points)",
     )
     ni.add_argument("--guard-thresholds", type=Path, help="guard-calibrate output for --guard")
-    ni.add_argument("--operating-point", default="strict")  # ADR-0021
+    ni.add_argument("--operating-point", default="balanced")  # ADR-0028
     ni.add_argument("--threshold", type=float, help="overrides the operating point")
     ni.add_argument("--out", type=Path, required=True)
     ni.set_defaults(func=_notinject)
@@ -1836,7 +1836,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     pw.add_argument("--scores", type=Path, help="detector segment_scores.jsonl on val (bdrr)")
     pw.add_argument("--calibration", type=Path, help="calibration.json with operating points")
-    pw.add_argument("--point", default="strict", choices=["strict", "balanced", "permissive"])
+    pw.add_argument("--point", default="balanced", choices=["strict", "balanced", "permissive"])
     pw.add_argument("--paired", action="store_true", help="outcomes are paired differences")
     pw.add_argument("--rho", type=float, default=0.0, help="assumed pairing correlation")
     pw.add_argument("--seed", type=int, default=0)

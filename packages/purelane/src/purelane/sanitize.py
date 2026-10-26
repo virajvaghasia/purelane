@@ -31,9 +31,9 @@ Action = Literal["remove", "mask", "flag"]
 Mode = Literal["auto", "full", "fast"]
 MASK_TEXT = "[removed]"
 OPERATING_POINTS: dict[str, float] = {"strict": 0.3, "balanced": 0.5, "permissive": 0.8}
-# The headline point and the default (ADR-0021): on attacks we did not write, the trained
-# detector's `balanced` threshold was unstable across seeds.
-DEFAULT_OPERATING_POINT = "strict"
+# The headline point and the default (ADR-0028): on validation it removes fewer benign
+# directives than the best baseline at no more attack success.
+DEFAULT_OPERATING_POINT = "balanced"
 
 
 class _Model(BaseModel):

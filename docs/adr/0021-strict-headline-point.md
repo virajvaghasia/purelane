@@ -1,6 +1,6 @@
 # ADR-0021: `strict` is the headline operating point and the default
 
-- **Status:** Accepted (2026-10-13)
+- **Status:** Superseded by [ADR-0028](0028-balanced-headline-point.md) (2026-10-25)
 - **Date:** 2026-10-13
 
 ## Context

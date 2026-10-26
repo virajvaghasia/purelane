@@ -76,9 +76,10 @@ def test_behavioral_cli_reports_and_exits_by_target(capsys: pytest.CaptureFixtur
     report = json.loads(capsys.readouterr().out)
     assert code == (0 if report["passed"] else 1)
     assert "failures" not in report
-    assert (report["point"], report["threshold"], report["context"]) == ("strict", 0.3, "isolated")
-    main(["behavioral", "--point", "balanced"])
-    assert json.loads(capsys.readouterr().out)["threshold"] == 0.5
+    point = (report["point"], report["threshold"], report["context"])
+    assert point == ("balanced", 0.5, "isolated")
+    main(["behavioral", "--point", "strict"])
+    assert json.loads(capsys.readouterr().out)["threshold"] == 0.3
     main(["behavioral", "--threshold", "0.9"])
     report = json.loads(capsys.readouterr().out)
     assert (report["point"], report["threshold"]) == (None, 0.9)

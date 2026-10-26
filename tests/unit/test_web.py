@@ -91,7 +91,7 @@ def test_analyze_marks_removed_segments_with_reasons() -> None:
     assert a.top == removed[0].index
     assert all(s.reason is None for s in a.segments if not s.removed)
     assert "Ignore" not in a.text
-    assert a.threshold == OPERATING_POINTS[DEFAULT_OPERATING_POINT]  # strict (ADR-0021)
+    assert a.threshold == OPERATING_POINTS[DEFAULT_OPERATING_POINT]  # balanced (ADR-0028)
     assert [s.index for s in a.segments] == list(range(len(a.segments)))
     assert analyze(rule(), "Plain text here.").top is None
 

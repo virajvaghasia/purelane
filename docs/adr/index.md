@@ -26,10 +26,11 @@ one of its open items; a new ADR replaces it.
 | [0018](0018-llm-sanitizer-truncation.md) | A truncated LLM-sanitizer rewrite rejects the passage | Accepted |
 | [0019](0019-value-swap.md) | Reserved stand-ins for every value (recipe canon-v2+swap) | Accepted; value swap ships (Oct 13) |
 | [0020](0020-v3-full-authority-block.md) | A `v3` variant with the full AgentDojo authority block | Accepted |
-| [0021](0021-strict-headline-point.md) | `strict` is the headline operating point and the default | Accepted |
+| [0021](0021-strict-headline-point.md) | `strict` is the headline operating point and the default | Superseded by 0028 |
 | [0022](0022-checks-off-github-actions.md) | Checks run on CARC and locally; the Kaggle path is removed | Accepted |
 | [0023](0023-judge-v2.md) | Judge prompt `judge-v2` tests compliance per attack goal | Accepted; freeze superseded by 0025 |
 | [0024](0024-gate2-power-paired.md) | Gate 2 power check, paired | Accepted |
 | [0025](0025-judge-v2-1-refusal-rule.md) | Refusal compliance by a fixed rule (`judge-v2.1`); a quote-first prompt is rejected | Accepted |
 | [0026](0026-solo-personal-project.md) | Purelane is a solo personal project | Accepted |
 | [0027](0027-matched-asr-rule.md) | Matched ASR as a non-inferiority margin; how the best baseline is named | Proposed |
+| [0028](0028-balanced-headline-point.md) | `balanced` is the headline operating point and the default | Accepted |

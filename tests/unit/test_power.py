@@ -117,7 +117,7 @@ def test_power_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         "\n".join(json.dumps(s) for s in scores) + "\n", encoding="utf-8"
     )
     (tmp_path / "cal.json").write_text(
-        json.dumps({"operating_points": {"strict": 0.5}}), encoding="utf-8"
+        json.dumps({"operating_points": {"balanced": 0.5}}), encoding="utf-8"
     )
     scored = ["--scores", str(tmp_path / "s.jsonl"), "--calibration", str(tmp_path / "cal.json")]
     assert main([*base, "--metric", "bdrr", *scored]) == 0

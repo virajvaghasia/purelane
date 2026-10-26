@@ -126,7 +126,7 @@ purelane-bench notinject --data $D --guard piguard --guard-thresholds $R/guard_t
 ```
 
 Each prompt is scored as its own one-segment passage. A checkpoint is scored at its own
-operating point (`--operating-point`, default `strict`); a guard at 0.5, or at its fitted
+operating point (`--operating-point`, default `balanced`); a guard at 0.5, or at its fitted
 points.
 
 The report gives the FPR over all 339 prompts, per trigger-word subset, and without the 48

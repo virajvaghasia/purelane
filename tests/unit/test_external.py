@@ -99,7 +99,7 @@ def test_notinject_cli_scores_a_guard_at_its_fitted_point(
     assert report["model"] == "guard-piguard@pinned"
     assert report["threshold"] == 0.5
     fitted = tmp_path / "guard_thresholds.json"
-    fitted.write_text(json.dumps({"points": {"piguard": {"strict": 0.9}}}), encoding="utf-8")
+    fitted.write_text(json.dumps({"points": {"piguard": {"balanced": 0.9}}}), encoding="utf-8")
     assert main([*args, "--guard-thresholds", str(fitted)]) == 0
     report = json.loads(out.read_text(encoding="utf-8"))
     assert (report["threshold"], report["fpr"]) == (0.9, 0.0)
