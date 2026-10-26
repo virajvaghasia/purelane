@@ -1,6 +1,6 @@
 # ADR-0027: Matched ASR as a non-inferiority margin; how the best baseline is named
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-10-25)
 - **Date:** 2026-10-25
 
 ## Context

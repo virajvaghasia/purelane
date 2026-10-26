@@ -3,7 +3,9 @@
 - **Status:** DRAFT. Frozen when the owner commits it with a date below (ADR-0026: the owner
   sets the pre-registration date). Nothing in this file changes after any test result is seen;
   a later change needs an ADR that says what it would have changed.
-- **Frozen on:** _not yet_.
+- **Frozen on:** _not yet_. Freeze point (owner, 2026-10-25): the commit that records the
+  ADR-0029 outcome and, if the augmented checkpoints ship, their `val_calib` Tier-0 run and
+  the re-checked best baseline. No test-split result is seen before that commit.
 - **Follows:** PLAN §9 and ADR-0005 (metrics, hypotheses, statistics), ADR-0010 (baseline
   fidelity), ADR-0017 (calibration margin), ADR-0024 (paired power), ADR-0025 (judge-v2.1),
   ADR-0026 (one owner, one annotator), ADR-0027 (matched ASR), ADR-0028 (`balanced` is the

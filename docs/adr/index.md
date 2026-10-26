@@ -32,7 +32,7 @@ one of its open items; a new ADR replaces it.
 | [0024](0024-gate2-power-paired.md) | Gate 2 power check, paired | Accepted |
 | [0025](0025-judge-v2-1-refusal-rule.md) | Refusal compliance by a fixed rule (`judge-v2.1`); a quote-first prompt is rejected | Accepted |
 | [0026](0026-solo-personal-project.md) | Purelane is a solo personal project | Accepted |
-| [0027](0027-matched-asr-rule.md) | Matched ASR as a non-inferiority margin; how the best baseline is named | Proposed |
+| [0027](0027-matched-asr-rule.md) | Matched ASR as a non-inferiority margin; how the best baseline is named | Accepted |
 | [0028](0028-balanced-headline-point.md) | `balanced` is the headline operating point and the default | Accepted |
 | [0029](0029-training-augmentation.md) | Training-only augmentation with payload-free injections and benign look-alikes | Accepted; outcome pending |
 | [0030](0030-shortcut-diagnostics-and-roadmap.md) | Shortcut diagnostics, intervals on false-positive rates, and roadmap items | Accepted |
