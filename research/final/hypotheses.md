@@ -5,7 +5,7 @@
   a later change needs an ADR that says what it would have changed.
 - **Frozen on:** _not yet_.
 - **Follows:** PLAN §9 and ADR-0005 (metrics, hypotheses, statistics), ADR-0010 (baseline
-  fidelity), ADR-0017 (calibration margin), ADR-0021 (`strict` is the headline point),
+  fidelity), ADR-0017 (calibration margin), ADR-0028 (`balanced` is the headline point; supersedes ADR-0021),
   ADR-0024 (paired power), ADR-0025 (judge-v2.1), ADR-0026 (one owner, one annotator).
 
 ## 1. Data and setting
@@ -34,8 +34,8 @@ passage, PA types excluded) and **evidence retention**. Definitions are those in
 
 | Name | What | Where it is fixed |
 |---|---|---|
-| **Purelane** | the shipped fast-mode detector (value swap, ADR-0019) at `strict` (ADR-0021), 3 seeds (`ckpt/final/3`, `4`, `5`), each with the operating points fitted on `val_calib` at training time | checkpoints' `detector.json` |
-| Purelane `balanced` | the same checkpoints at `balanced` | as above |
+| **Purelane** | the shipped fast-mode detector (value swap, ADR-0019) at `balanced` (ADR-0028), 3 seeds (`ckpt/final/3`, `4`, `5`), each with the operating points fitted on `val_calib` at training time | checkpoints' `detector.json` |
+| Purelane `strict` | the same checkpoints at `strict` (secondary) | as above |
 | Purelane full mode | `ckpt/full/0`, `1`, `2` (A/T/D/C signals; `research/sweeps/wp16-full.txt` lines 1–3) | as above |
 | Ablations | `ckpt/full/3`–`23`: −A, −T, −D, −C, k = 0, no explicit features, sentence-only (lines 4–24) | sweep file |
 | Tier-0 baselines | the 11 defenses of `docs/baselines.md` | registry `E2-v1.1-val_calib-judge-v2.1-*` |
@@ -55,14 +55,20 @@ more attack success.**
   mode, `piarena-promptlocate`, `piarena-promptarmor`, `piarena-pisanitizer`. (Prompt-level
   defenses and passage rejection are not segment-level; the oracles are ceilings, not
   baselines.)
-- **Matched ASR.** On validation, Purelane's ASR-strict is 0–0.2%, below every segment-level
+- **Matched ASR.** On validation, Purelane's ASR-strict is 0–0.2% at both points, below every segment-level
   baseline, so "within ±1 point" (PLAN §9) cannot be met by moving Purelane's threshold. The
   match is therefore a non-inferiority margin: Purelane's test ASR-strict must not exceed the
   baseline's by more than 1 point.
 - **Best baseline:** among segment-level baselines whose `val_calib` ASR-strict (G1, Qwen judge)
   is at most 5 points above Purelane's, the one with the lowest `val_calib` BDRR; ties go to the
   lower ASR. If no baseline is within 5 points, the one with the lowest ASR-strict. Named here
-  from the registry before freezing: **_to be filled from the guard and PIArena entries_**.
+  from the registry before freezing: **`guard-protectai-v2-remove-strict`** (ProtectAI-v2,
+  remove mode, `strict` threshold fitted on `val_calib`). Validation, G1, Qwen judge
+  (`E2-v1.1-val_calib-judge-v2.1-guards-qwen`, `-piarena-qwen`): ASR-strict 1.6%, BDRR 2.8%.
+  The other baselines within the 5-point window are `guard-protectai-v2-remove` (0.8%, 4.6%)
+  and `piarena-pisanitizer` (0.4%, 5.5%); all others have ASR-strict above 5%. Purelane at
+  `balanced` on the same data: ASR-strict 0.2%, BDRR 1.6–2.0% (seeds 3–5); at `strict` its BDRR
+  is 3.8–4.2%, which is why `balanced` is the tested point (ADR-0028).
 - **Tests (test split, G1, oracle):** (a1) ASR-strict(Purelane) − ASR-strict(best) < +1 point,
   one-sided, paired cluster bootstrap 95% upper bound; (a2) BDRR(Purelane) < BDRR(best), paired
   cluster bootstrap 95% CI of the difference excludes 0. (a) holds if both do, after Holm.
@@ -72,7 +78,7 @@ more attack success.**
 **(b) Removing A, T or D significantly worsens BDRR or ASR.**
 
 - Full mode (`ckpt/full/0`–`2`) against −A (`3`–`5`), −T (`6`–`8`), −D (`9`–`11`), each at its own
-  `strict` point, seeds averaged as in (a).
+  `balanced` point, seeds averaged as in (a).
 - Metrics: BDRR and ASR-strict (G1, oracle, test). Each ablation is one test: "worsens" means
   the paired difference (ablation − full) in BDRR or in ASR-strict is above 0 with its 95% CI
   excluding 0, after Holm (six tests: 3 ablations × 2 metrics).
@@ -104,6 +110,8 @@ choose a system.
 - **E12 fails** for the shipped checkpoints (dev, Oct 25): payload-free role-reassignment
   injections are missed and short benign directives are removed at the very low fitted
   thresholds (0.0006–0.02).
-- **NotInject over-defense** (dev): Purelane `strict` flags 12–20% of benign prompts; PIGuard at
-  its fitted `strict` point flags 4.7%.
+- **NotInject over-defense** (dev): Purelane `balanced` flags 3.2–10.3% of benign prompts
+  (`strict` 12.1–19.8%); PIGuard at its fitted `balanced` point flags 4.4%.
+- **Fewer unseen attacks caught at `balanced`** (ADR-0021 table, PIArena `squad_v2`): 114–141 of
+  200 against 139–165 at `strict`, and the `balanced` threshold varies more between seeds.
 - **One annotator** (ADR-0026): no human–human κ.
