@@ -9,8 +9,8 @@
 #
 # PL_STAGES says how the stages are made: "guards" (the guard step on one GPU; PL_GUARDS and
 # PL_GUARD_POINTS pick guards and fitted points), or "ready" (already made, e.g. by
-# piarena.sbatch and `run sanitize`; PL_AFTER optionally names the jobs to wait for,
-# colon-separated). Run it from the repository on a login node; it only submits jobs:
+# piarena.sbatch and `run sanitize`). PL_AFTER optionally names jobs to wait for first,
+# colon-separated (e.g. the prepare job of a chain that is still running). Run it from the repository on a login node; it only submits jobs:
 #
 #   PL_RUN=<shared run> PL_TAG=guards PL_STAGES=guards PL_GUARD_POINTS="strict balanced" \
 #   PL_DEFENSES="guard-piguard-remove ..." PL_BENCH_VERSION=1.1 bash infra/slurm/tier0_add.sh
@@ -54,7 +54,7 @@ step() { # name dependency step run step-args defenses [copy-from]
 
 case "$PL_STAGES" in
   guards)
-    ready=$(submit "" --job-name="t0-$PL_TAG" --partition=gpu --gpus-per-task=1 --mem=48G \
+    ready=$(submit "${PL_AFTER:-}" --job-name="t0-$PL_TAG" --partition=gpu --gpus-per-task=1 --mem=48G \
       --time=01:30:00 \
       --export="ALL,PL_STEP=guards,PL_RUN=$PL_RUN,PL_CORE_IMAGE=core-gpu.sif" \
       infra/slurm/tier0.sbatch)

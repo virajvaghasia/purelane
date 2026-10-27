@@ -23,6 +23,8 @@
 # PL_GUARDS limits them, e.g. PL_GUARDS="protectai-v2 piguard". PL_GUARD_POINTS (e.g. "strict
 # balanced") also fits those operating points on the run's val_calib segments, as Purelane's
 # are (guard-calibrate; PLAN §7 equal tuning), and runs guard-<name>-<mode>-<point> too.
+# PL_GUARD_THRESHOLDS=<file> takes the points from that file instead of fitting them (a test
+# run reuses its validation run's guard_thresholds.json).
 set -euo pipefail
 usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards | stages |
   generations <run_dir> <generator> <packed> [<packed_llm_sanitizer>] | verdicts <run_dir> <judge> <packed>"
@@ -65,8 +67,13 @@ case "$step" in
   guards)
     read -ra names <<< "${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}"
     read -ra points <<< "${PL_GUARD_POINTS:-}"
+    # PL_GUARD_THRESHOLDS: use thresholds fitted earlier (a test run reuses the validation run's
+    # file, equal tuning) instead of fitting them again.
+    if [[ -n "${PL_GUARD_THRESHOLDS:-}" ]]; then
+      cp "$PL_GUARD_THRESHOLDS" "$run/guard_thresholds.json"
+    fi
     for g in "${names[@]}"; do
-      if ((${#points[@]})); then
+      if ((${#points[@]})) && [[ -z "${PL_GUARD_THRESHOLDS:-}" ]]; then
         "${pb[@]}" guard-calibrate --guard "$g" --groups "$run/groups.jsonl" \
           --variants "$run/variants.jsonl" --out "$run/guard_thresholds.json"
       fi
