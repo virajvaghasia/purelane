@@ -16,6 +16,7 @@
 #   bash infra/slurm/tier0_chain.sh
 #
 # PL_MODE=rag runs full RAG mode instead of oracle-context (PLAN §5; E3), with PL_K (default 5).
+# A test split also needs PL_FINAL=1 (the test lock, PLAN §4.8; only after pre-registration).
 #
 # Outputs: $PL_RUN (shared stages), $PL_RUN-g1 and $PL_RUN-g2 (Qwen3-4B judge) and their -oss
 # copies (gpt-oss-20b judge). Register them with `purelane-bench register`. Purelane defenses

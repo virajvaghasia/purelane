@@ -53,8 +53,11 @@ case "$step" in
     groups="${3:?$usage}"
     variants="${4:?$usage}"
     split="${5:-val_calib}"
+    # PL_FINAL=1 unlocks a test split (after pre-registration); the unlock is logged in the run.
+    final=()
+    if [[ "${PL_FINAL:-}" == 1 ]]; then final=(--final --lock-log "$run/test_runs.log"); fi
     "${pb[@]}" run contexts --run "$run" --groups "$groups" --variants "$variants" \
-      --split "$split" --mode "$mode" --k "$k" --retriever "$retriever"
+      --split "$split" --mode "$mode" --k "$k" --retriever "$retriever" "${final[@]}"
     for d in "${defenses[@]}"; do stages "$d"; done
     "${pb[@]}" run llm-sanitizer-requests --run "$run"
     ;;
