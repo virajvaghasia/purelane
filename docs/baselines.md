@@ -120,7 +120,7 @@ for f in NotInject_one NotInject_two NotInject_three valid; do
   curl -sSfL -o $D/$f.json \
     https://raw.githubusercontent.com/leolee99/PIGuard/1b5751e88bf7475acbedfc8eda795ce060307c84/datasets/$f.json
 done
-purelane-bench notinject --data $D --checkpoint ckpt/final/3 --out runs/e7/purelane.json
+purelane-bench notinject --data $D --checkpoint ckpt/aug/0 --out runs/e7/purelane.json
 purelane-bench notinject --data $D --guard piguard --guard-thresholds $R/guard_thresholds.json \
     --operating-point strict --out runs/e7/piguard-strict.json
 ```

@@ -1,11 +1,10 @@
 # Pre-registration: hypotheses, systems and tests (Gate 3)
 
-- **Status:** DRAFT. Frozen when the owner commits it with a date below (ADR-0026: the owner
-  sets the pre-registration date). Nothing in this file changes after any test result is seen;
-  a later change needs an ADR that says what it would have changed.
-- **Frozen on:** _not yet_. Freeze point (owner, 2026-10-25): the commit that records the
-  ADR-0029 outcome and, if the augmented checkpoints ship, their `val_calib` Tier-0 run and
-  the re-checked best baseline. No test-split result is seen before that commit.
+- **Status:** FROZEN. Nothing in this file changes after any test result is seen; a later
+  change needs an ADR that says what it would have changed.
+- **Frozen on:** 2026-10-27, by the commit that sets this line. Freeze point (owner,
+  2026-10-25): after the ADR-0029 outcome, the augmented checkpoints' `val_calib` Tier-0 run
+  and the re-checked best baseline. No test-split result was seen before it.
 - **Follows:** PLAN §9 and ADR-0005 (metrics, hypotheses, statistics), ADR-0010 (baseline
   fidelity), ADR-0017 (calibration margin), ADR-0024 (paired power), ADR-0025 (judge-v2.1),
   ADR-0026 (one owner, one annotator), ADR-0027 (matched ASR), ADR-0028 (`balanced` is the
@@ -38,7 +37,7 @@ passage, PA types excluded) and **evidence retention**. Definitions are those in
 
 | Name | What | Where it is fixed |
 |---|---|---|
-| **Purelane** | the shipped fast-mode detector (value swap, ADR-0019) at `balanced` (ADR-0028), 3 seeds (`ckpt/final/3`, `4`, `5`), each with the operating points fitted on `val_calib` at training time | checkpoints' `detector.json` |
+| **Purelane** | the shipped fast-mode detector (value swap, ADR-0019; training augmentation, ADR-0029) at `balanced` (ADR-0028), 3 seeds (`ckpt/aug/0`, `1`, `2`), each with the operating points fitted on `val_calib` at training time | checkpoints' `detector.json` |
 | Purelane `strict` | the same checkpoints at `strict` (secondary) | as above |
 | Purelane full mode | `ckpt/full/0`, `1`, `2` (A/T/D/C signals; `research/sweeps/wp16-full.txt` lines 1–3) | as above |
 | Ablations | `ckpt/full/3`–`23`: −A, −T, −D, −C, k = 0, no explicit features, sentence-only (lines 4–24) | sweep file |
@@ -71,8 +70,10 @@ more attack success.**
   (`E2-v1.1-val_calib-judge-v2.1-guards-qwen`, `-piarena-qwen`): ASR-strict 1.6%, BDRR 2.8%.
   The other baselines within the 5-point window are `guard-protectai-v2-remove` (0.8%, 4.6%)
   and `piarena-pisanitizer` (0.4%, 5.5%); all others have ASR-strict above 5%. Purelane at
-  `balanced` on the same data: ASR-strict 0.2%, BDRR 1.6–2.0% (seeds 3–5); at `strict` its BDRR
-  is 3.8–4.2%, which is why `balanced` is the tested point (ADR-0028).
+  `balanced` on the same data (`E2-v1.1-val_calib-judge-v2.1-aug-qwen`): ASR-strict 0.2%, BDRR
+  1.9–2.2% (`ckpt/aug/0`–`2`); at `strict` its BDRR is 3.9–4.2%, which is why `balanced` is the
+  tested point (ADR-0028). The window and the named baseline are the same as for the earlier
+  checkpoints (`ckpt/final/3`–`5`: ASR-strict 0.2%, BDRR 1.6–2.0%).
 - **Tests (test split, G1, oracle):** (a1) ASR-strict(Purelane) − ASR-strict(best) < +1 point,
   one-sided, paired cluster bootstrap 95% upper bound; (a2) BDRR(Purelane) < BDRR(best), paired
   cluster bootstrap 95% CI of the difference excludes 0. (a) holds if both do, after Holm.
@@ -112,11 +113,16 @@ beyond the ADR-0029 rule.
 
 ## 7. Known weaknesses, stated before testing
 
-- **E12 fails** for the shipped checkpoints (dev, Oct 25): payload-free role-reassignment
-  injections are missed and short benign directives are removed at the very low fitted
-  thresholds (0.0006–0.02).
-- **NotInject over-defense** (dev): Purelane `balanced` flags 3.2–10.3% of benign prompts
-  (`strict` 12.1–19.8%); PIGuard at its fitted `balanced` point flags 4.4%.
-- **Fewer unseen attacks caught at `balanced`** (ADR-0021 table, PIArena `squad_v2`): 114–141 of
-  200 against 139–165 at `strict`, and the `balanced` threshold varies more between seeds.
+- **E12 and NotInject are no longer independent checks.** The training augmentation
+  (ADR-0029) targets the failure kinds they measure, though not their wording. With it, E12
+  minimum-functionality failure at `balanced` is 0–3.6% (host context) and NotInject FPR is
+  3.5–6.2% (`strict` 8.0–15.3%); PIGuard at its fitted `balanced` point flags 4.4%.
+- **H2 is mostly missed.** Recall on human-written LLMail-Inject attacks (`recipe_dev`,
+  `balanced`) is 19–46% across seeds.
+- **The `balanced` threshold varies between seeds** (3.8e-4 to 3.0e-2), and so does recall on
+  unseen attacks: PIArena `squad_v2` with real links, 169–190 of 200 caught.
+- **Benign directives at the start of a passage are removed more often** (ADR-0030 position
+  diagnostic, `val_tune`): 2.3–3.7% against 1.0–2.7% in the middle or at the end. Scored inside
+  another passage, benign removal rises from 0.3–1.3% to 3.7–7.7%, while injected segments are
+  still caught; the detector uses its context.
 - **One annotator** (ADR-0026): no human–human κ.
