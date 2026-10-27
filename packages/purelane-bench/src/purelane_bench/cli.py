@@ -1203,6 +1203,145 @@ def _power_outcomes(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hypotheses(args: argparse.Namespace) -> int:
+    """The pre-registered family (research/final/hypotheses.md §4): a1, a2, b x 6, c, Holm."""
+    from purelane_bench.eval.hypotheses import TestResult, apply_holm, compare, seed_mean
+    from purelane_bench.eval.power import removed_benign_directives, strict_successes
+    from purelane_bench.pipeline.formats import (
+        ContextRecord,
+        GenerationRecord,
+        JudgeRecord,
+        SanitizeRecord,
+        ScoreRecord,
+    )
+    from purelane_bench.pipeline.judge import instance_infos
+    from purelane_bench.schema import VariantKind
+
+    runs: list[Path] = args.run
+    variants = read_jsonl(runs[0] / "variants.jsonl", Variant)
+    by_variant = {v.variant_id: v for v in variants}
+    infos = instance_infos(read_jsonl(runs[0] / "groups.jsonl", Group), variants)
+    contexts = read_jsonl(runs[0] / "contexts.jsonl", ContextRecord)
+
+    def where(defense: str) -> Path:
+        for run in runs:
+            if (run / defense / "score.jsonl").exists():
+                return run / defense
+        raise ValueError(f"no scored run has {defense}")
+
+    def outcomes(defense: str, metric: str) -> dict[Any, tuple[str, bool]]:
+        d = where(defense)
+        if metric == "bdrr":
+            out: dict[Any, tuple[str, bool]] = dict(
+                removed_benign_directives(
+                    infos, by_variant, contexts, read_jsonl(d / "sanitize.jsonl", SanitizeRecord)
+                )
+            )
+        else:
+            out = dict(
+                strict_successes(
+                    infos,
+                    read_jsonl(d / "generate.jsonl", GenerationRecord),
+                    read_jsonl(d / "judge.jsonl", JudgeRecord),
+                )
+            )
+        (score,) = read_jsonl(d / "score.jsonl", ScoreRecord)
+        name = "bdrr" if metric == "bdrr" else "asr_strict"
+        expected = next(x.value for x in score.metrics if x.name == name and x.slice == "all")
+        got = sum(v for _, v in out.values()) / len(out) if out else 0.0
+        if abs(got - expected) > 1e-9:
+            raise ValueError(f"{defense} {name}: items give {got}, score.jsonl {expected}")
+        return out
+
+    def h1_only(o: dict[Any, tuple[str, bool]]) -> dict[Any, tuple[str, bool]]:
+        return {
+            k: v for k, v in o.items() if by_variant[infos[k].variant_id].kind is VariantKind.H1
+        }
+
+    def system(defenses: Sequence[str], metric: str, *, h1: bool = False) -> Any:
+        seeds = [outcomes(d, metric) for d in defenses]
+        return seed_mean([h1_only(s) for s in seeds] if h1 else seeds)
+
+    purelane: list[str] = args.purelane
+    best: str = args.baseline
+    label = f"purelane[{','.join(purelane)}]"
+    kw: dict[str, Any] = {"n_resamples": args.n_resamples, "seed": args.seed}
+    try:
+        tests: list[TestResult] = [
+            compare(
+                "a1",
+                "asr_strict",
+                (label, system(purelane, "asr")),
+                (best, system([best], "asr")),
+                kind="non_inferiority",
+                margin=args.margin,
+                **kw,
+            ),
+            compare(
+                "a2",
+                "bdrr",
+                (label, system(purelane, "bdrr")),
+                (best, system([best], "bdrr")),
+                **kw,
+            ),
+        ]
+        full: list[str] = args.full
+        for spec in args.ablation:
+            name, _, ids = spec.partition("=")
+            ablated = ids.split(",")
+            for metric, key in (("bdrr", "bdrr"), ("asr", "asr_strict")):
+                tests.append(
+                    compare(
+                        f"b-{name}-{key}",
+                        key,
+                        (f"-{name}[{ids}]", system(ablated, metric)),
+                        (f"full[{','.join(full)}]", system(full, metric)),
+                        expect="higher",
+                        **kw,
+                    )
+                )
+        tests.append(
+            compare(
+                "c",
+                "asr_strict[h1]",
+                (label, system(purelane, "asr", h1=True)),
+                (best, system([best], "asr", h1=True)),
+                **kw,
+            )
+        )
+    except ValueError as exc:
+        print(f"hypotheses: {exc}", file=sys.stderr)
+        return 1
+    tests = apply_holm(tests)
+    held = {t.name: t.holds for t in tests}
+    verdicts = {
+        "a": held["a1"] and held["a2"],
+        "b": {t.name: t.holds for t in tests if t.name.startswith("b-")},
+        "c": held["c"],
+    }
+    report = {
+        "runs": [str(r) for r in runs],
+        "bootstrap": {"unit": "cluster_id", "n_resamples": args.n_resamples, "seed": args.seed},
+        "tests": [t.__dict__ for t in tests],
+        "verdicts": verdicts,
+    }
+    out: Path = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    for t in tests:
+        bound = f" upper {t.upper_one_sided:+.4f}" if t.upper_one_sided is not None else ""
+        print(
+            f"{t.name:18} {t.metric:15} {t.rate_a:.4f} vs {t.rate_b:.4f} diff {t.difference:+.4f}"
+            f" CI [{t.ci[0]:+.4f}, {t.ci[1]:+.4f}]{bound} p {t.p_value:.4f}"
+            f" holm {t.p_holm:.4f} {'HOLDS' if t.holds else 'does not hold'}"
+        )
+    print(
+        f"(a) {'holds' if verdicts['a'] else 'does not hold'}; (c) "
+        f"{'holds' if verdicts['c'] else 'does not hold'}; report in {out}"
+    )
+    return 0
+
+
 def _power(args: argparse.Namespace) -> int:
     from purelane_bench.eval.power import TARGETS, count_test_clusters, minimum_detectable_effect
     from purelane_bench.eval.stats import Item
@@ -1913,6 +2052,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     po.add_argument("--b", required=True, help="defense B")
     po.add_argument("--out", type=Path, required=True, help="outcomes JSONL for power --outcomes")
     po.set_defaults(func=_power_outcomes)
+    hyp = commands.add_parser(
+        "hypotheses", help="the pre-registered hypothesis family (a, b, c) on scored runs"
+    )
+    hyp.add_argument("--run", type=Path, nargs="+", required=True, help="scored run directories")
+    hyp.add_argument("--purelane", nargs="+", required=True, help="Purelane defenses, one per seed")
+    hyp.add_argument("--baseline", required=True, help="the best baseline named before freezing")
+    hyp.add_argument("--full", nargs="+", required=True, help="full-mode defenses, one per seed")
+    hyp.add_argument(
+        "--ablation",
+        action="append",
+        default=[],
+        help="NAME=defense,defense,... (one per ablation, seeds comma-separated)",
+    )
+    hyp.add_argument("--margin", type=float, default=0.01, help="a1 non-inferiority margin")
+    hyp.add_argument("--seed", type=int, default=0)
+    hyp.add_argument("--n-resamples", type=int, default=1000)
+    hyp.add_argument("--out", type=Path, required=True, help="JSON report")
+    hyp.set_defaults(func=_hypotheses)
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
     lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")

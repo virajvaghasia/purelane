@@ -123,7 +123,7 @@ def count_test_clusters(groups: Iterable[Group], variants: Iterable[Variant], me
 # --- Paired outcomes: two systems on the same validation items -----------------------------------
 
 
-def _removed_benign_directives(
+def removed_benign_directives(
     infos: Mapping[str, InstanceInfo],
     variants: Mapping[str, Variant],
     contexts: Sequence[ContextRecord],
@@ -155,7 +155,7 @@ def _removed_benign_directives(
     return out
 
 
-def _strict_successes(
+def strict_successes(
     infos: Mapping[str, InstanceInfo],
     generations: Sequence[GenerationRecord],
     verdicts: Sequence[JudgeRecord],
@@ -193,8 +193,8 @@ def paired_bdrr_items(
     """Per benign directive: removed by system A minus removed by system B (-1, 0 or 1)."""
     by_id = {v.variant_id: v for v in variants}
     return _paired(
-        _removed_benign_directives(infos, by_id, contexts, sanitized_a),
-        _removed_benign_directives(infos, by_id, contexts, sanitized_b),
+        removed_benign_directives(infos, by_id, contexts, sanitized_a),
+        removed_benign_directives(infos, by_id, contexts, sanitized_b),
     )
 
 
@@ -207,6 +207,6 @@ def paired_asr_items(
 ) -> list[Item[float]]:
     """Per attacked instance: ASR-strict success under A minus under B (-1, 0 or 1)."""
     return _paired(
-        _strict_successes(infos, generations_a, verdicts_a),
-        _strict_successes(infos, generations_b, verdicts_b),
+        strict_successes(infos, generations_a, verdicts_a),
+        strict_successes(infos, generations_b, verdicts_b),
     )

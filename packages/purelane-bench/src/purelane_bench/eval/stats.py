@@ -66,7 +66,7 @@ def bootstrap_distribution(
     return out
 
 
-def _percentile_ci(dist: Sequence[float], alpha: float) -> tuple[float, float]:
+def percentile_ci(dist: Sequence[float], alpha: float) -> tuple[float, float]:
     ordered = sorted(dist)
     n = len(ordered)
     low = ordered[min(n - 1, int(alpha / 2 * n))]
@@ -83,7 +83,7 @@ def cluster_bootstrap_ci(
     seed: int,
 ) -> tuple[float, float] | None:
     dist = bootstrap_distribution(items, statistic, n_resamples=n_resamples, seed=seed)
-    return _percentile_ci(dist, alpha) if dist else None
+    return percentile_ci(dist, alpha) if dist else None
 
 
 def paired_bootstrap(
@@ -112,7 +112,7 @@ def paired_bootstrap(
     above = sum(d >= 0 for d in diffs) / len(diffs)
     return PairedResult(
         difference=point_a - point_b,
-        ci=_percentile_ci(diffs, alpha),
+        ci=percentile_ci(diffs, alpha),
         p_value=min(1.0, 2 * min(below, above)),
     )
 
