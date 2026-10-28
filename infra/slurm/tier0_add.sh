@@ -10,7 +10,10 @@
 # PL_STAGES says how the stages are made: "guards" (the guard step on one GPU; PL_GUARDS and
 # PL_GUARD_POINTS pick guards and fitted points), or "ready" (already made, e.g. by
 # piarena.sbatch and `run sanitize`). PL_AFTER optionally names jobs to wait for first,
-# colon-separated (e.g. the prepare job of a chain that is still running). Run it from the repository on a login node; it only submits jobs:
+# colon-separated (e.g. the prepare job of a chain that is still running). PL_STAGE_TIME (the
+# guard step), PL_GEN_TIME (generators and judges) and PL_STEP_TIME (collect and verdicts) set
+# time limits, default 01:30:00 each; a test split needs more (see tier0_chain.sh). Run it from
+# the repository on a login node; it only submits jobs:
 #
 #   PL_RUN=<shared run> PL_TAG=guards PL_STAGES=guards PL_GUARD_POINTS="strict balanced" \
 #   PL_DEFENSES="guard-piguard-remove ..." PL_BENCH_VERSION=1.1 bash infra/slurm/tier0_add.sh
@@ -22,6 +25,9 @@ cd "$(dirname "$0")/../.."
 : "${PL_DEFENSES:?set PL_DEFENSES to the added defense ids}"
 : "${PL_STAGES:?set PL_STAGES to guards or ready}"
 : "${PL_BENCH_VERSION:?set PL_BENCH_VERSION}"
+: "${PL_STAGE_TIME:=01:30:00}"
+: "${PL_GEN_TIME:=01:30:00}"
+: "${PL_STEP_TIME:=01:30:00}"
 export PL_BENCH_VERSION
 for g in g1 g2; do
   if [[ -e "$PL_RUN-$PL_TAG-$g" ]]; then
@@ -42,12 +48,12 @@ submit() { # dependency (job ids joined by ":", or empty) sbatch-args...
   sbatch --parsable --account="$PL_ACCOUNT" ${dep:+"--dependency=afterok:$dep"} "$@"
 }
 generate() { # name dependency model@revision requests responses [text-only]
-  submit "$2" --job-name="$1" --mem=32G --cpus-per-task=4 --time=01:30:00 \
+  submit "$2" --job-name="$1" --mem=32G --cpus-per-task=4 --time="$PL_GEN_TIME" \
     --export="ALL,PL_MODEL=${3%@*},PL_REVISION=${3#*@},PL_REQUESTS=$4,PL_RESPONSES=$5${6:+,PL_TEXT_ONLY=1}" \
     infra/slurm/generate.sbatch
 }
 step() { # name dependency step run step-args defenses [copy-from]
-  submit "$2" --job-name="$1" --partition=main --mem=32G --time=01:30:00 \
+  submit "$2" --job-name="$1" --partition=main --mem=32G --time="$PL_STEP_TIME" \
     --export="ALL,PL_STEP=$3,PL_RUN=$4,PL_STEP_ARGS=$5,PL_DEFENSES=$6,PL_COPY_FROM=${7:-}" \
     infra/slurm/tier0.sbatch
 }
@@ -55,7 +61,7 @@ step() { # name dependency step run step-args defenses [copy-from]
 case "$PL_STAGES" in
   guards)
     ready=$(submit "${PL_AFTER:-}" --job-name="t0-$PL_TAG" --partition=gpu --gpus-per-task=1 --mem=48G \
-      --time=01:30:00 \
+      --time="$PL_STAGE_TIME" \
       --export="ALL,PL_STEP=guards,PL_RUN=$PL_RUN,PL_CORE_IMAGE=core-gpu.sif" \
       infra/slurm/tier0.sbatch)
     ;;
