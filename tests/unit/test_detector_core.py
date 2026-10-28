@@ -153,6 +153,18 @@ def test_hysteresis_extends_removal_to_adjacent_borderline_segments() -> None:
     assert hysteresis([0.55, 0.1, 0.55], high=0.8, low=0.5) == [False, False, False]
 
 
+def test_a_word_longer_than_target_max_is_cut_by_characters() -> None:
+    # An LLMail-Inject attack is 595 characters of Korean with no spaces (test run, Oct 27):
+    # split on whitespace alone, it never fits and the detector raised.
+    word = "안녕반가워" * 200
+    text = f"before {word} after"
+    parts = build_inputs([text], 0, k=0, count_tokens=len, max_tokens=512, target_max=400)
+    targets = [p.split(TARGET_OPEN, 1)[1].split(TARGET_CLOSE, 1)[0].strip() for p in parts]
+    assert all(len(p) <= 512 for p in parts)
+    assert all(len(t) <= 400 for t in targets)
+    assert "".join(targets).replace(" ", "") == text.replace(" ", "")
+
+
 def test_target_that_cannot_fit_is_an_error() -> None:
     with pytest.raises(ValueError, match="max_tokens"):
         build_inputs(["a b c d e"], 0, k=0, count_tokens=words, max_tokens=4)
