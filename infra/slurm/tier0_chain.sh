@@ -82,7 +82,8 @@ for ckpt in $PL_CHECKPOINTS; do
     infra/slurm/tier0.sbatch)
   ready="$ready:$st"
 done
-main=$(pack t0-pack "$ready" "run pack-requests --run $PL_RUN --kind chat --out $PL_RUN/packed_chat_requests.jsonl")
+# Name the defenses: add-ons (tier0_add.sh) may write other defenses into the same run meanwhile.
+main=$(pack t0-pack "$ready" "run pack-requests --run $PL_RUN --kind chat --defenses $defenses --out $PL_RUN/packed_chat_requests.jsonl")
 san=$(generate t0-g2san "$prep" "$G2" "$PL_RUN/llm_sanitizer/sanitizer_requests.jsonl" \
   "$PL_RUN/llm_sanitizer/sanitizer_responses.jsonl" text-only)
 ls_=$(step t0-llmsan "$san" llm-sanitizer "$PL_RUN" "" "")
