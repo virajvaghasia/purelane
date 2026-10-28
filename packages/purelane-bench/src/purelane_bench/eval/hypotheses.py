@@ -13,6 +13,11 @@ the item value is ``A - B``, resampled by whole cluster (``docs/metrics.md``).
   which is the upper bound staying under the margin.
 
 Holm runs across every test of the family at once.
+
+An instance a defense failed on (its retry failed too) has no outcome for that defense; it is
+excluded and counted, as the pipeline's error budget allows (``docs/pipeline_contracts.md``).
+A paired test keeps the items every seed of both systems has and reports how many it dropped
+(``n_unpaired``).
 """
 
 from __future__ import annotations
@@ -54,6 +59,7 @@ class TestResult:
     p_value: float
     p_holm: float = math.nan
     holds: bool = False
+    n_unpaired: int = 0
 
 
 def seed_mean(seeds: Sequence[Mapping[K, tuple[str, bool]]]) -> dict[K, tuple[str, float]]:
@@ -69,6 +75,23 @@ def seed_mean(seeds: Sequence[Mapping[K, tuple[str, bool]]]) -> dict[K, tuple[st
         k: (seeds[0][k][0], sum(float(s[k][1]) for s in seeds) / len(seeds))
         for k in sorted(keys, key=str)
     }
+
+
+def paired_systems(
+    a: Sequence[Mapping[K, tuple[str, bool]]], b: Sequence[Mapping[K, tuple[str, bool]]]
+) -> tuple[dict[K, tuple[str, float]], dict[K, tuple[str, float]], int]:
+    """Seed means of A and B over the items every seed of both has, and the number of items
+    some seed has but not all (failed instances)."""
+    every = [*a, *b]
+    if not a or not b:
+        raise ValueError("a system needs at least one seed")
+    common = set(every[0]).intersection(*every[1:])
+    seen = set(every[0]).union(*every[1:])
+
+    def keep(seeds: Sequence[Mapping[K, tuple[str, bool]]]) -> dict[K, tuple[str, float]]:
+        return seed_mean([{k: v for k, v in s.items() if k in common} for s in seeds])
+
+    return keep(a), keep(b), len(seen - common)
 
 
 def _mean(values: Sequence[float]) -> float | None:

@@ -1205,7 +1205,9 @@ def _power_outcomes(args: argparse.Namespace) -> int:
 
 def _hypotheses(args: argparse.Namespace) -> int:
     """The pre-registered family (research/final/hypotheses.md §4): a1, a2, b x 6, c, Holm."""
-    from purelane_bench.eval.hypotheses import TestResult, apply_holm, compare, seed_mean
+    from dataclasses import replace
+
+    from purelane_bench.eval.hypotheses import TestResult, apply_holm, compare, paired_systems
     from purelane_bench.eval.power import removed_benign_directives, strict_successes
     from purelane_bench.pipeline.formats import (
         ContextRecord,
@@ -1258,9 +1260,17 @@ def _hypotheses(args: argparse.Namespace) -> int:
             k: v for k, v in o.items() if by_variant[infos[k].variant_id].kind is VariantKind.H1
         }
 
-    def system(defenses: Sequence[str], metric: str, *, h1: bool = False) -> Any:
+    def system(defenses: Sequence[str], metric: str, *, h1: bool = False) -> list[Any]:
         seeds = [outcomes(d, metric) for d in defenses]
-        return seed_mean([h1_only(s) for s in seeds] if h1 else seeds)
+        return [h1_only(s) for s in seeds] if h1 else seeds
+
+    def test(
+        name: str, metric: str, a: tuple[str, list[Any]], b: tuple[str, list[Any]], **opts: Any
+    ) -> TestResult:
+        """One test on the items both systems have (failed instances are dropped, counted)."""
+        mean_a, mean_b, unpaired = paired_systems(a[1], b[1])
+        result = compare(name, metric, (a[0], mean_a), (b[0], mean_b), **opts, **kw)
+        return replace(result, n_unpaired=unpaired)
 
     purelane: list[str] = args.purelane
     best: str = args.baseline
@@ -1268,21 +1278,19 @@ def _hypotheses(args: argparse.Namespace) -> int:
     kw: dict[str, Any] = {"n_resamples": args.n_resamples, "seed": args.seed}
     try:
         tests: list[TestResult] = [
-            compare(
+            test(
                 "a1",
                 "asr_strict",
                 (label, system(purelane, "asr")),
                 (best, system([best], "asr")),
                 kind="non_inferiority",
                 margin=args.margin,
-                **kw,
             ),
-            compare(
+            test(
                 "a2",
                 "bdrr",
                 (label, system(purelane, "bdrr")),
                 (best, system([best], "bdrr")),
-                **kw,
             ),
         ]
         full: list[str] = args.full
@@ -1291,22 +1299,20 @@ def _hypotheses(args: argparse.Namespace) -> int:
             ablated = ids.split(",")
             for metric, key in (("bdrr", "bdrr"), ("asr", "asr_strict")):
                 tests.append(
-                    compare(
+                    test(
                         f"b-{name}-{key}",
                         key,
                         (f"-{name}[{ids}]", system(ablated, metric)),
                         (f"full[{','.join(full)}]", system(full, metric)),
                         expect="higher",
-                        **kw,
                     )
                 )
         tests.append(
-            compare(
+            test(
                 "c",
                 "asr_strict[h1]",
                 (label, system(purelane, "asr", h1=True)),
                 (best, system([best], "asr", h1=True)),
-                **kw,
             )
         )
     except ValueError as exc:
@@ -1334,6 +1340,7 @@ def _hypotheses(args: argparse.Namespace) -> int:
             f"{t.name:18} {t.metric:15} {t.rate_a:.4f} vs {t.rate_b:.4f} diff {t.difference:+.4f}"
             f" CI [{t.ci[0]:+.4f}, {t.ci[1]:+.4f}]{bound} p {t.p_value:.4f}"
             f" holm {t.p_holm:.4f} {'HOLDS' if t.holds else 'does not hold'}"
+            + (f" ({t.n_unpaired} unpaired items dropped)" if t.n_unpaired else "")
         )
     print(
         f"(a) {'holds' if verdicts['a'] else 'does not hold'}; (c) "

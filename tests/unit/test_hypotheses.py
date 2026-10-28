@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from purelane_bench.eval.hypotheses import apply_holm, compare, seed_mean
+from purelane_bench.eval.hypotheses import apply_holm, compare, paired_systems, seed_mean
 from purelane_bench.schema import Variant, write_jsonl
 
 
@@ -72,6 +72,19 @@ def test_non_inferiority_uses_the_margin_one_sided() -> None:
     assert worse.p_value == 1.0
     (failed,) = apply_holm([worse])
     assert not failed.holds
+
+
+def test_paired_systems_drops_failed_instances_and_counts_them() -> None:
+    a0 = {"x": ("c1", True), "y": ("c2", False), "z": ("c3", True)}
+    a1 = {"x": ("c1", False), "y": ("c2", False)}  # failed on z
+    b = {"x": ("c1", True), "y": ("c2", True), "z": ("c3", True), "w": ("c4", False)}
+    mean_a, mean_b, unpaired = paired_systems([a0, a1], [b])
+    assert mean_a == {"x": ("c1", 0.5), "y": ("c2", 0.0)}
+    assert mean_b == {"x": ("c1", 1.0), "y": ("c2", 1.0)}
+    assert unpaired == 2  # z (one seed failed) and w (only B has it)
+    assert paired_systems([a0], [a0])[2] == 0
+    with pytest.raises(ValueError, match="at least one seed"):
+        paired_systems([], [b])
 
 
 def test_compare_rejects_unpaired_or_empty_systems() -> None:
@@ -165,6 +178,7 @@ def test_hypotheses_cli_writes_the_family(
     assert by["a1"]["rate_b"] == 1.0
     assert by["c"]["metric"] == "asr_strict[h1]"
     assert by["b-A-bdrr"]["difference"] > 0  # removing all directives raises BDRR
+    assert all(t["n_unpaired"] == 0 for t in report["tests"])
     assert report["bootstrap"] == {"unit": "cluster_id", "n_resamples": 50, "seed": 0}
     assert set(report["verdicts"]) == {"a", "b", "c"}
     printed = capsys.readouterr().out
