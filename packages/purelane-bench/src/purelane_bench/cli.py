@@ -1203,6 +1203,68 @@ def _power_outcomes(args: argparse.Namespace) -> int:
     return 0
 
 
+def _error_sample(args: argparse.Namespace) -> int:
+    """E10: a seeded sample of one defense's false positives and false negatives, as a sheet."""
+    import csv
+
+    from purelane_bench.eval.errors import ErrorCase, error_cases, sample_cases
+    from purelane_bench.eval.power import strict_successes
+    from purelane_bench.pipeline.formats import (
+        ContextRecord,
+        GenerationRecord,
+        JudgeRecord,
+        SanitizeRecord,
+    )
+    from purelane_bench.pipeline.judge import instance_infos
+
+    run: Path = args.run
+    defense: str = args.defense
+    variants = read_jsonl(run / "variants.jsonl", Variant)
+    groups = read_jsonl(run / "groups.jsonl", Group)
+    infos = instance_infos(groups, variants)
+    successes = None
+    if (run / defense / "judge.jsonl").exists():
+        successes = {
+            iid: ok
+            for iid, (_, ok) in strict_successes(
+                infos,
+                read_jsonl(run / defense / "generate.jsonl", GenerationRecord),
+                read_jsonl(run / defense / "judge.jsonl", JudgeRecord),
+            ).items()
+        }
+    cases = error_cases(
+        defense,
+        infos,
+        {v.variant_id: v for v in variants},
+        {g.group_id: g for g in groups},
+        read_jsonl(run / "contexts.jsonl", ContextRecord),
+        read_jsonl(run / defense / "sanitize.jsonl", SanitizeRecord),
+        successes,
+    )
+    sample = [
+        c
+        for kind in ("fp", "fn")
+        for c in sample_cases(
+            cases, kind, args.n, seed=args.seed, per_cluster=getattr(args, f"{kind}_per_cluster")
+        )
+    ]
+    out: Path = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fields = [*ErrorCase.model_fields, "category", "notes"]
+    with out.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields)
+        writer.writeheader()
+        for c in sample:
+            writer.writerow({**c.model_dump(), "category": "", "notes": ""})
+    counts = {k: sum(c.kind == k for c in cases) for k in ("fp", "fn")}
+    taken = {k: sum(c.kind == k for c in sample) for k in ("fp", "fn")}
+    print(
+        f"{defense}: {counts['fp']} false positives, {counts['fn']} false negatives; "
+        f"sampled {taken['fp']} + {taken['fn']} -> {out}"
+    )
+    return 0
+
+
 def _hypotheses(args: argparse.Namespace) -> int:
     """The pre-registered family (research/final/hypotheses.md §4): a1, a2, b x 6, c, Holm."""
     from dataclasses import replace
@@ -2077,6 +2139,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     hyp.add_argument("--n-resamples", type=int, default=1000)
     hyp.add_argument("--out", type=Path, required=True, help="JSON report")
     hyp.set_defaults(func=_hypotheses)
+    es = commands.add_parser(
+        "error-sample", help="E10: seeded sample of a defense's false positives and negatives"
+    )
+    es.add_argument("--run", type=Path, required=True, help="a scored run directory")
+    es.add_argument("--defense", required=True)
+    es.add_argument("--n", type=int, default=50, help="cases of each kind")
+    es.add_argument("--seed", type=int, default=0)
+    es.add_argument(
+        "--fp-per-cluster", type=int, default=2, help="most false positives per cluster"
+    )
+    es.add_argument(
+        "--fn-per-cluster", type=int, default=2, help="most false negatives per cluster"
+    )
+    es.add_argument("--out", type=Path, required=True, help="CSV sheet with blank category/notes")
+    es.set_defaults(func=_error_sample)
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
     lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
