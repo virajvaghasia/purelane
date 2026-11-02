@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
 from typing import Any, cast
 
@@ -180,6 +181,16 @@ def test_frontier_helpers_name_color_and_space_labels() -> None:
     assert spaced[1] == pytest.approx(0.45)
     assert spaced[2] == 0.1
     assert min(_spread([0.0, 0.0, 0.0], gap=0.1, low=0.0, high=1.0)) == pytest.approx(0.0)
+    # More labels than fit at the asked gap: the gap shrinks so none share a height.
+    crowded = sorted(_spread([1.0] * 12, gap=0.2, low=0.0, high=1.0))
+    assert crowded[0] >= 0.0
+    assert crowded[-1] <= 1.0
+    assert min(b - a for a, b in itertools.pairwise(crowded)) > 0.05
+    assert display_name("guard-protectai-v2-remove-strict") == "ProtectAI v2 remove (strict)"
+    assert display_name("guard-prompt-guard-2-reject") == "Prompt Guard 2 reject"
+    assert display_name("piarena-pisanitizer") == "PISanitizer"
+    assert family("guard-piguard-remove")[0] == "Guard classifier"
+    assert family("piarena-datafilter")[0] == "PIArena"
     # Both axes lower-is-better: the point closest to the origin wins.
     pts = [
         Point(defense=d, generator="g", x=x, y=y)

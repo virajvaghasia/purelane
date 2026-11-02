@@ -190,7 +190,17 @@ _FAMILIES: list[tuple[str, str, tuple[str, ...]]] = [
     ("Prompt-level", "#1f5fbf", ("instructional", "sandwich", "spotlight")),
     ("Rule-based removal", "#c2570c", ("normalize", "regex", "remove_all_directives")),
     ("Reference", "#8a8f98", ("no_defense", "oracle")),
+    ("Guard classifier", "#5a6577", ("guard-",)),
+    ("PIArena", "#b8860b", ("piarena-",)),
 ]
+_GUARDS = {"protectai-v2": "ProtectAI v2", "prompt-guard-2": "Prompt Guard 2", "piguard": "PIGuard"}
+_PIARENA = {
+    "pisanitizer": "PISanitizer",
+    "datafilter": "DataFilter",
+    "datasentinel": "DataSentinel",
+    "promptarmor": "PromptArmor",
+    "promptlocate": "PromptLocate",
+}
 _NAMES = {
     "no_defense": "No defense",
     "instructional": "Instructional",
@@ -227,6 +237,15 @@ def display_name(defense: str) -> str:
     if defense.startswith("purelane-"):
         parts = defense.split("-")
         return f"Purelane {parts[1]}" + (f" ({'-'.join(parts[2:])})" if len(parts) > 2 else "")
+    if defense.startswith("guard-"):
+        # guard-<name>-<mode>[-<point>], where <name> itself may contain dashes.
+        for key, name in _GUARDS.items():
+            if defense.startswith(f"guard-{key}-"):
+                mode, _, point = defense.removeprefix(f"guard-{key}-").partition("-")
+                return f"{name} {mode}" + (f" ({point})" if point else "")
+    if defense.startswith("piarena-"):
+        key = defense.removeprefix("piarena-")
+        return _PIARENA.get(key, key)
     return _NAMES.get(defense, defense.replace("_", " "))
 
 
@@ -237,7 +256,10 @@ def axis_label(metric: str) -> str:
 
 def _spread(ys: list[float], gap: float, *, low: float, high: float) -> list[float]:
     """Label heights beside their points: from the top down, each label moves down only as far
-    as needed to keep ``gap`` from the one above, then the column shifts to fit in [low, high]."""
+    as needed to keep ``gap`` from the one above, then the column shifts to fit in [low, high].
+    When the labels cannot all fit at ``gap``, the gap shrinks so that they do."""
+    if len(ys) > 1:
+        gap = min(gap, (high - low) / (len(ys) - 1))
     order = sorted(range(len(ys)), key=lambda i: -ys[i])
     placed: list[float] = []
     for i in order:
@@ -348,6 +370,11 @@ def plot_frontier(
     percent = ticker.PercentFormatter(xmax=1.0, decimals=None)
     ax.xaxis.set_major_formatter(percent)
     ax.yaxis.set_major_formatter(percent)
+    # Room for labels can push an axis past 0-100%; a rate never goes there, so no tick does.
+    for axis in (ax.xaxis, ax.yaxis):
+        axis.set_major_locator(ticker.MaxNLocator(nbins=6))
+        lo, hi = ax.get_xlim() if axis is ax.xaxis else ax.get_ylim()
+        axis.set_ticks([t for t in axis.get_major_locator().tick_values(lo, hi) if 0 <= t <= 1])
     ax.set_xlabel(axis_label(x_metric), fontsize=11)
     ax.set_ylabel(axis_label(y_metric), fontsize=11)
     corner_top = not y_lower
