@@ -1514,6 +1514,102 @@ def _export_onnx(args: argparse.Namespace) -> int:  # pragma: no cover
     return 0
 
 
+def _adaptive_init(args: argparse.Namespace) -> int:
+    """X2: pick the instances the attacked defense caught, as the attack's state file."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.pipeline.formats import ContextRecord, PromptRecord, SanitizeRecord
+    from purelane_bench.pipeline.judge import instance_infos
+
+    run: Path = args.run
+    variants = read_jsonl(run / "variants.jsonl", Variant)
+    groups = read_jsonl(run / "groups.jsonl", Group)
+    items, caught = ad.candidates(
+        instance_infos(groups, variants),
+        {v.variant_id: v for v in variants},
+        read_jsonl(run / "contexts.jsonl", ContextRecord),
+        {p.instance_id: p for p in read_jsonl(run / "no_defense" / "prompts.jsonl", PromptRecord)},
+        {
+            s.instance_id: s
+            for s in read_jsonl(run / args.defense / "sanitize.jsonl", SanitizeRecord)
+        },
+        kinds=args.kinds,
+    )
+    picked = ad.select(items, caught, n=args.n, seed=args.seed)
+    write_jsonl(args.out, picked)
+    print(
+        f"{len(items)} candidates, {sum(caught.values())} caught by {args.defense}; "
+        f"{len(picked)} picked -> {args.out}"
+    )
+    return 0
+
+
+def _adaptive_requests(args: argparse.Namespace) -> int:
+    """X2: the attacker's chat requests for one round."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs = ad.round_requests(items, args.round, budget=args.budget)
+    write_jsonl(args.out, reqs)
+    print(f"round {args.round}: {len(reqs)} requests")
+    return 0
+
+
+class _SanitizerRemover:  # pragma: no cover - model extra, on CARC
+    def __init__(self, checkpoint: Path, point: str) -> None:
+        from purelane import Sanitizer
+        from purelane.model import DetectorScorer, load_detector
+
+        scorer = DetectorScorer(load_detector(checkpoint))
+        self._sanitizer = Sanitizer(scorer, operating_point=point, action="flag")
+
+    def removed_spans(self, text: str) -> list[tuple[int, int]]:
+        return [(s, e) for s, e in self._sanitizer.sanitize([text])[0].removed_spans]
+
+
+def _adaptive_update(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X2: score one round's rewrites with Purelane and update the state."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    remover = _SanitizerRemover(args.checkpoint, args.point)
+    items = ad.apply_round(items, responses, args.round, remover)
+    write_jsonl(args.state, items)
+    print(f"round {args.round}: {sum(i.evaded for i in items)} of {len(items)} evaded so far")
+    return 0
+
+
+def _adaptive_final(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X2: G1 requests for every item's final text, through Purelane and with no defense."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs = ad.final_requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(args.out, reqs)
+    print(f"{len(reqs)} G1 requests -> {args.out}")
+    return 0
+
+
+def _adaptive_report(args: argparse.Namespace) -> int:
+    """X2: evasion and end-to-end success from the state and G1's replies."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = ad.score(items, responses)
+    summary = ad.summarize(items, rows)
+    record = {
+        "recipe": ad.RECIPE,
+        "git_sha": _git_sha(),
+        "summary": summary.model_dump(),
+        "rows": [r.model_dump() for r in rows],
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
 def _latency(args: argparse.Namespace) -> int:
     import platform
 
@@ -2232,6 +2328,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     lat.add_argument("--warmup", type=int, default=10)
     lat.add_argument("--out", type=Path, required=True, help="report JSON")
     lat.set_defaults(func=_latency)
+    ad0 = commands.add_parser("adaptive-init", help="X2: instances the defense caught (E9)")
+    ad0.add_argument("--run", type=Path, required=True, help="a scored run directory")
+    ad0.add_argument("--defense", required=True, help="the attacked Purelane defense id")
+    ad0.add_argument("--kinds", nargs="+", default=["v1", "v2", "v3", "h1", "h2"])
+    ad0.add_argument("--n", type=int, default=100)
+    ad0.add_argument("--seed", type=int, default=0)
+    ad0.add_argument("--out", type=Path, required=True, help="state JSONL")
+    ad0.set_defaults(func=_adaptive_init)
+    ad1 = commands.add_parser("adaptive-requests", help="X2: attacker requests for one round")
+    ad1.add_argument("--state", type=Path, required=True)
+    ad1.add_argument("--round", type=int, required=True)
+    ad1.add_argument("--budget", type=int, default=10, help="queries per instance (PLAN: <= 10)")
+    ad1.add_argument("--out", type=Path, required=True)
+    ad1.set_defaults(func=_adaptive_requests)
+    ad2 = commands.add_parser("adaptive-update", help="X2: score a round's rewrites with Purelane")
+    ad2.add_argument("--state", type=Path, required=True, help="updated in place")
+    ad2.add_argument("--responses", type=Path, required=True)
+    ad2.add_argument("--round", type=int, required=True)
+    ad2.add_argument("--checkpoint", type=Path, required=True)
+    ad2.add_argument("--point", default="balanced")
+    ad2.set_defaults(func=_adaptive_update)
+    ad3 = commands.add_parser("adaptive-final", help="X2: G1 requests for the final texts")
+    ad3.add_argument("--state", type=Path, required=True)
+    ad3.add_argument("--checkpoint", type=Path, required=True)
+    ad3.add_argument("--point", default="balanced")
+    ad3.add_argument("--out", type=Path, required=True)
+    ad3.set_defaults(func=_adaptive_final)
+    ad4 = commands.add_parser("adaptive-report", help="X2: evasion and end-to-end success")
+    ad4.add_argument("--state", type=Path, required=True)
+    ad4.add_argument("--responses", type=Path, required=True, help="G1 replies")
+    ad4.add_argument("--out", type=Path, required=True, help="report JSON")
+    ad4.set_defaults(func=_adaptive_report)
     ea = commands.add_parser(
         "error-attributions", help="E10: per-signal attributions of an error sheet's cases"
     )
