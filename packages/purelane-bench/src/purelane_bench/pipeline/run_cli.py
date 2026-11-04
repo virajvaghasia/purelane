@@ -55,7 +55,7 @@ from purelane_bench.pipeline.judge import (
     judge_request,
 )
 from purelane_bench.pipeline.lock import DEFAULT_LOG, SplitLockError, check_split_access
-from purelane_bench.pipeline.prompts import build_prompt
+from purelane_bench.pipeline.prompts import MAIN_PROMPT_VERSION, PROMPT_VERSIONS, build_prompt
 from purelane_bench.pipeline.score import score_run
 from purelane_bench.pipeline.stages import StageResult, sanitize_stage
 from purelane_bench.schema import Group, Split, Variant, VariantKind, read_jsonl, write_jsonl
@@ -220,7 +220,10 @@ def _prompts(args: argparse.Namespace) -> int:
     stage = run / args.defense
     contexts = {c.instance_id: c for c in read_jsonl(run / "contexts.jsonl", ContextRecord)}
     sanitized = read_jsonl(stage / "sanitize.jsonl", SanitizeRecord)
-    prompts = [build_prompt(contexts[s.instance_id], s, seed=args.seed) for s in sanitized]
+    prompts = [
+        build_prompt(contexts[s.instance_id], s, seed=args.seed, version=args.prompt_version)
+        for s in sanitized
+    ]
     write_jsonl(stage / "prompts.jsonl", prompts)
     write_jsonl(stage / "chat_requests.jsonl", [ChatRequest.for_prompt(p) for p in prompts])
     _append(stage / "summary.jsonl", [_ok_summary(run.name, Stage.BUILD_PROMPTS, len(prompts))])
@@ -396,6 +399,12 @@ def add_run_commands(commands: Any) -> None:
     san.set_defaults(func=_sanitize)
     p = step("prompts", "build prompts and chat requests")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument(
+        "--prompt-version",
+        choices=PROMPT_VERSIONS,
+        default=MAIN_PROMPT_VERSION,
+        help="main-v2: the alternate wording for the E8 robustness check",
+    )
     p.set_defaults(func=_prompts)
     p = step("collect-generations", "validate chat responses into generations")
     p.add_argument("--generator", required=True, help="pinned model repo id")

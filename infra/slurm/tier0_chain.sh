@@ -16,6 +16,8 @@
 #   bash infra/slurm/tier0_chain.sh
 #
 # PL_MODE=rag runs full RAG mode instead of oracle-context (PLAN §5; E3), with PL_K (default 5).
+# PL_TIER0 (space-separated) narrows the local Tier-0 defenses, e.g. "no_defense
+# spotlight_datamark" for the RAG run of the top methods (E5); the LLM sanitizer always runs.
 # A test split also needs PL_FINAL=1 (the test lock, PLAN §4.8; only after pre-registration).
 # Time limits fit val_calib (~500 instances); the test split is ~6x larger, so raise them:
 # PL_STAGE_TIME (Purelane stages per checkpoint, default 00:45:00), PL_GEN_TIME (generators and
@@ -50,6 +52,7 @@ QJ=Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554
 OJ=openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee
 TIER0=(no_defense instructional sandwich spotlight_delimit spotlight_datamark normalize regex
   remove_all_directives oracle oracle_remove_directives)
+if [[ -n "${PL_TIER0:-}" ]]; then read -ra TIER0 <<< "$PL_TIER0"; fi
 
 submit() { sbatch --parsable --account="$PL_ACCOUNT" "$@"; }
 generate() { # name dependency model@revision requests responses [text-only]
@@ -67,7 +70,7 @@ pack() { # name dependency args
 }
 
 prep=$(submit --job-name=t0-prepare --partition=gpu --gpus-per-task=1 --mem=48G --time=01:30:00 \
-  --export="ALL,PL_STEP=prepare,PL_RUN=$PL_RUN,PL_GROUPS=$PL_BENCH/groups.jsonl,PL_VARIANTS=$PL_BENCH/variants.jsonl,PL_SPLIT=$PL_SPLIT,PL_CORE_IMAGE=core-gpu.sif" \
+  --export="ALL,PL_STEP=prepare,PL_RUN=$PL_RUN,PL_GROUPS=$PL_BENCH/groups.jsonl,PL_VARIANTS=$PL_BENCH/variants.jsonl,PL_SPLIT=$PL_SPLIT,PL_DEFENSES=${TIER0[*]},PL_CORE_IMAGE=core-gpu.sif" \
   infra/slurm/tier0.sbatch)
 ready=$prep
 defenses="${TIER0[*]}"

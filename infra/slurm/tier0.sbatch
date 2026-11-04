@@ -61,6 +61,7 @@ apptainer exec --cleanenv "${gpu[@]}" "${core_bind[@]}" --env "HF_HOME=$HF_HOME"
   --env "PL_GUARD_THRESHOLDS=${PL_GUARD_THRESHOLDS:-}" \
   --env "PL_FINAL=${PL_FINAL:-}" \
   --env "PL_MODE=${PL_MODE:-oracle}" --env "PL_K=${PL_K:-}" \
+  --env "PL_SEED=${PL_SEED:-0}" --env "PL_PROMPT_VERSION=${PL_PROMPT_VERSION:-main-v1}" \
   --env "PL_DEFENSES=${PL_DEFENSES:-}" --env "PL_TAG=${PL_TAG:-}" \
   --env "PL_BENCH_VERSION=${PL_BENCH_VERSION:-1.0}" --env "PL_CHECKPOINT=${PL_CHECKPOINT:-}" \
   "$image" bash "$SLURM_SUBMIT_DIR/infra/slurm/tier0_cpu.sh" "${args[@]}"

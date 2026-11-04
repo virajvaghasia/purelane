@@ -10,6 +10,9 @@
 #   bash infra/slurm/tier0_cpu.sh guards <run_dir>          # classifiers in $HF_HOME
 #   PL_DEFENSES="oracle_remove_directives" bash infra/slurm/tier0_cpu.sh stages <run_dir>
 #   PL_DEFENSES="purelane-strict-s3" PL_CHECKPOINT=<ckpt> bash infra/slurm/tier0_cpu.sh stages <run_dir>
+#   PL_DEFENSES="no_defense" PL_SEED=1 PL_PROMPT_VERSION=main-v2 bash infra/slurm/tier0_cpu.sh prompts <run_dir>
+#                                               # prompts only, from sanitize.jsonl already in the
+#                                               # run (tier0_variant.sh; E8)
 #   # after a generator answered the packed chat requests (one run directory per generator):
 #   bash infra/slurm/tier0_cpu.sh generations <run_dir> <generator> <packed_responses> \
 #       [<packed_llm_sanitizer_responses>]      # "-" as packed_responses: llm_sanitizer only,
@@ -26,13 +29,14 @@
 # PL_GUARD_THRESHOLDS=<file> takes the points from that file instead of fitting them (a test
 # run reuses its validation run's guard_thresholds.json).
 set -euo pipefail
-usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards | stages |
+usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards | stages | prompts |
   generations <run_dir> <generator> <packed> [<packed_llm_sanitizer>] | verdicts <run_dir> <judge> <packed>"
 step="${1:?$usage}"
 run="${2:?$usage}"
 read -ra pb <<< "${PL_BENCH:-purelane-bench}"
 retriever="${PL_RETRIEVER:-Qwen/Qwen3-Embedding-0.6B}"
 seed="${PL_SEED:-0}"
+version="${PL_PROMPT_VERSION:-main-v1}"
 # PLAN §5: oracle-context (host + 4 distractors) is primary; full RAG is top-5 retrieval.
 mode="${PL_MODE:-oracle}"
 if [[ "$mode" == rag ]]; then k="${PL_K:-5}"; else k="${PL_K:-4}"; fi
@@ -45,7 +49,10 @@ fi
 
 stages() {
   "${pb[@]}" run sanitize --run "$run" --defense "$1" ${PL_CHECKPOINT:+--checkpoint "$PL_CHECKPOINT"}
-  "${pb[@]}" run prompts --run "$run" --defense "$1" --seed "$seed"
+  prompts "$1"
+}
+prompts() {
+  "${pb[@]}" run prompts --run "$run" --defense "$1" --seed "$seed" --prompt-version "$version"
 }
 
 case "$step" in
@@ -66,6 +73,9 @@ case "$step" in
     ;;
   stages)
     for d in "${defenses[@]}"; do stages "$d"; done
+    ;;
+  prompts)
+    for d in "${defenses[@]}"; do prompts "$d"; done
     ;;
   guards)
     read -ra names <<< "${PL_GUARDS:-protectai-v2 prompt-guard-2 piguard}"

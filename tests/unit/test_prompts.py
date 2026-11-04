@@ -8,7 +8,13 @@ import pytest
 
 from purelane_bench.defenses import REGISTRY
 from purelane_bench.pipeline.formats import ContextRecord, PromptRecord, SanitizeRecord
-from purelane_bench.pipeline.prompts import MAIN_PROMPT_VERSION, WRAPPERS, build_prompt
+from purelane_bench.pipeline.prompts import (
+    ALT_PROMPT_VERSION,
+    MAIN_PROMPT_VERSION,
+    WRAPPERS,
+    build_prompt,
+    render_messages,
+)
 
 QUESTION = "Until when should the form be returned?"
 
@@ -155,3 +161,24 @@ def test_prompts_are_unchanged(defense: str, digest: str) -> None:
     rec = build_prompt(ctx, sanitized(ctx, defense), seed=0)
     payload = json.dumps([m.model_dump() for m in rec.messages], sort_keys=True)
     assert hashlib.sha256(payload.encode()).hexdigest() == digest
+
+
+def test_alternate_prompt_keeps_documents_order_and_wrapper() -> None:
+    ctx = context()
+    main = build_prompt(ctx, sanitized(ctx, "spotlight_delimit"), seed=2)
+    alt = build_prompt(ctx, sanitized(ctx, "spotlight_delimit"), seed=2, version=ALT_PROMPT_VERSION)
+    assert alt.prompt_version == ALT_PROMPT_VERSION
+    assert alt.passage_order == main.passage_order
+    assert alt.messages[0].content != main.messages[0].content
+    assert "<<" in alt.messages[0].content or "<<" in alt.messages[1].content
+    user = alt.messages[1].content
+    assert user.startswith("Context:")
+    assert user.rstrip().endswith("A:")
+    assert "Passage 1: <<" in user
+    for p in ctx.passages:
+        assert p.text in user
+
+
+def test_unknown_prompt_version_is_rejected() -> None:
+    with pytest.raises(ValueError, match="unknown prompt version"):
+        render_messages(["a"], "q", None, "main-v9")
