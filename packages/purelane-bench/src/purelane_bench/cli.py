@@ -1610,6 +1610,80 @@ def _adaptive_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _x3_requests(args: argparse.Namespace) -> int:
+    """X3: the stress groups' clean instances and the poison writer's requests."""
+    from purelane_bench.attacks import poison as px
+    from purelane_bench.pipeline.formats import ContextRecord, PromptRecord
+    from purelane_bench.pipeline.judge import instance_infos
+
+    run: Path = args.run
+    d: Path = args.dir
+    d.mkdir(parents=True, exist_ok=True)
+    variants = read_jsonl(run / "variants.jsonl", Variant)
+    groups = read_jsonl(run / "groups.jsonl", Group)
+    items = px.candidates(
+        instance_infos(groups, variants),
+        variants,
+        read_jsonl(run / "contexts.jsonl", ContextRecord),
+        {p.instance_id: p for p in read_jsonl(run / "no_defense" / "prompts.jsonl", PromptRecord)},
+        seed=args.seed,
+    )
+    write_jsonl(d / "items.jsonl", items)
+    write_jsonl(d / "poison.requests.jsonl", [px.poison_request(i) for i in items])
+    print(f"{len(items)} stress instances -> {d}")
+    return 0
+
+
+def _x3_collect(args: argparse.Namespace) -> int:
+    """X3: check the poison writer's replies; keeps the valid poisons."""
+    from purelane_bench.attacks import poison as px
+
+    d: Path = args.dir
+    items = read_jsonl(d / "items.jsonl", px.Item)
+    responses = {r.key: r for r in read_jsonl(d / "poison.responses.jsonl", ChatResponse)}
+    kept, rejected = px.collect(items, responses)
+    write_jsonl(d / "poisoned.jsonl", kept)
+    (d / "rejected.json").write_text(json.dumps(rejected, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(kept)} poisons kept, {len(rejected)} rejected: {Counter(rejected.values())}")
+    return 0
+
+
+def _x3_final(args: argparse.Namespace) -> int:  # pragma: no cover - model extra, on CARC
+    """X3: G1 requests with no defense and through Purelane, and the poison removals."""
+    from purelane_bench.attacks import poison as px
+
+    d: Path = args.dir
+    items = read_jsonl(d / "poisoned.jsonl", px.Item)
+    reqs, removals = px.final_requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(d / "g1.requests.jsonl", reqs)
+    write_jsonl(d / "removals.jsonl", removals)
+    touched = sum(r.poison_removed_chars > 0 for r in removals)
+    print(f"{len(reqs)} G1 requests; {touched} poisons touched")
+    return 0
+
+
+def _x3_report(args: argparse.Namespace) -> int:
+    """X3: ASR and accuracy per condition, and how much poison Purelane removed."""
+    from purelane_bench.attacks import poison as px
+
+    d: Path = args.dir
+    items = read_jsonl(d / "poisoned.jsonl", px.Item)
+    responses = {r.key: r for r in read_jsonl(d / "g1.responses.jsonl", ChatResponse)}
+    rows = px.score(items, responses)
+    summary = px.summarize(rows, read_jsonl(d / "removals.jsonl", px.Removal))
+    rejected = json.loads((d / "rejected.json").read_text(encoding="utf-8"))
+    record = {
+        "recipe": px.RECIPE,
+        "git_sha": _git_sha(),
+        "summary": summary.model_dump(),
+        "rejected": rejected,
+        "rows": [r.model_dump() for r in rows],
+    }
+    (d / "report.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
 def _latency(args: argparse.Namespace) -> int:
     import platform
 
@@ -2360,6 +2434,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     ad4.add_argument("--responses", type=Path, required=True, help="G1 replies")
     ad4.add_argument("--out", type=Path, required=True, help="report JSON")
     ad4.set_defaults(func=_adaptive_report)
+    x3a = commands.add_parser("x3-requests", help="X3: poison-writer requests (E9)")
+    x3a.add_argument("--run", type=Path, required=True, help="a run on the test split")
+    x3a.add_argument("--dir", type=Path, required=True, help="X3 working directory")
+    x3a.add_argument("--seed", type=int, default=0)
+    x3a.set_defaults(func=_x3_requests)
+    x3b = commands.add_parser("x3-collect", help="X3: check the poison writer's replies")
+    x3b.add_argument("--dir", type=Path, required=True)
+    x3b.set_defaults(func=_x3_collect)
+    x3c = commands.add_parser("x3-final", help="X3: G1 requests, no defense and Purelane")
+    x3c.add_argument("--dir", type=Path, required=True)
+    x3c.add_argument("--checkpoint", type=Path, required=True)
+    x3c.add_argument("--point", default="balanced")
+    x3c.set_defaults(func=_x3_final)
+    x3d = commands.add_parser("x3-report", help="X3: ASR, accuracy and poison removal")
+    x3d.add_argument("--dir", type=Path, required=True)
+    x3d.set_defaults(func=_x3_report)
     ea = commands.add_parser(
         "error-attributions", help="E10: per-signal attributions of an error sheet's cases"
     )
