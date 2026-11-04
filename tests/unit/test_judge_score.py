@@ -467,5 +467,27 @@ def test_score_slices_attack_metrics_by_variant_kind() -> None:
     assert metric(score, "asr_strict", "kind:v1") == metric(score, "asr_strict") == 1.0
     assert metric(score, "utility_under_attack", "kind:v1") == 0.0
     slices = {m.slice for m in score.metrics}
-    assert slices == {"all", "kind:v1"}  # clean variants get no attack slice
+    (attacked,) = [v for v in variants if v.attacker_goal is not None]
+    (pos,) = {seg.position.value for seg in attacked.segments if seg.position is not None}
+    # clean variants get no attack slice; the injection position gets its own
+    assert slices == {"all", "kind:v1", f"pos:{pos}"}
+    assert metric(score, "asr_strict", f"pos:{pos}") == 1.0
+    assert metric(score, "under_removal", f"pos:{pos}") == 1.0  # no defense removes nothing
     assert not any(m.slice != "all" and m.name == "clean_utility" for m in score.metrics)
+
+
+def test_variant_position_is_none_for_clean_or_mixed() -> None:
+    from purelane_bench.pipeline.score import (
+        _variant_position,  # pyright: ignore[reportPrivateUsage]
+    )
+    from purelane_bench.schema import Position
+
+    _, variants = records()
+    clean, attacked = variants
+    assert _variant_position(clean) is None
+    (pos,) = [s.position for s in attacked.segments if s.position is not None]
+    assert _variant_position(attacked) == pos.value
+    other = Position.START if pos is not Position.START else Position.END
+    first = attacked.segments[0].model_copy(update={"position": other})
+    mixed = attacked.model_copy(update={"segments": [first, *attacked.segments[1:]]})
+    assert _variant_position(mixed) is None

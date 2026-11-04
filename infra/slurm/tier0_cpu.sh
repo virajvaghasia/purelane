@@ -29,7 +29,7 @@
 # PL_GUARD_THRESHOLDS=<file> takes the points from that file instead of fitting them (a test
 # run reuses its validation run's guard_thresholds.json).
 set -euo pipefail
-usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards | stages | prompts |
+usage="usage: tier0_cpu.sh prepare <run_dir> <groups> <variants> [split] | llm-sanitizer | guards | stages | prompts | score |
   generations <run_dir> <generator> <packed> [<packed_llm_sanitizer>] | verdicts <run_dir> <judge> <packed>"
 step="${1:?$usage}"
 run="${2:?$usage}"
@@ -134,6 +134,15 @@ case "$step" in
     for d in "${judged[@]}"; do
       "${pb[@]}" run collect-verdicts --run "$run" --defense "$d" --judge "$judge"
       "${pb[@]}" run score --run "$run" --defense "$d" --benchmark-version "${PL_BENCH_VERSION:-1.0}"
+    done
+    ;;
+  score)
+    # Rescore every judged defense from its stored verdicts (new metric slices; no GPU). Run it
+    # on a copy (PL_COPY_FROM in tier0.sbatch) to keep the original scores.
+    for f in "$run"/*/judge.jsonl; do
+      [[ -r "$f" ]] || continue
+      "${pb[@]}" run score --run "$run" --defense "$(basename "$(dirname "$f")")" \
+        --benchmark-version "${PL_BENCH_VERSION:-1.0}"
     done
     ;;
   *)
