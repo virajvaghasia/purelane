@@ -1,6 +1,6 @@
 # ADR-0031: Scope of the M2 stress and robustness runs (E8, E9)
 
-- **Status:** Proposed (2026-11-04)
+- **Status:** Accepted (2026-11-04)
 - **Date:** 2026-11-04
 
 ## Context

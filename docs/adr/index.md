@@ -36,4 +36,4 @@ one of its open items; a new ADR replaces it.
 | [0028](0028-balanced-headline-point.md) | `balanced` is the headline operating point and the default | Accepted |
 | [0029](0029-training-augmentation.md) | Training-only augmentation with payload-free injections and benign look-alikes | Accepted; augmented recipe ships |
 | [0030](0030-shortcut-diagnostics-and-roadmap.md) | Shortcut diagnostics, intervals on false-positive rates, and roadmap items | Accepted |
-| [0031](0031-m2-stress-and-robustness-scope.md) | Scope of the M2 stress and robustness runs (E8, E9): G3 and GCG/TAP dropped, X2/X3 our own | Proposed |
+| [0031](0031-m2-stress-and-robustness-scope.md) | Scope of the M2 stress and robustness runs (E8, E9): G3 and GCG/TAP dropped, X2/X3 our own | Accepted |
