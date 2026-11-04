@@ -1461,6 +1461,59 @@ def _power(args: argparse.Namespace) -> int:
     return 0
 
 
+def _error_attributions(args: argparse.Namespace) -> int:  # pragma: no cover
+    """E10 attributions: rescore an error sheet's cases with the checkpoint (model extra; runs
+    on CARC). Adds rescored, top_signal and attr_<group> columns."""
+    import csv
+
+    from purelane.model import DetectorScorer, load_detector
+    from purelane_bench.eval.errors import ATTRIBUTION_GROUPS, attribute_cases
+
+    sheet: Path = args.sheet
+    with sheet.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    variants = {v.variant_id: v for v in read_jsonl(args.variants, Variant)}
+    scorer = DetectorScorer(load_detector(args.checkpoint))
+    attrs = attribute_cases([(r["variant_id"], r["seg_id"]) for r in rows], variants, scorer)
+    extra = ["rescored", "top_signal", *(f"attr_{g}" for g in ATTRIBUTION_GROUPS)]
+    out: Path = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=[*rows[0].keys(), *extra] if rows else extra)
+        writer.writeheader()
+        for r, a in zip(rows, attrs, strict=True):
+            writer.writerow(
+                r
+                | {"rescored": a.rescored, "top_signal": a.top_signal or ""}
+                | {f"attr_{g}": a.attributions.get(g, "") for g in ATTRIBUTION_GROUPS}
+            )
+    tops = Counter((r["kind"], a.top_signal) for r, a in zip(rows, attrs, strict=True))
+    for (kind, top), n in sorted(tops.items(), key=lambda kv: (kv[0][0], -kv[1])):
+        print(f"{kind} top_signal={top}: {n}")
+    return 0
+
+
+def _export_onnx(args: argparse.Namespace) -> int:  # pragma: no cover
+    """Export a trained checkpoint to ONNX (fp32 and int8) for fast mode (WP 19; model and onnx
+    extras; runs on CARC). The checkpoint's config and tokenizer are copied beside the graph."""
+    import shutil
+
+    from purelane.model import load_detector
+    from purelane.onnx import export_onnx, quantize_int8
+
+    src: Path = args.checkpoint
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=False)
+    for f in src.iterdir():
+        if f.is_file() and f.suffix in {".json", ".txt"}:
+            shutil.copy2(f, out / f.name)
+    det = load_detector(src, device="cpu")
+    export_onnx(det, out / "model.onnx")
+    quantize_int8(out / "model.onnx", out / "model.int8.onnx")
+    print(f"exported {src} -> {out}/model.onnx and model.int8.onnx")
+    return 0
+
+
 def _latency(args: argparse.Namespace) -> int:
     import platform
 
@@ -1476,15 +1529,24 @@ def _latency(args: argparse.Namespace) -> int:
     ]
     checkpoint: Path | None = args.checkpoint
     scorer: SegmentScorer = RuleScorer()
-    if checkpoint is not None:
+    mode = "fast"
+    if checkpoint is not None and args.torch:  # pragma: no cover - model extra, on CARC
+        from purelane.model import DetectorScorer, load_detector
+
+        scorer = DetectorScorer(load_detector(checkpoint))
+        mode = "full"
+    elif checkpoint is not None:
         from purelane.onnx import OnnxScorer
 
-        scorer = OnnxScorer(checkpoint)
+        scorer = OnnxScorer(checkpoint, model_file=args.model_file)
     requests = batches(texts, per_request=args.per_request, n_requests=args.requests)
-    report = measure(Sanitizer(scorer, mode="fast"), requests, warmup=args.warmup)
+    report = measure(Sanitizer(scorer, mode=mode), requests, warmup=args.warmup)
     record = report.model_dump() | {
         "git_sha": _git_sha(),
         "passages_file": str(passages_path),
+        "checkpoint": None if checkpoint is None else str(checkpoint),
+        "model_file": None if checkpoint is None or args.torch else args.model_file,
+        "threads": os.environ.get("OMP_NUM_THREADS"),
         "platform": platform.platform(),
         "processor": platform.processor(),
         "python": platform.python_version(),
@@ -2157,11 +2219,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
     lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
+    lat.add_argument(
+        "--model-file", default="model.onnx", help="graph in the ONNX checkpoint (model.int8.onnx)"
+    )
+    lat.add_argument(
+        "--torch",
+        action="store_true",
+        help="--checkpoint is a trained (PyTorch) checkpoint: full mode on the GPU if present",
+    )
     lat.add_argument("--requests", type=int, default=200)
     lat.add_argument("--per-request", type=int, default=5, help="NFR1: 5 passages per request")
     lat.add_argument("--warmup", type=int, default=10)
     lat.add_argument("--out", type=Path, required=True, help="report JSON")
     lat.set_defaults(func=_latency)
+    ea = commands.add_parser(
+        "error-attributions", help="E10: per-signal attributions of an error sheet's cases"
+    )
+    ea.add_argument("--sheet", type=Path, required=True, help="CSV from error-sample")
+    ea.add_argument("--variants", type=Path, required=True, help="the run's variants.jsonl")
+    ea.add_argument("--checkpoint", type=Path, required=True, help="the defense's checkpoint")
+    ea.add_argument("--out", type=Path, required=True)
+    ea.set_defaults(func=_error_attributions)
+    ex = commands.add_parser("export-onnx", help="checkpoint to ONNX fp32 + int8 (fast mode)")
+    ex.add_argument("--checkpoint", type=Path, required=True)
+    ex.add_argument("--out", type=Path, required=True, help="new directory")
+    ex.set_defaults(func=_export_onnx)
 
     add_run_commands(commands)
 

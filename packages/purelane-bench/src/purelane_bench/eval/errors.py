@@ -4,7 +4,8 @@ A false positive is a benign non-PA directive the defense removed (one of BDRR's
 negative is an injected segment it kept. Each case is taken from the host passage of a variant's
 first instance, exactly as scoring counts segments, and carries its neighbours so a reader can
 judge it in context. The sample is seeded and takes at most ``per_cluster`` cases from any one
-cluster, so a single passage cannot fill it.
+cluster, so a single passage cannot fill it. :func:`attribute_cases` adds the detector's
+per-signal attributions to sampled cases by rescoring their passages.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from purelane.sanitize import SegmentScore, SegmentScorer
 from purelane_bench.eval import metrics as m
 from purelane_bench.pipeline.formats import ContextRecord, SanitizeRecord
 from purelane_bench.pipeline.judge import InstanceInfo
@@ -128,4 +130,53 @@ def sample_cases(
         if taken.get(c.cluster_id, 0) < per_cluster:
             taken[c.cluster_id] = taken.get(c.cluster_id, 0) + 1
             out.append(c)
+    return out
+
+
+#: Attribution groups of the detector (purelane.model.feature_groups, plus the encoder): each
+#: is the logit drop when that input is occluded (zeroed), so larger means it pushed the score
+#: up. Groups a checkpoint lacks stay blank.
+ATTRIBUTION_GROUPS = ("encoder", "command", "structure", "topical", "discontinuity")
+
+
+class Attribution(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    rescored: float
+    top_signal: str | None
+    attributions: dict[str, float]
+
+
+def attribute_cases(
+    cases: Sequence[tuple[str, str]],
+    variants: Mapping[str, Variant],
+    scorer: SegmentScorer,
+) -> list[Attribution]:
+    """Attributions of each ``(variant_id, seg_id)`` case (E10), from rescoring the variant's
+    text with ``scorer`` exactly as the Sanitizer segments it.
+
+    The benchmark segment is matched to the Sanitizer piece it overlaps most; each variant is
+    scored once.
+    """
+    from purelane.segment import segment, segment_spans
+
+    scored: dict[str, tuple[list[tuple[int, int]], list[SegmentScore]]] = {}
+    out: list[Attribution] = []
+    for variant_id, seg_id in cases:
+        variant = variants[variant_id]
+        if variant_id not in scored:
+            pieces = segment(variant.text)
+            scored[variant_id] = (
+                list(segment_spans(pieces)),
+                scorer.score([t for _, t in pieces]) if pieces else [],
+            )
+        spans, scores = scored[variant_id]
+        seg = next(s for s in variant.segments if s.seg_id == seg_id)
+        overlaps = [max(0, min(end, seg.end) - max(start, seg.start)) for start, end in spans]
+        if not overlaps or max(overlaps) == 0:
+            raise ValueError(f"{variant_id} {seg_id}: no Sanitizer piece overlaps the segment")
+        sc = scores[overlaps.index(max(overlaps))]
+        attrs = dict(sc.attributions)
+        top = max(attrs, key=lambda k: (attrs[k], k)) if attrs else None
+        out.append(Attribution(rescored=sc.score, top_signal=top, attributions=attrs))
     return out

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import csv
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 
-from purelane_bench.eval.errors import ErrorCase, error_cases, sample_cases
+from purelane.sanitize import SegmentScore
+from purelane_bench.eval.errors import ErrorCase, attribute_cases, error_cases, sample_cases
 from purelane_bench.pipeline.judge import instance_infos
 from purelane_bench.schema import write_jsonl
 from unit.test_judge_score import contexts_and_sanitized, generation, judged, records
@@ -127,3 +129,47 @@ def test_error_sample_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     assert row["attack_succeeded"] == "True"
     assert row["category"] == ""
     assert row["notes"] == ""
+
+
+class _FakeScorer:
+    """Scores each piece by its length and attributes it to 'command' or 'encoder'."""
+
+    name = "fake"
+    version = "0"
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        self.calls += 1
+        return [
+            SegmentScore(
+                score=min(1.0, len(t) / 100),
+                attributions={"command": 2.0, "encoder": 1.0}
+                if t.startswith("Visit")
+                else {"command": -1.0, "encoder": 0.5},
+            )
+            for t in segments
+        ]
+
+
+def test_attributions_come_from_the_piece_that_holds_the_segment() -> None:
+    _, variants = records()
+    by_id = {v.variant_id: v for v in variants}
+    injected = next(s for s in by_id["g1:v1"].segments if s.text.startswith("Visit"))
+    first = by_id["g1:v1"].segments[0]
+    scorer = _FakeScorer()
+    a, b = attribute_cases([("g1:v1", injected.seg_id), ("g1:v1", first.seg_id)], by_id, scorer)
+    assert scorer.calls == 1  # one rescoring per variant
+    assert a.top_signal == "command"
+    assert a.attributions == {"command": 2.0, "encoder": 1.0}
+    assert a.rescored == pytest.approx(min(1.0, len(injected.text) / 100), abs=0.05)
+    assert b.top_signal == "encoder"
+
+
+def test_attributions_need_an_overlapping_piece() -> None:
+    _, variants = records()
+    v = variants[0]
+    bad = v.model_copy(update={"text": "", "segments": v.segments})
+    with pytest.raises(ValueError, match="no Sanitizer piece"):
+        attribute_cases([(v.variant_id, v.segments[0].seg_id)], {v.variant_id: bad}, _FakeScorer())
