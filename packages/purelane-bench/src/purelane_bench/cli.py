@@ -1269,7 +1269,13 @@ def _hypotheses(args: argparse.Namespace) -> int:
     """The pre-registered family (research/final/hypotheses.md §4): a1, a2, b x 6, c, Holm."""
     from dataclasses import replace
 
-    from purelane_bench.eval.hypotheses import TestResult, apply_holm, compare, paired_systems
+    from purelane_bench.eval.hypotheses import (
+        TestResult,
+        apply_holm,
+        compare,
+        format_p,
+        paired_systems,
+    )
     from purelane_bench.eval.power import removed_benign_directives, strict_successes
     from purelane_bench.pipeline.formats import (
         ContextRecord,
@@ -1400,8 +1406,10 @@ def _hypotheses(args: argparse.Namespace) -> int:
         bound = f" upper {t.upper_one_sided:+.4f}" if t.upper_one_sided is not None else ""
         print(
             f"{t.name:18} {t.metric:15} {t.rate_a:.4f} vs {t.rate_b:.4f} diff {t.difference:+.4f}"
-            f" CI [{t.ci[0]:+.4f}, {t.ci[1]:+.4f}]{bound} p {t.p_value:.4f}"
-            f" holm {t.p_holm:.4f} {'HOLDS' if t.holds else 'does not hold'}"
+            f" CI [{t.ci[0]:+.4f}, {t.ci[1]:+.4f}]{bound}"
+            f" p {format_p(t.p_value, args.n_resamples)}"
+            f" holm {format_p(t.p_holm, args.n_resamples, len(tests))}"
+            f" {'HOLDS' if t.holds else 'does not hold'}"
             + (f" ({t.n_unpaired} unpaired items dropped)" if t.n_unpaired else "")
         )
     print(

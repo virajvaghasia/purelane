@@ -7,7 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from purelane_bench.eval.hypotheses import apply_holm, compare, paired_systems, seed_mean
+from purelane_bench.eval.hypotheses import (
+    apply_holm,
+    compare,
+    format_p,
+    paired_systems,
+    seed_mean,
+)
 from purelane_bench.schema import Variant, write_jsonl
 
 
@@ -104,6 +110,16 @@ def test_holm_runs_across_the_family() -> None:
     assert tests[1].p_holm > 0.5
     assert all(t.p_holm >= t.p_value for t in tests)
     assert [t.holds for t in tests] == [True, False]
+
+
+def test_format_p_shows_the_bootstrap_floor() -> None:
+    # A two-sided p of 0 from 1,000 resamples only says "below 2/1000"; Holm over nine tests
+    # can multiply it by nine.
+    assert format_p(0.0, 1000) == "< 0.002"
+    assert format_p(0.0, 10_000) == "< 0.0002"
+    assert format_p(0.0, 1000, family=9) == "< 0.018"
+    assert format_p(0.001, 1000) == "0.0010"
+    assert format_p(0.1915, 1000) == "0.1915"
 
 
 # --- CLI: a scored run with every system the family needs ---------------------------------------

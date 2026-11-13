@@ -149,6 +149,12 @@ def compare(
     )
 
 
+def format_p(p: float, n_resamples: int, family: int = 1) -> str:
+    """A bootstrap p for display. The two-sided p is twice a share of the resamples, so 0 only
+    says it is below ``2/n``; after Holm over ``family`` tests the bound is ``2 * family / n``."""
+    return f"< {2 * family / n_resamples:.4g}" if p <= 0 else f"{p:.4f}"
+
+
 def apply_holm(results: Sequence[TestResult]) -> list[TestResult]:
     """Holm across the family; sets ``p_holm`` and ``holds`` on each test."""
     adjusted = holm([r.p_value for r in results])
