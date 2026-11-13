@@ -58,3 +58,4 @@ def test_latency_cli_writes_a_report(tmp_path: Path) -> None:
     assert report["n_requests"] == 6
     assert report["git_sha"]
     assert report["mode"] == "fast"
+    assert report["device"] == "cpu"

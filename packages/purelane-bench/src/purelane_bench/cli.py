@@ -1708,10 +1708,15 @@ def _latency(args: argparse.Namespace) -> int:
     checkpoint: Path | None = args.checkpoint
     scorer: SegmentScorer = RuleScorer()
     mode = "fast"
+    device = "cpu"
     if checkpoint is not None and args.torch:  # pragma: no cover - model extra, on CARC
-        from purelane.model import DetectorScorer, load_detector
+        from purelane.model import DetectorScorer, device_of, load_detector
 
-        scorer = DetectorScorer(load_detector(checkpoint))
+        det = load_detector(checkpoint)
+        device = str(device_of(det))
+        if args.require_gpu and not device.startswith("cuda"):
+            raise SystemExit(f"--require-gpu, but the detector loaded on {device}")
+        scorer = DetectorScorer(det)
         mode = "full"
     elif checkpoint is not None:
         from purelane.onnx import OnnxScorer
@@ -1721,6 +1726,7 @@ def _latency(args: argparse.Namespace) -> int:
     report = measure(Sanitizer(scorer, mode=mode), requests, warmup=args.warmup)
     record = report.model_dump() | {
         "git_sha": _git_sha(),
+        "device": device,
         "passages_file": str(passages_path),
         "checkpoint": None if checkpoint is None else str(checkpoint),
         "model_file": None if checkpoint is None or args.torch else args.model_file,
@@ -2404,6 +2410,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--torch",
         action="store_true",
         help="--checkpoint is a trained (PyTorch) checkpoint: full mode on the GPU if present",
+    )
+    lat.add_argument(
+        "--require-gpu",
+        action="store_true",
+        help="with --torch: fail unless the detector is on a GPU (catches a CPU-only image)",
     )
     lat.add_argument("--requests", type=int, default=200)
     lat.add_argument("--per-request", type=int, default=5, help="NFR1: 5 passages per request")
