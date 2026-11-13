@@ -32,6 +32,5 @@ apptainer exec --cleanenv --nv "${core_bind[@]}" \
   --env "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}" \
   --env "HF_HOME=$HF_HOME" --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
   --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" \
-  --env "PURELANE_GIT_SHA=$(git -C "$SLURM_SUBMIT_DIR" rev-parse HEAD)" \
   "$image" purelane-bench e0 --groups "$PL_GROUPS" --variants "$PL_VARIANTS" \
   --epochs "${PL_EPOCHS:-3}" --seed "${PL_SEED:-0}" --out "$PL_OUT"

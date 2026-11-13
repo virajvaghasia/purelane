@@ -72,16 +72,23 @@ if [[ -n "${SLURM_JOB_ACCOUNT:-}" && -d "/project2/${SLURM_JOB_ACCOUNT}" ]]; the
   APPTAINER_BIND+=",/project2/${SLURM_JOB_ACCOUNT}"
 fi
 
-# One line of provenance per job, for the results registry.
-echo "job=${SLURM_JOB_ID:-local} name=${SLURM_JOB_NAME:-none} node=$(hostname)" \
-  "git=$(git -C "${SLURM_SUBMIT_DIR:-.}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+# One line of provenance per job, for the results registry. Containers have no git, so the
+# commit is passed in as PURELANE_GIT_SHA (core_bind below). A checkout with uncommitted changes
+# to tracked files gets "+dirty", which the registry refuses: such a run is not reproducible.
+PL_GIT_SHA="$(git -C "${SLURM_SUBMIT_DIR:-.}" rev-parse HEAD 2>/dev/null || echo unknown)"
+if [[ "$PL_GIT_SHA" != unknown ]] && ! git -C "${SLURM_SUBMIT_DIR:-.}" diff --quiet HEAD --; then
+  PL_GIT_SHA+="+dirty"
+fi
+export PL_GIT_SHA
+echo "job=${SLURM_JOB_ID:-local} name=${SLURM_JOB_NAME:-none} node=$(hostname) git=${PL_GIT_SHA}"
 
 # Core images (core.sif, core-gpu.sif) install our packages editable under /opt/purelane, so a
 # job binds the submitting checkout's packages over them and runs exactly the commit logged
-# above; only dependencies come from the image. A uv.lock that differs from the image's means
-# the dependencies changed: rebuild the image first.
+# above (and sees it as PURELANE_GIT_SHA); only dependencies come from the image. A uv.lock that
+# differs from the image's means the dependencies changed: rebuild the image first.
 # shellcheck disable=SC2034  # read by the job scripts that source this file
-core_bind=(--bind "${SLURM_SUBMIT_DIR:-.}/packages:/opt/purelane/packages:ro")
+core_bind=(--bind "${SLURM_SUBMIT_DIR:-.}/packages:/opt/purelane/packages:ro"
+  --env "PURELANE_GIT_SHA=${PL_GIT_SHA}")
 check_core_image() {
   if ! apptainer exec "$1" cat /opt/purelane/uv.lock | cmp -s - "${SLURM_SUBMIT_DIR:-.}/uv.lock"; then
     echo "uv.lock differs from the one in $1: rebuild the image" >&2
