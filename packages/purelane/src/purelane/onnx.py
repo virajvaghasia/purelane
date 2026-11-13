@@ -1,9 +1,12 @@
 """ONNX fast mode (PLAN §8, WP 19). Needs the ``onnx`` extra (export also needs ``model``).
 
 The exported graph covers the encoder, target pooling and fusion head. Its inputs are
-``input_ids``, ``attention_mask``, ``target_mask``, ``features`` and ``pooled_scale``: 1.0 for
-the score, 0.0 to occlude the encoder for explanations, so attributions match the PyTorch
-scorer's without torch at inference. :class:`OnnxScorer` runs on onnxruntime and numpy only.
+``input_ids``, ``attention_mask``, ``target_mask``, ``features`` and ``pooled_scale`` (1.0 for
+the score, 0.0 to occlude the encoder); its outputs are ``logit`` and the unscaled ``pooled``
+vector. ``head.onnx`` beside it is the fusion head alone, so the explanations (encoder and
+feature-group occlusions) rerun only the head, as the PyTorch scorer does, and the encoder runs
+once per call; a checkpoint exported before ``head.onnx`` existed reruns the encoder per
+occlusion. :class:`OnnxScorer` runs on onnxruntime and numpy only.
 :func:`export_onnx` also exports a checkpoint's T encoder (:func:`export_encoder_onnx`) to
 ``embedder/`` beside it and points the checkpoint at it, so a fast checkpoint (T only) scores
 with onnxruntime, numpy and the tokenizer, without torch. D (a base LM) stays on PyTorch: the
@@ -16,6 +19,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import warnings
 from collections.abc import Sequence
 from pathlib import Path
@@ -35,6 +39,24 @@ from purelane.sanitize import OPERATING_POINTS, SegmentScore, SegmentScorer
 from purelane.signals import SignalExtractor
 
 _INPUTS = ("input_ids", "attention_mask", "target_mask", "features", "pooled_scale")
+HEAD_FILE = "head.onnx"
+
+
+def usable_cpus() -> int:
+    """CPUs this process may run on (its affinity mask where the OS has one)."""
+    affinity: Any = getattr(os, "sched_getaffinity", None)
+    return len(affinity(0)) if affinity is not None else (os.cpu_count() or 1)
+
+
+def cpu_session(path: Path) -> Any:
+    """An onnxruntime CPU session with one intra-op thread per usable CPU. By default
+    onnxruntime starts one per core of the machine, which oversubscribes a process pinned to
+    fewer (a Slurm job, a cpuset container). A CPU-time quota without pinning is not visible
+    here."""
+    ort: Any = importlib.import_module("onnxruntime")
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = usable_cpus()
+    return ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
 
 
 def _graph(det: Detector) -> Any:
@@ -59,10 +81,26 @@ def _graph(det: Detector) -> Any:
         pooled = (hidden * target_mask.unsqueeze(-1)).sum(1) / target_mask.sum(
             1, keepdim=True
         ).clamp(min=1.0)
-        pooled = pooled * pooled_scale.unsqueeze(-1)
-        return self.head(torch.cat([pooled, features], dim=-1)).squeeze(-1)
+        scaled = pooled * pooled_scale.unsqueeze(-1)
+        return self.head(torch.cat([scaled, features], dim=-1)).squeeze(-1), pooled
 
     graph_cls = type("PurelaneGraph", (nn.Module,), {"__init__": init, "forward": forward})
+    return graph_cls().eval()
+
+
+def _head_graph(det: Detector) -> Any:
+    nn: Any = importlib.import_module("torch.nn")
+    torch: Any = importlib.import_module("torch")
+    head = det.modules["head"]
+
+    def init(self: Any) -> None:
+        nn.Module.__init__(self)
+        self.head = head
+
+    def forward(self: Any, pooled: Any, features: Any) -> Any:
+        return self.head(torch.cat([pooled, features], dim=-1)).squeeze(-1)
+
+    graph_cls = type("PurelaneHead", (nn.Module,), {"__init__": init, "forward": forward})
     return graph_cls().eval()
 
 
@@ -88,6 +126,7 @@ def export_onnx(det: Detector, path: Path) -> None:
     axes = {name: {0: "batch", 1: "seq"} for name in _INPUTS[:3]} | {
         name: {0: "batch"} for name in _INPUTS[3:]
     }
+    hidden = int(det.modules["encoder"].config.hidden_size)
     with warnings.catch_warnings():  # the exporter reports tracing details as warnings
         warnings.simplefilter("ignore")
         torch.onnx.export(
@@ -96,8 +135,17 @@ def export_onnx(det: Detector, path: Path) -> None:
             str(path),
             dynamo=False,
             input_names=list(_INPUTS),
+            output_names=["logit", "pooled"],
+            dynamic_axes=axes | {"logit": {0: "batch"}, "pooled": {0: "batch"}},
+        )
+        torch.onnx.export(
+            _head_graph(det),
+            (torch.zeros(2, hidden), torch.zeros(2, len(det.feature_names))),
+            str(path.with_name(HEAD_FILE)),
+            dynamo=False,
+            input_names=["pooled", "features"],
             output_names=["logit"],
-            dynamic_axes=axes,
+            dynamic_axes={"pooled": {0: "batch"}, "features": {0: "batch"}, "logit": {0: "batch"}},
         )
     embedder = det.signals.embedder
     if isinstance(embedder, HFEncoder):
@@ -170,7 +218,6 @@ class OnnxEncoder:
     """An exported T encoder on onnxruntime and numpy (the Embedder protocol)."""
 
     def __init__(self, directory: Path) -> None:
-        ort: Any = importlib.import_module("onnxruntime")
         tf: Any = importlib.import_module("transformers")
         self.directory = directory
         self.meta: dict[str, Any] = json.loads(
@@ -184,9 +231,7 @@ class OnnxEncoder:
             trust_remote_code=False,
             padding_side="left" if self.pooling == "last" else "right",
         )
-        self._session: Any = ort.InferenceSession(
-            str(directory / "model.onnx"), providers=["CPUExecutionProvider"]
-        )
+        self._session: Any = cpu_session(directory / "model.onnx")
         used = {i.name for i in self._session.get_inputs()}
         self._inputs = [name for name in _ENCODER_INPUTS if name in used]
 
@@ -231,7 +276,6 @@ class OnnxScorer:
         model_file: str = "model.onnx",
         signals: SignalExtractor | None = None,
     ) -> None:
-        ort: Any = importlib.import_module("onnxruntime")
         tf: Any = importlib.import_module("transformers")
         config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
         if signals is None:
@@ -249,9 +293,9 @@ class OnnxScorer:
             hand=hand,
         )
         self.signals = signals
-        self._session = ort.InferenceSession(
-            str(directory / model_file), providers=["CPUExecutionProvider"]
-        )
+        self._session = cpu_session(directory / model_file)
+        head = directory / HEAD_FILE
+        self._head = cpu_session(head) if head.is_file() else None
         self.version = f"{__version__}+{str(config.get('revision', 'local'))[:7]}"
 
     @property
@@ -286,13 +330,30 @@ class OnnxScorer:
         feats = np.array([f for _, _, f in examples], dtype=np.float32)
         batch = {"input_ids": ids, "attention_mask": att, "target_mask": mask}
         ones = np.ones(len(examples), np.float32)
-        zeros = np.zeros(len(examples), np.float32)
-        z = self._run(batch, feats, ones)
-        occluded = {"encoder": self._run(batch, feats, zeros)}
-        for group, (lo, hi) in feature_groups(det.feature_names).items():
-            g = feats.copy()
-            g[:, lo:hi] = 0.0
-            occluded[group] = self._run(batch, g, ones)
+        groups = feature_groups(det.feature_names).items()
+        if self._head is not None:
+            # One encoder pass; the occlusions only rerun the small fusion head.
+            head = self._head
+            z, pooled = self._session.run(
+                ["logit", "pooled"], {**batch, "features": feats, "pooled_scale": ones}
+            )
+            occluded = {
+                "encoder": head.run(
+                    ["logit"], {"pooled": np.zeros_like(pooled), "features": feats}
+                )[0]
+            }
+            for group, (lo, hi) in groups:
+                g = feats.copy()
+                g[:, lo:hi] = 0.0
+                occluded[group] = head.run(["logit"], {"pooled": pooled, "features": g})[0]
+        else:
+            # A checkpoint exported without head.onnx: each occlusion reruns the encoder.
+            z = self._run(batch, feats, ones)
+            occluded = {"encoder": self._run(batch, feats, np.zeros(len(examples), np.float32))}
+            for group, (lo, hi) in groups:
+                g = feats.copy()
+                g[:, lo:hi] = 0.0
+                occluded[group] = self._run(batch, g, ones)
         best: dict[int, tuple[float, dict[str, float]]] = {}
         for row, (i, _, _) in enumerate(examples):
             logit = float(z[row])

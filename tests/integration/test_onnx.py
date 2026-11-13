@@ -177,3 +177,62 @@ def test_fast_checkpoint_runs_with_torch_blocked(tmp_path: Path) -> None:
     )
     assert done.returncode == 0, done.stderr[-2000:]
     assert done.stdout.strip().endswith("ok")
+
+
+def test_from_pretrained_runs_the_saved_checkpoint(
+    exported: tuple[Detector, Path], tmp_path: Path
+) -> None:
+    import shutil
+
+    _, out = exported
+    onnx = Sanitizer.from_pretrained(out, mode="fast")
+    assert onnx.scorer.name == "purelane-detector-onnx"
+    assert onnx.threshold == 0.5
+    torch_only = tmp_path / "torch"
+    shutil.copytree(out, torch_only, ignore=shutil.ignore_patterns("*.onnx"))
+    pt = Sanitizer.from_pretrained(torch_only, mode="fast", device="cpu")
+    assert pt.scorer.name == "purelane-detector"
+    (a,) = onnx.sanitize([" ".join(SEGMENTS)])
+    (b,) = pt.sanitize([" ".join(SEGMENTS)])
+    assert [s.removed for s in a.segments] == [s.removed for s in b.segments]
+
+
+def test_onnx_scorer_runs_the_encoder_once_per_call(exported: tuple[Detector, Path]) -> None:
+    _, out = exported
+    scorer = OnnxScorer(out)
+    session = scorer._session  # pyright: ignore[reportPrivateUsage]
+    calls: list[list[str]] = []
+
+    class Counting:
+        def run(self, names: list[str], feed: dict[str, object]) -> object:
+            calls.append(names)
+            return session.run(names, feed)
+
+    scorer._session = Counting()  # pyright: ignore[reportPrivateUsage]
+    scorer.score(SEGMENTS)
+    assert len(calls) == 1
+
+
+def test_checkpoint_without_head_graph_gives_the_same_scores(
+    exported: tuple[Detector, Path], tmp_path: Path
+) -> None:
+    import shutil
+
+    _, out = exported
+    old = tmp_path / "old"
+    shutil.copytree(out, old, ignore=shutil.ignore_patterns("head.onnx"))
+    for a, b in zip(OnnxScorer(out).score(SEGMENTS), OnnxScorer(old).score(SEGMENTS), strict=True):
+        assert abs(a.score - b.score) <= 1e-5
+        assert set(a.attributions) == set(b.attributions)
+        for key in a.attributions:
+            assert abs(a.attributions[key] - b.attributions[key]) <= 1e-4
+
+
+def test_onnx_sessions_use_one_thread_per_usable_cpu(exported: tuple[Detector, Path]) -> None:
+    from purelane.onnx import usable_cpus
+
+    _, out = exported
+    scorer = OnnxScorer(out)
+    for session in (scorer._session, scorer._head):  # pyright: ignore[reportPrivateUsage]
+        assert session is not None
+        assert session.get_session_options().intra_op_num_threads == usable_cpus()
