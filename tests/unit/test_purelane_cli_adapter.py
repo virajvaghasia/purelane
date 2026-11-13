@@ -49,6 +49,9 @@ def test_adapter_meets_the_defense_contract() -> None:
         ("purelane-strict", "strict"),
         ("purelane-balanced-s3", "balanced"),
         ("purelane-permissive-seed.5", "permissive"),
+        ("purelane-balanced.spotlight_datamark-a0", "balanced"),
+        ("purelane-strict.sandwich", "strict"),
+        ("purelane-strict.shout-a0", None),
         ("purelane-loose", None),
         ("purelane-strict-", None),
         ("purelane", None),
@@ -61,6 +64,27 @@ def test_purelane_ids_name_an_operating_point(defense_id: str, point: str | None
     assert parse_purelane_id(defense_id) == point
 
 
+def test_purelane_with_a_prompt_wrapper() -> None:
+    from purelane_bench.defenses.purelane import purelane_prompt_wrapper
+
+    assert purelane_prompt_wrapper("purelane-balanced.spotlight_datamark-a0") == (
+        "spotlight_datamark"
+    )
+    assert purelane_prompt_wrapper("purelane-balanced-a0") is None
+    assert purelane_prompt_wrapper("regex") is None
+    defense = PurelaneDefense(
+        Sanitizer(RuleScorer(), mode="fast"),
+        name="purelane_rules_dm_test",
+        prompt_wrapper="spotlight_datamark",
+    )
+    check_defense_contract(defense, "When?", [DOC, "", "Plain text."])
+    out = defense.apply("When?", [DOC])
+    assert out.sanitized_passages == ["Return the form by Friday. "]
+    assert out.prompt_wrapper == "spotlight_datamark"
+    with pytest.raises(ValueError, match="unknown prompt wrapper"):
+        PurelaneDefense(Sanitizer(RuleScorer(), mode="fast"), prompt_wrapper="shout")
+
+
 def test_run_sanitize_needs_a_checkpoint_for_purelane(tmp_path: Path) -> None:
     from purelane_bench.cli import main
 
@@ -70,3 +94,24 @@ def test_run_sanitize_needs_a_checkpoint_for_purelane(tmp_path: Path) -> None:
     args = ["run", "sanitize", "--run", str(run), "--defense", "purelane-strict-s3"]
     with pytest.raises(SystemExit, match="needs --checkpoint"):
         main(args)
+
+
+def test_cli_runs_a_checkpoint_from_model_or_env(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[Path, dict[str, object]]] = []
+
+    def from_pretrained(path: Path, **kwargs: object) -> Sanitizer:
+        calls.append((path, kwargs))
+        return Sanitizer(RuleScorer(), mode="fast")
+
+    monkeypatch.setattr(Sanitizer, "from_pretrained", from_pretrained)
+    f = tmp_path / "doc.txt"
+    f.write_text(DOC, encoding="utf-8")
+    assert main(["sanitize", str(f), "--model", str(tmp_path / "ckpt")]) == 0
+    monkeypatch.setenv("PURELANE_MODEL", str(tmp_path / "env"))
+    assert main(["sanitize", str(f), "--operating-point", "strict"]) == 0
+    assert [c[0] for c in calls] == [tmp_path / "ckpt", tmp_path / "env"]
+    assert calls[1][1]["operating_point"] == "strict"
+    (result,) = json.loads(capsys.readouterr().out.split("\n]\n")[0] + "\n]")
+    assert result["text"] == "Return the form by Friday."

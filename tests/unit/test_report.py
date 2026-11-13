@@ -169,6 +169,10 @@ def test_frontier_helpers_name_color_and_space_labels() -> None:
 
     assert display_name("purelane-strict-s3") == "Purelane strict (s3)"
     assert display_name("purelane-balanced") == "Purelane balanced"
+    assert (
+        display_name("purelane-balanced.spotlight_datamark-a0")
+        == "Purelane balanced + Spotlight (datamark) (a0)"
+    )
     assert display_name("spotlight_datamark") == "Spotlight (datamark)"
     assert display_name("brand_new") == "brand new"
     assert family("purelane-strict-s3")[0] == "Purelane"

@@ -233,10 +233,13 @@ def family(defense: str) -> tuple[str, str]:
 
 
 def display_name(defense: str) -> str:
-    """A readable label: ``purelane-strict-s3`` -> ``Purelane strict (s3)``."""
+    """A readable label: ``purelane-strict-s3`` -> ``Purelane strict (s3)``,
+    ``purelane-balanced.spotlight_datamark`` -> ``Purelane balanced + Spotlight (datamark)``."""
     if defense.startswith("purelane-"):
         parts = defense.split("-")
-        return f"Purelane {parts[1]}" + (f" ({'-'.join(parts[2:])})" if len(parts) > 2 else "")
+        point, _, wrapper = parts[1].partition(".")
+        label = f"Purelane {point}" + (f" + {display_name(wrapper)}" if wrapper else "")
+        return label + (f" ({'-'.join(parts[2:])})" if len(parts) > 2 else "")
     if defense.startswith("guard-"):
         # guard-<name>-<mode>[-<point>], where <name> itself may contain dashes.
         for key, name in _GUARDS.items():
