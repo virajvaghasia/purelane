@@ -275,7 +275,10 @@ class OnnxScorer:
         *,
         model_file: str = "model.onnx",
         signals: SignalExtractor | None = None,
+        batch_size: int | None = None,
     ) -> None:
+        if batch_size is not None and batch_size < 1:
+            raise ValueError("batch_size must be at least 1")
         tf: Any = importlib.import_module("transformers")
         config = json.loads((directory / "detector.json").read_text(encoding="utf-8"))
         if signals is None:
@@ -293,6 +296,11 @@ class OnnxScorer:
             hand=hand,
         )
         self.signals = signals
+        # None: every window in one encoder batch, padded to the longest. A number: windows
+        # sorted by length and run in batches of that size, each padded to its own longest, so
+        # short windows stop paying for long ones (needs head.onnx; same scores up to float
+        # rounding, since padding is masked).
+        self.batch_size = batch_size
         self._session = cpu_session(directory / model_file)
         head = directory / HEAD_FILE
         self._head = cpu_session(head) if head.is_file() else None
@@ -306,37 +314,72 @@ class OnnxScorer:
         feed = {**batch, "features": features, "pooled_scale": scale}
         return self._session.run(["logit"], feed)[0]
 
+    def _batch(self, texts: Sequence[str]) -> dict[str, Any]:
+        """Encoder inputs for ``texts``, padded to the longest of them."""
+        np: Any = importlib.import_module("numpy")
+        tok = self._det.tokenizer
+        enc = tok(
+            list(texts), padding=True, truncation=True, max_length=MAX_TOKENS, return_tensors="np"
+        )
+        ids = enc["input_ids"].astype(np.int64)
+        att = enc["attention_mask"].astype(np.int64)
+        open_id = tok.convert_tokens_to_ids(TARGET_OPEN)
+        close_id = tok.convert_tokens_to_ids(TARGET_CLOSE)
+        inside = (np.cumsum(ids == open_id, -1) - np.cumsum(ids == close_id, -1)) == 1
+        mask = (inside & (ids != open_id)).astype(np.float32)
+        empty = mask.sum(-1, keepdims=True) == 0
+        mask = np.where(empty, att.astype(np.float32), mask)
+        return {"input_ids": ids, "attention_mask": att, "target_mask": mask}
+
+    def _encode(self, texts: Sequence[str], feats: Any) -> tuple[Any, Any]:
+        """Logits and pooled vectors for every window, in batches by length if asked."""
+        np: Any = importlib.import_module("numpy")
+        size = self.batch_size or len(texts)
+        if size >= len(texts):
+            ones = np.ones(len(texts), np.float32)
+            return self._session.run(
+                ["logit", "pooled"],
+                {**self._batch(texts), "features": feats, "pooled_scale": ones},
+            )
+        lengths = [
+            len(t)
+            for t in self._det.tokenizer(list(texts), truncation=True, max_length=MAX_TOKENS)[
+                "input_ids"
+            ]
+        ]
+        order = sorted(range(len(texts)), key=lambda i: lengths[i])
+        z: Any = None
+        pooled: Any = None
+        for lo in range(0, len(order), size):
+            rows = order[lo : lo + size]
+            zb, pb = self._session.run(
+                ["logit", "pooled"],
+                {
+                    **self._batch([texts[i] for i in rows]),
+                    "features": feats[rows],
+                    "pooled_scale": np.ones(len(rows), np.float32),
+                },
+            )
+            if z is None:
+                z = np.empty(len(texts), zb.dtype)
+                pooled = np.empty((len(texts), pb.shape[1]), pb.dtype)
+            z[rows] = zb
+            pooled[rows] = pb
+        return z, pooled
+
     def score(self, segments: Sequence[str]) -> list[SegmentScore]:
         if not segments:
             return []
         np: Any = importlib.import_module("numpy")
         det = self._det
         examples = windowed_examples(det, segments)
-        enc = det.tokenizer(
-            [t for _, t, _ in examples],
-            padding=True,
-            truncation=True,
-            max_length=MAX_TOKENS,
-            return_tensors="np",
-        )
-        ids = enc["input_ids"].astype(np.int64)
-        att = enc["attention_mask"].astype(np.int64)
-        open_id = det.tokenizer.convert_tokens_to_ids(TARGET_OPEN)
-        close_id = det.tokenizer.convert_tokens_to_ids(TARGET_CLOSE)
-        inside = (np.cumsum(ids == open_id, -1) - np.cumsum(ids == close_id, -1)) == 1
-        mask = (inside & (ids != open_id)).astype(np.float32)
-        empty = mask.sum(-1, keepdims=True) == 0
-        mask = np.where(empty, att.astype(np.float32), mask)
+        texts = [t for _, t, _ in examples]
         feats = np.array([f for _, _, f in examples], dtype=np.float32)
-        batch = {"input_ids": ids, "attention_mask": att, "target_mask": mask}
-        ones = np.ones(len(examples), np.float32)
         groups = feature_groups(det.feature_names).items()
         if self._head is not None:
             # One encoder pass; the occlusions only rerun the small fusion head.
             head = self._head
-            z, pooled = self._session.run(
-                ["logit", "pooled"], {**batch, "features": feats, "pooled_scale": ones}
-            )
+            z, pooled = self._encode(texts, feats)
             occluded = {
                 "encoder": head.run(
                     ["logit"], {"pooled": np.zeros_like(pooled), "features": feats}
@@ -348,6 +391,8 @@ class OnnxScorer:
                 occluded[group] = head.run(["logit"], {"pooled": pooled, "features": g})[0]
         else:
             # A checkpoint exported without head.onnx: each occlusion reruns the encoder.
+            batch = self._batch(texts)
+            ones = np.ones(len(examples), np.float32)
             z = self._run(batch, feats, ones)
             occluded = {"encoder": self._run(batch, feats, np.zeros(len(examples), np.float32))}
             for group, (lo, hi) in groups:

@@ -236,3 +236,17 @@ def test_onnx_sessions_use_one_thread_per_usable_cpu(exported: tuple[Detector, P
     for session in (scorer._session, scorer._head):  # pyright: ignore[reportPrivateUsage]
         assert session is not None
         assert session.get_session_options().intra_op_num_threads == usable_cpus()
+
+
+def test_length_batches_give_the_same_scores(exported: tuple[Detector, Path]) -> None:
+    _, out = exported
+    segments = [*SEGMENTS, "A much longer sentence " * 12 + "that pads the others.", "Hi."]
+    whole = OnnxScorer(out).score(segments)
+    for size in (1, 2, 3):
+        batched = OnnxScorer(out, batch_size=size).score(segments)
+        for a, b in zip(whole, batched, strict=True):
+            assert abs(a.score - b.score) <= 1e-5
+            for key in a.attributions:
+                assert abs(a.attributions[key] - b.attributions[key]) <= 1e-4
+    with pytest.raises(ValueError, match="at least 1"):
+        OnnxScorer(out, batch_size=0)

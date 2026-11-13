@@ -1721,7 +1721,7 @@ def _latency(args: argparse.Namespace) -> int:
     elif checkpoint is not None:
         from purelane.onnx import OnnxScorer
 
-        scorer = OnnxScorer(checkpoint, model_file=args.model_file)
+        scorer = OnnxScorer(checkpoint, model_file=args.model_file, batch_size=args.batch_size)
     requests = batches(texts, per_request=args.per_request, n_requests=args.requests)
     report = measure(Sanitizer(scorer, mode=mode), requests, warmup=args.warmup)
     record = report.model_dump() | {
@@ -1730,6 +1730,7 @@ def _latency(args: argparse.Namespace) -> int:
         "passages_file": str(passages_path),
         "checkpoint": None if checkpoint is None else str(checkpoint),
         "model_file": None if checkpoint is None or args.torch else args.model_file,
+        "batch_size": args.batch_size,
         "threads": os.environ.get("OMP_NUM_THREADS"),
         "platform": platform.platform(),
         "processor": platform.processor(),
@@ -2410,6 +2411,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--torch",
         action="store_true",
         help="--checkpoint is a trained (PyTorch) checkpoint: full mode on the GPU if present",
+    )
+    lat.add_argument(
+        "--batch-size",
+        type=int,
+        help="ONNX: run windows in length-sorted batches of this size (default: one batch)",
     )
     lat.add_argument(
         "--require-gpu",
