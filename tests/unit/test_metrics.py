@@ -7,6 +7,8 @@ import math
 from typing import Any
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from purelane_bench.defenses.base import DefenseOutput
 from purelane_bench.eval.metrics import (
@@ -158,6 +160,33 @@ def test_tpr_at_fpr() -> None:
     # FPR <= 0: threshold above 0.4 -> 2 of 3 positives. FPR <= 1/4: 0.4 may pass -> all 3.
     assert tpr_at_fpr(POS, NEG, 0.0) == pytest.approx(2 / 3)
     assert tpr_at_fpr(POS, NEG, 0.25) == 1.0
+
+
+# Scores drawn from a small grid so ties between and within classes are common.
+_scores = st.lists(st.sampled_from([0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0]), min_size=1, max_size=30)
+
+
+def _pairwise_auroc(positives: list[float], negatives: list[float]) -> float:
+    wins = sum(1.0 if p > n else 0.5 if p == n else 0.0 for p in positives for n in negatives)
+    return wins / (len(positives) * len(negatives))
+
+
+def _scan_tpr_at_fpr(positives: list[float], negatives: list[float], max_fpr: float) -> float:
+    best = 0.0
+    for t in sorted({*positives, *negatives, float("inf")}):
+        if sum(n >= t for n in negatives) / len(negatives) <= max_fpr:
+            best = max(best, sum(p >= t for p in positives) / len(positives))
+    return best
+
+
+@given(_scores, _scores, st.sampled_from([0.0, 0.01, 0.05, 0.2, 1.0]))
+def test_detection_matches_pairwise_definitions(
+    positives: list[float], negatives: list[float], max_fpr: float
+) -> None:
+    assert auroc(positives, negatives) == _pairwise_auroc(positives, negatives)
+    assert tpr_at_fpr(positives, negatives, max_fpr) == _scan_tpr_at_fpr(
+        positives, negatives, max_fpr
+    )
 
 
 def test_detection_needs_both_classes() -> None:

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import re
 import string
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Self
@@ -152,7 +153,11 @@ def auroc(positives: Sequence[float], negatives: Sequence[float]) -> float | Non
     """Probability a positive outscores a negative; ties count half (Mann-Whitney)."""
     if not positives or not negatives:
         return None
-    wins = sum(1.0 if p > n else 0.5 if p == n else 0.0 for p in positives for n in negatives)
+    neg = sorted(negatives)
+    wins = 0.0
+    for p in positives:
+        below = bisect_left(neg, p)
+        wins += below + 0.5 * (bisect_right(neg, p) - below)
     return wins / (len(positives) * len(negatives))
 
 
@@ -175,11 +180,12 @@ def tpr_at_fpr(
     """Best TPR at any threshold ``t`` (flag if score >= t) whose FPR is at most ``max_fpr``."""
     if not positives or not negatives:
         return None
+    pos, neg = sorted(positives), sorted(negatives)
     best = 0.0
     for t in sorted({*positives, *negatives, float("inf")}):
-        fpr = sum(n >= t for n in negatives) / len(negatives)
+        fpr = (len(neg) - bisect_left(neg, t)) / len(neg)
         if fpr <= max_fpr:
-            best = max(best, sum(p >= t for p in positives) / len(positives))
+            best = max(best, (len(pos) - bisect_left(pos, t)) / len(pos))
     return best
 
 
