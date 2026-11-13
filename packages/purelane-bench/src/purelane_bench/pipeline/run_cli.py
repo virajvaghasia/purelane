@@ -301,17 +301,27 @@ def _pack_requests(args: argparse.Namespace) -> int:
 
 
 def _unpack_responses(args: argparse.Namespace) -> int:
-    """Split a packed response file back into each defense's response file."""
+    """Split a packed response file back into each defense's response file. With
+    ``--defenses``, responses to the run's other defenses are skipped and counted, so one packed
+    file can be unpacked one defense at a time; a response matching no request is an error."""
     files = _request_files(args.run, args.kind, args.defenses)
     owner = {r.key: d for d, f in files.items() for r in read_jsonl(f, ChatRequest)}
+    others = {
+        r.key
+        for d, f in _request_files(args.run, args.kind, None).items()
+        if d not in files
+        for r in read_jsonl(f, ChatRequest)
+    }
     by_defense: dict[str, list[ChatResponse]] = {d: [] for d in files}
-    unknown = 0
+    unknown = skipped = 0
     for r in read_jsonl(args.responses, ChatResponse):
         d = owner.get(r.key)
-        if d is None:
-            unknown += 1
-        else:
+        if d is not None:
             by_defense[d].append(r)
+        elif r.key in others:
+            skipped += 1
+        else:
+            unknown += 1
     if unknown:
         raise SystemExit(f"{unknown} responses match no request under {args.run}")
     out_name = _PACK_FILES[args.kind][1]
@@ -320,6 +330,7 @@ def _unpack_responses(args: argparse.Namespace) -> int:
     missing = len(owner) - sum(len(v) for v in by_defense.values())
     print(
         f"{len(owner) - missing} responses for {len(files)} defenses; {missing} requests unanswered"
+        + (f"; {skipped} responses to other defenses skipped" if skipped else "")
     )
     return 0
 

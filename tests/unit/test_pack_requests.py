@@ -87,3 +87,33 @@ def test_judge_kind_selected_defenses_and_errors(tmp_path: Path) -> None:
     )
     with pytest.raises(SystemExit, match="duplicate request keys"):
         main(base)
+
+
+def test_unpack_one_defense_from_a_file_packed_for_all(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run = tmp_path / "run"
+    requests(run, "regex", 2, "judge_requests.jsonl")
+    requests(run, "oracle", 3, "judge_requests.jsonl")
+    packed = tmp_path / "packed.jsonl"
+    pack = ["run", "pack-requests", "--run", str(run), "--kind", "judge", "--out", str(packed)]
+    assert main(pack) == 0
+    keys = [r.key for r in read_jsonl(packed, ChatRequest)]
+    write_jsonl(tmp_path / "resp.jsonl", [response(k) for k in keys])
+    unpack = [
+        "run",
+        "unpack-responses",
+        "--run",
+        str(run),
+        "--kind",
+        "judge",
+        "--responses",
+        str(tmp_path / "resp.jsonl"),
+        "--defenses",
+        "regex",
+    ]
+    assert main(unpack) == 0
+    out = capsys.readouterr().out
+    assert "2 responses for 1 defenses; 0 requests unanswered; 3 responses to" in out
+    assert len(read_jsonl(run / "regex" / "judge_responses.jsonl", ChatResponse)) == 2
+    assert not (run / "oracle" / "judge_responses.jsonl").exists()
