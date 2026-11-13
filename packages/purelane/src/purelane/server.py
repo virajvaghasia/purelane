@@ -6,18 +6,26 @@
 - ``GET /healthz`` (process up), ``GET /readyz`` (model loaded), ``GET /metrics`` (Prometheus).
 - Every response carries ``X-Request-ID`` (echoed or generated). Each request is logged as one
   JSON line with id, method, path, status and duration; passage text is never logged.
+- With an API key, ``/v1/sanitize`` needs ``Authorization: Bearer <key>`` or ``X-API-Key``
+  (typed 401 otherwise); the probes and metrics stay open. With a concurrency cap, requests
+  beyond it get a typed 429 with ``Retry-After`` instead of queueing. :func:`serve` reads both
+  from ``PURELANE_API_KEY`` and ``PURELANE_MAX_CONCURRENT``.
 """
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
+import os
+import threading
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from prometheus_client import (
@@ -59,7 +67,31 @@ class PayloadTooLarge(HTTPException):
         super().__init__(status_code=413, detail=detail)
 
 
-def create_app(sanitizer: Sanitizer) -> FastAPI:
+class TypedError(HTTPException):
+    """An HTTP error answered as ``{"error": code, "detail": ...}``."""
+
+    def __init__(
+        self, status: int, code: str, detail: str, headers: dict[str, str] | None = None
+    ) -> None:
+        super().__init__(status_code=status, detail=detail, headers=headers)
+        self.code = code
+
+
+def _presented_key(request: Request) -> str:
+    auth = request.headers.get("Authorization", "")
+    if auth[:7].lower() == "bearer ":  # the scheme name is case-insensitive (RFC 9110)
+        return auth[7:]
+    return request.headers.get("X-API-Key", "")
+
+
+def create_app(
+    sanitizer: Sanitizer, *, api_key: str | None = None, max_concurrent: int | None = None
+) -> FastAPI:
+    if max_concurrent is not None and max_concurrent < 1:
+        raise ValueError("max_concurrent must be at least 1")
+    if api_key is not None and not api_key:
+        raise ValueError("api_key must not be empty; pass None to run without a key")
+    slots = threading.BoundedSemaphore(max_concurrent) if max_concurrent else None
     app = FastAPI(title="Purelane", version=__version__)
     registry = CollectorRegistry()
     requests_total = Counter(
@@ -100,6 +132,14 @@ def create_app(sanitizer: Sanitizer) -> FastAPI:
             status_code=413, content={"error": "payload_too_large", "detail": exc.detail}
         )
 
+    @app.exception_handler(TypedError)
+    async def typed(request: Request, exc: TypedError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": exc.code, "detail": exc.detail},
+            headers=exc.headers,
+        )
+
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
@@ -110,7 +150,17 @@ def create_app(sanitizer: Sanitizer) -> FastAPI:
             },
         )
 
-    @app.post("/v1/sanitize", response_model=SanitizeResponse)
+    def authorize(request: Request) -> None:
+        # A dependency, so the key is checked before the body is validated: a caller without
+        # the key gets 401 whatever it sent.
+        if api_key is not None and not hmac.compare_digest(
+            _presented_key(request).encode(), api_key.encode()
+        ):
+            raise TypedError(
+                401, "unauthorized", "missing or wrong API key", {"WWW-Authenticate": "Bearer"}
+            )
+
+    @app.post("/v1/sanitize", response_model=SanitizeResponse, dependencies=[Depends(authorize)])
     def sanitize(body: SanitizeRequest) -> SanitizeResponse:
         if len(body.passages) > MAX_PASSAGES:
             raise PayloadTooLarge(f"at most {MAX_PASSAGES} passages per request")
@@ -119,10 +169,15 @@ def create_app(sanitizer: Sanitizer) -> FastAPI:
         configured = sanitizer.configure(
             operating_point=body.operating_point, threshold=body.threshold, action=body.action
         )
+        if slots is not None and not slots.acquire(blocking=False):
+            raise TypedError(429, "busy", "too many requests in flight", {"Retry-After": "1"})
+        try:
+            results = configured.sanitize(body.passages)
+        finally:
+            if slots is not None:
+                slots.release()
         passages_total.inc(len(body.passages))
-        return SanitizeResponse(
-            model=model, library_version=__version__, results=configured.sanitize(body.passages)
-        )
+        return SanitizeResponse(model=model, library_version=__version__, results=results)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
@@ -144,12 +199,23 @@ def serve(
     port: int = 8000,
     *,
     action: Literal["remove", "mask", "flag"] = "remove",
+    model: Path | None = None,
 ) -> None:
-    """Run the service with uvicorn (graceful shutdown on SIGTERM is uvicorn's)."""
+    """Run the service with uvicorn (graceful shutdown on SIGTERM is uvicorn's) on the
+    checkpoint directory ``model``, or on the rule scorer without one."""
     import uvicorn
 
     from purelane.sanitize import RuleScorer
 
-    uvicorn.run(
-        create_app(Sanitizer(RuleScorer(), action=action, mode="fast")), host=host, port=port
+    sanitizer = (
+        Sanitizer(RuleScorer(), action=action, mode="fast")
+        if model is None
+        else Sanitizer.from_pretrained(model, action=action)
     )
+    cap = os.environ.get("PURELANE_MAX_CONCURRENT")
+    app = create_app(
+        sanitizer,
+        api_key=os.environ.get("PURELANE_API_KEY") or None,
+        max_concurrent=int(cap) if cap else None,
+    )
+    uvicorn.run(app, host=host, port=port)

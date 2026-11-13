@@ -19,6 +19,7 @@ from __future__ import annotations
 import importlib
 import warnings
 from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 from typing import Literal, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -143,10 +144,45 @@ class Sanitizer:
         self.mode: Literal["full", "fast"] = resolve_mode(mode)  # FR10: resolved once
 
     @classmethod
-    def from_pretrained(cls, repo_id: str, **kwargs: object) -> Sanitizer:
-        raise NotImplementedError(
-            f"no trained checkpoint is available for {repo_id} yet: the Purelane detector is "
-            "trained in WP 16; use Sanitizer(RuleScorer()) or your own SegmentScorer meanwhile"
+    def from_pretrained(
+        cls,
+        path: str | Path,
+        *,
+        operating_point: str = DEFAULT_OPERATING_POINT,
+        threshold: float | None = None,
+        action: Action = "remove",
+        mode: Mode | None = None,
+        device: str | None = None,
+    ) -> Sanitizer:
+        """A sanitizer on a saved checkpoint directory. ``model.onnx`` runs on CPU with
+        onnxruntime (the ``onnx`` extra; mode defaults to fast); otherwise ``model.safetensors``
+        runs with torch on ``device`` (mode defaults to auto). Checkpoints are local
+        directories until the public release."""
+        directory = Path(path)
+        if not (directory / "detector.json").is_file():
+            raise FileNotFoundError(
+                f"{path} is not a Purelane checkpoint directory (no detector.json); "
+                "Hugging Face Hub ids are not available before the public release"
+            )
+        scorer: SegmentScorer
+        if (directory / "model.onnx").is_file():
+            from purelane.onnx import OnnxScorer
+
+            scorer = OnnxScorer(directory)
+            default_mode: Mode = "fast"
+        elif (directory / "model.safetensors").is_file():
+            from purelane.model import DetectorScorer, load_detector
+
+            scorer = DetectorScorer(load_detector(directory, device=device))
+            default_mode = "auto"
+        else:
+            raise FileNotFoundError(f"{path} has neither model.onnx nor model.safetensors")
+        return cls(
+            scorer,
+            operating_point=operating_point,
+            threshold=threshold,
+            action=action,
+            mode=mode or default_mode,
         )
 
     def configure(

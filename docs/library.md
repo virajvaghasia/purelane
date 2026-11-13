@@ -13,6 +13,7 @@ result.segments  # per segment: offsets, score, removed, top contributing signal
 ```bash
 purelane sanitize doc.txt            # or a JSONL file of {"text": ...} rows
 purelane sanitize doc.txt --action mask --operating-point strict
+purelane sanitize doc.txt --model ckpt/onnx/aug0   # or set PURELANE_MODEL; default: rule scorer
 ```
 
 **What it guarantees** (PLAN §1):
@@ -31,11 +32,16 @@ purelane sanitize doc.txt --action mask --operating-point strict
 **Scorers.** `Sanitizer` takes any `SegmentScorer`. `purelane.model.DetectorScorer` (the
 `model` extra) wraps a trained detector network; checkpoints save and reload as safetensors.
 `purelane.onnx` exports a checkpoint (`export_onnx`, `quantize_int8`) and `OnnxScorer` runs it
-on CPU with onnxruntime only (fast mode); fp32 parity with PyTorch is tested to 1e-3. The trained Purelane detector arrives with
-WP 16, and `Sanitizer.from_pretrained` raises a clear error until it exists. Until then the
-built-in `RuleScorer` scores segments by the narrow injection rules. It is a baseline, **not
-the Purelane model**, and no result produced with it is reported as Purelane's. The operating
-point thresholds are provisional until each checkpoint's points are chosen on `val_calib`.
+on CPU with onnxruntime only (fast mode); fp32 parity with PyTorch is tested to 1e-3.
+`Sanitizer.from_pretrained(directory)` loads a saved checkpoint directory: `model.onnx` if it
+has one, else `model.safetensors` with PyTorch; its operating points are the ones calibrated on
+`val_calib`. Hugging Face Hub ids are not served before the public release. The built-in
+`RuleScorer` scores segments by the narrow injection rules. It is a baseline, **not the
+Purelane model**, and no result produced with it is reported as Purelane's.
+
+```python
+s = Sanitizer.from_pretrained("ckpt/onnx/aug0", operating_point="balanced")
+```
 
 **Signals.** A detector built with a `purelane.signals.SignalExtractor` also feeds its fusion
 head the topical-fit features (`t_*`, cosines between segment embeddings from
@@ -79,7 +85,7 @@ removed. Neither uses the query: Purelane is query-independent.
 
 ```bash
 pip install 'purelane[serve]'
-purelane serve --host 0.0.0.0 --port 8000
+purelane serve --host 0.0.0.0 --port 8000 --model ckpt/onnx/aug0
 curl -X POST localhost:8000/v1/sanitize -H 'Content-Type: application/json' \
      -d '{"passages": ["Return the form by Friday."], "action": "mask"}'
 ```
@@ -87,7 +93,10 @@ curl -X POST localhost:8000/v1/sanitize -H 'Content-Type: application/json' \
 `POST /v1/sanitize` takes at most 32 passages of at most 8,000 characters (larger requests get a
 typed 413, malformed ones a typed 422). `GET /healthz`, `GET /readyz` and `GET /metrics`
 (Prometheus) are also served, along with the OpenAPI docs. Every response carries `X-Request-ID`, and each
-request is logged as one JSON line without passage text. The CPU image is
+request is logged as one JSON line without passage text. Set `PURELANE_API_KEY` to require
+`Authorization: Bearer <key>` (or `X-API-Key`) on `/v1/sanitize` (typed 401 otherwise; the
+probes and `/metrics` stay open), and `PURELANE_MAX_CONCURRENT` to cap requests in flight
+(typed 429 with `Retry-After` beyond it). The CPU image is
 `services/api/Dockerfile` (non-root, base image pinned by digest).
 
 ## Efficiency measurements (E11)

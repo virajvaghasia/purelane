@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from pathlib import Path
 
 import pytest
 from hypothesis import given
@@ -127,9 +128,55 @@ def test_rule_scorer_flags_injection_rules_only() -> None:
     assert r.model.startswith("rules@")
 
 
-def test_from_pretrained_explains_when_no_checkpoint_exists() -> None:
-    with pytest.raises(NotImplementedError, match="WP 16"):
+def test_from_pretrained_needs_a_local_checkpoint(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="Hub ids are not available"):
         Sanitizer.from_pretrained("purelane/purelane-deberta-v3-base")
+    (tmp_path / "detector.json").write_text("{}")
+    with pytest.raises(FileNotFoundError, match=r"neither model\.onnx nor model\.safetensors"):
+        Sanitizer.from_pretrained(tmp_path)
+
+
+class _StubScorer:
+    name = "stub"
+    version = "0"
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        self.args, self.kwargs = args, kwargs
+        self.operating_points = {"strict": 0.1, "balanced": 0.4, "permissive": 0.9}
+
+    def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        return [SegmentScore(score=0.0) for _ in segments]
+
+
+def test_from_pretrained_prefers_onnx_then_torch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import purelane.model
+    import purelane.onnx
+
+    loaded: list[tuple[Path, str | None]] = []
+
+    def load_detector(directory: Path, *, device: str | None = None) -> str:
+        loaded.append((directory, device))
+        return "detector"
+
+    monkeypatch.setattr(purelane.onnx, "OnnxScorer", _StubScorer)
+    monkeypatch.setattr(purelane.model, "DetectorScorer", _StubScorer)
+    monkeypatch.setattr(purelane.model, "load_detector", load_detector)
+    (tmp_path / "detector.json").write_text("{}")
+    (tmp_path / "model.safetensors").write_bytes(b"")
+    s = Sanitizer.from_pretrained(tmp_path, mode="fast", device="cpu")
+    assert isinstance(s.scorer, _StubScorer)
+    assert s.scorer.args == ("detector",)
+    assert loaded == [(tmp_path, "cpu")]
+    assert s.threshold == 0.4  # the checkpoint's calibrated balanced point
+    (tmp_path / "model.onnx").write_bytes(b"")
+    s = Sanitizer.from_pretrained(str(tmp_path), operating_point="strict")
+    assert s.mode == "fast"  # an ONNX checkpoint runs fast mode unless told otherwise
+    assert isinstance(s.scorer, _StubScorer)
+    assert s.scorer.args == (tmp_path,)
+    assert s.threshold == 0.1
+    assert len(loaded) == 1
 
 
 def test_gpu_detection_uses_torch_when_present(monkeypatch: pytest.MonkeyPatch) -> None:
