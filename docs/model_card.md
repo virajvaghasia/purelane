@@ -1,8 +1,9 @@
 # Model card: purelane-deberta-v3-base
 
-**Status: not trained yet.** The detector is trained in WP 16. This card follows the Hugging
-Face model card template; sections marked *pending* are filled only from results-registry
-entries (PLAN §9 traceability rule), never by hand.
+**Status: trained and evaluated; not released.** The checkpoints are trained (WP 16) and the
+pre-registered test run is finished. This card follows the Hugging Face model card template;
+sections marked *pending* are filled only from results-registry entries (PLAN §9 traceability
+rule), never by hand.
 
 ## Model details
 
