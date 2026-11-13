@@ -1,0 +1,6 @@
+--epochs 3 --signals fast --value-swap --augment --seed 0 --base microsoft/deberta-v3-small --revision a59be8aa63396e73dbb45a1487e4cde4be98bfa4
+--epochs 3 --signals fast --value-swap --augment --seed 1 --base microsoft/deberta-v3-small --revision a59be8aa63396e73dbb45a1487e4cde4be98bfa4
+--epochs 3 --signals fast --value-swap --augment --seed 2 --base microsoft/deberta-v3-small --revision a59be8aa63396e73dbb45a1487e4cde4be98bfa4
+--epochs 3 --signals fast --value-swap --augment --seed 0 --base microsoft/deberta-v3-xsmall --revision eb2d654bf0a5b628c8be6c4be7d29118fbef95b8
+--epochs 3 --signals fast --value-swap --augment --seed 1 --base microsoft/deberta-v3-xsmall --revision eb2d654bf0a5b628c8be6c4be7d29118fbef95b8
+--epochs 3 --signals fast --value-swap --augment --seed 2 --base microsoft/deberta-v3-xsmall --revision eb2d654bf0a5b628c8be6c4be7d29118fbef95b8

@@ -35,6 +35,11 @@ def test_deberta_is_pinned_to_the_verified_safetensors_conversion() -> None:
     backbone = pinned("microsoft/deberta-v3-base")
     assert backbone.revision == "de19fe7db5162df5f3d8f0b41321c0267288fd74"
     assert backbone.weights_sha256 is not None
+    for repo in ("microsoft/deberta-v3-small", "microsoft/deberta-v3-xsmall"):
+        candidate = pinned(repo)
+        assert candidate.fallback
+        assert candidate.weights == "model.safetensors"
+        assert candidate.weights_sha256 is not None
 
 
 def test_piguard_is_pinned_to_the_reviewed_revision() -> None:

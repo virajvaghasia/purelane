@@ -64,6 +64,36 @@ PINS: tuple[PinnedModel, ...] = (
         ),
     ),
     _pin(
+        "microsoft/deberta-v3-small",
+        "a59be8aa63396e73dbb45a1487e4cde4be98bfa4",
+        Role.DETECTOR_BACKBONE,
+        family="deberta",
+        license="mit",
+        gated=False,
+        fallback=True,
+        weights="model.safetensors",
+        weights_sha256="48feac98d6d367dbc5f281b56433a5959cf90a243ecb59cb72884fe73eac0e34",
+        note=(
+            "latency candidate (NFR1); safetensors conversion PR refs/pr/4, verified "
+            "tensor-for-tensor equal to main's pytorch_model.bin (114 tensors, 2026-11-12)"
+        ),
+    ),
+    _pin(
+        "microsoft/deberta-v3-xsmall",
+        "eb2d654bf0a5b628c8be6c4be7d29118fbef95b8",
+        Role.DETECTOR_BACKBONE,
+        family="deberta",
+        license="mit",
+        gated=False,
+        fallback=True,
+        weights="model.safetensors",
+        weights_sha256="964ceb3612da6cfdb45997d380fdb95f92c7499ffcabb50cbeea55e04756cafd",
+        note=(
+            "latency candidate (NFR1); safetensors conversion PR refs/pr/4, verified "
+            "tensor-for-tensor equal to main's pytorch_model.bin (212 tensors, 2026-11-12)"
+        ),
+    ),
+    _pin(
         "meta-llama/Llama-3.1-8B-Instruct",
         "0e9e39f249a16976918f6564b8830bc894c89659",
         Role.GENERATOR,
