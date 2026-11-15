@@ -85,6 +85,7 @@ nav:
       - adr/0029-training-augmentation.md
       - adr/0030-shortcut-diagnostics-and-roadmap.md
       - adr/0031-m2-stress-and-robustness-scope.md
+      - adr/0032-shipped-checkpoint-and-latency.md
       - adr/0034-marking-aware-attacks.md
 
 markdown_extensions:
