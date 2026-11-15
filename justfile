@@ -74,6 +74,14 @@ sbom:
     uv export --locked --no-dev --no-emit-workspace --package purelane --extra serve --extra onnx --format requirements.txt -q -o dist/service-requirements.txt
     uvx --from cyclonedx-bom==8.0.1 cyclonedx-py requirements dist/service-requirements.txt --of JSON -o dist/purelane-service.cdx.json
 
+# Build the service image and scan it for known vulnerabilities that have a fix (needs Docker);
+# fails on High or Critical. The image is scanned from a tar file, not through the Docker socket.
+scan:
+    mkdir -p dist
+    docker build -q -f services/api/Dockerfile -t purelane-api:scan .
+    docker save purelane-api:scan -o dist/purelane-api.tar
+    trap 'rm -f dist/purelane-api.tar' EXIT; docker run --rm -v "$PWD/dist:/scan:ro" anchore/grype@sha256:13113eeceab017260370cf540e1d25442c59665fd07d1b09b66d63bb0c282887 docker-archive:/scan/purelane-api.tar --only-fixed --fail-on high
+
 # Scan the git history for secrets (needs a local gitleaks binary)
 secrets:
     gitleaks git --redact --no-banner .

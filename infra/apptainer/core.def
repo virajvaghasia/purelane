@@ -2,9 +2,10 @@
 # Build from the repository root where `apptainer build` works (CARC does not document whether
 # users can build on Discovery; otherwise build elsewhere and copy the .sif to /scratch1):
 #   apptainer build "$PL_IMAGES/core.sif" infra/apptainer/core.def
-# Base image pinned by digest at Gate 0 (ADR-0003): python:3.11-slim as of 2026-10-03.
+# Base image pinned by digest at Gate 0 (ADR-0003): python:3.11-slim, re-pinned
+# 2026-11-15 to the 2026-11-05 build (Python 3.11.18 and Debian security fixes).
 Bootstrap: docker
-From: python@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e487b
+From: python@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
 
 %files
     pyproject.toml /opt/purelane/pyproject.toml

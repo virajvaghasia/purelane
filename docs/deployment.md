@@ -69,7 +69,20 @@ to a cluster.
 Verified with a local build: the image has no torch, runs as uid 10001, starts with a read-only
 root file system and no capabilities, answers `/readyz`, and returns 401 without the key and
 200 with it. That check ran the rule baseline. The same container with a mounted checkpoint
-runs on the cluster, not on a laptop, and is not recorded yet; nor is an image scan.
+runs on the cluster, not on a laptop, and is not recorded yet.
+
+The image has two stages: uv builds the environment, and the runtime image gets only that
+environment on a base pinned by digest, with Debian's security updates applied and without uv,
+pip or setuptools. It makes no outbound calls: the Hugging Face Hub is set offline, and
+onnxruntime's usage telemetry is off (`ORT_DISABLE_TELEMETRY=1`). That telemetry is on by
+default since onnxruntime 1.29 and reports a device id, hardware details and model file names
+and hashes; the library also turns it off when it loads an ONNX checkpoint, unless the
+variable is already set.
+
+`just scan` builds the image and scans it with Grype (pinned by digest) for known
+vulnerabilities that have a fix, failing on High or Critical. It needs Docker. Findings below
+that level are printed, not hidden; at the time of writing they are CPython 3.11 issues fixed
+only in later Python series.
 
 `just sbom` writes a CycloneDX SBOM of the Python packages the image installs, from `uv.lock`,
 to `dist/purelane-service.cdx.json`. It does not cover the base image's system packages.
