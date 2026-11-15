@@ -99,7 +99,16 @@ probes and `/metrics` stay open), and `PURELANE_MAX_CONCURRENT` to cap requests 
 (typed 429 with `Retry-After` beyond it). `PURELANE_TIMEOUT_S` answers a request that runs
 longer with a typed 504; the model call cannot be interrupted, so it keeps its place under the
 cap until it ends. The CPU image is
-`services/api/Dockerfile` (non-root, base image pinned by digest).
+`services/api/Dockerfile` (non-root, base image pinned by digest). It holds the `serve` and
+`onnx` extras and no torch; mount an exported checkpoint directory and set `PURELANE_MODEL` to
+serve it:
+
+```bash
+docker build -f services/api/Dockerfile -t purelane-api:dev .
+docker run -p 8000:8000 -v "$PWD/ckpt/onnx/aug0:/model:ro" -e PURELANE_MODEL=/model \
+    -e PURELANE_API_KEY=change-me -e PURELANE_MAX_CONCURRENT=4 -e PURELANE_TIMEOUT_S=30 \
+    purelane-api:dev
+```
 
 ## Efficiency measurements (E11)
 

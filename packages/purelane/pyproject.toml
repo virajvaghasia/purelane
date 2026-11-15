@@ -29,10 +29,16 @@ model = [
     "torch>=2.8",
     "transformers>=4.56",
 ]
+# Enough to run an exported checkpoint without torch: the tokenizer comes from transformers.
+# Exporting needs the model extra as well.
 onnx = [
+    "numpy>=2",
     "onnx>=1.19",
     "onnxruntime>=1.23",
     "onnxscript>=0.5",
+    "protobuf>=5",
+    "sentencepiece>=0.2",
+    "transformers>=4.56",
 ]
 langchain = [
     "langchain-core>=1.6",

@@ -3290,9 +3290,14 @@ model = [
     { name = "transformers" },
 ]
 onnx = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "onnx" },
     { name = "onnxruntime" },
     { name = "onnxscript" },
+    { name = "protobuf" },
+    { name = "sentencepiece" },
+    { name = "transformers" },
 ]
 serve = [
     { name = "fastapi" },
@@ -3305,17 +3310,21 @@ requires-dist = [
     { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.120" },
     { name = "langchain-core", marker = "extra == 'langchain'", specifier = ">=1.6" },
     { name = "llama-index-core", marker = "extra == 'llamaindex'", specifier = ">=0.14" },
+    { name = "numpy", marker = "extra == 'onnx'", specifier = ">=2" },
     { name = "onnx", marker = "extra == 'onnx'", specifier = ">=1.19" },
     { name = "onnxruntime", marker = "extra == 'onnx'", specifier = ">=1.23" },
     { name = "onnxscript", marker = "extra == 'onnx'", specifier = ">=0.5" },
     { name = "prometheus-client", marker = "extra == 'serve'", specifier = ">=0.23" },
     { name = "protobuf", marker = "extra == 'model'", specifier = ">=5" },
+    { name = "protobuf", marker = "extra == 'onnx'", specifier = ">=5" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "safetensors", marker = "extra == 'model'", specifier = ">=0.6" },
     { name = "sentencepiece", marker = "extra == 'model'", specifier = ">=0.2" },
+    { name = "sentencepiece", marker = "extra == 'onnx'", specifier = ">=0.2" },
     { name = "torch", marker = "sys_platform == 'linux' and extra == 'model'", specifier = ">=2.8", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torch", marker = "sys_platform != 'linux' and extra == 'model'", specifier = ">=2.8" },
     { name = "transformers", marker = "extra == 'model'", specifier = ">=4.56" },
+    { name = "transformers", marker = "extra == 'onnx'", specifier = ">=4.56" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.38" },
 ]
 provides-extras = ["serve", "model", "onnx", "langchain", "llamaindex"]
