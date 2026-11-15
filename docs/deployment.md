@@ -63,4 +63,7 @@ to a cluster.
 Verified with a local build: the image has no torch, runs as uid 10001, starts with a read-only
 root file system and no capabilities, answers `/readyz`, and returns 401 without the key and
 200 with it. That check ran the rule baseline. The same container with a mounted checkpoint
-runs on the cluster, not on a laptop, and is not recorded yet; nor is an image scan or an SBOM.
+runs on the cluster, not on a laptop, and is not recorded yet; nor is an image scan.
+
+`just sbom` writes a CycloneDX SBOM of the Python packages the image installs, from `uv.lock`,
+to `dist/purelane-service.cdx.json`. It does not cover the base image's system packages.

@@ -68,6 +68,12 @@ audit:
     uv run --locked bandit -q -r packages/purelane/src packages/purelane-bench/src tools apps
     tools/check-licenses.sh
 
+# CycloneDX SBOM of what the service image installs (serve + onnx extras), from uv.lock
+sbom:
+    mkdir -p dist
+    uv export --locked --no-dev --no-emit-workspace --package purelane --extra serve --extra onnx --format requirements.txt -q -o dist/service-requirements.txt
+    uvx --from cyclonedx-bom==8.0.1 cyclonedx-py requirements dist/service-requirements.txt --of JSON -o dist/purelane-service.cdx.json
+
 # Scan the git history for secrets (needs a local gitleaks binary)
 secrets:
     gitleaks git --redact --no-banner .
