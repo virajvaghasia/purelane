@@ -1,0 +1,98 @@
+# Minimal Kubernetes manifest for the Purelane REST service. Before applying: push the image
+# to your registry and set it below, create the secret, and provide the checkpoint through the
+# volume (a PersistentVolumeClaim here; an init container that downloads it also works).
+#   kubectl create secret generic purelane-api --from-literal=api-key=...
+#   kubectl apply -f services/api/k8s.yaml
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: purelane-api
+      labels:
+        app: purelane-api
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: purelane-api
+      template:
+        metadata:
+          labels:
+            app: purelane-api
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: api
+              image: registry.example/purelane-api:dev
+              ports:
+                - name: http
+                  containerPort: 8000
+              env:
+                - name: PURELANE_MODEL
+                  value: /model
+                - name: PURELANE_MAX_CONCURRENT
+                  value: "4"
+                - name: PURELANE_TIMEOUT_S
+                  value: "30"
+                - name: PURELANE_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: purelane-api
+                      key: api-key
+              startupProbe:
+                httpGet:
+                  path: /readyz
+                  port: http
+                periodSeconds: 5
+                failureThreshold: 24
+              readinessProbe:
+                httpGet:
+                  path: /readyz
+                  port: http
+                periodSeconds: 10
+              livenessProbe:
+                httpGet:
+                  path: /healthz
+                  port: http
+                periodSeconds: 20
+              resources:
+                requests:
+                  cpu: "4"
+                  memory: 2Gi
+                limits:
+                  memory: 4Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: model
+                  mountPath: /model
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: model
+              persistentVolumeClaim:
+                claimName: purelane-model
+                readOnly: true
+            - name: tmp
+              emptyDir: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: purelane-api
+    spec:
+      selector:
+        app: purelane-api
+      ports:
+        - name: http
+          port: 80
+          targetPort: http

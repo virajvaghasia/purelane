@@ -1,0 +1,25 @@
+# Purelane REST service behind one published port. From the repository root:
+#   PURELANE_API_KEY=... PURELANE_MODEL_DIR=./ckpt/onnx/aug0 docker compose -f services/api/compose.yaml up --build
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    image: purelane-api:dev
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PURELANE_MODEL: /model
+      PURELANE_API_KEY: ${PURELANE_API_KEY:?set PURELANE_API_KEY}
+      PURELANE_MAX_CONCURRENT: ${PURELANE_MAX_CONCURRENT:-4}
+      PURELANE_TIMEOUT_S: ${PURELANE_TIMEOUT_S:-30}
+    volumes:
+      - ${PURELANE_MODEL_DIR:?set PURELANE_MODEL_DIR to an exported checkpoint directory}:/model:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

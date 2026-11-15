@@ -1,0 +1,66 @@
+# Deploying the service
+
+The REST service is one container: `services/api/Dockerfile` (base image pinned by digest,
+non-root user 10001, the `serve` and `onnx` extras, no torch). It serves an exported checkpoint
+directory mounted read-only, or the rule baseline when none is named. The checkpoint is not in
+the image.
+
+The repository is private until the public release, so no image is published; build it
+yourself. The numbers for latency and memory are the E11 measurements, see
+[Using the library](library.md#efficiency-measurements-e11).
+
+## Settings
+
+All settings are environment variables.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `PURELANE_MODEL` | Checkpoint directory (`model.onnx`, or safetensors with the `model` extra) | rule baseline |
+| `PURELANE_API_KEY` | Required on `POST /v1/sanitize` as `Authorization: Bearer <key>` or `X-API-Key`; typed 401 otherwise | no key |
+| `PURELANE_MAX_CONCURRENT` | Requests in flight; beyond it a typed 429 with `Retry-After` | no cap |
+| `PURELANE_TIMEOUT_S` | A request running longer gets a typed 504 | no timeout |
+
+Fixed limits: 32 passages per request and 8,000 characters per passage (typed 413).
+
+## Docker Compose
+
+```bash
+PURELANE_API_KEY=... PURELANE_MODEL_DIR=./ckpt/onnx/aug0 \
+    docker compose -f services/api/compose.yaml up --build
+```
+
+[`services/api/compose.yaml`](https://github.com/purelane/purelane/blob/main/services/api/compose.yaml)
+publishes port 8000 on localhost only, mounts the checkpoint read-only, runs with a read-only
+root file system, drops all capabilities and refuses to start without a key.
+
+## Kubernetes
+
+[`services/api/k8s.yaml`](https://github.com/purelane/purelane/blob/main/services/api/k8s.yaml)
+is a Deployment and a Service: two replicas, the key from a Secret, the checkpoint from a
+PersistentVolumeClaim, startup and readiness probes on `/readyz` (the model is loaded), a
+liveness probe on `/healthz`, non-root with a read-only root file system. Set the image to your
+registry first. It is an untested starting point: the file parses, but it has not been applied
+to a cluster.
+
+## Operating it
+
+- **Fail closed.** If the scorer raises, the request gets a 500 and no text is returned; the
+  service never passes a passage through unsanitized. Callers decide what to do on 429, 500
+  and 504; dropping the passage is the safe choice.
+- **Size the cap to the cores.** One request uses every core the container is given, so
+  `PURELANE_MAX_CONCURRENT` above one or two per replica adds queueing inside the model, not
+  throughput. Scale with replicas.
+- **Timeouts hold their slot.** A model call cannot be interrupted. After a 504 the work runs
+  on and still counts against the cap until it ends.
+- **Probes and metrics are open.** `/healthz`, `/readyz` and `/metrics` (Prometheus) need no
+  key; do not expose them outside the cluster.
+- **Logs.** One JSON line per request with id, method, path, status and duration. Passage text
+  is never logged. Send `X-Request-ID` to trace a request; one is generated otherwise.
+- **TLS and rate limits** belong to the proxy or gateway in front; the service has neither.
+
+## What was and was not verified
+
+Verified with a local build: the image has no torch, runs as uid 10001, starts with a read-only
+root file system and no capabilities, answers `/readyz`, and returns 401 without the key and
+200 with it. That check ran the rule baseline. The same container with a mounted checkpoint
+runs on the cluster, not on a laptop, and is not recorded yet; nor is an image scan or an SBOM.

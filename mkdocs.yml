@@ -33,6 +33,7 @@ nav:
   - Positioning: positioning.md
   - Related work: related_work.md
   - Using the library: library.md
+  - Deploying the service: deployment.md
   - Model card: model_card.md
   - Threat model: threat_model.md
   - Standards mapping: standards.md
