@@ -19,8 +19,14 @@ All settings are environment variables.
 | `PURELANE_API_KEY` | Required on `POST /v1/sanitize` as `Authorization: Bearer <key>` or `X-API-Key`; typed 401 otherwise | no key |
 | `PURELANE_MAX_CONCURRENT` | Requests in flight; beyond it a typed 429 with `Retry-After` | no cap |
 | `PURELANE_TIMEOUT_S` | A request running longer gets a typed 504 | no timeout |
+| `PURELANE_MAX_PASSAGES` | Passages per request; more gets a typed 413 | 32 |
+| `PURELANE_MAX_CHARS` | Characters per passage; more gets a typed 413 | 8,000 |
 
-Fixed limits: 32 passages per request and 8,000 characters per passage (typed 413).
+The raw request body is capped from the two limits (12 bytes per allowed character plus a
+small allowance, about 3 MB by default) and refused with a typed 413 before it is parsed. The
+limits bound the cost of one request, not what the model can read: the library splits a
+passage of any length into sentences and scores each with its neighbours, so raise
+`PURELANE_MAX_CHARS` for long documents and set `PURELANE_TIMEOUT_S` to match.
 
 ## Docker Compose
 

@@ -1,8 +1,11 @@
 """The Purelane REST service (PLAN §12.4, §13). Needs the ``serve`` extra.
 
 - ``POST /v1/sanitize``: ``{"passages": [...], "operating_point"?, "threshold"?, "action"?}``.
-  At most :data:`MAX_PASSAGES` passages of at most :data:`MAX_CHARS` characters; larger
-  requests get a typed HTTP 413, malformed ones a typed 422.
+  At most ``max_passages`` passages of at most ``max_chars`` characters (defaults
+  :data:`MAX_PASSAGES` and :data:`MAX_CHARS`); larger requests get a typed HTTP 413, malformed
+  ones a typed 422. The raw body is capped too (:func:`max_body_bytes`), checked against
+  ``Content-Length`` and while reading, so an oversized body is refused before it is parsed.
+  The limits bound cost only: the library itself takes passages of any length.
 - ``GET /healthz`` (process up), ``GET /readyz`` (model loaded), ``GET /metrics`` (Prometheus).
 - Every response carries ``X-Request-ID`` (echoed or generated). Each request is logged as one
   JSON line with id, method, path, status and duration; passage text is never logged.
@@ -11,7 +14,8 @@
   beyond it get a typed 429 with ``Retry-After`` instead of queueing. With a timeout, a request
   that runs longer gets a typed 504; the model call cannot be interrupted, so it runs on and
   keeps its slot under the cap until it ends. :func:`serve` reads the three from
-  ``PURELANE_API_KEY``, ``PURELANE_MAX_CONCURRENT`` and ``PURELANE_TIMEOUT_S``.
+  ``PURELANE_API_KEY``, ``PURELANE_MAX_CONCURRENT`` and ``PURELANE_TIMEOUT_S``, and the two
+  limits from ``PURELANE_MAX_PASSAGES`` and ``PURELANE_MAX_CHARS``.
 """
 
 from __future__ import annotations
@@ -40,6 +44,8 @@ from prometheus_client import (
     generate_latest,
 )
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.datastructures import Headers
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from purelane import __version__
 from purelane.sanitize import Action, Sanitizer, SanitizeResult
@@ -81,6 +87,47 @@ class TypedError(HTTPException):
         self.code = code
 
 
+def max_body_bytes(max_passages: int, max_chars: int) -> int:
+    """The largest JSON body a request within the limits can have: one character is at most
+    12 bytes (an escaped surrogate pair), plus room for the other fields and punctuation."""
+    return 12 * max_passages * max_chars + 4 * max_passages + 4096
+
+
+def _too_large(detail: str) -> JSONResponse:
+    return JSONResponse(status_code=413, content={"error": "payload_too_large", "detail": detail})
+
+
+class _BodyLimit:
+    """Refuses a body above ``max_bytes``: at once when ``Content-Length`` says so, otherwise
+    as soon as the bytes read pass the limit (chunked bodies declare no length)."""
+
+    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        detail = f"at most {self.max_bytes} bytes per request"
+        declared = Headers(scope=scope).get("content-length", "")
+        if declared.isdigit() and int(declared) > self.max_bytes:
+            await _too_large(detail)(scope, receive, send)
+            return
+        seen = 0
+
+        async def limited() -> Message:
+            nonlocal seen
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body", b""))
+                if seen > self.max_bytes:
+                    raise PayloadTooLarge(detail)
+            return message
+
+        await self.app(scope, limited, send)
+
+
 def _presented_key(request: Request) -> str:
     auth = request.headers.get("Authorization", "")
     if auth[:7].lower() == "bearer ":  # the scheme name is case-insensitive (RFC 9110)
@@ -94,7 +141,11 @@ def create_app(
     api_key: str | None = None,
     max_concurrent: int | None = None,
     timeout_s: float | None = None,
+    max_passages: int = MAX_PASSAGES,
+    max_chars: int = MAX_CHARS,
 ) -> FastAPI:
+    if max_passages < 1 or max_chars < 1:
+        raise ValueError("max_passages and max_chars must be at least 1")
     if timeout_s is not None and timeout_s <= 0:
         raise ValueError("timeout_s must be positive; pass None to run without a timeout")
     if max_concurrent is not None and max_concurrent < 1:
@@ -110,6 +161,8 @@ def create_app(
     passages_total = Counter("purelane_passages_total", "Passages sanitized", registry=registry)
     seconds = Histogram("purelane_request_seconds", "Request latency", ["path"], registry=registry)
     model = f"{sanitizer.scorer.name}@{sanitizer.scorer.version}"
+    # Added first, so the request-context middleware below wraps it and logs its 413s.
+    app.add_middleware(_BodyLimit, max_bytes=max_body_bytes(max_passages, max_chars))
 
     @app.middleware("http")
     async def request_context(
@@ -138,9 +191,7 @@ def create_app(
 
     @app.exception_handler(PayloadTooLarge)
     async def too_large(request: Request, exc: PayloadTooLarge) -> JSONResponse:
-        return JSONResponse(
-            status_code=413, content={"error": "payload_too_large", "detail": exc.detail}
-        )
+        return _too_large(exc.detail)
 
     @app.exception_handler(TypedError)
     async def typed(request: Request, exc: TypedError) -> JSONResponse:
@@ -172,10 +223,10 @@ def create_app(
 
     @app.post("/v1/sanitize", response_model=SanitizeResponse, dependencies=[Depends(authorize)])
     async def sanitize(body: SanitizeRequest) -> SanitizeResponse:
-        if len(body.passages) > MAX_PASSAGES:
-            raise PayloadTooLarge(f"at most {MAX_PASSAGES} passages per request")
-        if any(len(p) > MAX_CHARS for p in body.passages):
-            raise PayloadTooLarge(f"at most {MAX_CHARS} characters per passage")
+        if len(body.passages) > max_passages:
+            raise PayloadTooLarge(f"at most {max_passages} passages per request")
+        if any(len(p) > max_chars for p in body.passages):
+            raise PayloadTooLarge(f"at most {max_chars} characters per passage")
         configured = sanitizer.configure(
             operating_point=body.operating_point, threshold=body.threshold, action=body.action
         )
@@ -242,10 +293,14 @@ def serve(
     )
     cap = os.environ.get("PURELANE_MAX_CONCURRENT")
     timeout = os.environ.get("PURELANE_TIMEOUT_S")
+    passages = os.environ.get("PURELANE_MAX_PASSAGES")
+    chars = os.environ.get("PURELANE_MAX_CHARS")
     app = create_app(
         sanitizer,
         api_key=os.environ.get("PURELANE_API_KEY") or None,
         max_concurrent=int(cap) if cap else None,
         timeout_s=float(timeout) if timeout else None,
+        max_passages=int(passages) if passages else MAX_PASSAGES,
+        max_chars=int(chars) if chars else MAX_CHARS,
     )
     uvicorn.run(app, host=host, port=port)

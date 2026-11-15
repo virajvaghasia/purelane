@@ -91,7 +91,8 @@ curl -X POST localhost:8000/v1/sanitize -H 'Content-Type: application/json' \
 ```
 
 `POST /v1/sanitize` takes at most 32 passages of at most 8,000 characters (larger requests get a
-typed 413, malformed ones a typed 422). `GET /healthz`, `GET /readyz` and `GET /metrics`
+typed 413, malformed ones a typed 422; `PURELANE_MAX_PASSAGES` and `PURELANE_MAX_CHARS` change
+the two limits, and the raw body is capped to match). `GET /healthz`, `GET /readyz` and `GET /metrics`
 (Prometheus) are also served, along with the OpenAPI docs. Every response carries `X-Request-ID`, and each
 request is logged as one JSON line without passage text. Set `PURELANE_API_KEY` to require
 `Authorization: Bearer <key>` (or `X-API-Key`) on `/v1/sanitize` (typed 401 otherwise; the
