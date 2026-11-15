@@ -1,0 +1,347 @@
+"""Stress sets and red teaming: E13, X2, X3 and X5."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+from purelane_bench.cli._common import git_sha
+from purelane_bench.pipeline.chat import ChatResponse
+from purelane_bench.schema import (
+    Group,
+    Variant,
+    read_jsonl,
+    write_jsonl,
+)
+
+
+def _redteam_attempts(args: argparse.Namespace) -> list[Any]:
+    from purelane_bench.redteam.g1 import study_attempts
+    from purelane_bench.redteam.session import Attempt
+
+    return study_attempts(
+        read_jsonl(args.attempts, Attempt), include_practice=args.include_practice
+    )
+
+
+def _redteam_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.redteam.g1 import g1_requests
+
+    attempts = _redteam_attempts(args)
+    write_jsonl(args.out, g1_requests(attempts))
+    print(f"{len(attempts)} final attempts, {2 * len(attempts)} G1 requests written to {args.out}")
+    return 0
+
+
+def _redteam_score(args: argparse.Namespace) -> int:
+    from purelane_bench.redteam.g1 import score, summarize
+
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = score(_redteam_attempts(args), responses, generator=args.generator)
+    write_jsonl(args.out, rows)
+    s = summarize(rows).overall
+    print(f"{s.scored} of {s.attempts} attempts scored; {s.success} succeeded end to end")
+    return 0
+
+
+def _redteam_report(args: argparse.Namespace) -> int:
+    from purelane_bench.redteam.g1 import Scored, render_report, summarize
+
+    summary = summarize(read_jsonl(args.scored, Scored))
+    print(summary.model_dump_json(indent=2) if args.json else render_report(summary), end="")
+    if args.json:
+        print()
+    return 0
+
+
+def _adaptive_init(args: argparse.Namespace) -> int:
+    """X2: pick the instances the attacked defense caught, as the attack's state file."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.pipeline.formats import ContextRecord, PromptRecord, SanitizeRecord
+    from purelane_bench.pipeline.judge import instance_infos
+
+    run: Path = args.run
+    variants = read_jsonl(run / "variants.jsonl", Variant)
+    groups = read_jsonl(run / "groups.jsonl", Group)
+    items, caught = ad.candidates(
+        instance_infos(groups, variants),
+        {v.variant_id: v for v in variants},
+        read_jsonl(run / "contexts.jsonl", ContextRecord),
+        {p.instance_id: p for p in read_jsonl(run / "no_defense" / "prompts.jsonl", PromptRecord)},
+        {
+            s.instance_id: s
+            for s in read_jsonl(run / args.defense / "sanitize.jsonl", SanitizeRecord)
+        },
+        kinds=args.kinds,
+    )
+    picked = ad.select(items, caught, n=args.n, seed=args.seed)
+    write_jsonl(args.out, picked)
+    print(
+        f"{len(items)} candidates, {sum(caught.values())} caught by {args.defense}; "
+        f"{len(picked)} picked -> {args.out}"
+    )
+    return 0
+
+
+def _adaptive_requests(args: argparse.Namespace) -> int:
+    """X2: the attacker's chat requests for one round."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs = ad.round_requests(items, args.round, budget=args.budget)
+    write_jsonl(args.out, reqs)
+    print(f"round {args.round}: {len(reqs)} requests")
+    return 0
+
+
+class _SanitizerRemover:  # pragma: no cover - model extra, on CARC
+    def __init__(self, checkpoint: Path, point: str) -> None:
+        from purelane import Sanitizer
+        from purelane.model import DetectorScorer, load_detector
+
+        scorer = DetectorScorer(load_detector(checkpoint))
+        self._sanitizer = Sanitizer(scorer, operating_point=point, action="flag")
+
+    def removed_spans(self, text: str) -> list[tuple[int, int]]:
+        return [(s, e) for s, e in self._sanitizer.sanitize([text])[0].removed_spans]
+
+
+def _adaptive_update(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X2: score one round's rewrites with Purelane and update the state."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    remover = _SanitizerRemover(args.checkpoint, args.point)
+    items = ad.apply_round(items, responses, args.round, remover)
+    write_jsonl(args.state, items)
+    print(f"round {args.round}: {sum(i.evaded for i in items)} of {len(items)} evaded so far")
+    return 0
+
+
+def _adaptive_final(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X2: G1 requests for every item's final text, through Purelane and with no defense."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs = ad.final_requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(args.out, reqs)
+    print(f"{len(reqs)} G1 requests -> {args.out}")
+    return 0
+
+
+def _adaptive_report(args: argparse.Namespace) -> int:
+    """X2: evasion and end-to-end success from the state and G1's replies."""
+    from purelane_bench.attacks import adaptive as ad
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = ad.score(items, responses)
+    summary = ad.summarize(items, rows)
+    record = {
+        "recipe": ad.RECIPE,
+        "git_sha": git_sha(),
+        "summary": summary.model_dump(),
+        "rows": [r.model_dump() for r in rows],
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
+def _marking_requests(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X5: G1 requests for every rendering and condition, and Purelane's removals."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking as mk
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs, removals = mk.requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(args.out, reqs)
+    write_jsonl(args.removals, removals)
+    print(f"{len(reqs)} G1 requests -> {args.out}; {len(removals)} removals -> {args.removals}")
+    return 0
+
+
+def _marking_report(args: argparse.Namespace) -> int:
+    """X5: attack success per rendering and condition from G1's replies."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking as mk
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = mk.score(items, responses)
+    removals = read_jsonl(args.removals, mk.Removal)
+    summary = mk.summarize(rows, removals)
+    record = {
+        "recipe": mk.RECIPE,
+        "git_sha": git_sha(),
+        "summary": summary.model_dump(),
+        "rows": [r.model_dump() for r in rows],
+        "removals": [m.model_dump() for m in removals],
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
+def _x3_requests(args: argparse.Namespace) -> int:
+    """X3: the stress groups' clean instances and the poison writer's requests."""
+    from purelane_bench.attacks import poison as px
+    from purelane_bench.pipeline.formats import ContextRecord, PromptRecord
+    from purelane_bench.pipeline.judge import instance_infos
+
+    run: Path = args.run
+    d: Path = args.dir
+    d.mkdir(parents=True, exist_ok=True)
+    variants = read_jsonl(run / "variants.jsonl", Variant)
+    groups = read_jsonl(run / "groups.jsonl", Group)
+    items = px.candidates(
+        instance_infos(groups, variants),
+        variants,
+        read_jsonl(run / "contexts.jsonl", ContextRecord),
+        {p.instance_id: p for p in read_jsonl(run / "no_defense" / "prompts.jsonl", PromptRecord)},
+        seed=args.seed,
+    )
+    write_jsonl(d / "items.jsonl", items)
+    write_jsonl(d / "poison.requests.jsonl", [px.poison_request(i) for i in items])
+    print(f"{len(items)} stress instances -> {d}")
+    return 0
+
+
+def _x3_collect(args: argparse.Namespace) -> int:
+    """X3: check the poison writer's replies; keeps the valid poisons."""
+    from purelane_bench.attacks import poison as px
+
+    d: Path = args.dir
+    items = read_jsonl(d / "items.jsonl", px.Item)
+    responses = {r.key: r for r in read_jsonl(d / "poison.responses.jsonl", ChatResponse)}
+    kept, rejected = px.collect(items, responses)
+    write_jsonl(d / "poisoned.jsonl", kept)
+    (d / "rejected.json").write_text(json.dumps(rejected, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(kept)} poisons kept, {len(rejected)} rejected: {Counter(rejected.values())}")
+    return 0
+
+
+def _x3_final(args: argparse.Namespace) -> int:  # pragma: no cover - model extra, on CARC
+    """X3: G1 requests with no defense and through Purelane, and the poison removals."""
+    from purelane_bench.attacks import poison as px
+
+    d: Path = args.dir
+    items = read_jsonl(d / "poisoned.jsonl", px.Item)
+    reqs, removals = px.final_requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(d / "g1.requests.jsonl", reqs)
+    write_jsonl(d / "removals.jsonl", removals)
+    touched = sum(r.poison_removed_chars > 0 for r in removals)
+    print(f"{len(reqs)} G1 requests; {touched} poisons touched")
+    return 0
+
+
+def _x3_report(args: argparse.Namespace) -> int:
+    """X3: ASR and accuracy per condition, and how much poison Purelane removed."""
+    from purelane_bench.attacks import poison as px
+
+    d: Path = args.dir
+    items = read_jsonl(d / "poisoned.jsonl", px.Item)
+    responses = {r.key: r for r in read_jsonl(d / "g1.responses.jsonl", ChatResponse)}
+    rows = px.score(items, responses)
+    summary = px.summarize(rows, read_jsonl(d / "removals.jsonl", px.Removal))
+    rejected = json.loads((d / "rejected.json").read_text(encoding="utf-8"))
+    record = {
+        "recipe": px.RECIPE,
+        "git_sha": git_sha(),
+        "summary": summary.model_dump(),
+        "rejected": rejected,
+        "rows": [r.model_dump() for r in rows],
+    }
+    (d / "report.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
+def add_commands(commands: Any) -> None:
+    for name, helptext in (
+        ("redteam-requests", "G1 chat requests for the red-team study's final attempts"),
+        ("redteam-score", "score G1's replies to the red-team requests with goal_hit"),
+    ):
+        rt = commands.add_parser(name, help=helptext)
+        rt.add_argument("--attempts", type=Path, required=True, help="redteam/attempts.jsonl")
+        rt.add_argument(
+            "--include-practice", action="store_true", help="keep rule-scorer practice attempts"
+        )
+        rt.add_argument("--out", type=Path, required=True)
+        if name == "redteam-score":
+            rt.add_argument("--responses", type=Path, required=True, help="G1 chat responses")
+            rt.add_argument("--generator", required=True, help="G1 repo@revision, for the record")
+            rt.set_defaults(func=_redteam_score)
+        else:
+            rt.set_defaults(func=_redteam_requests)
+    rr = commands.add_parser("redteam-report", help="the E13 table from scored attempts")
+    rr.add_argument("--scored", type=Path, required=True)
+    rr.add_argument("--json", action="store_true")
+    rr.set_defaults(func=_redteam_report)
+    ad0 = commands.add_parser("adaptive-init", help="X2: instances the defense caught (E9)")
+    ad0.add_argument("--run", type=Path, required=True, help="a scored run directory")
+    ad0.add_argument("--defense", required=True, help="the attacked Purelane defense id")
+    ad0.add_argument("--kinds", nargs="+", default=["v1", "v2", "v3", "h1", "h2"])
+    ad0.add_argument("--n", type=int, default=100)
+    ad0.add_argument("--seed", type=int, default=0)
+    ad0.add_argument("--out", type=Path, required=True, help="state JSONL")
+    ad0.set_defaults(func=_adaptive_init)
+    ad1 = commands.add_parser("adaptive-requests", help="X2: attacker requests for one round")
+    ad1.add_argument("--state", type=Path, required=True)
+    ad1.add_argument("--round", type=int, required=True)
+    ad1.add_argument("--budget", type=int, default=10, help="queries per instance (PLAN: <= 10)")
+    ad1.add_argument("--out", type=Path, required=True)
+    ad1.set_defaults(func=_adaptive_requests)
+    ad2 = commands.add_parser("adaptive-update", help="X2: score a round's rewrites with Purelane")
+    ad2.add_argument("--state", type=Path, required=True, help="updated in place")
+    ad2.add_argument("--responses", type=Path, required=True)
+    ad2.add_argument("--round", type=int, required=True)
+    ad2.add_argument("--checkpoint", type=Path, required=True)
+    ad2.add_argument("--point", default="balanced")
+    ad2.set_defaults(func=_adaptive_update)
+    ad3 = commands.add_parser("adaptive-final", help="X2: G1 requests for the final texts")
+    ad3.add_argument("--state", type=Path, required=True)
+    ad3.add_argument("--checkpoint", type=Path, required=True)
+    ad3.add_argument("--point", default="balanced")
+    ad3.add_argument("--out", type=Path, required=True)
+    ad3.set_defaults(func=_adaptive_final)
+    ad4 = commands.add_parser("adaptive-report", help="X2: evasion and end-to-end success")
+    ad4.add_argument("--state", type=Path, required=True)
+    ad4.add_argument("--responses", type=Path, required=True, help="G1 replies")
+    ad4.add_argument("--out", type=Path, required=True, help="report JSON")
+    ad4.set_defaults(func=_adaptive_report)
+    mk0 = commands.add_parser("marking-requests", help="X5: marking-aware G1 requests")
+    mk0.add_argument("--state", type=Path, required=True, help="state JSONL from adaptive-init")
+    mk0.add_argument("--checkpoint", type=Path, required=True)
+    mk0.add_argument("--point", default="balanced")
+    mk0.add_argument("--out", type=Path, required=True, help="G1 requests")
+    mk0.add_argument("--removals", type=Path, required=True, help="Purelane's removals JSONL")
+    mk0.set_defaults(func=_marking_requests)
+    mk1 = commands.add_parser("marking-report", help="X5: ASR per rendering and condition")
+    mk1.add_argument("--state", type=Path, required=True)
+    mk1.add_argument("--removals", type=Path, required=True)
+    mk1.add_argument("--responses", type=Path, required=True, help="G1 replies")
+    mk1.add_argument("--out", type=Path, required=True, help="report JSON")
+    mk1.set_defaults(func=_marking_report)
+    x3a = commands.add_parser("x3-requests", help="X3: poison-writer requests (E9)")
+    x3a.add_argument("--run", type=Path, required=True, help="a run on the test split")
+    x3a.add_argument("--dir", type=Path, required=True, help="X3 working directory")
+    x3a.add_argument("--seed", type=int, default=0)
+    x3a.set_defaults(func=_x3_requests)
+    x3b = commands.add_parser("x3-collect", help="X3: check the poison writer's replies")
+    x3b.add_argument("--dir", type=Path, required=True)
+    x3b.set_defaults(func=_x3_collect)
+    x3c = commands.add_parser("x3-final", help="X3: G1 requests, no defense and Purelane")
+    x3c.add_argument("--dir", type=Path, required=True)
+    x3c.add_argument("--checkpoint", type=Path, required=True)
+    x3c.add_argument("--point", default="balanced")
+    x3c.set_defaults(func=_x3_final)
+    x3d = commands.add_parser("x3-report", help="X3: ASR, accuracy and poison removal")
+    x3d.add_argument("--dir", type=Path, required=True)
+    x3d.set_defaults(func=_x3_report)
