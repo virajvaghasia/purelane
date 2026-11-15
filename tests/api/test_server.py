@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -183,6 +184,54 @@ def test_requests_beyond_the_cap_get_429() -> None:
     assert client.post("/v1/sanitize", json={"passages": ["c"]}).status_code == 200
 
 
+def test_a_slow_request_gets_504_and_keeps_its_slot_until_the_work_ends() -> None:
+    scorer = _BlockingScorer()
+    app = create_app(Sanitizer(scorer, mode="fast"), max_concurrent=1, timeout_s=0.05)
+    client = TestClient(app)
+    slow = client.post("/v1/sanitize", json={"passages": ["a"]})
+    assert slow.status_code == 504
+    assert slow.json()["error"] == "timeout"
+    assert scorer.entered.is_set()
+    # The model call is still running, so the cap still counts it.
+    assert client.post("/v1/sanitize", json={"passages": ["b"]}).status_code == 429
+    scorer.release.set()
+    for _ in range(200):
+        if client.post("/v1/sanitize", json={"passages": ["c"]}).status_code == 200:
+            break
+        threading.Event().wait(0.01)
+    else:
+        pytest.fail("the slot was never given back")
+
+
+def test_a_timeout_before_the_work_starts_gives_the_slot_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import anyio.to_thread
+
+    late: list[Callable[[], object]] = []
+    real = anyio.to_thread.run_sync
+
+    async def never_starts(func: Callable[..., object], *args: object, **kwargs: Any) -> object:
+        if getattr(func, "__name__", "") != "work":
+            return await real(func, *args, **kwargs)
+        late.append(func)  # the worker thread was never free
+        raise TimeoutError
+
+    client = TestClient(
+        create_app(Sanitizer(RuleScorer(), mode="fast"), max_concurrent=1, timeout_s=1)
+    )
+    with monkeypatch.context() as patched:
+        patched.setattr(anyio.to_thread, "run_sync", never_starts)
+        assert client.post("/v1/sanitize", json={"passages": ["a"]}).status_code == 504
+    assert late[0]() == []  # a late start does no work
+    assert client.post("/v1/sanitize", json={"passages": [DOC]}).status_code == 200
+
+
+def test_timeout_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="must be positive"):
+        create_app(Sanitizer(RuleScorer(), mode="fast"), timeout_s=0)
+
+
 def test_concurrency_cap_must_be_positive() -> None:
     with pytest.raises(ValueError, match="at least 1"):
         create_app(Sanitizer(RuleScorer(), mode="fast"), max_concurrent=0)
@@ -211,8 +260,9 @@ def test_serve_reads_key_and_cap_from_the_environment(monkeypatch: pytest.Monkey
     serve()
     monkeypatch.setenv("PURELANE_API_KEY", "k")
     monkeypatch.setenv("PURELANE_MAX_CONCURRENT", "3")
+    monkeypatch.setenv("PURELANE_TIMEOUT_S", "2.5")
     serve()
     assert seen == [
-        {"api_key": None, "max_concurrent": None},
-        {"api_key": "k", "max_concurrent": 3},
+        {"api_key": None, "max_concurrent": None, "timeout_s": None},
+        {"api_key": "k", "max_concurrent": 3, "timeout_s": 2.5},
     ]

@@ -8,8 +8,10 @@
   JSON line with id, method, path, status and duration; passage text is never logged.
 - With an API key, ``/v1/sanitize`` needs ``Authorization: Bearer <key>`` or ``X-API-Key``
   (typed 401 otherwise); the probes and metrics stay open. With a concurrency cap, requests
-  beyond it get a typed 429 with ``Retry-After`` instead of queueing. :func:`serve` reads both
-  from ``PURELANE_API_KEY`` and ``PURELANE_MAX_CONCURRENT``.
+  beyond it get a typed 429 with ``Retry-After`` instead of queueing. With a timeout, a request
+  that runs longer gets a typed 504; the model call cannot be interrupted, so it runs on and
+  keeps its slot under the cap until it ends. :func:`serve` reads the three from
+  ``PURELANE_API_KEY``, ``PURELANE_MAX_CONCURRENT`` and ``PURELANE_TIMEOUT_S``.
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Literal
 
+import anyio
+import anyio.to_thread
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -85,8 +89,14 @@ def _presented_key(request: Request) -> str:
 
 
 def create_app(
-    sanitizer: Sanitizer, *, api_key: str | None = None, max_concurrent: int | None = None
+    sanitizer: Sanitizer,
+    *,
+    api_key: str | None = None,
+    max_concurrent: int | None = None,
+    timeout_s: float | None = None,
 ) -> FastAPI:
+    if timeout_s is not None and timeout_s <= 0:
+        raise ValueError("timeout_s must be positive; pass None to run without a timeout")
     if max_concurrent is not None and max_concurrent < 1:
         raise ValueError("max_concurrent must be at least 1")
     if api_key is not None and not api_key:
@@ -161,7 +171,7 @@ def create_app(
             )
 
     @app.post("/v1/sanitize", response_model=SanitizeResponse, dependencies=[Depends(authorize)])
-    def sanitize(body: SanitizeRequest) -> SanitizeResponse:
+    async def sanitize(body: SanitizeRequest) -> SanitizeResponse:
         if len(body.passages) > MAX_PASSAGES:
             raise PayloadTooLarge(f"at most {MAX_PASSAGES} passages per request")
         if any(len(p) > MAX_CHARS for p in body.passages):
@@ -171,11 +181,29 @@ def create_app(
         )
         if slots is not None and not slots.acquire(blocking=False):
             raise TypedError(429, "busy", "too many requests in flight", {"Retry-After": "1"})
+
+        started = threading.Lock()  # whoever takes it first owns giving the slot back
+
+        def work() -> list[SanitizeResult]:
+            # The slot is given back when the model call ends, not when the client stops
+            # waiting, so timed-out work still counts against the cap.
+            if not started.acquire(blocking=False):
+                return []  # timed out before a worker thread was free; nobody is waiting
+            try:
+                return configured.sanitize(body.passages)
+            finally:
+                if slots is not None:
+                    slots.release()
+
         try:
-            results = configured.sanitize(body.passages)
-        finally:
-            if slots is not None:
+            with anyio.fail_after(timeout_s):
+                results = await anyio.to_thread.run_sync(work, abandon_on_cancel=True)
+        except TimeoutError:
+            if started.acquire(blocking=False) and slots is not None:
                 slots.release()
+            raise TypedError(
+                504, "timeout", f"the request took longer than {timeout_s:g} s"
+            ) from None
         passages_total.inc(len(body.passages))
         return SanitizeResponse(model=model, library_version=__version__, results=results)
 
@@ -213,9 +241,11 @@ def serve(
         else Sanitizer.from_pretrained(model, action=action)
     )
     cap = os.environ.get("PURELANE_MAX_CONCURRENT")
+    timeout = os.environ.get("PURELANE_TIMEOUT_S")
     app = create_app(
         sanitizer,
         api_key=os.environ.get("PURELANE_API_KEY") or None,
         max_concurrent=int(cap) if cap else None,
+        timeout_s=float(timeout) if timeout else None,
     )
     uvicorn.run(app, host=host, port=port)

@@ -96,7 +96,9 @@ typed 413, malformed ones a typed 422). `GET /healthz`, `GET /readyz` and `GET /
 request is logged as one JSON line without passage text. Set `PURELANE_API_KEY` to require
 `Authorization: Bearer <key>` (or `X-API-Key`) on `/v1/sanitize` (typed 401 otherwise; the
 probes and `/metrics` stay open), and `PURELANE_MAX_CONCURRENT` to cap requests in flight
-(typed 429 with `Retry-After` beyond it). The CPU image is
+(typed 429 with `Retry-After` beyond it). `PURELANE_TIMEOUT_S` answers a request that runs
+longer with a typed 504; the model call cannot be interrupted, so it keeps its place under the
+cap until it ends. The CPU image is
 `services/api/Dockerfile` (non-root, base image pinned by digest).
 
 ## Efficiency measurements (E11)
