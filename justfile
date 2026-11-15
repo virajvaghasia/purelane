@@ -46,6 +46,10 @@ test-integration:
 test-fast:
     uv run --locked pytest -x -q -m "not slow and not integration"
 
+# NFR4: the 10k-case fuzz run of the sanitizer and the service (same corpus every time)
+fuzz:
+    PURELANE_FUZZ_CASES=10000 uv run --locked pytest -q --no-cov --hypothesis-show-statistics tests/property/test_sanitizer_fuzz.py
+
 # Build the docs site exactly as CI does
 docs:
     uv run --locked mkdocs build --strict
