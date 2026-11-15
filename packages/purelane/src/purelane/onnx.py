@@ -41,6 +41,11 @@ from purelane.signals import SignalExtractor
 _INPUTS = ("input_ids", "attention_mask", "target_mask", "features", "pooled_scale")
 HEAD_FILE = "head.onnx"
 
+# onnxruntime 1.29 and later report a device id, hardware details and model file names and
+# hashes to a Microsoft endpoint unless this is set before the runtime starts. Purelane turns
+# that off; a caller who wants it sets ORT_DISABLE_TELEMETRY=0 before importing this module.
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
+
 
 def usable_cpus() -> int:
     """CPUs this process may run on (its affinity mask where the OS has one)."""

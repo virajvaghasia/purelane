@@ -250,3 +250,21 @@ def test_length_batches_give_the_same_scores(exported: tuple[Detector, Path]) ->
                 assert abs(a.attributions[key] - b.attributions[key]) <= 1e-4
     with pytest.raises(ValueError, match="at least 1"):
         OnnxScorer(out, batch_size=0)
+
+
+@pytest.mark.parametrize(("preset", "expected"), [(None, "1"), ("0", "0")])
+def test_onnxruntime_telemetry_is_off_unless_the_caller_asks(
+    preset: str | None, expected: str
+) -> None:
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k != "ORT_DISABLE_TELEMETRY"}
+    if preset is not None:
+        env["ORT_DISABLE_TELEMETRY"] = preset
+    code = "import os, purelane.onnx; print(os.environ['ORT_DISABLE_TELEMETRY'])"
+    out = subprocess.run(  # noqa: S603  # our interpreter, a fixed command
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    )
+    assert out.stdout.strip() == expected
