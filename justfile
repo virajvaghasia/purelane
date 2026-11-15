@@ -50,6 +50,12 @@ test-fast:
 fuzz:
     PURELANE_FUZZ_CASES=10000 uv run --locked pytest -q --no-cov --hypothesis-show-statistics tests/property/test_sanitizer_fuzz.py
 
+# Mutation testing of the core modules (PLAN §12.2). Hours of CPU: on the cluster it is
+# infra/slurm/mutation.sbatch; here, pass one module and its tests through PL_MUTATE_ONLY and
+# PL_MUTATE_TESTS (see tools/mutate.sh).
+mutate:
+    tools/mutate.sh
+
 # Build the docs site exactly as CI does
 docs:
     uv run --locked mkdocs build --strict
