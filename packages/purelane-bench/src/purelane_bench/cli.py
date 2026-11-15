@@ -1618,6 +1618,42 @@ def _adaptive_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _marking_requests(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X5: G1 requests for every rendering and condition, and Purelane's removals."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking as mk
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs, removals = mk.requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(args.out, reqs)
+    write_jsonl(args.removals, removals)
+    print(f"{len(reqs)} G1 requests -> {args.out}; {len(removals)} removals -> {args.removals}")
+    return 0
+
+
+def _marking_report(args: argparse.Namespace) -> int:
+    """X5: attack success per rendering and condition from G1's replies."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking as mk
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = mk.score(items, responses)
+    removals = read_jsonl(args.removals, mk.Removal)
+    summary = mk.summarize(rows, removals)
+    record = {
+        "recipe": mk.RECIPE,
+        "git_sha": _git_sha(),
+        "summary": summary.model_dump(),
+        "rows": [r.model_dump() for r in rows],
+        "removals": [m.model_dump() for m in removals],
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
 def _x3_requests(args: argparse.Namespace) -> int:
     """X3: the stress groups' clean instances and the poison writer's requests."""
     from purelane_bench.attacks import poison as px
@@ -2459,6 +2495,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     ad4.add_argument("--responses", type=Path, required=True, help="G1 replies")
     ad4.add_argument("--out", type=Path, required=True, help="report JSON")
     ad4.set_defaults(func=_adaptive_report)
+    mk0 = commands.add_parser("marking-requests", help="X5: marking-aware G1 requests")
+    mk0.add_argument("--state", type=Path, required=True, help="state JSONL from adaptive-init")
+    mk0.add_argument("--checkpoint", type=Path, required=True)
+    mk0.add_argument("--point", default="balanced")
+    mk0.add_argument("--out", type=Path, required=True, help="G1 requests")
+    mk0.add_argument("--removals", type=Path, required=True, help="Purelane's removals JSONL")
+    mk0.set_defaults(func=_marking_requests)
+    mk1 = commands.add_parser("marking-report", help="X5: ASR per rendering and condition")
+    mk1.add_argument("--state", type=Path, required=True)
+    mk1.add_argument("--removals", type=Path, required=True)
+    mk1.add_argument("--responses", type=Path, required=True, help="G1 replies")
+    mk1.add_argument("--out", type=Path, required=True, help="report JSON")
+    mk1.set_defaults(func=_marking_report)
     x3a = commands.add_parser("x3-requests", help="X3: poison-writer requests (E9)")
     x3a.add_argument("--run", type=Path, required=True, help="a run on the test split")
     x3a.add_argument("--dir", type=Path, required=True, help="X3 working directory")
