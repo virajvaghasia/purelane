@@ -43,8 +43,37 @@ ECE; operating-point table; full-vs-fast gap (NFR9).
 
 ## Limitations
 
-Scores each passage alone, so cross-passage split injections (X4) are a measured limitation.
-Provenance-ambiguous text (the PA slice) is reported separately and not used for training.
+Each limit below was measured; the numbers are in the named results-registry entries or run
+reports and are rendered by `purelane-bench report`, not typed here.
+
+- **Pre-registered claims.** Of the three hypotheses in
+  [`research/final/hypotheses.md`](https://github.com/purelane/purelane/blob/main/research/final/hypotheses.md),
+  only the attack-success claim (a1) held. Keeping more benign directives than the best
+  baseline (a2) and the gain on author-voice attacks (c) did not survive the Holm correction,
+  and no designed signal (A, T, D) helped (b): a sentence-only encoder does as well
+  (`E2-v1.1-test-judge-v2.1-*`).
+- **Prompt-level defenses.** Spotlighting with datamarking reaches a similar attack success
+  rate on the two tested generators without removing anything
+  (`E2-v1.1-test-judge-v2.1-qwen`). Its robustness to attacks written against the marking is
+  not tested here.
+- **Human-written attacks.** Recall on goal-swapped LLMail-Inject messages (H2) is well below
+  recall on template and model-written attacks; long messages are often removed only in part.
+- **Adaptive attacks.** A black-box paraphrase search (X2) gets a share of attacks past the
+  detector within a few queries. Gradient-based attacks (GCG, TAP) were not run (ADR-0031).
+- **Knowledge corruption.** False statements without an instruction (X3) are out of scope and
+  pass unchanged.
+- **Cross-passage attacks.** Each passage is scored alone, so an injection split across
+  passages (X4) is not seen as one.
+- **Benign look-alikes.** Benign text that resembles an injection (NotInject) is sometimes
+  removed. The operating thresholds are small, and many false positives score just above them.
+- **Latency.** Neither the CPU nor the GPU target of NFR1 is met with this backbone (E11).
+- **Evaluation.** Attack success and utility come from an LLM judge reported under two judge
+  models; agreement with human labels is not measured yet, and segment labels have one
+  annotator. Synthetic attack styles are close to saturated on this benchmark, so the external
+  and human-written sets carry the signal. Generators are 8-9B open-weight models.
+- **Language and size.** English only. The test split has 207 near-duplicate clusters.
+- **Provenance-ambiguous text** (the PA slice) is reported separately and not used for
+  training.
 
 ## Compute
 
