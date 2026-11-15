@@ -38,4 +38,5 @@ one of its open items; a new ADR replaces it.
 | [0030](0030-shortcut-diagnostics-and-roadmap.md) | Shortcut diagnostics, intervals on false-positive rates, and roadmap items | Accepted |
 | [0031](0031-m2-stress-and-robustness-scope.md) | Scope of the M2 stress and robustness runs (E8, E9): G3 and GCG/TAP dropped, X2/X3 our own | Accepted |
 | [0032](0032-shipped-checkpoint-and-latency.md) | `ckpt/aug/0` ships; smaller encoders not adopted; NFR1 latency recorded as not met in v1 | Proposed |
+| [0033](0033-v2-detector-human-attacks.md) | v2 detector: a train-only pool of human-written attacks, paraphrase augmentation, selection rule on validation | Proposed |
 | [0034](0034-marking-aware-attacks.md) | X5: attacks written against datamarking (two fixed rewrites, four conditions) | Proposed |

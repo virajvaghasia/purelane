@@ -3,9 +3,6 @@
 - **Status:** Proposed (2026-11-14)
 - **Date:** 2026-11-14
 
-Numbers 0032 (which checkpoint ships) and 0033 (the v2 detector) are reserved for decisions
-that wait on running jobs.
-
 ## Context
 
 On the pre-registered test run, spotlighting with a datamark (hines2024spotlighting) lowered

@@ -6,8 +6,9 @@
 #
 #   sbatch --account="$PL_ACCOUNT" infra/slurm/mutation.sbatch
 #
-# One-time setup of $PL_MUTDEPS on a login node:
-#   python3 -m pip install --target "$PL_MUTDEPS" --only-binary=:all: --python-version 3.11 \
+# One-time setup of $PL_MUTDEPS on a login node (pip 23 or newer; the system pip is older, so
+# use a venv's):
+#   python -m pip install --target "$PL_MUTDEPS" --only-binary=:all: --python-version 3.11 \
 #     --implementation cp --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 \
 #     mutmut==3.8.1
 #SBATCH --job-name=pl-mutation

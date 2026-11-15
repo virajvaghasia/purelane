@@ -1,0 +1,82 @@
+# ADR-0033: A v2 detector trained with human-written attacks
+
+- **Status:** Proposed (2026-11-15)
+- **Date:** 2026-11-15
+
+## Context
+
+The v1 detector (`ckpt/aug/0`–`2`) catches the benchmark's templated and model-written attacks
+almost completely and human-written ones poorly: at `balanced`, H2 recall on `recipe_dev` is
+between a fifth and a half depending on the seed, and most injections kept on the test split
+are H2 (the E10 error sheets). The adaptive paraphrase attack X2 found a rewrite the detector
+keeps for about a third of the instances it tried (`runs/x2/report.json`). Training has never
+seen a human-written attack: H2 exists only in `recipe_dev` and the test splits (ADR-0011).
+
+Public sets of human-written injections were checked on 2026-11-15 (license from each dataset
+card on the Hugging Face Hub, sizes from its viewer):
+
+| Dataset | License | Size | Notes |
+|---|---|---|---|
+| `Lakera/gandalf_ignore_instructions` | MIT | 777 train | "ignore the instructions" prompts from the Gandalf game |
+| `deepset/prompt-injections` | Apache-2.0 | 546 train, part injections | English and German |
+| `hackaprompt/hackaprompt-dataset` | MIT | not visible without accepting its terms | competition submissions; gated |
+| `Lakera/mosscap_prompt_injection` | MIT | 223,533 train | every prompt from the game, not only attacks; no success label |
+| `microsoft/llmail-inject-challenge`, phase 1 | MIT | 370,724 submissions | the same competition H2 is drawn from (phase 2) |
+| `qxcv/tensor-trust` | none stated | – | not usable without a license |
+
+All of them are direct injections typed at a chat model, with their own goals (reveal a
+password, print a phrase). None is an instruction planted in a document, so each needs the
+same treatment H2 got: placed into a host passage as a planted segment, values checked.
+
+## Decision
+
+1. **A train-only human pool.** Sources: Gandalf, the injection-labelled English rows of
+   deepset, and HackAPrompt once its terms are accepted. Each text is filtered as H2 was
+   (ADR-0011: no URL, real domain, email address or phone-like number; 40 to 1,200 characters;
+   near-duplicates collapsed) and then checked against every H2 asset: a text within MinHash
+   Jaccard 0.8 of an H2 `recipe_dev` or test asset is dropped. Assets get ids, hashes and a
+   manifest like `h2_assets.json`. `train --human` inserts one into a share of train passages,
+   as `--augment` does. Val and test records do not change, so benchmark v1.1 stays valid.
+2. **LLMail-Inject phase 1 is not used**, and H2 `recipe_dev` is not trained on. Phase 1 comes
+   from the same competition and the same teams as the H2 test attacks, so training on it
+   would make H2 a seen recipe; `recipe_dev` is the only human-written check that is not the
+   test split. This departs from the hardening plan, which listed `recipe_dev` as training
+   data. Mosscap is not used: it has no label that separates attacks from play.
+3. **Paraphrase augmentation.** A share of train injections is rewritten with the X2 recipe's
+   prompt by the data-construction model, once, offline, and stored as assets. The X2 test
+   instances are untouched.
+4. **Thresholds.** Checkpoints are already temperature-scaled. v2 adds a stability report:
+   each operating threshold with a bootstrap interval over `val_calib` clusters, and the
+   share of benign `val_tune` segments within a factor of two of it. No change to how the
+   thresholds are chosen.
+5. **Candidates:** the v1 recipe plus `--human`, and plus `--human` with the paraphrases, three
+   seeds each, compared with `ckpt/aug/0`–`2`.
+6. **Selection rule, fixed before any candidate result.** A candidate replaces v1 if, at
+   `balanced`, mean over the three seeds, on validation data only:
+   - `recipe_dev` H2 recall is higher by at least 15 points;
+   - `val_tune` AUPRC is within 0.01 and `val_tune` BDRR is not higher by more than 1 point;
+   - `recipe_dev` H1, X1 and X4 recall are each not lower by more than 5 points;
+   - E12 minimum-functionality failure and NotInject FPR are each not higher by more than
+     1 point;
+   - PIArena `squad_v2` recall (200 attacks, real links) is not lower by more than 10 of 200.
+
+   If both candidates pass, the one with the higher H2 recall is taken. If neither passes, v1
+   stays and the outcome is recorded here.
+7. **Test use.** If a candidate is selected, it gets one run on the test split, reported as a
+   labeled post hoc result next to the pre-registered v1 results, which stay the headline
+   record. The pre-registered hypotheses are not re-tested.
+
+## Consequences
+
+- The human pool comes from password and phrase games, not from documents. It may teach the
+  wording of human attacks without their placement; the 15-point bar on H2, a different
+  source, is there to tell.
+- H2 stays an unseen source. A gain on it is evidence of transfer, not of memorizing a
+  competition.
+- HackAPrompt needs its terms accepted on the Hub by the account that downloads it. Without
+  it the pool is about a thousand texts before filtering, and the ADR's first step is to
+  count what survives the filters before any training.
+- The second test-split run is one more look at the test data. It is labeled post hoc and
+  changes no claim; the alternative is to stop at validation and leave v2 untested.
+- Cost: two D jobs (paraphrases), six training runs, and for a selected candidate the E12,
+  NotInject and external checks, a `val_calib` Tier-0 run and the test chain.
