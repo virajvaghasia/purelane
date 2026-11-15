@@ -35,6 +35,7 @@ nav:
   - Using the library: library.md
   - Model card: model_card.md
   - Threat model: threat_model.md
+  - Standards mapping: standards.md
   - Evaluation pipeline: pipeline.md
   - Benchmark:
       - Schema: schema.md
