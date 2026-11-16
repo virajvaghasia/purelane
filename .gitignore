@@ -23,6 +23,7 @@ data/manifests/*
 !data/manifests/sources.json
 !data/manifests/attack_assets.json
 !data/manifests/h2_assets.json
+!data/manifests/human_train_assets.json
 results/
 wandb/
 

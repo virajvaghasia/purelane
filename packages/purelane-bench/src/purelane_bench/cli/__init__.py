@@ -26,6 +26,8 @@
 - ``judge-sample`` / ``judge-bakeoff``: the judge bake-off on human-labeled val items (WP 12)
 - ``power``: the Gate 2 power check, minimum detectable effect on the test set (PLAN §9)
 - ``latency``: E11 latency, throughput and memory of the sanitizer (NFR1-NFR3)
+- ``human-pool``, ``train-rewrite-requests`` / ``-collect``, ``threshold-stability``: the v2
+  detector's training data and threshold report (ADR-0033)
 - ``run <step>``: one step of the staged evaluation pipeline (WP 11)
 """
 

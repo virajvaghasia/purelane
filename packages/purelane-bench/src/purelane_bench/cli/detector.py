@@ -24,6 +24,8 @@ def _train(args: argparse.Namespace) -> int:
     if args.mask_values and args.value_swap:
         print("--mask-values is another recipe: add --no-value-swap", file=sys.stderr)
         return 2
+    from purelane_bench.attacks.human import file_sha256
+    from purelane_bench.attacks.v2train import PoolText, Rewrite
     from purelane_bench.train import TrainConfig, train_detector
 
     config = TrainConfig(
@@ -42,14 +44,50 @@ def _train(args: argparse.Namespace) -> int:
         value_swap=args.value_swap,
         directive_weight=args.directive_weight,
         augment=args.augment,
+        human=file_sha256(args.human) if args.human else None,
+        rewrites=file_sha256(args.rewrites) if args.rewrites else None,
     )
     groups_path: Path = args.groups
     variants_path: Path = args.variants
     out: Path = args.out
     report = train_detector(
-        read_jsonl(groups_path, Group), read_jsonl(variants_path, Variant), config, out
+        read_jsonl(groups_path, Group),
+        read_jsonl(variants_path, Variant),
+        config,
+        out,
+        human_pool=read_jsonl(args.human, PoolText) if args.human else None,
+        rewrites=read_jsonl(args.rewrites, Rewrite) if args.rewrites else None,
     )
     print(f"best epoch {report.best_epoch}; temperature {report.temperature:.3f}; saved to {out}")
+    return 0
+
+
+def _threshold_stability(args: argparse.Namespace) -> int:
+    from purelane_bench.eval.thresholds import ScoreRow, stability
+
+    rows = stability(
+        read_jsonl(args.calib, ScoreRow),
+        read_jsonl(args.tune, ScoreRow),
+        margin=args.margin,
+        n_resamples=args.n_resamples,
+        seed=args.seed,
+    )
+    record = {
+        "calib": str(args.calib),
+        "tune": str(args.tune),
+        "margin": args.margin,
+        "n_resamples": args.n_resamples,
+        "seed": args.seed,
+        "git_sha": git_sha(),
+        "points": [r.model_dump() for r in rows],
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", "utf-8")
+    for r in rows:
+        print(
+            f"{r.point}: {r.threshold:.3g} [{r.ci_low:.3g}, {r.ci_high:.3g}]; benign val_tune "
+            f"segments within x{2} of it {r.benign_near:.1%}, at or above {r.benign_above:.1%}"
+        )
     return 0
 
 
@@ -462,7 +500,24 @@ def add_commands(commands: Any) -> None:
         action="store_true",
         help="add payload-free injections and benign look-alikes to train (ADR-0029)",
     )
+    train.add_argument(
+        "--human", type=Path, help="human-pool JSONL: one human-written attack per train group"
+    )
+    train.add_argument(
+        "--rewrites", type=Path, help="train-rewrites JSONL: rewritten train injections"
+    )
     train.set_defaults(func=_train)
+
+    ts = commands.add_parser(
+        "threshold-stability", help="bootstrap interval of each operating threshold (ADR-0033)"
+    )
+    ts.add_argument("--calib", type=Path, required=True, help="val_calib segment_scores.jsonl")
+    ts.add_argument("--tune", type=Path, required=True, help="val_tune segment_scores.jsonl")
+    ts.add_argument("--margin", type=float, default=CALIBRATION_MARGIN)
+    ts.add_argument("--n-resamples", type=int, default=1000)
+    ts.add_argument("--seed", type=int, default=0)
+    ts.add_argument("--out", type=Path, required=True, help="report JSON")
+    ts.set_defaults(func=_threshold_stability)
 
     dia = commands.add_parser(
         "diagnose", help="position-bias and context-placebo diagnostics (ADR-0030)"

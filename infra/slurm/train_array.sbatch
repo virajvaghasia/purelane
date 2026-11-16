@@ -32,6 +32,9 @@ source "$SLURM_SUBMIT_DIR/infra/slurm/common.sh"
 index="${SLURM_ARRAY_TASK_ID:-0}"
 line="$(sed -n "$((index + 1))p" "$PL_SWEEP")"
 : "${line:?no options on line $((index + 1)) of $PL_SWEEP}"
+# PL_TRAIN_EXTRA: options added to every line, for paths that differ per machine (for example
+# `--human <pool.jsonl>` for the ADR-0033 candidates on the lines of research/sweeps/aug.txt).
+line="$line${PL_TRAIN_EXTRA:+ $PL_TRAIN_EXTRA}"
 read -ra options <<< "$line"
 out="$PL_OUT/$index"
 mkdir -p "$out"

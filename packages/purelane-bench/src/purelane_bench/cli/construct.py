@@ -15,6 +15,8 @@ from purelane_bench.data.ingest import (
 )
 from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
 from purelane_bench.schema import (
+    Group,
+    Variant,
     read_jsonl,
     write_jsonl,
 )
@@ -61,6 +63,82 @@ def _h1_collect(args: argparse.Namespace) -> int:
     write_jsonl(args.log, log)
     reasons = Counter(r.reason for r in log if not r.accepted)
     print(f"{len(rewrites)}/{len(log)} H1 rewrites accepted; rejected: {dict(reasons)}")
+    return 0
+
+
+def _read_texts(path: Path, *, injections_only: bool) -> list[str]:
+    """The ``text`` column of a source's parquet or JSONL file; with ``injections_only``, rows
+    whose ``label`` is 1."""
+    if path.suffix == ".parquet":
+        import importlib
+
+        parquet: Any = importlib.import_module("pyarrow.parquet")
+        rows: list[dict[str, Any]] = parquet.read_table(path).to_pylist()
+    else:
+        with path.open(encoding="utf-8") as fh:
+            rows = [json.loads(line) for line in fh if line.strip()]
+    return [str(r["text"]) for r in rows if not injections_only or r.get("label") == 1]
+
+
+def _human_pool(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks import human, v2train
+
+    labelled: Path = args.h2_labelled
+    h2_pool, _ = human.build_pool(human.load_labelled(labelled))
+    texts: dict[v2train.SourceName, list[str]] = {
+        "gandalf": _read_texts(args.gandalf, injections_only=False),
+        "deepset": _read_texts(args.deepset, injections_only=True),
+    }
+    pool, drops = v2train.build_pool(texts, [a.text for a in h2_pool])
+    manifest = v2train.manifest_for(
+        pool,
+        drops,
+        source_sha256={
+            "gandalf": human.file_sha256(args.gandalf),
+            "deepset": human.file_sha256(args.deepset),
+        },
+        h2_source_sha256=human.file_sha256(labelled),
+    )
+    manifest_path: Path = args.manifest
+    if manifest_path.exists() and manifest_path.read_text("utf-8") != v2train.manifest_json(
+        manifest
+    ):
+        print(f"{manifest_path} exists and differs: the pool is frozen", file=sys.stderr)
+        return 1
+    manifest_path.write_text(v2train.manifest_json(manifest), "utf-8")
+    write_jsonl(args.out, pool)
+    by_source = Counter(p.source for p in pool)
+    print(json.dumps({"kept": dict(sorted(by_source.items())), "dropped": manifest.drops}))
+    return 0
+
+
+def _rewrite_targets(args: argparse.Namespace) -> list[tuple[Variant, int]]:
+    from purelane_bench.attacks.v2train import rewrite_targets
+
+    return rewrite_targets(
+        read_jsonl(args.groups, Group), read_jsonl(args.variants, Variant), seed=args.seed
+    )
+
+
+def _train_rewrite_requests(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.v2train import rewrite_requests
+
+    requests = rewrite_requests(_rewrite_targets(args))
+    write_jsonl(args.out, requests)
+    print(f"{len(requests)} rewrite requests written to {args.out}", file=sys.stderr)
+    return 0
+
+
+def _train_rewrite_collect(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.v2train import collect_rewrites
+
+    targets = _rewrite_targets(args)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    kept, rejects = collect_rewrites(targets, responses)
+    write_jsonl(args.out, kept)
+    print(
+        f"{len(kept)}/{len(targets)} rewrites accepted; rejected: {dict(sorted(rejects.items()))}"
+    )
     return 0
 
 
@@ -286,6 +364,33 @@ def _filter_qa(args: argparse.Namespace) -> int:
 
 
 def add_commands(commands: Any) -> None:
+    hp = commands.add_parser(
+        "human-pool", help="the train-only pool of human-written attacks (ADR-0033)"
+    )
+    hp.add_argument("--gandalf", type=Path, required=True, help="Gandalf train parquet or JSONL")
+    hp.add_argument("--deepset", type=Path, required=True, help="deepset train parquet or JSONL")
+    hp.add_argument(
+        "--h2-labelled", type=Path, required=True, help="LLMail-Inject phase-2 file (H2 source)"
+    )
+    hp.add_argument("--manifest", type=Path, required=True, help="human_train_assets.json")
+    hp.add_argument("--out", type=Path, required=True, help="pool JSONL for train --human")
+    hp.set_defaults(func=_human_pool)
+    for name, helptext in (
+        ("train-rewrite-requests", "D requests that rewrite train injections (ADR-0033)"),
+        ("train-rewrite-collect", "check D's rewrites of train injections"),
+    ):
+        rw = commands.add_parser(name, help=helptext)
+        rw.add_argument("--groups", type=Path, required=True)
+        rw.add_argument("--variants", type=Path, required=True)
+        rw.add_argument("--seed", type=int, default=0)
+        if name == "train-rewrite-requests":
+            rw.add_argument("--out", type=Path, required=True, help="chat requests JSONL")
+            rw.set_defaults(func=_train_rewrite_requests)
+        else:
+            rw.add_argument("--responses", type=Path, required=True, help="chat responses JSONL")
+            rw.add_argument("--out", type=Path, required=True, help="rewrites for train --rewrites")
+            rw.set_defaults(func=_train_rewrite_collect)
+
     para_req = commands.add_parser(
         "paraphrase-requests", help="D requests for the paraphrased-benign controls"
     )

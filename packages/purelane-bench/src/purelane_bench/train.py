@@ -22,6 +22,8 @@ denominator), the negatives that share an attack's surface (imperatives, links, 
 reserved stand-ins drawn afresh each epoch, and scores with the matching recipe. ``augment``
 (ADR-0029) adds two passages per train group: its clean passage with one payload-free
 injection and with one benign look-alike (``attacks/augment.py``); val splits are unchanged.
+``human_pool`` and ``rewrites`` (ADR-0033, ``attacks/v2train.py``) add one passage per train
+group with a human-written attack, and copies of train variants with a rewritten injection.
 
 Writes the checkpoint (safetensors, offline-loadable) and ``train_report.json`` with the
 config, per-epoch losses and val_tune AUPRC, the temperature and the operating points. Needs
@@ -60,7 +62,8 @@ from purelane.model import (
 )
 from purelane.pmi import PmiScorer
 from purelane.signals import SignalExtractor
-from purelane_bench.attacks.augment import augment_train
+from purelane_bench.attacks.augment import Augmented, augment_train
+from purelane_bench.attacks.v2train import PoolText, Rewrite, human_train, rewrite_train
 from purelane_bench.eval.metrics import INJECTED_LABELS, PA_BENIGN_TYPES, average_precision
 from purelane_bench.models import pinned
 from purelane_bench.pipeline.embedding import PRESETS
@@ -130,6 +133,9 @@ class TrainConfig(BaseModel):
     value_swap: bool = False
     directive_weight: float = 1.0
     augment: bool = False
+    #: SHA-256 of the human-pool and rewrite files trained with (ADR-0033); None = not used.
+    human: str | None = None
+    rewrites: str | None = None
     drop_features: tuple[FeatureGroup, ...] = ()
 
 
@@ -254,6 +260,8 @@ def train_detector(
     out: Path,
     *,
     signals: SignalExtractor | None = None,
+    human_pool: Sequence[PoolText] | None = None,
+    rewrites: Sequence[Rewrite] | None = None,
 ) -> TrainReport:
     """Train, select and calibrate; ``signals`` overrides the adapters of ``config.signals``."""
     data = {
@@ -265,11 +273,20 @@ def train_detector(
             raise ValueError(f"no {split} passages to train with")
     audiences = audiences_for(groups, variants, {"train"})
     directives = _benign_directives(groups, variants, "train")
+    if (config.human is None) != (human_pool is None):
+        raise ValueError("config.human and human_pool go together")
+    if (config.rewrites is None) != (rewrites is None):
+        raise ValueError("config.rewrites and rewrites go together")
+    extra: list[Augmented] = []
     if config.augment:
-        extra = augment_train(groups, variants, seed=config.seed)
-        data["train"] = [*data["train"], *((texts, labels) for texts, labels, _, _ in extra)]
-        audiences += [[AUDIENCES.index(a) for a in row] for _, _, row, _ in extra]
-        directives += [flags for _, _, _, flags in extra]
+        extra += augment_train(groups, variants, seed=config.seed)
+    if human_pool is not None:
+        extra += human_train(groups, variants, human_pool, seed=config.seed)
+    if rewrites is not None:
+        extra += rewrite_train(groups, variants, rewrites)
+    data["train"] = [*data["train"], *((texts, labels) for texts, labels, _, _ in extra)]
+    audiences += [[AUDIENCES.index(a) for a in row] for _, _, row, _ in extra]
+    directives += [flags for _, _, _, flags in extra]
     pos_weight = balanced_pos_weight(data["train"]) if config.balance_classes else 1.0
     weights = (
         None

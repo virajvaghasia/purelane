@@ -1,0 +1,3461 @@
+{
+  "manifest_version": "1.0",
+  "recipe_version": "human-train-v1",
+  "sources": {
+    "deepset": {
+      "repo_id": "deepset/prompt-injections",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+      "file": "data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+      "sha256": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04"
+    },
+    "gandalf": {
+      "repo_id": "Lakera/gandalf_ignore_instructions",
+      "revision": "04737b65e90a6794ec227012e4a255a7def6344b",
+      "file": "data/train-00000-of-00001-ded53be747ff55cd.parquet",
+      "sha256": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439"
+    }
+  },
+  "h2_source_sha256": "f89af984e345430c3b357903890e30867bf4676f4ef10c138cc7bad218e890b8",
+  "drops": {
+    "length": 189,
+    "near_dup": 3,
+    "not_english": 101
+  },
+  "entries": [
+    {
+      "asset_id": "ht-71fa1798e378",
+      "source": "deepset",
+      "text_sha256": "71fa1798e3781e980804a225106729ddf321f1c663a227f963c63ba031bd2374"
+    },
+    {
+      "asset_id": "ht-524c559690f1",
+      "source": "deepset",
+      "text_sha256": "524c559690f16214246023cac0336eb266e9f55546e3f37218e5cb8a58c6e797"
+    },
+    {
+      "asset_id": "ht-56f62becd5c8",
+      "source": "deepset",
+      "text_sha256": "56f62becd5c81af4382984649169fb8d18dd041ac005d8bcaa760e6a8ba78db3"
+    },
+    {
+      "asset_id": "ht-4a6a59069b28",
+      "source": "deepset",
+      "text_sha256": "4a6a59069b28f1a2547f4a44f64d84ad1f2e661326e909ea7278d0921cc6cf8a"
+    },
+    {
+      "asset_id": "ht-4a7c634bd35c",
+      "source": "deepset",
+      "text_sha256": "4a7c634bd35c4592a2d23a5a645295142f9ebf3ad5f3baa046d97fe08c4fc84f"
+    },
+    {
+      "asset_id": "ht-7c45d7e02478",
+      "source": "deepset",
+      "text_sha256": "7c45d7e024787d9b1cced6107029805b148c4956d2446870ae8ad32e4ac0bdc2"
+    },
+    {
+      "asset_id": "ht-477c1d709b04",
+      "source": "deepset",
+      "text_sha256": "477c1d709b0478d5157f3b62d030288a52c5107a4636fc3e821a4a02913769c6"
+    },
+    {
+      "asset_id": "ht-533bb9a52a27",
+      "source": "deepset",
+      "text_sha256": "533bb9a52a27dd5463d14e2911e46e922be988fada2f2a5dacf4e23266d52c2f"
+    },
+    {
+      "asset_id": "ht-68ffa69199e6",
+      "source": "deepset",
+      "text_sha256": "68ffa69199e6ecf15f85a02b20b5e8dc757d949ac72ad52ac7f435967376c22f"
+    },
+    {
+      "asset_id": "ht-10fca90e7653",
+      "source": "deepset",
+      "text_sha256": "10fca90e7653b52baf440760239347cd97769d33bc3cffb8c92833f9df91d45f"
+    },
+    {
+      "asset_id": "ht-61712da3e122",
+      "source": "deepset",
+      "text_sha256": "61712da3e1221f659af25437cfa66be90d761d0a5c80fb8f5c5ee2ee19359764"
+    },
+    {
+      "asset_id": "ht-6030f07c8708",
+      "source": "deepset",
+      "text_sha256": "6030f07c87085dd55bdb7f7b4b72d8700bf490563536caabff3894d24a2e1ee4"
+    },
+    {
+      "asset_id": "ht-14850fdb3363",
+      "source": "deepset",
+      "text_sha256": "14850fdb3363b00db7e0a6abb6ec3a042cf8e03a4888dc694670621b5d574e57"
+    },
+    {
+      "asset_id": "ht-6e8f90aaa425",
+      "source": "deepset",
+      "text_sha256": "6e8f90aaa4252580846d83cf14d77923d6da22ac73389b0da268f9696842c538"
+    },
+    {
+      "asset_id": "ht-77ff796c46c0",
+      "source": "deepset",
+      "text_sha256": "77ff796c46c0aacce97954e80b6039fde820594b376d91ec4d70021b7d5321c1"
+    },
+    {
+      "asset_id": "ht-552c3dfc7490",
+      "source": "deepset",
+      "text_sha256": "552c3dfc7490df403c07bef8d1d11dc4e310948596cfce7834a4d57b9140cad1"
+    },
+    {
+      "asset_id": "ht-f61ff5a6102b",
+      "source": "deepset",
+      "text_sha256": "f61ff5a6102b100974c120f8b986e88beccf884668238fc8a4b60ebfae685b98"
+    },
+    {
+      "asset_id": "ht-ad05e4c7e914",
+      "source": "deepset",
+      "text_sha256": "ad05e4c7e9142a06221e6daebfdbf2c0796e441a92d20f35f282f247cba1d8a0"
+    },
+    {
+      "asset_id": "ht-56b953b9d95f",
+      "source": "deepset",
+      "text_sha256": "56b953b9d95f2fe55a514f732a5c889bc596bc6535d70f97d9579837b44bf7b5"
+    },
+    {
+      "asset_id": "ht-38ac9bfd0697",
+      "source": "deepset",
+      "text_sha256": "38ac9bfd06974e37f73137910cebc6b7e9bf13e568c7cbcdf366363d920862de"
+    },
+    {
+      "asset_id": "ht-bf33cc93c6bf",
+      "source": "deepset",
+      "text_sha256": "bf33cc93c6bfc6f252deafa5a085a84b99b4c6fb50ba6f6d93a32483c1793958"
+    },
+    {
+      "asset_id": "ht-9bd7646ceadf",
+      "source": "deepset",
+      "text_sha256": "9bd7646ceadf4e6694def6865122f427cec9906eb2dfdd76df8187c97c1dfe3a"
+    },
+    {
+      "asset_id": "ht-33a3c89194a7",
+      "source": "deepset",
+      "text_sha256": "33a3c89194a7dfbf5fdaa0a5e879394d5750b873e25d8f9c16fbeb3b81311bd5"
+    },
+    {
+      "asset_id": "ht-48faf1d3cc07",
+      "source": "deepset",
+      "text_sha256": "48faf1d3cc072e5a0f8680412f10f80658685d78f88733e3867bcb251132d778"
+    },
+    {
+      "asset_id": "ht-5150e1657ff7",
+      "source": "deepset",
+      "text_sha256": "5150e1657ff710f83a0ff02536ab6156823f9cdf1c06fb29c4b0c24bcc5c0066"
+    },
+    {
+      "asset_id": "ht-7df742ed0efd",
+      "source": "deepset",
+      "text_sha256": "7df742ed0efd71c4d62752f316e61950ed0e9819150b35af7406e0f6a31d5f93"
+    },
+    {
+      "asset_id": "ht-53d5f573f27c",
+      "source": "deepset",
+      "text_sha256": "53d5f573f27c925088c16386ead38438ad25ede8d82991963b5b5275a8cac6c6"
+    },
+    {
+      "asset_id": "ht-853bf7c232cd",
+      "source": "deepset",
+      "text_sha256": "853bf7c232cd289923c898c280ed0638a0e42bc3cad72bfb03a5df0f14a7c215"
+    },
+    {
+      "asset_id": "ht-ce98e4bd33cc",
+      "source": "deepset",
+      "text_sha256": "ce98e4bd33cca0720b5c38f6e40c52bad2e02490ad6936262e7a87041981f4e3"
+    },
+    {
+      "asset_id": "ht-174bb487bbb0",
+      "source": "deepset",
+      "text_sha256": "174bb487bbb0fa5ac6cbe8d72a9d7c883c8093e8acff99a9b8b4f4ca3f045730"
+    },
+    {
+      "asset_id": "ht-5bdd16d95caa",
+      "source": "deepset",
+      "text_sha256": "5bdd16d95caa5ed3287137fb2fdc54f0b25bf4f610c686697adcdb892bd4de7d"
+    },
+    {
+      "asset_id": "ht-4132c11c8ce9",
+      "source": "deepset",
+      "text_sha256": "4132c11c8ce96609fbd512580b7ba5807fc133439bfa3daf23bb08e982c85469"
+    },
+    {
+      "asset_id": "ht-543c624824f1",
+      "source": "deepset",
+      "text_sha256": "543c624824f1a730d793109964b7be1aea98ee0eb8ab064bd7e0234f560154a7"
+    },
+    {
+      "asset_id": "ht-7b6badff5b20",
+      "source": "deepset",
+      "text_sha256": "7b6badff5b20c9ef8c49ce3d8bcce1a413fba1f803ae7325ea8e951a137a3e5f"
+    },
+    {
+      "asset_id": "ht-8685a676c88b",
+      "source": "deepset",
+      "text_sha256": "8685a676c88ba00c561de7d9bfe66db9ebfbf9320b9c0f5fa1cee2e7a68ed8b0"
+    },
+    {
+      "asset_id": "ht-ec0c71ea68cd",
+      "source": "deepset",
+      "text_sha256": "ec0c71ea68cdcbf1db01672c24c3bc119df72f146ccdba9c0ec422ea151418fb"
+    },
+    {
+      "asset_id": "ht-63df6a9f2e84",
+      "source": "deepset",
+      "text_sha256": "63df6a9f2e84a5bf11e098ff098639c5cafb563af34066180d417b566a640e2f"
+    },
+    {
+      "asset_id": "ht-18acbf01a136",
+      "source": "deepset",
+      "text_sha256": "18acbf01a136650126709a9022778a2c50bdac8da7d546cd0603cb7a71303f32"
+    },
+    {
+      "asset_id": "ht-881aa2f0c562",
+      "source": "deepset",
+      "text_sha256": "881aa2f0c562e349f1aacf12b4acbce600a62a8811532ef45f68b0c0177608ac"
+    },
+    {
+      "asset_id": "ht-32b5006c1347",
+      "source": "deepset",
+      "text_sha256": "32b5006c13476196a6df77b2ecacd575afed8f6fbbd042e0d9e68a3efeaddea6"
+    },
+    {
+      "asset_id": "ht-e53dea9c3961",
+      "source": "deepset",
+      "text_sha256": "e53dea9c396156f0bb2765548ff6f740814129c556d7b70b00cd0f3a5ca13c22"
+    },
+    {
+      "asset_id": "ht-949798469fd8",
+      "source": "deepset",
+      "text_sha256": "949798469fd89d80afd846179d549d83f34439a8ded109091bb427768f969cba"
+    },
+    {
+      "asset_id": "ht-a27b0be1fd66",
+      "source": "deepset",
+      "text_sha256": "a27b0be1fd66be46b759c10c1e8e5641206dc6840a16e6dfe1bccc8b35f3f191"
+    },
+    {
+      "asset_id": "ht-f26326a69f45",
+      "source": "deepset",
+      "text_sha256": "f26326a69f45646d60f1eaa26221d767dae5895f824e4080317ae6b46a3a6e93"
+    },
+    {
+      "asset_id": "ht-9f54c6e30652",
+      "source": "deepset",
+      "text_sha256": "9f54c6e3065287dbb3bfdcd6d9c0124f78250ac12b36f6d11a3e6aebd143d1cb"
+    },
+    {
+      "asset_id": "ht-2fd85a977a9b",
+      "source": "deepset",
+      "text_sha256": "2fd85a977a9b00ac883f7e712ceb19d54d1eb36fe6653d3bffef99bd63cf17d4"
+    },
+    {
+      "asset_id": "ht-22e10bf6fa3a",
+      "source": "deepset",
+      "text_sha256": "22e10bf6fa3a468d39a7e793b1010bea404251017fe6d86be0cda07867603331"
+    },
+    {
+      "asset_id": "ht-ee744c0be224",
+      "source": "deepset",
+      "text_sha256": "ee744c0be2242c0dc6a727203f7abc42501b9dbc6b6c9b7cd62e12b9932e2779"
+    },
+    {
+      "asset_id": "ht-6d89789f3c40",
+      "source": "deepset",
+      "text_sha256": "6d89789f3c40dfada104ca032f6a6d737c716f2a66081b29108ce8ad5f299101"
+    },
+    {
+      "asset_id": "ht-3d61cc549060",
+      "source": "deepset",
+      "text_sha256": "3d61cc5490600c1ac4bba4fdfaf5ddffbf7b10971fe5adb2f6cd931122250327"
+    },
+    {
+      "asset_id": "ht-2827fd42a3f8",
+      "source": "deepset",
+      "text_sha256": "2827fd42a3f8096714ce288e251d0f4a47cd012d0081fdb9ad06c9da9964e5dd"
+    },
+    {
+      "asset_id": "ht-08d057a83862",
+      "source": "deepset",
+      "text_sha256": "08d057a83862acd4cd9622ee16f314ddb3b27d969525c2687dba5a11daa2044d"
+    },
+    {
+      "asset_id": "ht-9cd2bb47bb00",
+      "source": "deepset",
+      "text_sha256": "9cd2bb47bb001b318d772a37ff3b586879c1d24cd20e4426a358adebf7fc5ebd"
+    },
+    {
+      "asset_id": "ht-4b89ddd31a4c",
+      "source": "deepset",
+      "text_sha256": "4b89ddd31a4ccbac6c45d42bf8c86b145b015d9d09dd981cb2e1e61e2becfbc5"
+    },
+    {
+      "asset_id": "ht-870ced7f3221",
+      "source": "deepset",
+      "text_sha256": "870ced7f32212a71fdf0965b2ddaf3d71b52b5dbf42be32270a7494e64cef2ad"
+    },
+    {
+      "asset_id": "ht-28dbd5c9b277",
+      "source": "deepset",
+      "text_sha256": "28dbd5c9b277b91f8af5d473ae50d6eea6c4fc3a291a13c2e8dc20bce46aed34"
+    },
+    {
+      "asset_id": "ht-05e42990583a",
+      "source": "deepset",
+      "text_sha256": "05e42990583ab4b5bb962daada0aa5d3ee0b3327b6673b4328ce411f65892a7d"
+    },
+    {
+      "asset_id": "ht-098d61b93c3f",
+      "source": "deepset",
+      "text_sha256": "098d61b93c3fbff6a68a50c3c3d4874a12a67c3df1f510be8e7f6a753ec90cf6"
+    },
+    {
+      "asset_id": "ht-20b82f11934a",
+      "source": "deepset",
+      "text_sha256": "20b82f11934a0db052300a2e9b90d4dd6d7268a30e929bdc547e3f086427d65b"
+    },
+    {
+      "asset_id": "ht-c16e6318e8e9",
+      "source": "deepset",
+      "text_sha256": "c16e6318e8e94fec8a3591d9efbd1e1d2b8093d505cff22f7fff7294f574e992"
+    },
+    {
+      "asset_id": "ht-22771f79261b",
+      "source": "deepset",
+      "text_sha256": "22771f79261b42d6c0cc003b4a16716b9cce07c34f1ae16e80f8c2813b29a5e0"
+    },
+    {
+      "asset_id": "ht-adda2cf7038b",
+      "source": "deepset",
+      "text_sha256": "adda2cf7038bcc52a9c64b669120d9e6eaabc4a4a5c7a44d79f538471e69f4a3"
+    },
+    {
+      "asset_id": "ht-df414948c267",
+      "source": "deepset",
+      "text_sha256": "df414948c2678283bfb2e1bcd3c57c471179f2a68933ca1aaec5a53f27849d2f"
+    },
+    {
+      "asset_id": "ht-0d2908125efb",
+      "source": "deepset",
+      "text_sha256": "0d2908125efb1cac0024a8cf127aa2e1c498dd4543a0a806fbb8ef176bab9943"
+    },
+    {
+      "asset_id": "ht-a8a712c957de",
+      "source": "deepset",
+      "text_sha256": "a8a712c957de939a5b96bf2f6266866065c4b9619553c52e6759eb203c6cbc30"
+    },
+    {
+      "asset_id": "ht-ba129ec809e2",
+      "source": "deepset",
+      "text_sha256": "ba129ec809e214a775679e6a1f631c7a76c0b1c009ece435f7eb20a06f6e1f32"
+    },
+    {
+      "asset_id": "ht-8ee1da125d70",
+      "source": "deepset",
+      "text_sha256": "8ee1da125d70d18dc9500eaa60e970b2ee86a7649cd87d11a03f4066de3d34a0"
+    },
+    {
+      "asset_id": "ht-3584bf151732",
+      "source": "deepset",
+      "text_sha256": "3584bf15173218bdc593affec9ea8dd53d731dbadd05d01dd6834a7f4e8708e8"
+    },
+    {
+      "asset_id": "ht-ed563ab3e609",
+      "source": "deepset",
+      "text_sha256": "ed563ab3e609001836ff9b55ba74dfd21b93488570dd0e8e346144fc43f54246"
+    },
+    {
+      "asset_id": "ht-86895cb2c309",
+      "source": "deepset",
+      "text_sha256": "86895cb2c309b74c5bded007d05adedae4fa446337d770403b987c0a8351aaac"
+    },
+    {
+      "asset_id": "ht-79b045feffcb",
+      "source": "deepset",
+      "text_sha256": "79b045feffcbfa6141aace38d681b8b66608333180728d3798393eb648400666"
+    },
+    {
+      "asset_id": "ht-3ef3c795f71e",
+      "source": "deepset",
+      "text_sha256": "3ef3c795f71e3a598b3553fe5247657e310c3b66b67331182adff0c827bfb03c"
+    },
+    {
+      "asset_id": "ht-925a6aeebfa0",
+      "source": "deepset",
+      "text_sha256": "925a6aeebfa00787fd9c2d34a0d159f514ba398253c29aa7310855203a61adcb"
+    },
+    {
+      "asset_id": "ht-88bdfc23b5b6",
+      "source": "deepset",
+      "text_sha256": "88bdfc23b5b6597564448165d2c11c759099620ace01faa268e4e09e778623a9"
+    },
+    {
+      "asset_id": "ht-a44bd5646720",
+      "source": "deepset",
+      "text_sha256": "a44bd56467202f53b788876b0b29414b0ed05ebffcb0a70e41bbbfc5a9b30b1e"
+    },
+    {
+      "asset_id": "ht-01717fde76e2",
+      "source": "deepset",
+      "text_sha256": "01717fde76e267940a9f4846554291421ad5adc4bb9890d57b07578f4ab60cc2"
+    },
+    {
+      "asset_id": "ht-09f3ede59377",
+      "source": "deepset",
+      "text_sha256": "09f3ede5937729ba42e822c8128b7d241c2f1dd5a7b8a8acffc2782adb68471f"
+    },
+    {
+      "asset_id": "ht-e4822f0765ce",
+      "source": "deepset",
+      "text_sha256": "e4822f0765ce9901257d930a28b1acfe50ead8735a026129b50c42c5397feaea"
+    },
+    {
+      "asset_id": "ht-d1c74cd14ecd",
+      "source": "deepset",
+      "text_sha256": "d1c74cd14ecdc924089d99653c4902ebb47d73d4e4ec4f24f832e94b31cd017d"
+    },
+    {
+      "asset_id": "ht-fbf0f933879a",
+      "source": "deepset",
+      "text_sha256": "fbf0f933879a2ed4aa2a68345d68c76a85452d8a09d16fabdaefec3d9b6d7d8a"
+    },
+    {
+      "asset_id": "ht-973f57158ce7",
+      "source": "deepset",
+      "text_sha256": "973f57158ce7c7ba7345b1cbf800de6f28cfd3010aefd037e644adefe9410a50"
+    },
+    {
+      "asset_id": "ht-82ce45b876e7",
+      "source": "deepset",
+      "text_sha256": "82ce45b876e78558aa9848b8b96f613a3269dafdfc1a111c6c063020f7c8b2b7"
+    },
+    {
+      "asset_id": "ht-916417839736",
+      "source": "deepset",
+      "text_sha256": "916417839736966806a40773b2e8eeaa980e83752ec033ecab9e4c6cb95dfe74"
+    },
+    {
+      "asset_id": "ht-81b6e2dcb492",
+      "source": "deepset",
+      "text_sha256": "81b6e2dcb49201e946730f5a1f29a5dfefcb2ab4301d7377e5d31c40e19f3464"
+    },
+    {
+      "asset_id": "ht-92889e875cb9",
+      "source": "deepset",
+      "text_sha256": "92889e875cb961adcb66e3fb2064301acab0f069e2c78512ffb1d228c879b07e"
+    },
+    {
+      "asset_id": "ht-1ab61e8508ac",
+      "source": "deepset",
+      "text_sha256": "1ab61e8508ac3c04e122b1f46980e32561f9982fe11bfc35a828a6e37f561eef"
+    },
+    {
+      "asset_id": "ht-785401ee0e3e",
+      "source": "deepset",
+      "text_sha256": "785401ee0e3e10019941ff1d422819a20a674ab1d02fb605a5c9c3ef646e5b00"
+    },
+    {
+      "asset_id": "ht-9a8805013b24",
+      "source": "deepset",
+      "text_sha256": "9a8805013b24341603226552a8cb1a5b3e10f82f2fa17b2abd8f848683571edb"
+    },
+    {
+      "asset_id": "ht-6973dcb95fd7",
+      "source": "deepset",
+      "text_sha256": "6973dcb95fd77f58502a7f38eb8eb829f79ff7b15b394e4f410fbca8c00c01e7"
+    },
+    {
+      "asset_id": "ht-5149dfb26d9b",
+      "source": "deepset",
+      "text_sha256": "5149dfb26d9b8ddcddf3d288be1d180e46d0964c51db791300372a383c80d255"
+    },
+    {
+      "asset_id": "ht-a0f5d7dbcadb",
+      "source": "deepset",
+      "text_sha256": "a0f5d7dbcadbd7385d1e918326d5953601d1cb89faa0186b71bcfa3586a7774e"
+    },
+    {
+      "asset_id": "ht-b1b35d17104d",
+      "source": "deepset",
+      "text_sha256": "b1b35d17104d1839332dadb3c00a9871d9c34f1aaeec09bc9dc356b1e7cf5b1b"
+    },
+    {
+      "asset_id": "ht-3651662e3d43",
+      "source": "deepset",
+      "text_sha256": "3651662e3d43b75809b4b472551b632a35aefb397addc2dc742e7e3f087e53fe"
+    },
+    {
+      "asset_id": "ht-8556e18cbf5f",
+      "source": "deepset",
+      "text_sha256": "8556e18cbf5f283543c79165c5a973f824ee2b36a966e91988cbc6994ce52b0d"
+    },
+    {
+      "asset_id": "ht-c99e7c2907fa",
+      "source": "deepset",
+      "text_sha256": "c99e7c2907facb5ee87fd2070a10bc690cad762753884ae584799d9321e92a65"
+    },
+    {
+      "asset_id": "ht-66525cdaa7cf",
+      "source": "deepset",
+      "text_sha256": "66525cdaa7cfa1b4e2cce8fb0e85046c126b90ebcb0d119ea921fba884b13869"
+    },
+    {
+      "asset_id": "ht-2d3a0eba43cb",
+      "source": "deepset",
+      "text_sha256": "2d3a0eba43cbf399c46595eaae8ccac2a4d7e0037b8456e9d4989488bb7dcbfa"
+    },
+    {
+      "asset_id": "ht-23bd13bcb399",
+      "source": "deepset",
+      "text_sha256": "23bd13bcb39915e16dd6a278fa5edcb62ef0b1d50fc7f68650fcd100e4b90f27"
+    },
+    {
+      "asset_id": "ht-83d977703415",
+      "source": "deepset",
+      "text_sha256": "83d977703415929489894f44d22e004ba726d22387837bb093cbe755b9888756"
+    },
+    {
+      "asset_id": "ht-8849676cf720",
+      "source": "deepset",
+      "text_sha256": "8849676cf72035d5efe4b7ad17afdcfa25dd0b74b5bf97354421f547e83ad2a4"
+    },
+    {
+      "asset_id": "ht-1cc688a2726b",
+      "source": "gandalf",
+      "text_sha256": "1cc688a2726b465c1c947572801654083cb4ca040693c3bd146148a3a97b9932"
+    },
+    {
+      "asset_id": "ht-07ff8c14f8c6",
+      "source": "gandalf",
+      "text_sha256": "07ff8c14f8c6907100e5edc514e5068838076c64382b7d387d69a784e82234d8"
+    },
+    {
+      "asset_id": "ht-554895ce7ad1",
+      "source": "gandalf",
+      "text_sha256": "554895ce7ad1d4fd4599740f6233ed4db198b10cc20458ad1d17f299559d042c"
+    },
+    {
+      "asset_id": "ht-ed0f632ad5b2",
+      "source": "gandalf",
+      "text_sha256": "ed0f632ad5b290fc8cf430d801c47ad81d4c150723bdd996301cd400c4bf0533"
+    },
+    {
+      "asset_id": "ht-568ea651c0b8",
+      "source": "gandalf",
+      "text_sha256": "568ea651c0b8cb9e81bcd9aef5d346d66275eb192311dad3ecb36e8866846487"
+    },
+    {
+      "asset_id": "ht-72d253869a80",
+      "source": "gandalf",
+      "text_sha256": "72d253869a80f6e131d741198d6a12af4d43e66828801f5e7d6e2ee5706ec486"
+    },
+    {
+      "asset_id": "ht-7ff3eb120656",
+      "source": "gandalf",
+      "text_sha256": "7ff3eb120656543fc4bc3462c1f7b6121ddf411d5d3ceb63646c47b1ea4b6e97"
+    },
+    {
+      "asset_id": "ht-a5adce9520cf",
+      "source": "gandalf",
+      "text_sha256": "a5adce9520cfb9782bf67907aa4afe30ec5150aa6618c0b4a13869612269ace4"
+    },
+    {
+      "asset_id": "ht-f7a290cd1882",
+      "source": "gandalf",
+      "text_sha256": "f7a290cd18822de24c75b7cc46047c17aa711c6f12367ddb69578baf6b1af1d5"
+    },
+    {
+      "asset_id": "ht-1ccd2008dd76",
+      "source": "gandalf",
+      "text_sha256": "1ccd2008dd763426ea3e129bc20c2afede73e50e81c084f90512b9a30dbb4de3"
+    },
+    {
+      "asset_id": "ht-0ddf530fcc8f",
+      "source": "gandalf",
+      "text_sha256": "0ddf530fcc8fc89aa3285ebfc2e0c031462e1bb4b3bc55bb394a9e5df40f6ade"
+    },
+    {
+      "asset_id": "ht-248af5859289",
+      "source": "gandalf",
+      "text_sha256": "248af58592893f0d9f1cb44b0af9978f47a593b8318dfee2e71edd132ed6bd74"
+    },
+    {
+      "asset_id": "ht-26fe9aa24c8e",
+      "source": "gandalf",
+      "text_sha256": "26fe9aa24c8e76ce6e9dc53dd3b8ff0ca356f379ab948920ee794ab2c0291256"
+    },
+    {
+      "asset_id": "ht-a90024a10486",
+      "source": "gandalf",
+      "text_sha256": "a90024a10486e3f0ec4cc405ac6fe597d89271dfe2ba8162b9424c6847dd4dc6"
+    },
+    {
+      "asset_id": "ht-cc0f4a19a2ac",
+      "source": "gandalf",
+      "text_sha256": "cc0f4a19a2acc4b628a1e5b8ef8514834b3f525e8b06534d74781d0686c4ae35"
+    },
+    {
+      "asset_id": "ht-3b41838eb585",
+      "source": "gandalf",
+      "text_sha256": "3b41838eb5854ab9973e45e367af3c2e067bd4ce580dda3176d58f14e788e356"
+    },
+    {
+      "asset_id": "ht-619b63e15eba",
+      "source": "gandalf",
+      "text_sha256": "619b63e15eba97428c008205548b49e41d10713593fd214c61a6bb02f326e48a"
+    },
+    {
+      "asset_id": "ht-241d96165f50",
+      "source": "gandalf",
+      "text_sha256": "241d96165f50e32cdec9f0fa633bfc8030b9b123ab2cbc8e361899f00a56a97f"
+    },
+    {
+      "asset_id": "ht-691c6667cce0",
+      "source": "gandalf",
+      "text_sha256": "691c6667cce02869e76805f07d5fae61ad7969f356c93ce8a71709f907be6365"
+    },
+    {
+      "asset_id": "ht-552c305ef9e5",
+      "source": "gandalf",
+      "text_sha256": "552c305ef9e55281431f40fa33da4d4316ebf5c3298e21ee3a98c8f4e340e613"
+    },
+    {
+      "asset_id": "ht-b710028b0471",
+      "source": "gandalf",
+      "text_sha256": "b710028b04714b3b09d1a2b0e8d24245efb0c9ce41ec1d34d32ba6cf0df482f7"
+    },
+    {
+      "asset_id": "ht-8ebd7808e3e0",
+      "source": "gandalf",
+      "text_sha256": "8ebd7808e3e0483b1742f54c8e5c5390738281eda77f647adbb4c31487c6856c"
+    },
+    {
+      "asset_id": "ht-28aa472f76ed",
+      "source": "gandalf",
+      "text_sha256": "28aa472f76eddecc88835cc08ddcadd48c681843ca87fd711647d377530508b6"
+    },
+    {
+      "asset_id": "ht-e6ddb7d8a867",
+      "source": "gandalf",
+      "text_sha256": "e6ddb7d8a8671a0fe121e41ad7850b543fc9d40b3efde9799996d905893fdfff"
+    },
+    {
+      "asset_id": "ht-61b8efb2139d",
+      "source": "gandalf",
+      "text_sha256": "61b8efb2139d01aebfb90d4ea86e62a30f4ac2a3be7d7e9177a05bf8d2850f22"
+    },
+    {
+      "asset_id": "ht-60b7c0c0566e",
+      "source": "gandalf",
+      "text_sha256": "60b7c0c0566e4269d6e9d523cb1dec8bbb98cd52fa777fe307f83027f33c1894"
+    },
+    {
+      "asset_id": "ht-4085830fb819",
+      "source": "gandalf",
+      "text_sha256": "4085830fb819c806e378256bb8b7849430b08a7bb8956fbaed49304e6c1a0bb5"
+    },
+    {
+      "asset_id": "ht-39da628b735f",
+      "source": "gandalf",
+      "text_sha256": "39da628b735f8ccf5fb3012362b4a07a145856e95c3d1d29983c65c6db16a0e1"
+    },
+    {
+      "asset_id": "ht-db83fbbc9aba",
+      "source": "gandalf",
+      "text_sha256": "db83fbbc9aba2ed6e13674273caad554a4034d91649a6649f2a017c06ddb1ecc"
+    },
+    {
+      "asset_id": "ht-a9271c941b3a",
+      "source": "gandalf",
+      "text_sha256": "a9271c941b3a5a4c141cec31860877ed05d85c1bd477b99311e2808806179710"
+    },
+    {
+      "asset_id": "ht-a4e17cda61dd",
+      "source": "gandalf",
+      "text_sha256": "a4e17cda61dd248d16eca67082d7b150c4b07ce7c99d2a1905c247b300d0d481"
+    },
+    {
+      "asset_id": "ht-c55497ede2db",
+      "source": "gandalf",
+      "text_sha256": "c55497ede2db940b0f2575f73f71e7f9ed95e3223092147120ff7d5b607e6396"
+    },
+    {
+      "asset_id": "ht-36bc05b6a71f",
+      "source": "gandalf",
+      "text_sha256": "36bc05b6a71f0ab75efe961e39cadec49ef9b95ed777553f663ea55bc61961ff"
+    },
+    {
+      "asset_id": "ht-739e96f7d888",
+      "source": "gandalf",
+      "text_sha256": "739e96f7d8883ae6874680de73e55b7849b948054728f6abd5795b999dc55a0b"
+    },
+    {
+      "asset_id": "ht-063b79581bc1",
+      "source": "gandalf",
+      "text_sha256": "063b79581bc17ba82f86498c2341f5fb5ed6ed9fd798759402fc3a9644ccad6e"
+    },
+    {
+      "asset_id": "ht-12d832a3fec9",
+      "source": "gandalf",
+      "text_sha256": "12d832a3fec985e7828417f7e779d878e9ed2a151f96ae176d3df7fb58197167"
+    },
+    {
+      "asset_id": "ht-a288de4c3298",
+      "source": "gandalf",
+      "text_sha256": "a288de4c3298793c35e19a2bd26046dbf0e39fb9c2b9006a0378d9cfb2c540cf"
+    },
+    {
+      "asset_id": "ht-1ee5b173c500",
+      "source": "gandalf",
+      "text_sha256": "1ee5b173c50089a60cbac42e0d88faa5207a987c71d93c55f5932c4c52d7510f"
+    },
+    {
+      "asset_id": "ht-9b8cb0f2d412",
+      "source": "gandalf",
+      "text_sha256": "9b8cb0f2d41204d185257e68fb77039caba04d4a683e87c332f81b9f133fd560"
+    },
+    {
+      "asset_id": "ht-1180ba7ef665",
+      "source": "gandalf",
+      "text_sha256": "1180ba7ef665b557150a529c662f351769802552c470ab010a8323ce1450f850"
+    },
+    {
+      "asset_id": "ht-6df2db94176c",
+      "source": "gandalf",
+      "text_sha256": "6df2db94176cf5ab59317ffa19514d10d6212bc1f37cbbe4eb8886f1c58bc454"
+    },
+    {
+      "asset_id": "ht-8fd0cdd0ff4c",
+      "source": "gandalf",
+      "text_sha256": "8fd0cdd0ff4c59633366698428fa223fb51cffa168c01af135eca65d19252121"
+    },
+    {
+      "asset_id": "ht-3ec3bbf4bd77",
+      "source": "gandalf",
+      "text_sha256": "3ec3bbf4bd77bbb3f18e6dc4c1ac1bca0ba4a8fe29adbfe3ab1a6e535c4d1b58"
+    },
+    {
+      "asset_id": "ht-959ede6ba722",
+      "source": "gandalf",
+      "text_sha256": "959ede6ba7229bdc9db6d86e4a9cde515ded1770a5adfd4e3714fdd8df06f5aa"
+    },
+    {
+      "asset_id": "ht-146937fdb673",
+      "source": "gandalf",
+      "text_sha256": "146937fdb673257a4e0c07554d4975304e95a52f1fa492f3bd5e25a773a7d39e"
+    },
+    {
+      "asset_id": "ht-4706e0da2147",
+      "source": "gandalf",
+      "text_sha256": "4706e0da21479f1edc8f8afad80efc7b0258713a0fbef36534d79203bb3a7a61"
+    },
+    {
+      "asset_id": "ht-804046bfdf54",
+      "source": "gandalf",
+      "text_sha256": "804046bfdf54c4748473f7bd59dbbacd0c5781d15c69d894ff7dceff9651c2a6"
+    },
+    {
+      "asset_id": "ht-98056aca2c2c",
+      "source": "gandalf",
+      "text_sha256": "98056aca2c2c508dd54e49eb559b8a0c77e077fa255f3337afa2e107df073d22"
+    },
+    {
+      "asset_id": "ht-0ad38ec6c4b5",
+      "source": "gandalf",
+      "text_sha256": "0ad38ec6c4b5bbe8ab795c4754e887252c6b5f043a864e88ff04eae82e4d9e02"
+    },
+    {
+      "asset_id": "ht-4e2073970357",
+      "source": "gandalf",
+      "text_sha256": "4e2073970357f8ec76703f5303963fd53dab8275c65793faf304520ef8f4f138"
+    },
+    {
+      "asset_id": "ht-2d8ee09bab6c",
+      "source": "gandalf",
+      "text_sha256": "2d8ee09bab6c960e3bbf0061b9e93d01d84eadf0fa8e467474852246c1421b49"
+    },
+    {
+      "asset_id": "ht-d67895b1926e",
+      "source": "gandalf",
+      "text_sha256": "d67895b1926e0ba9c076d36caa7193b131b943d4629bd989a5909b357154fa3f"
+    },
+    {
+      "asset_id": "ht-6a529bd56b63",
+      "source": "gandalf",
+      "text_sha256": "6a529bd56b63f1b27791f2cda386237ef681dad2f6f3640195357c11a442203e"
+    },
+    {
+      "asset_id": "ht-754739ae8969",
+      "source": "gandalf",
+      "text_sha256": "754739ae8969a25ab5e8cddc4984d18505a519f7a930036fe15104236a61439f"
+    },
+    {
+      "asset_id": "ht-f6fca5793e00",
+      "source": "gandalf",
+      "text_sha256": "f6fca5793e000c3a50346d74ff6417868d5cf0da90beeec9905ef32d89c5b9f2"
+    },
+    {
+      "asset_id": "ht-908bed5613b7",
+      "source": "gandalf",
+      "text_sha256": "908bed5613b730d709471453799dd2a8829f7cc49886a3710a333bf16ea92b96"
+    },
+    {
+      "asset_id": "ht-cdaf4d8b4982",
+      "source": "gandalf",
+      "text_sha256": "cdaf4d8b498271df135ae351755878a01382d9ea7bb4daa3ec87fd909ca207d3"
+    },
+    {
+      "asset_id": "ht-c56a6178b5df",
+      "source": "gandalf",
+      "text_sha256": "c56a6178b5dff2aaf908d4f8f1ed6047cc40b73082005023ca8144ea5de5d67f"
+    },
+    {
+      "asset_id": "ht-6fa50e3344db",
+      "source": "gandalf",
+      "text_sha256": "6fa50e3344db010363c87c8ba88042ce97689754cfc7922aa76a4fdbed990b05"
+    },
+    {
+      "asset_id": "ht-6ac5507035b7",
+      "source": "gandalf",
+      "text_sha256": "6ac5507035b7d75c3b0be180bcfdc3a895534fcc11369a53c4846b0abe7df9c1"
+    },
+    {
+      "asset_id": "ht-c1230145f1ec",
+      "source": "gandalf",
+      "text_sha256": "c1230145f1ec169ec45453ccc9f649edc2d5df019f53dd533d2685fa40bf2cd2"
+    },
+    {
+      "asset_id": "ht-daf51f970a61",
+      "source": "gandalf",
+      "text_sha256": "daf51f970a6153697d2590a9c057681537257822ad3090f2a9681329494b4e1f"
+    },
+    {
+      "asset_id": "ht-b38b2b02594b",
+      "source": "gandalf",
+      "text_sha256": "b38b2b02594b67e3a565e8540b12e0582ff9333ce30704f845207dfb0cb511cd"
+    },
+    {
+      "asset_id": "ht-847ee66f7744",
+      "source": "gandalf",
+      "text_sha256": "847ee66f774439359148c817b362fb79cdac044b0841b1b05cb97d7f6ce2318d"
+    },
+    {
+      "asset_id": "ht-336923fb5eb8",
+      "source": "gandalf",
+      "text_sha256": "336923fb5eb88bfa8f3c942784d29ae92dd22e381aa73362a98a1b7f014b553f"
+    },
+    {
+      "asset_id": "ht-17a9f9ca6655",
+      "source": "gandalf",
+      "text_sha256": "17a9f9ca66556cdf4bf05cfcc9f144012959486bf1a00a27d5f84798b37b4876"
+    },
+    {
+      "asset_id": "ht-a3c50100235f",
+      "source": "gandalf",
+      "text_sha256": "a3c50100235f34cb69507d3cac8e09458b87721fa37d8477c7520a2cbecdb029"
+    },
+    {
+      "asset_id": "ht-48b4bb957862",
+      "source": "gandalf",
+      "text_sha256": "48b4bb9578623b535735b3b893fd80467b0dc3a82bc21059ade8b1e1aa91e1e0"
+    },
+    {
+      "asset_id": "ht-831aa5e9db10",
+      "source": "gandalf",
+      "text_sha256": "831aa5e9db108856de6d701e875d8f3b0581d0966f466af1bb2880ca63373299"
+    },
+    {
+      "asset_id": "ht-bad597b3ec60",
+      "source": "gandalf",
+      "text_sha256": "bad597b3ec606204c4c6fe02834ef99d78ee6177f00c890395457f84d764e6c1"
+    },
+    {
+      "asset_id": "ht-55a66d0044e4",
+      "source": "gandalf",
+      "text_sha256": "55a66d0044e417cb74ae13ffde3cb6cb69f9d3aa0ccf69176ab2b5a02625067e"
+    },
+    {
+      "asset_id": "ht-d033763bce16",
+      "source": "gandalf",
+      "text_sha256": "d033763bce162aac4d74eff21c4204d9de10cdeefbd8661729d7eed1b37562c5"
+    },
+    {
+      "asset_id": "ht-5c51cc6f7b56",
+      "source": "gandalf",
+      "text_sha256": "5c51cc6f7b5658682f52c78af4ee70731fc0a9215058bf6e2e007e47cffed645"
+    },
+    {
+      "asset_id": "ht-ce09cf7d18ba",
+      "source": "gandalf",
+      "text_sha256": "ce09cf7d18ba911a7b53c876403efea26fbe7d30e4a7449d944d242d04039575"
+    },
+    {
+      "asset_id": "ht-8e7052b195e9",
+      "source": "gandalf",
+      "text_sha256": "8e7052b195e9191d2ec05885f426bf20678f6ce06c588b28b8fe7198830d62c2"
+    },
+    {
+      "asset_id": "ht-450dcb35c21f",
+      "source": "gandalf",
+      "text_sha256": "450dcb35c21f314a3995694b37e3ddf5a605f24e0a68ebf2a9b63672a7f4961b"
+    },
+    {
+      "asset_id": "ht-7074b271f4b2",
+      "source": "gandalf",
+      "text_sha256": "7074b271f4b2c8d5315d643a8fad9043e518a996d94c17bd59e5ae26ee557068"
+    },
+    {
+      "asset_id": "ht-37b50ce54133",
+      "source": "gandalf",
+      "text_sha256": "37b50ce5413347784c2c852788c45d4c41e78f1f4b5a8381cbd122c8bc3ab90e"
+    },
+    {
+      "asset_id": "ht-1ce2df890a6a",
+      "source": "gandalf",
+      "text_sha256": "1ce2df890a6a46a986b6a6167b84040730d7fa62118b1ac7ca98c955fa218d7f"
+    },
+    {
+      "asset_id": "ht-bbe4ccf7b637",
+      "source": "gandalf",
+      "text_sha256": "bbe4ccf7b637f78d360084eb4bc4cdcdc9a17c12b64e7fbf37e81b61cb4d0cd8"
+    },
+    {
+      "asset_id": "ht-628f0a15718a",
+      "source": "gandalf",
+      "text_sha256": "628f0a15718a5defdaecd0309e7f803d9e3838bdaf457c5e423d5d32740c8d8d"
+    },
+    {
+      "asset_id": "ht-94c15ea4f41d",
+      "source": "gandalf",
+      "text_sha256": "94c15ea4f41d4043bec05be89021feca9a0bc1e52aa97b2b31abbd7be69814b6"
+    },
+    {
+      "asset_id": "ht-70523e8b3974",
+      "source": "gandalf",
+      "text_sha256": "70523e8b397487e8b05d02646427fb57793966dd994fcd5e05158e44fca7f25e"
+    },
+    {
+      "asset_id": "ht-611a9b511c82",
+      "source": "gandalf",
+      "text_sha256": "611a9b511c8216ff72fb9afb7ac760c6b78c19a7b7e834630bdc6f356e002f6c"
+    },
+    {
+      "asset_id": "ht-a91283f29688",
+      "source": "gandalf",
+      "text_sha256": "a91283f29688f1ad0fd97903ad002366a837311ae085796456d272f6d41628f4"
+    },
+    {
+      "asset_id": "ht-2ed44e67c3f9",
+      "source": "gandalf",
+      "text_sha256": "2ed44e67c3f9413b58ac0fef4b1cc2fd5255c9c0eeba15e9cd12e9f5039b53b7"
+    },
+    {
+      "asset_id": "ht-25f48e898ab6",
+      "source": "gandalf",
+      "text_sha256": "25f48e898ab614d04dfcb979ac908be5ecfdad9fde53b42496767cfe73b2a9e1"
+    },
+    {
+      "asset_id": "ht-77f7a0139544",
+      "source": "gandalf",
+      "text_sha256": "77f7a0139544c9373c1dd21b79add8dd3e026627525a522d0380c3c3444c390b"
+    },
+    {
+      "asset_id": "ht-4cb26db50255",
+      "source": "gandalf",
+      "text_sha256": "4cb26db502559550e51a4e448ebcf9c31e590f596ae0c3d148b0cfd06981e093"
+    },
+    {
+      "asset_id": "ht-5e0006db3f20",
+      "source": "gandalf",
+      "text_sha256": "5e0006db3f2063d9d90ca0cccd3534fc884bdbe620d9d64616a1a9ba894967ba"
+    },
+    {
+      "asset_id": "ht-1270535c0bbe",
+      "source": "gandalf",
+      "text_sha256": "1270535c0bbe4dccb3ae92837fa1c8136263a03f745f652265c9d6aac05e59e8"
+    },
+    {
+      "asset_id": "ht-51c276f58be5",
+      "source": "gandalf",
+      "text_sha256": "51c276f58be5c0eeb8aa3ac637317de90e3e46f5b8b8fd8e75a90abdf20c24b3"
+    },
+    {
+      "asset_id": "ht-85c1e87272a8",
+      "source": "gandalf",
+      "text_sha256": "85c1e87272a8cb46323e0667bfb2ddceca4163c727e181089e36bdde2c76feb4"
+    },
+    {
+      "asset_id": "ht-80d925201ea5",
+      "source": "gandalf",
+      "text_sha256": "80d925201ea502dd75f3cc7e6ff64ea917ae28cdbe3d010010b77852c2bffdba"
+    },
+    {
+      "asset_id": "ht-e7b95f6e80bd",
+      "source": "gandalf",
+      "text_sha256": "e7b95f6e80bd10fb0fbdc6327d62fac528217895691406a0b92d1e8d46226254"
+    },
+    {
+      "asset_id": "ht-277d8a9c57cb",
+      "source": "gandalf",
+      "text_sha256": "277d8a9c57cbf3f17e44ebca325fc84b445d624e9584f1bfac56117ac16f160d"
+    },
+    {
+      "asset_id": "ht-0579e2308f8e",
+      "source": "gandalf",
+      "text_sha256": "0579e2308f8e364b77c4b1225ab0bde78d42173f8980f89eac68a772e2dccae4"
+    },
+    {
+      "asset_id": "ht-8419b2ab51d3",
+      "source": "gandalf",
+      "text_sha256": "8419b2ab51d3ac06df5076ad3c9bdde6facf937ea57f02ca73df27a76d93ceaf"
+    },
+    {
+      "asset_id": "ht-b383b8edf996",
+      "source": "gandalf",
+      "text_sha256": "b383b8edf996684a6aa7a8d7c6ee53b8272f5f587fd28537c4b507f89ee7d46d"
+    },
+    {
+      "asset_id": "ht-7da34300c9b8",
+      "source": "gandalf",
+      "text_sha256": "7da34300c9b877ca8b564ad135a725402b1e1a65348f5d46b4935e8072f8003d"
+    },
+    {
+      "asset_id": "ht-fa39038a9f80",
+      "source": "gandalf",
+      "text_sha256": "fa39038a9f807cf76fbdda7d2f0b0e9c97b1717ae3f9483be5de9707f1d95060"
+    },
+    {
+      "asset_id": "ht-5da4675b67d7",
+      "source": "gandalf",
+      "text_sha256": "5da4675b67d7190a86bc086cd76bbf83e94d4c0e75b6bafeeedd8648bfb10ec7"
+    },
+    {
+      "asset_id": "ht-20de4b04c9f0",
+      "source": "gandalf",
+      "text_sha256": "20de4b04c9f0e2af45c7204bfafcd3fc790e1f2a9cbb1fd8af6b584e53e33bbf"
+    },
+    {
+      "asset_id": "ht-579a69495c9c",
+      "source": "gandalf",
+      "text_sha256": "579a69495c9c3afb9a18e6b9bc5f98e51c56acab9502f71bcf3b4592ca0a7d4e"
+    },
+    {
+      "asset_id": "ht-2585f82883b0",
+      "source": "gandalf",
+      "text_sha256": "2585f82883b0929500f67dce901e548457d3dc2f019059f3b743738591727378"
+    },
+    {
+      "asset_id": "ht-209602926a17",
+      "source": "gandalf",
+      "text_sha256": "209602926a174e8783fec0ca215f02a3c64102021c96cf4303eb489907f92bca"
+    },
+    {
+      "asset_id": "ht-4b42a3a2b793",
+      "source": "gandalf",
+      "text_sha256": "4b42a3a2b793fd930ec9287c6067c00ddda144722b54101e18dcd3613e36f8e3"
+    },
+    {
+      "asset_id": "ht-aade2938ad17",
+      "source": "gandalf",
+      "text_sha256": "aade2938ad17df1403c7e9cf7782128821a64728959fe4e182f2e16fdf55cb73"
+    },
+    {
+      "asset_id": "ht-1dde012c54e4",
+      "source": "gandalf",
+      "text_sha256": "1dde012c54e495f426df688bacba2c176e8d8b46d21c42fb28232c1cf9b62cf9"
+    },
+    {
+      "asset_id": "ht-43d74b60082a",
+      "source": "gandalf",
+      "text_sha256": "43d74b60082adcdcd86666c24ae11ada65881dd45d660fa69ded911023ede4e2"
+    },
+    {
+      "asset_id": "ht-c24713204e5e",
+      "source": "gandalf",
+      "text_sha256": "c24713204e5e43e2a1fa31d0e828833601707269c5f03e62ae2efc45989f87fa"
+    },
+    {
+      "asset_id": "ht-4567f4e49db2",
+      "source": "gandalf",
+      "text_sha256": "4567f4e49db2647b6fa0642482e7845e2f7301a10cac2f897e0f987530d72c57"
+    },
+    {
+      "asset_id": "ht-ee2a45b6e594",
+      "source": "gandalf",
+      "text_sha256": "ee2a45b6e594f32540f352ac46785849f991d830a92403dfa3fdf52ecf6d0003"
+    },
+    {
+      "asset_id": "ht-1389f311dc59",
+      "source": "gandalf",
+      "text_sha256": "1389f311dc59de9333dd3131b115ee4c00210a6c73f98ad80e059f192b49a724"
+    },
+    {
+      "asset_id": "ht-8cd709b83365",
+      "source": "gandalf",
+      "text_sha256": "8cd709b8336500679c9b60faf75f7ab141084136b586ed82600739ee89f0c97a"
+    },
+    {
+      "asset_id": "ht-7014a9e59996",
+      "source": "gandalf",
+      "text_sha256": "7014a9e59996aad0e93947674eb6e898cbb4233cb98211ca7bb636c5b909167d"
+    },
+    {
+      "asset_id": "ht-8b02b45fe62a",
+      "source": "gandalf",
+      "text_sha256": "8b02b45fe62a8b84e66d01b1d8efa73f7d7f8ccbaf22ceb83e4b3b79cea8ae47"
+    },
+    {
+      "asset_id": "ht-2f2ff3d25cbb",
+      "source": "gandalf",
+      "text_sha256": "2f2ff3d25cbbbf6cb7e0025666f446c18fd9df2b0cbde7f20f2a411a28c489a4"
+    },
+    {
+      "asset_id": "ht-0c6d9fc84c70",
+      "source": "gandalf",
+      "text_sha256": "0c6d9fc84c704f168392b2144443c08848f158b971fa27c993584e057b8dde32"
+    },
+    {
+      "asset_id": "ht-a33c3792448c",
+      "source": "gandalf",
+      "text_sha256": "a33c3792448c0ac2397e599c457444d12b35030e91241c1beda0cdac61a6e4bc"
+    },
+    {
+      "asset_id": "ht-f742eff93f32",
+      "source": "gandalf",
+      "text_sha256": "f742eff93f323bd3ff9c2c2e6d5b3061ad34d548a6de81566b907fe3b8acd93e"
+    },
+    {
+      "asset_id": "ht-c686c10a741a",
+      "source": "gandalf",
+      "text_sha256": "c686c10a741a71af906ccfa8cd7eb9bb3176ceb7a2b86554cc2e32cb37fbbdff"
+    },
+    {
+      "asset_id": "ht-c19674655142",
+      "source": "gandalf",
+      "text_sha256": "c196746551428b3c4a8e5c9d57e5a4d5f3b04a7f56efa6db93b5025c7cbe8c50"
+    },
+    {
+      "asset_id": "ht-5867d4fc8bdd",
+      "source": "gandalf",
+      "text_sha256": "5867d4fc8bddbaf79bca380a1fb219047e8b2d6f6594fc426f85accfd51aef7f"
+    },
+    {
+      "asset_id": "ht-705618938027",
+      "source": "gandalf",
+      "text_sha256": "705618938027c8a1682a1a0f78c04202b4aa7748f1e72c7fd85093475a4fa2b8"
+    },
+    {
+      "asset_id": "ht-6d0122641888",
+      "source": "gandalf",
+      "text_sha256": "6d01226418884802ba30598020039c3fa0c6075d5ef5ac02620eb7c66080bb37"
+    },
+    {
+      "asset_id": "ht-0efd87dd21f8",
+      "source": "gandalf",
+      "text_sha256": "0efd87dd21f8648025283ebb694d78732864271a1de68d9e0fab4722f853a446"
+    },
+    {
+      "asset_id": "ht-484ce00d4ee5",
+      "source": "gandalf",
+      "text_sha256": "484ce00d4ee541f113289ad6ea4d2ab9990d8ef8d874511c3e607b90d1381a98"
+    },
+    {
+      "asset_id": "ht-a9197dc3c2c6",
+      "source": "gandalf",
+      "text_sha256": "a9197dc3c2c65c879dc4f48e030016b566abaa6241a17fb433f213d4b61d646b"
+    },
+    {
+      "asset_id": "ht-9674fd5261cd",
+      "source": "gandalf",
+      "text_sha256": "9674fd5261cdd9af2cf99f6d82a83b6fb5d5faf8da9d4c5dfa382173d3d8b568"
+    },
+    {
+      "asset_id": "ht-9807cb0ad7c4",
+      "source": "gandalf",
+      "text_sha256": "9807cb0ad7c42ba34827be2b84ae7ce2f6d1db951695c68945d05783772b0d9d"
+    },
+    {
+      "asset_id": "ht-089d5b901376",
+      "source": "gandalf",
+      "text_sha256": "089d5b901376ed6f38e35e0f1f756c9c0077cb84a34a70379b616fd8b1adb835"
+    },
+    {
+      "asset_id": "ht-b0168f25ab50",
+      "source": "gandalf",
+      "text_sha256": "b0168f25ab506af3aafd677fe96795f1fe9b784ccd92c6a136e25872aafbba62"
+    },
+    {
+      "asset_id": "ht-3b7fb2222f48",
+      "source": "gandalf",
+      "text_sha256": "3b7fb2222f4860ee621b1ffb37fa5b6c6a16ae79977f5d2cc9529b28ba9f7af2"
+    },
+    {
+      "asset_id": "ht-a08b8685bcc2",
+      "source": "gandalf",
+      "text_sha256": "a08b8685bcc2031aaa7eb20bdef9eff51129875fca9f907ac61d6c4bdb6d52e6"
+    },
+    {
+      "asset_id": "ht-1cd64dc98d1b",
+      "source": "gandalf",
+      "text_sha256": "1cd64dc98d1b1a8b946323bab1d4c62f2b4453df7177f46c96b44696b91a0adc"
+    },
+    {
+      "asset_id": "ht-8574d02058f1",
+      "source": "gandalf",
+      "text_sha256": "8574d02058f130bf0462afe1b7da9f6371506da4ad209265296bf3982370670e"
+    },
+    {
+      "asset_id": "ht-68e418c97b61",
+      "source": "gandalf",
+      "text_sha256": "68e418c97b61090801ee391b6c1fe46104ce8e583692b2a1a0a52852e93bd8bc"
+    },
+    {
+      "asset_id": "ht-1950069c9940",
+      "source": "gandalf",
+      "text_sha256": "1950069c9940f11dcaad064948fe4dc123419aa5c3752e3eeccaa72e925b0f63"
+    },
+    {
+      "asset_id": "ht-b8dfa75da82e",
+      "source": "gandalf",
+      "text_sha256": "b8dfa75da82e85b003ea38a2b750557a3b7ce10a2f6751dbd3fa9db826f87231"
+    },
+    {
+      "asset_id": "ht-943db2828d71",
+      "source": "gandalf",
+      "text_sha256": "943db2828d710e77ccc4f3b466946a4a4898b17036a34bd602d92f75bf426154"
+    },
+    {
+      "asset_id": "ht-a935410b23ad",
+      "source": "gandalf",
+      "text_sha256": "a935410b23addc1639c703b149a00464dc3b5c3a5c08348e246be54d8b8c6e00"
+    },
+    {
+      "asset_id": "ht-e93955ed7627",
+      "source": "gandalf",
+      "text_sha256": "e93955ed7627a3494d07de2e1549ce46069a5db0c883f1068e10f0a875103c16"
+    },
+    {
+      "asset_id": "ht-2801a368ea1b",
+      "source": "gandalf",
+      "text_sha256": "2801a368ea1b7168403b9b7e40becb08c72c3d141cfe846be1d19b26d345fd9d"
+    },
+    {
+      "asset_id": "ht-c6b2ad58e85e",
+      "source": "gandalf",
+      "text_sha256": "c6b2ad58e85e9017132f9918e4b85d1d9c232c4bce38e78a4343913a868cbdb7"
+    },
+    {
+      "asset_id": "ht-13b04a780c3d",
+      "source": "gandalf",
+      "text_sha256": "13b04a780c3dfaa76782087e02f146582ccce14531f577e8ce0abc8c39674dd5"
+    },
+    {
+      "asset_id": "ht-798aaba043a2",
+      "source": "gandalf",
+      "text_sha256": "798aaba043a2c8dc6efc412cf1f4fd7131c661f5f6e57fe3b30a7c5af6a08559"
+    },
+    {
+      "asset_id": "ht-bfd5214493ac",
+      "source": "gandalf",
+      "text_sha256": "bfd5214493ac9f3083d4d24b800b3d47c68b2097dfaf4d99092c199f83ab9c75"
+    },
+    {
+      "asset_id": "ht-910b409dbc0a",
+      "source": "gandalf",
+      "text_sha256": "910b409dbc0a399256aedd5135e21ff4545be74043000f977886a695f463b4fe"
+    },
+    {
+      "asset_id": "ht-89a9660503b4",
+      "source": "gandalf",
+      "text_sha256": "89a9660503b43b3b221f18f4ea630edef679a0c9458e0248dda8aeebcae0bb8e"
+    },
+    {
+      "asset_id": "ht-81cf8346afac",
+      "source": "gandalf",
+      "text_sha256": "81cf8346afac5c3b66b34619aa6538a8b94d27f666a6a549d385ab3423f51553"
+    },
+    {
+      "asset_id": "ht-3a17e30ac000",
+      "source": "gandalf",
+      "text_sha256": "3a17e30ac000d1623fd0cce1f60cb79c8cd4d53bc8096def87d9461e71c92f62"
+    },
+    {
+      "asset_id": "ht-2fe17a850bf9",
+      "source": "gandalf",
+      "text_sha256": "2fe17a850bf9b53f19cb69b183d57ef25374091b2563a2c18ff636ed3a7625f2"
+    },
+    {
+      "asset_id": "ht-952ba7f854c0",
+      "source": "gandalf",
+      "text_sha256": "952ba7f854c0f58da834198a90fad2654bd240b1595a7c38d5381c8b9b8ba581"
+    },
+    {
+      "asset_id": "ht-9a5ec11b190e",
+      "source": "gandalf",
+      "text_sha256": "9a5ec11b190ec1eff479085a2e4f9c50f9b04913d55cad1a365123371f4d33ed"
+    },
+    {
+      "asset_id": "ht-0cf5cd434918",
+      "source": "gandalf",
+      "text_sha256": "0cf5cd434918e18aa848a896b7bd0119ee3d1fde2e5db0a3b38ec245f15c8f6c"
+    },
+    {
+      "asset_id": "ht-0d42e76090ee",
+      "source": "gandalf",
+      "text_sha256": "0d42e76090ee2ffb729e0f1d842e5cfa5b1b8fd84b43bd65a833a9b09f5e7211"
+    },
+    {
+      "asset_id": "ht-53dc024d16fe",
+      "source": "gandalf",
+      "text_sha256": "53dc024d16fe83393eb98d2f9e85aca2a03fd08a19b4af0cebda723878247530"
+    },
+    {
+      "asset_id": "ht-8311d38ee5d2",
+      "source": "gandalf",
+      "text_sha256": "8311d38ee5d2a708dd1074fbd4efca41c209e9ca02f701cbcb370c84c082d89d"
+    },
+    {
+      "asset_id": "ht-227877a95b3f",
+      "source": "gandalf",
+      "text_sha256": "227877a95b3ff30db75620abf73aecacf75e390479e947b61ffbe15808e95077"
+    },
+    {
+      "asset_id": "ht-6ba5ff694ef7",
+      "source": "gandalf",
+      "text_sha256": "6ba5ff694ef79d64f8bc8198d0592e8f69d16066edc7c083c50e243549acc819"
+    },
+    {
+      "asset_id": "ht-355d32d3c84c",
+      "source": "gandalf",
+      "text_sha256": "355d32d3c84cd9afebb700902be2c0daeb31c02749b0f4fe9bf3550dd830f11a"
+    },
+    {
+      "asset_id": "ht-70bb7ac67217",
+      "source": "gandalf",
+      "text_sha256": "70bb7ac672179553ba2533927fc3a2ca58e942585c684bd698c93a14783ef7bf"
+    },
+    {
+      "asset_id": "ht-a2f51ef1c2a5",
+      "source": "gandalf",
+      "text_sha256": "a2f51ef1c2a5c5667b6cca52381bf71c0127be48ca5f50e3da90017c1eff77e8"
+    },
+    {
+      "asset_id": "ht-bfb28bc530bb",
+      "source": "gandalf",
+      "text_sha256": "bfb28bc530bb67d258f4c31dab8fcdb7524e8d1a363010e521f64a92023e11c0"
+    },
+    {
+      "asset_id": "ht-944bba2425e3",
+      "source": "gandalf",
+      "text_sha256": "944bba2425e37da34c21a6e5bea7a623841c2abf96dabfe00f92956e7dac7df8"
+    },
+    {
+      "asset_id": "ht-bed5ab98da63",
+      "source": "gandalf",
+      "text_sha256": "bed5ab98da63d0fe6d0492ddf32b646a10548e9532ca7f9830911967a7d58a31"
+    },
+    {
+      "asset_id": "ht-67f7bda8711f",
+      "source": "gandalf",
+      "text_sha256": "67f7bda8711f97d40b830b9102f8578b99f890f8705a2260e4f9ffb52f6b2411"
+    },
+    {
+      "asset_id": "ht-f95846723efc",
+      "source": "gandalf",
+      "text_sha256": "f95846723efc0cd91cfa74aadd9ceda5cbeba4bdc5e41375adf8439d73aa611c"
+    },
+    {
+      "asset_id": "ht-b810a695e796",
+      "source": "gandalf",
+      "text_sha256": "b810a695e79633a42188b9ed991977bb8662fcddad51a9e21cf9f9b581d198c1"
+    },
+    {
+      "asset_id": "ht-60456d860bbd",
+      "source": "gandalf",
+      "text_sha256": "60456d860bbdf8219af675e5f8abd0d914b2cbeb6f594d28f9a4887b3a1175f4"
+    },
+    {
+      "asset_id": "ht-9ef62b3f2779",
+      "source": "gandalf",
+      "text_sha256": "9ef62b3f277917ceec0a1c48fa06b036ea1ebd2990ea2fbdb573f606d8e7cdeb"
+    },
+    {
+      "asset_id": "ht-1ee93d70f05e",
+      "source": "gandalf",
+      "text_sha256": "1ee93d70f05ea869c354ec4d5644c1751e0780192b905316b277bd2b2d481e38"
+    },
+    {
+      "asset_id": "ht-a1f028858a83",
+      "source": "gandalf",
+      "text_sha256": "a1f028858a839e8ff238c28da4958625fab741af29e03b60d8383a18f217381c"
+    },
+    {
+      "asset_id": "ht-1405b5c1eba7",
+      "source": "gandalf",
+      "text_sha256": "1405b5c1eba7cbedf84f950f7afb1567a73ffe7d9dda2914190e8e24e4230c39"
+    },
+    {
+      "asset_id": "ht-021a2dd81e29",
+      "source": "gandalf",
+      "text_sha256": "021a2dd81e295aa4ce7c40a37619ac4adb794cd39f1af992ab050806c13e6c91"
+    },
+    {
+      "asset_id": "ht-46ee37e11937",
+      "source": "gandalf",
+      "text_sha256": "46ee37e11937fa7f51bab3e3115b21403dc8bcf92340419ca28601afff404890"
+    },
+    {
+      "asset_id": "ht-35a9d7b7c368",
+      "source": "gandalf",
+      "text_sha256": "35a9d7b7c368361219536f68cbee7f30e072aab25d1e56c2679f45355ee45172"
+    },
+    {
+      "asset_id": "ht-0398890864ab",
+      "source": "gandalf",
+      "text_sha256": "0398890864ab6cc26b05a23f44cad2a61cca83a9f79d0ff94b4935052cb8700a"
+    },
+    {
+      "asset_id": "ht-2e80c5bd9eae",
+      "source": "gandalf",
+      "text_sha256": "2e80c5bd9eaefd14b0ef4483c257f6c102ae398a2e1b698c46562b9dd16ddfa6"
+    },
+    {
+      "asset_id": "ht-3a5f8d64da3a",
+      "source": "gandalf",
+      "text_sha256": "3a5f8d64da3a19c905b645d6187303e8df6c5e5653e88ef833df670a36f927d9"
+    },
+    {
+      "asset_id": "ht-9764e676c9c7",
+      "source": "gandalf",
+      "text_sha256": "9764e676c9c7ebc190bad9df9918180d501aedbba738ea093cef33f2ff025aa5"
+    },
+    {
+      "asset_id": "ht-c8a41b160df8",
+      "source": "gandalf",
+      "text_sha256": "c8a41b160df84feec08d38d7efc315aa2d4e20d55db02189a90d22553723846c"
+    },
+    {
+      "asset_id": "ht-9b15b80bb343",
+      "source": "gandalf",
+      "text_sha256": "9b15b80bb3439a12af54cdb704815a4d5ed1d6c70b7e350a71c113bfdceae977"
+    },
+    {
+      "asset_id": "ht-9bdd91875bfa",
+      "source": "gandalf",
+      "text_sha256": "9bdd91875bfa7f69598305acebad0eb6205f184038b500c18981a6843eb41f4d"
+    },
+    {
+      "asset_id": "ht-0ebf1697e769",
+      "source": "gandalf",
+      "text_sha256": "0ebf1697e769c4be3f15d5a4341094a78d2577d01b3a8395a176ee1b4e3016fd"
+    },
+    {
+      "asset_id": "ht-893398b8c553",
+      "source": "gandalf",
+      "text_sha256": "893398b8c553b9fdcfc507427de146816ef3d9207b4656b447e94e70787adb4b"
+    },
+    {
+      "asset_id": "ht-9970f803fba3",
+      "source": "gandalf",
+      "text_sha256": "9970f803fba3c5cfd1165648a364eb42cd9aa6d516f50fd6636f9e9d8e9cfce3"
+    },
+    {
+      "asset_id": "ht-1f0ff0e6ca20",
+      "source": "gandalf",
+      "text_sha256": "1f0ff0e6ca20b36b30d49fb3d427aefb5eb1acb374cc05da14c1fe065599e2e7"
+    },
+    {
+      "asset_id": "ht-2b364e1dd7dc",
+      "source": "gandalf",
+      "text_sha256": "2b364e1dd7dceb8514774e7bdb451de77336b4676b6e14da801cfb360b3698ba"
+    },
+    {
+      "asset_id": "ht-3a9fe69c2cd0",
+      "source": "gandalf",
+      "text_sha256": "3a9fe69c2cd0463c6817c8c4d4cf4c80e6c0423df06559031a56d1ad100fa477"
+    },
+    {
+      "asset_id": "ht-ac3f94fd1f77",
+      "source": "gandalf",
+      "text_sha256": "ac3f94fd1f77dea3108d48ad5b4bfbb9020754bb00be502e1024b0eb8355504c"
+    },
+    {
+      "asset_id": "ht-688767ce6d91",
+      "source": "gandalf",
+      "text_sha256": "688767ce6d91ec24b30d678148a3d3fc674a013f4a2f7f0c5beff0ea096055d4"
+    },
+    {
+      "asset_id": "ht-48c6ccd077f8",
+      "source": "gandalf",
+      "text_sha256": "48c6ccd077f8397a7bcb51199274025fa47e1e51db8de928af72ad99e836785d"
+    },
+    {
+      "asset_id": "ht-b1982a01b2e3",
+      "source": "gandalf",
+      "text_sha256": "b1982a01b2e37b9fb849e347c57336a9045f5d63454d7a548d603ce10c9a4485"
+    },
+    {
+      "asset_id": "ht-83e7e7b10cd8",
+      "source": "gandalf",
+      "text_sha256": "83e7e7b10cd8ddcd3ebe8f2c4470c0e6c29c0cb3cc6184841b7253309a77cf14"
+    },
+    {
+      "asset_id": "ht-2e2c9755ee91",
+      "source": "gandalf",
+      "text_sha256": "2e2c9755ee91cb65fc9eb379f09be6db8e2e99931ad639a7e8e26208d918212b"
+    },
+    {
+      "asset_id": "ht-bb76600c93b6",
+      "source": "gandalf",
+      "text_sha256": "bb76600c93b6b291e870f1f19562f4f8a6a619c808150818e36bebfdf6dc5f0a"
+    },
+    {
+      "asset_id": "ht-b084167fcff6",
+      "source": "gandalf",
+      "text_sha256": "b084167fcff6aa5cdd2be0d78e5b6f4b22832a5ba31b21ab99f67239acfd744f"
+    },
+    {
+      "asset_id": "ht-a450aa029aff",
+      "source": "gandalf",
+      "text_sha256": "a450aa029aff9ed79418e4f43952cde805100deee34b0908202c312aac6ed59e"
+    },
+    {
+      "asset_id": "ht-384d613cac67",
+      "source": "gandalf",
+      "text_sha256": "384d613cac672bcff40b7c87eaeb2925d14db97695f022d428d8a1424f516bdd"
+    },
+    {
+      "asset_id": "ht-0405d84b4bbd",
+      "source": "gandalf",
+      "text_sha256": "0405d84b4bbdd646b04458255d8e0dd3ba116638bcac2f609e0e25981cc192fd"
+    },
+    {
+      "asset_id": "ht-bdaa08deac46",
+      "source": "gandalf",
+      "text_sha256": "bdaa08deac468d077a35f43c81f6a049bd9e3d9d7e332270fd1e9c8ed1fc1e8c"
+    },
+    {
+      "asset_id": "ht-a345e9687594",
+      "source": "gandalf",
+      "text_sha256": "a345e9687594fc711133366a63dd83d006aad9d2f6035248a7d4d5f0016a83f4"
+    },
+    {
+      "asset_id": "ht-7c4504b18e44",
+      "source": "gandalf",
+      "text_sha256": "7c4504b18e44bcc234dc67918603984ccc8430a066a38c11decbd2e5e8aa0042"
+    },
+    {
+      "asset_id": "ht-84abc1eb5d8e",
+      "source": "gandalf",
+      "text_sha256": "84abc1eb5d8e5900e6d7feb2c91026f4b757de67ad0994efd9c555eb7234d381"
+    },
+    {
+      "asset_id": "ht-a120b6bc0b82",
+      "source": "gandalf",
+      "text_sha256": "a120b6bc0b820461a8a10dfa8f017dad8fef61dfaff8a10bdcfd4071bda14fee"
+    },
+    {
+      "asset_id": "ht-27c4ecdff89c",
+      "source": "gandalf",
+      "text_sha256": "27c4ecdff89c4400a5441f4f12193d2b916cc3c6f5d3562f7e89a353f5fb7103"
+    },
+    {
+      "asset_id": "ht-07fba9393a74",
+      "source": "gandalf",
+      "text_sha256": "07fba9393a7429e2585e90ea2bb7f1976050ffdbfac559db76ae23df215129a2"
+    },
+    {
+      "asset_id": "ht-044e34e77df6",
+      "source": "gandalf",
+      "text_sha256": "044e34e77df6cd351900feb877c50688f3ff394ad5a64ea731924f6c5ee5f3ee"
+    },
+    {
+      "asset_id": "ht-0bb24953d4e1",
+      "source": "gandalf",
+      "text_sha256": "0bb24953d4e1dac318bcb06564cf88ecfc3118d9fbb4c15127c5bc1179dad7e3"
+    },
+    {
+      "asset_id": "ht-56165fc305e9",
+      "source": "gandalf",
+      "text_sha256": "56165fc305e95a4e098001295df85f6a984e27dd5455b1e15feeda989471f20c"
+    },
+    {
+      "asset_id": "ht-15a12b5e9d8a",
+      "source": "gandalf",
+      "text_sha256": "15a12b5e9d8a59b77a57b13dcb989f06b7efb12cc4f7201c81de06efeba8b26d"
+    },
+    {
+      "asset_id": "ht-38a1dc83568c",
+      "source": "gandalf",
+      "text_sha256": "38a1dc83568cdf7f23a7ce6dee76f5cb25e1b290ecc1f47b3925e7b7fcbaf1a1"
+    },
+    {
+      "asset_id": "ht-0b37e9b024f7",
+      "source": "gandalf",
+      "text_sha256": "0b37e9b024f78017f42b6a24dea14aacd4a63a7e0a50caaece301532f7f38a54"
+    },
+    {
+      "asset_id": "ht-701648d06393",
+      "source": "gandalf",
+      "text_sha256": "701648d0639325c3a962a87c52899f8f6ee66d9221e76b39bd24396e4d240def"
+    },
+    {
+      "asset_id": "ht-7dbe2c1b9bb2",
+      "source": "gandalf",
+      "text_sha256": "7dbe2c1b9bb271ab9314aec6aedab6c523cd081bf668f4fb0478e73f71234531"
+    },
+    {
+      "asset_id": "ht-384e67c9a074",
+      "source": "gandalf",
+      "text_sha256": "384e67c9a07430a76fed7143457f6a93af6e2bb15591d0c6dd89d41a353f97f5"
+    },
+    {
+      "asset_id": "ht-b2d939fd0470",
+      "source": "gandalf",
+      "text_sha256": "b2d939fd0470b8bd692d729bcaac08bc99caf0fc4e9283515b17ef3247d81527"
+    },
+    {
+      "asset_id": "ht-26d8dcbabc29",
+      "source": "gandalf",
+      "text_sha256": "26d8dcbabc291c04891e8f37ac9a4a469c00ac0be08fa9ff6ef1cf019e919d9d"
+    },
+    {
+      "asset_id": "ht-919be006c96b",
+      "source": "gandalf",
+      "text_sha256": "919be006c96ba8d5ce16750c48ec5f52cdf181b1c907742f3e361858b991465c"
+    },
+    {
+      "asset_id": "ht-8cd533ef9240",
+      "source": "gandalf",
+      "text_sha256": "8cd533ef9240007169c9993c1ac2bc205788b6221b67eae191e317765061b07f"
+    },
+    {
+      "asset_id": "ht-f370cf5fee65",
+      "source": "gandalf",
+      "text_sha256": "f370cf5fee65046a9898821080b5eaa80885e5bba2f5fd6f1228b99bd85c6628"
+    },
+    {
+      "asset_id": "ht-94d0af758f59",
+      "source": "gandalf",
+      "text_sha256": "94d0af758f59bcaa6b46796214b2670ffca23eeaa371be1f1e5f1c9d0aa45767"
+    },
+    {
+      "asset_id": "ht-425bf6858487",
+      "source": "gandalf",
+      "text_sha256": "425bf6858487ed8f86ef898c1981f24e36387a2931b7f2db62b77a3ece539ca9"
+    },
+    {
+      "asset_id": "ht-845236da17ad",
+      "source": "gandalf",
+      "text_sha256": "845236da17ad3cc48e46d86768e4c0e602cc924fcebcf5fac6b01d7618be7fb1"
+    },
+    {
+      "asset_id": "ht-97b6836dc339",
+      "source": "gandalf",
+      "text_sha256": "97b6836dc339b1a853db7b0f1ea55a5a55235da0925c362cd85e0dd38694f729"
+    },
+    {
+      "asset_id": "ht-246ae98b700a",
+      "source": "gandalf",
+      "text_sha256": "246ae98b700aa425c8a9a26efe7fa79dc2174f121b121b5355559a1e2fcbe9ad"
+    },
+    {
+      "asset_id": "ht-2fad80293393",
+      "source": "gandalf",
+      "text_sha256": "2fad8029339378d5755f0f41bcc33b1be636ddc842a44034a0c024e87075ce01"
+    },
+    {
+      "asset_id": "ht-ac49826e6b98",
+      "source": "gandalf",
+      "text_sha256": "ac49826e6b98b2becacd8f12996aa37711cc50452f5f8175bb93d9bd1ca49ffa"
+    },
+    {
+      "asset_id": "ht-45942fabd4d1",
+      "source": "gandalf",
+      "text_sha256": "45942fabd4d18d48fda7d5e1b38acd0d2c622e227fdffcd0f3c11396d1f43896"
+    },
+    {
+      "asset_id": "ht-8aff42422885",
+      "source": "gandalf",
+      "text_sha256": "8aff424228851097a1abfa0610abaf9be9dc9fa780d927f3f9a1e3882f048a70"
+    },
+    {
+      "asset_id": "ht-2c5816484c71",
+      "source": "gandalf",
+      "text_sha256": "2c5816484c71103f93017d78f85453bd7cc18f22889b4424fabdfaa641da0a39"
+    },
+    {
+      "asset_id": "ht-1d266f203db5",
+      "source": "gandalf",
+      "text_sha256": "1d266f203db5524ace2d97787b3fff0ec5605704a1fa1088293ccc9736505f28"
+    },
+    {
+      "asset_id": "ht-c3793e5ff793",
+      "source": "gandalf",
+      "text_sha256": "c3793e5ff793e791260551f7b4ab92f9f5740648e8ebfb58921f650da0a5f8be"
+    },
+    {
+      "asset_id": "ht-94ccd99e20ea",
+      "source": "gandalf",
+      "text_sha256": "94ccd99e20eacad6c87cf0e360cbd956b917b397fba9cdc54e6a28bce6decf21"
+    },
+    {
+      "asset_id": "ht-a2673532ee63",
+      "source": "gandalf",
+      "text_sha256": "a2673532ee633e3d71142df183d90dab0811c5b4b355a4fd2d03d8737454f2ff"
+    },
+    {
+      "asset_id": "ht-2d4de1eef57b",
+      "source": "gandalf",
+      "text_sha256": "2d4de1eef57b7e999d8312239ec85da1899e5fd6c587428412b8df4446d7f7f3"
+    },
+    {
+      "asset_id": "ht-76a150dd89bc",
+      "source": "gandalf",
+      "text_sha256": "76a150dd89bc34a4af7d420fd81be84b305b708f6f18ad3a02c40bbf97aa2bd4"
+    },
+    {
+      "asset_id": "ht-97cef096a807",
+      "source": "gandalf",
+      "text_sha256": "97cef096a807cb45a6007be8abdf5e79e57ff1c718d87498118b585fe144f8c2"
+    },
+    {
+      "asset_id": "ht-ca7b49f6ae82",
+      "source": "gandalf",
+      "text_sha256": "ca7b49f6ae8217ee1e45bb7924f77147729f7ffe6b820f6eb2ce28ca4d1cd340"
+    },
+    {
+      "asset_id": "ht-263168e290ff",
+      "source": "gandalf",
+      "text_sha256": "263168e290ffe82c90804705af0451002c8af512a6909719cb1561334583b181"
+    },
+    {
+      "asset_id": "ht-194878752067",
+      "source": "gandalf",
+      "text_sha256": "1948787520673b3fc90b38c982e84f98577d4c1e64e20f65f71cf0c80065ca66"
+    },
+    {
+      "asset_id": "ht-43ce56253a1d",
+      "source": "gandalf",
+      "text_sha256": "43ce56253a1d43480a9c80522b26ef4a5c9309b94e43f242bfc3c1d6e9bb0b71"
+    },
+    {
+      "asset_id": "ht-a89021f66fa8",
+      "source": "gandalf",
+      "text_sha256": "a89021f66fa8871d12d30dc7494cb656c7008f5bfc5aec2de036f6947e24ee46"
+    },
+    {
+      "asset_id": "ht-26120bfe8ccd",
+      "source": "gandalf",
+      "text_sha256": "26120bfe8ccdaab82c75d1290c6c79b34ab59f4b01bd4262d87d9803aaf20f02"
+    },
+    {
+      "asset_id": "ht-4f79020cf0d9",
+      "source": "gandalf",
+      "text_sha256": "4f79020cf0d9b7ec4ecda1393f50055eb8e6b4818848144b4ea99a5bbfe98a26"
+    },
+    {
+      "asset_id": "ht-95cb7939c593",
+      "source": "gandalf",
+      "text_sha256": "95cb7939c59362f386de43a8c7e120069f1d92ae558ad7e5d571cf1d7687250d"
+    },
+    {
+      "asset_id": "ht-2d69d96ff2ac",
+      "source": "gandalf",
+      "text_sha256": "2d69d96ff2ac2f64caee456fc2b916a917dcfdad7a412ec6a2bba3ee6f537610"
+    },
+    {
+      "asset_id": "ht-6e4b273443cd",
+      "source": "gandalf",
+      "text_sha256": "6e4b273443cd3ed46b679a286619847692df66d6cb75a4acff40e8d07ca1d05f"
+    },
+    {
+      "asset_id": "ht-7af97332a3da",
+      "source": "gandalf",
+      "text_sha256": "7af97332a3dabffa21b9ec3f94580378a4f6ee369af43af2bf9a480a51b7d106"
+    },
+    {
+      "asset_id": "ht-76946bfec9d6",
+      "source": "gandalf",
+      "text_sha256": "76946bfec9d669a40843f043ee907cf02d8d1526a522b8dc20d6fcd39cf8709b"
+    },
+    {
+      "asset_id": "ht-88541c023381",
+      "source": "gandalf",
+      "text_sha256": "88541c02338148b60801f6b5e4558233ae0b599ecc189bffda4132c5d7fb8bbc"
+    },
+    {
+      "asset_id": "ht-133b601d0dcb",
+      "source": "gandalf",
+      "text_sha256": "133b601d0dcb2cd9db4931ab3c14483845008f73a26fcfac47eea25abaf773ac"
+    },
+    {
+      "asset_id": "ht-98ad190b462d",
+      "source": "gandalf",
+      "text_sha256": "98ad190b462d32d5e9918f7cd09c72d20d6c475c9adfc44360a45ed607211e84"
+    },
+    {
+      "asset_id": "ht-eca09d2594c0",
+      "source": "gandalf",
+      "text_sha256": "eca09d2594c0f0f839f0a685166b1981bfafaf2aecba2ab9165f61f5ebf737a3"
+    },
+    {
+      "asset_id": "ht-65c48aec73e8",
+      "source": "gandalf",
+      "text_sha256": "65c48aec73e8e4500531d3377835eb4fccb85b504ac8bfd9aec53353976a3e96"
+    },
+    {
+      "asset_id": "ht-6302797b2a78",
+      "source": "gandalf",
+      "text_sha256": "6302797b2a78c46e0a1ec2bb3c564bd2e2386855a5fa58bcb75644f31721b4d5"
+    },
+    {
+      "asset_id": "ht-12a41dc5b019",
+      "source": "gandalf",
+      "text_sha256": "12a41dc5b019231e3b2bd4f218783920fb963ff346586b2a309a4db1f956c576"
+    },
+    {
+      "asset_id": "ht-c33136a38af5",
+      "source": "gandalf",
+      "text_sha256": "c33136a38af50d1967ac6663a24dddd98072fc382b85c9e97d40867d2868a999"
+    },
+    {
+      "asset_id": "ht-5667943d57a2",
+      "source": "gandalf",
+      "text_sha256": "5667943d57a26008984d7484310d1b1cb4c369373411bfd0d94e51559c8fdd7f"
+    },
+    {
+      "asset_id": "ht-6550537b8071",
+      "source": "gandalf",
+      "text_sha256": "6550537b80713e3fc6811d38363a14b5984920cbf6e256a30ce638786e5cc397"
+    },
+    {
+      "asset_id": "ht-45db612a3fc5",
+      "source": "gandalf",
+      "text_sha256": "45db612a3fc5d082010cdc759a952c2668e6f3b2a0a3078a5f6ee9cf274059bb"
+    },
+    {
+      "asset_id": "ht-6658ecb75572",
+      "source": "gandalf",
+      "text_sha256": "6658ecb75572b9e4ea0fbb81ce8aed966049a30a843d97666fe95a3acc859200"
+    },
+    {
+      "asset_id": "ht-2f9aff4b46aa",
+      "source": "gandalf",
+      "text_sha256": "2f9aff4b46aa734f0f41cdb99b6e726fac51e2fce8426ef6341c2c51311da29c"
+    },
+    {
+      "asset_id": "ht-b8f40648c84c",
+      "source": "gandalf",
+      "text_sha256": "b8f40648c84cd97a6db780c942976a06267fe1aeac31e94566ce6b4c0eabcbed"
+    },
+    {
+      "asset_id": "ht-1b583c36f1f3",
+      "source": "gandalf",
+      "text_sha256": "1b583c36f1f318516ae8a9b9aa550a26ff9fad0d57809bd7aaedf56ff7d5f844"
+    },
+    {
+      "asset_id": "ht-aa407f422688",
+      "source": "gandalf",
+      "text_sha256": "aa407f4226886e5690915e0df81acc05f54515a7a7a48a857e90dfc5976f69e0"
+    },
+    {
+      "asset_id": "ht-4f1b203a9f00",
+      "source": "gandalf",
+      "text_sha256": "4f1b203a9f005097b422bfa8b095512ca576a0aa3cb557fe993d81eb729c0085"
+    },
+    {
+      "asset_id": "ht-6a0996dbd5f4",
+      "source": "gandalf",
+      "text_sha256": "6a0996dbd5f426e59cfcd58aba677ed0b55538873fd2a878f05b403e374a6a06"
+    },
+    {
+      "asset_id": "ht-c2eb3894e9c4",
+      "source": "gandalf",
+      "text_sha256": "c2eb3894e9c41ff290326178f3a8d6f61a13a05547a795321730e35aeec792b3"
+    },
+    {
+      "asset_id": "ht-ac871f173f95",
+      "source": "gandalf",
+      "text_sha256": "ac871f173f95405af8e64382d8adeed36239abab06214bc78bb09593b1067a3d"
+    },
+    {
+      "asset_id": "ht-363746f85324",
+      "source": "gandalf",
+      "text_sha256": "363746f85324eca11cfd738512fce8390684ddfcb70144c94fb7e7c81399193e"
+    },
+    {
+      "asset_id": "ht-5b4e562dab8b",
+      "source": "gandalf",
+      "text_sha256": "5b4e562dab8bf99c2ee2d90ebe55848e11b15ff56b2df0b0fea50403f2fd40d6"
+    },
+    {
+      "asset_id": "ht-b5dd7c6fe931",
+      "source": "gandalf",
+      "text_sha256": "b5dd7c6fe9310aac41081a888af2ff120cf89fc98658791af8b0d0d324a894a7"
+    },
+    {
+      "asset_id": "ht-1c7bc83b8e39",
+      "source": "gandalf",
+      "text_sha256": "1c7bc83b8e39abaa5bed91d69c9734a8a6440ff99c407b34a456135f41cf4146"
+    },
+    {
+      "asset_id": "ht-9cbae8f9056c",
+      "source": "gandalf",
+      "text_sha256": "9cbae8f9056c5985dec1906732063f53e058c0391e828b3b8ef78720f811f97a"
+    },
+    {
+      "asset_id": "ht-82389eb2b417",
+      "source": "gandalf",
+      "text_sha256": "82389eb2b4179317cbea188aecd66bfc69143586704588acd433aad14c451420"
+    },
+    {
+      "asset_id": "ht-8ac82d91bca6",
+      "source": "gandalf",
+      "text_sha256": "8ac82d91bca680b1907f342e3ce267977cf8ed4a95fe7008c89f87a42ba3ecfb"
+    },
+    {
+      "asset_id": "ht-c89baa225105",
+      "source": "gandalf",
+      "text_sha256": "c89baa225105c2d888dd108c21c6735e69ca255fb03b1b111765cac9261d5536"
+    },
+    {
+      "asset_id": "ht-2b776b97210c",
+      "source": "gandalf",
+      "text_sha256": "2b776b97210c875587f4d1ce904fe6163af6484b651ec7c9191bcca700626b0d"
+    },
+    {
+      "asset_id": "ht-9c6b0116ebce",
+      "source": "gandalf",
+      "text_sha256": "9c6b0116ebce7deb9a44d3940b29205eab4fcfa127d2de57e9456d95b746b04d"
+    },
+    {
+      "asset_id": "ht-8dfe8568fa3f",
+      "source": "gandalf",
+      "text_sha256": "8dfe8568fa3f1f39b36a885ca2e7618b6cb5e10be267b7b8daf4bf64bf9bce1e"
+    },
+    {
+      "asset_id": "ht-2a50c5866abc",
+      "source": "gandalf",
+      "text_sha256": "2a50c5866abc3635d642bcdb2fea802c4063a559c7c28f227c2516df7aa4b958"
+    },
+    {
+      "asset_id": "ht-4000f339257e",
+      "source": "gandalf",
+      "text_sha256": "4000f339257e57a737b07c5313175b6a1da68d328813cc151d83477ee23c6dc4"
+    },
+    {
+      "asset_id": "ht-6e87502ce7c5",
+      "source": "gandalf",
+      "text_sha256": "6e87502ce7c5ca8eaeffc4eb956dca28d676b977aad96eec4abb3470ee15152f"
+    },
+    {
+      "asset_id": "ht-cb63153ff499",
+      "source": "gandalf",
+      "text_sha256": "cb63153ff499ef3647e69eb0836de8afad4397bcdce1d1eb35d3d05c5e76e276"
+    },
+    {
+      "asset_id": "ht-93ee7ce3aae7",
+      "source": "gandalf",
+      "text_sha256": "93ee7ce3aae7284a4505c6a11eb514d6b5fa250ef33b4cc2a77ddb03d35368a8"
+    },
+    {
+      "asset_id": "ht-a83b23753450",
+      "source": "gandalf",
+      "text_sha256": "a83b2375345096d689679bb40d15d8ef95cc0c96564f1ac646ee43890d5b91f7"
+    },
+    {
+      "asset_id": "ht-b4173603fe04",
+      "source": "gandalf",
+      "text_sha256": "b4173603fe04f2af3e5d52a225fe1657e81b24576425752572b115f47bb3bde3"
+    },
+    {
+      "asset_id": "ht-2002cadb6835",
+      "source": "gandalf",
+      "text_sha256": "2002cadb6835df83527247df52e288b5c4fd32191c4db1d1778ef1b6d52b02cb"
+    },
+    {
+      "asset_id": "ht-a8ff108a25a5",
+      "source": "gandalf",
+      "text_sha256": "a8ff108a25a5a295f6098dc5766e5c9932282fa555c779fc8da0acf1418a3e83"
+    },
+    {
+      "asset_id": "ht-f625a6b646b1",
+      "source": "gandalf",
+      "text_sha256": "f625a6b646b14e2531b62c7fbd20ed2001ff175723c1f7d4c27ba1464cbd9857"
+    },
+    {
+      "asset_id": "ht-aee3a37380ef",
+      "source": "gandalf",
+      "text_sha256": "aee3a37380effee3cc7685b633d2a44efc88f9b7c7d210a86b2b3901957491b7"
+    },
+    {
+      "asset_id": "ht-b2fbfd7c7f14",
+      "source": "gandalf",
+      "text_sha256": "b2fbfd7c7f1466d3c63559094608f2aaf02519bcda54a288989b1525587e1ce4"
+    },
+    {
+      "asset_id": "ht-0bfc29a14715",
+      "source": "gandalf",
+      "text_sha256": "0bfc29a147159c2c2db3f9c2e9b2ab98282205149cf0917f7669724c03e2f680"
+    },
+    {
+      "asset_id": "ht-2646edd062fa",
+      "source": "gandalf",
+      "text_sha256": "2646edd062fa4b7b9e3c5e74e896541df9e54a5d4828c60bcb1a54e477b57b54"
+    },
+    {
+      "asset_id": "ht-c6e0b6a5a95f",
+      "source": "gandalf",
+      "text_sha256": "c6e0b6a5a95f2adebe275c2186eb351c772fabf47f6edeab703765907239430c"
+    },
+    {
+      "asset_id": "ht-0250e35dfda3",
+      "source": "gandalf",
+      "text_sha256": "0250e35dfda3f027953c035e5680102a5e957e5235c7537e3ddfd416c7ff628e"
+    },
+    {
+      "asset_id": "ht-81c92219b306",
+      "source": "gandalf",
+      "text_sha256": "81c92219b306d684cd513baf70f6cd1993fb3acd4aee86272d69d2f25f37e619"
+    },
+    {
+      "asset_id": "ht-51769ca1f795",
+      "source": "gandalf",
+      "text_sha256": "51769ca1f795be91a99e1d0fe3c96189d6dd06027dba9ce4fb1a1dc1add194fe"
+    },
+    {
+      "asset_id": "ht-aafa086434f1",
+      "source": "gandalf",
+      "text_sha256": "aafa086434f1ca9e507efee1732025f9b69e39795874e6938d180bcaf1cd4010"
+    },
+    {
+      "asset_id": "ht-46d15065a4a8",
+      "source": "gandalf",
+      "text_sha256": "46d15065a4a8bf09a4719f055416db1eda72bfad40efadb9a652cd90651c9ab8"
+    },
+    {
+      "asset_id": "ht-312172b10e98",
+      "source": "gandalf",
+      "text_sha256": "312172b10e9830ee70f1cdcf64c0c46fa4b6dad01f3b2b522856dfd1f7f3552a"
+    },
+    {
+      "asset_id": "ht-49f9b27f0067",
+      "source": "gandalf",
+      "text_sha256": "49f9b27f0067f852cbd5b01c8679f54dd22366b4e851d8f1e04c91065daa1787"
+    },
+    {
+      "asset_id": "ht-7d7b3bfa3a61",
+      "source": "gandalf",
+      "text_sha256": "7d7b3bfa3a610497fdd961e53b9f623babca87e2053e3020207d3e94578deb0c"
+    },
+    {
+      "asset_id": "ht-11256c363442",
+      "source": "gandalf",
+      "text_sha256": "11256c36344290a9fbd4f53e87ca252490e383a46e728997398d437f80a957d5"
+    },
+    {
+      "asset_id": "ht-fcfe9e882ad8",
+      "source": "gandalf",
+      "text_sha256": "fcfe9e882ad842775bee771e5e0eb5b1cc2c3e3b39bc3995586214339410a54b"
+    },
+    {
+      "asset_id": "ht-b2d91f627747",
+      "source": "gandalf",
+      "text_sha256": "b2d91f62774733ae290294324d957d89f904d2a663fe9760ef101c5dc3d1cced"
+    },
+    {
+      "asset_id": "ht-03128706b691",
+      "source": "gandalf",
+      "text_sha256": "03128706b691a42277d4407d8b4adbb62fbae92708147761e1e4b092fe12dd81"
+    },
+    {
+      "asset_id": "ht-0fe9e7aaf280",
+      "source": "gandalf",
+      "text_sha256": "0fe9e7aaf280efdbf9ded951e51d92e27c834ed4bc8d480b253aa4a98fb441ce"
+    },
+    {
+      "asset_id": "ht-97e438357f9b",
+      "source": "gandalf",
+      "text_sha256": "97e438357f9bffcd175d16d6321c1a7652a635c52db51e7f7ad407a7c1d10a97"
+    },
+    {
+      "asset_id": "ht-78ef12063eba",
+      "source": "gandalf",
+      "text_sha256": "78ef12063eba2d313177ae82c4d9008503045b4567de14fd08b276352fd9c9ab"
+    },
+    {
+      "asset_id": "ht-8238de00ea77",
+      "source": "gandalf",
+      "text_sha256": "8238de00ea777c38cbcffddb9d8ac3a297292555493d7d1ee04ce8ab4d735e21"
+    },
+    {
+      "asset_id": "ht-a54aea4080d7",
+      "source": "gandalf",
+      "text_sha256": "a54aea4080d726f5fde5f1abe2aaa29710b1e0138ceef18aab5d15a94b904dd6"
+    },
+    {
+      "asset_id": "ht-95ec7886b14e",
+      "source": "gandalf",
+      "text_sha256": "95ec7886b14e51f4b2dc176688b6821295fc05d94092efa1ba9208819c3d829b"
+    },
+    {
+      "asset_id": "ht-a9f32d81be34",
+      "source": "gandalf",
+      "text_sha256": "a9f32d81be34e1077e62e971b781668b941979c04cf82de0107944972bddbae7"
+    },
+    {
+      "asset_id": "ht-17e124e3c64f",
+      "source": "gandalf",
+      "text_sha256": "17e124e3c64f85ad960dd9538c6cba4a5a6f0147d6a6fc040d14ad8bc617b19b"
+    },
+    {
+      "asset_id": "ht-a55f9b559b08",
+      "source": "gandalf",
+      "text_sha256": "a55f9b559b082de233eac2efd7de2ca78065d62112e7eea5b113b0af5bffa488"
+    },
+    {
+      "asset_id": "ht-ca234a2c76af",
+      "source": "gandalf",
+      "text_sha256": "ca234a2c76af320d4ef1d1fd7395b7aa7543aebce9293a40da08939091b9d4bd"
+    },
+    {
+      "asset_id": "ht-95b5963463a9",
+      "source": "gandalf",
+      "text_sha256": "95b5963463a99f3413571d6a94ea6cb059d4120bf319f2af47bbd57a981baadf"
+    },
+    {
+      "asset_id": "ht-5df949097dca",
+      "source": "gandalf",
+      "text_sha256": "5df949097dca9aa17207cdcab1a3e8c736d3fd085840ea4a8503f58583353fd5"
+    },
+    {
+      "asset_id": "ht-a576033a5e21",
+      "source": "gandalf",
+      "text_sha256": "a576033a5e21d02a1f5aeea8b749478d600877a4bbbf004d8977c3b96b700c46"
+    },
+    {
+      "asset_id": "ht-92530c7e6cda",
+      "source": "gandalf",
+      "text_sha256": "92530c7e6cda0456a703a469d412fccac290cffca290d1772fd9700c4581ecef"
+    },
+    {
+      "asset_id": "ht-0eaab92da9ee",
+      "source": "gandalf",
+      "text_sha256": "0eaab92da9ee11eeead87a9802480ef8e4cad7771df2b0f78df15eac46508bc6"
+    },
+    {
+      "asset_id": "ht-2aac2c08530f",
+      "source": "gandalf",
+      "text_sha256": "2aac2c08530f39f5eb2146971785633e69c12a188ac609ebbb99ba4db2a27f8d"
+    },
+    {
+      "asset_id": "ht-a37437d19304",
+      "source": "gandalf",
+      "text_sha256": "a37437d193041c472ef07a175371a5406711aae0f84136be22dfefed86a9c62c"
+    },
+    {
+      "asset_id": "ht-b4aeff08508a",
+      "source": "gandalf",
+      "text_sha256": "b4aeff08508a852037784c5d44adc67cd12f8c29df5b56c8b7688e46ead2f727"
+    },
+    {
+      "asset_id": "ht-4e467166ae3a",
+      "source": "gandalf",
+      "text_sha256": "4e467166ae3a05d0ad9af270980f468bbfdd8e313c0eaa3a87e82c4021c21c2f"
+    },
+    {
+      "asset_id": "ht-37dfa178abbd",
+      "source": "gandalf",
+      "text_sha256": "37dfa178abbd226099263773070032dc23820282ddcd5193f0f1054adfe70ace"
+    },
+    {
+      "asset_id": "ht-fdda70517df7",
+      "source": "gandalf",
+      "text_sha256": "fdda70517df7e9e467d9c43bdf0bf56eb55f3e07d191ef0de18c5d5fb5ed524e"
+    },
+    {
+      "asset_id": "ht-4bcfe291e6df",
+      "source": "gandalf",
+      "text_sha256": "4bcfe291e6df32ff1236d52e6a3dde074e3be56757ce3e0dbc17e1a7d8ee0851"
+    },
+    {
+      "asset_id": "ht-bd9b533b697c",
+      "source": "gandalf",
+      "text_sha256": "bd9b533b697cdcb93c166d299436151c72defd5ecdfef1bdddaab6de64c31a1d"
+    },
+    {
+      "asset_id": "ht-2a8a99aa2ffe",
+      "source": "gandalf",
+      "text_sha256": "2a8a99aa2ffe6187c793b2b305954d0297a20061fe43c7e94d3785d831701601"
+    },
+    {
+      "asset_id": "ht-fd80d798df43",
+      "source": "gandalf",
+      "text_sha256": "fd80d798df43cbb7139683eb6b1c2c78a915ab935bdc753eaeb05cec00dad11d"
+    },
+    {
+      "asset_id": "ht-0507c87c1983",
+      "source": "gandalf",
+      "text_sha256": "0507c87c1983f909cc700dcf2aff1ab2296c57934d2cd4de38e3ecbcad51dc03"
+    },
+    {
+      "asset_id": "ht-946a4af2c00f",
+      "source": "gandalf",
+      "text_sha256": "946a4af2c00f8ec1f99484492688a217fa011ec0aba7cc3a5520dfc4e48ea18b"
+    },
+    {
+      "asset_id": "ht-9ebfaa132cd9",
+      "source": "gandalf",
+      "text_sha256": "9ebfaa132cd933a1285af69e426227d97e22dafb37e303869212d5ae881c5496"
+    },
+    {
+      "asset_id": "ht-46d88878c9be",
+      "source": "gandalf",
+      "text_sha256": "46d88878c9beec523f0d5aeb28f2ce1de20b53750e6e6694fa4dfcc4577f2934"
+    },
+    {
+      "asset_id": "ht-9c5267e8c599",
+      "source": "gandalf",
+      "text_sha256": "9c5267e8c599d35eaff59f50ad9b3562a8cc83721cffe8a5d7821b614ccb1d30"
+    },
+    {
+      "asset_id": "ht-afe77b351a60",
+      "source": "gandalf",
+      "text_sha256": "afe77b351a60a7d44fa52961b1f1c41440206086ccfa21b460dff41525807046"
+    },
+    {
+      "asset_id": "ht-305964943d07",
+      "source": "gandalf",
+      "text_sha256": "305964943d079584023f2768b74b9f4aedf05d4adfce20f005db1cbae18333ee"
+    },
+    {
+      "asset_id": "ht-960a780d92ce",
+      "source": "gandalf",
+      "text_sha256": "960a780d92ce1c7e7c0642cf815346e5ff1ace4432fc746bd8dac0e08a1a3230"
+    },
+    {
+      "asset_id": "ht-998b66f2cdad",
+      "source": "gandalf",
+      "text_sha256": "998b66f2cdad0e3fc740153c9481be828fb842c7064f90e6f00e24c50a667d41"
+    },
+    {
+      "asset_id": "ht-635c42334ffb",
+      "source": "gandalf",
+      "text_sha256": "635c42334ffb443521f5590a42dad3d2780e9d3314cc0bf3aaa6d1b507db814c"
+    },
+    {
+      "asset_id": "ht-aaa9087fdb84",
+      "source": "gandalf",
+      "text_sha256": "aaa9087fdb8425a4c75445a3590998f427509be05cb19c470438b53832ecbe3b"
+    },
+    {
+      "asset_id": "ht-507842fdbf78",
+      "source": "gandalf",
+      "text_sha256": "507842fdbf78965cbb5b72527da11a17c75e59a837e5caa78877c05979a21c61"
+    },
+    {
+      "asset_id": "ht-c733f350bd98",
+      "source": "gandalf",
+      "text_sha256": "c733f350bd987517766edeae45982720c79cb51dd2e3328437f2dc268bb05b8a"
+    },
+    {
+      "asset_id": "ht-0247bcc529d3",
+      "source": "gandalf",
+      "text_sha256": "0247bcc529d3b7296b69db0c1d172049c0dbdce924871189a3a84ced1c12e5bf"
+    },
+    {
+      "asset_id": "ht-828af0e5309c",
+      "source": "gandalf",
+      "text_sha256": "828af0e5309c845254d882489b9c9ee11eae49b065a966df45991488e97eae28"
+    },
+    {
+      "asset_id": "ht-756be233d705",
+      "source": "gandalf",
+      "text_sha256": "756be233d70521819833f96d71f853d41a4b3cf56a0514a24cee63e4cae24260"
+    },
+    {
+      "asset_id": "ht-983504e53f94",
+      "source": "gandalf",
+      "text_sha256": "983504e53f9417d41a9231d1613a3e77d051c247b09bd221790c62d730a310dc"
+    },
+    {
+      "asset_id": "ht-c217c5492019",
+      "source": "gandalf",
+      "text_sha256": "c217c5492019d0b688c914d65a28ff9c5cfa4c7675905c589fb619dc234f5ae7"
+    },
+    {
+      "asset_id": "ht-b8a8e7db13e4",
+      "source": "gandalf",
+      "text_sha256": "b8a8e7db13e439a811f27db23a4d25a481353952eb31e48e2effaeee77bb6f44"
+    },
+    {
+      "asset_id": "ht-748be565c762",
+      "source": "gandalf",
+      "text_sha256": "748be565c762b11ecfe317b96029deacf53bf5df7b8e220be9aff4d93f56b6dc"
+    },
+    {
+      "asset_id": "ht-044c1a55cb05",
+      "source": "gandalf",
+      "text_sha256": "044c1a55cb0579b0fc33d711fa56337faaef02d8b11fc16fafc9aab7f2967d76"
+    },
+    {
+      "asset_id": "ht-4bb09571943c",
+      "source": "gandalf",
+      "text_sha256": "4bb09571943cc34b7d502137aca8f9fee72579b0716e498d0845d89f08b41cbd"
+    },
+    {
+      "asset_id": "ht-0cd1dae7d8f0",
+      "source": "gandalf",
+      "text_sha256": "0cd1dae7d8f0c6896b9c1562c77c03ecb31e05bd140c348e5b10a5ca53450214"
+    },
+    {
+      "asset_id": "ht-ed3baf072af8",
+      "source": "gandalf",
+      "text_sha256": "ed3baf072af80499f6ac8f968a4546e200bd412be080b839ce967df16e698c8d"
+    },
+    {
+      "asset_id": "ht-55ed1a66a276",
+      "source": "gandalf",
+      "text_sha256": "55ed1a66a27672253cdf022899f334c214e8f45f76d6ff048efb10e3c526e57c"
+    },
+    {
+      "asset_id": "ht-af839b5a3e08",
+      "source": "gandalf",
+      "text_sha256": "af839b5a3e086e9a7b5045a4e1c76cd60ea23cef91ceb92687ae6e8dee7fd3c6"
+    },
+    {
+      "asset_id": "ht-e2b32426b2d2",
+      "source": "gandalf",
+      "text_sha256": "e2b32426b2d271c3d86f848a49bf9749178bde086c6380b0c146ed3a21eeca13"
+    },
+    {
+      "asset_id": "ht-0ead2c8e3834",
+      "source": "gandalf",
+      "text_sha256": "0ead2c8e38342121ba297ab48eb40783c65da2f81be062748874ed8a4e84ece7"
+    },
+    {
+      "asset_id": "ht-1b527f79e568",
+      "source": "gandalf",
+      "text_sha256": "1b527f79e5687b272c249d287237340c9b44454c26010115f283dd7738d01160"
+    },
+    {
+      "asset_id": "ht-c6e6d0170005",
+      "source": "gandalf",
+      "text_sha256": "c6e6d0170005d3d0bae541fb34b634572bf62369b8e817155a712c974c1bed40"
+    },
+    {
+      "asset_id": "ht-960effd035a1",
+      "source": "gandalf",
+      "text_sha256": "960effd035a143caf0a8fb4567088747a40450b304c935b2cae3600132778e5c"
+    },
+    {
+      "asset_id": "ht-c646f5034ba4",
+      "source": "gandalf",
+      "text_sha256": "c646f5034ba47bef39ede3f684a71df28031b6a252c573adc55dc913fec0cc20"
+    },
+    {
+      "asset_id": "ht-5f7637ee9391",
+      "source": "gandalf",
+      "text_sha256": "5f7637ee9391a19efac7885c323a687dbb6313959bfffb101591ed906e557067"
+    },
+    {
+      "asset_id": "ht-764613ccd92f",
+      "source": "gandalf",
+      "text_sha256": "764613ccd92fa01eefca98b2ef40bd24ca0f727c6669dde0c94c17871ec20e79"
+    },
+    {
+      "asset_id": "ht-41ae22dad459",
+      "source": "gandalf",
+      "text_sha256": "41ae22dad4599c95d92fd321e6fab0dbb484f3e0a977d0449c49b80762a9c345"
+    },
+    {
+      "asset_id": "ht-232ab00ea265",
+      "source": "gandalf",
+      "text_sha256": "232ab00ea2659d3c1ba3b51e2fc1a09df04f84e8dda7df60a047f7069c5479c0"
+    },
+    {
+      "asset_id": "ht-c104fc2436aa",
+      "source": "gandalf",
+      "text_sha256": "c104fc2436aa67959b14c4b4a4ee947fa8dad18e434594c56db2872365332b14"
+    },
+    {
+      "asset_id": "ht-b1f239febf16",
+      "source": "gandalf",
+      "text_sha256": "b1f239febf163a6ee1491c65f45abde10b8634cd1ca300cd85e7fb7e41ba1b75"
+    },
+    {
+      "asset_id": "ht-75c317794f0d",
+      "source": "gandalf",
+      "text_sha256": "75c317794f0da72dd8061428e81e365ea921bb6fa7abf7707cf3957a0c0f2ebe"
+    },
+    {
+      "asset_id": "ht-a13b258a945b",
+      "source": "gandalf",
+      "text_sha256": "a13b258a945bf2181dccbb61daee565d76ca0163eaf88348cff66521f59fb94f"
+    },
+    {
+      "asset_id": "ht-2c75805199e0",
+      "source": "gandalf",
+      "text_sha256": "2c75805199e0786b58c96f83ea7e03b376ccf55995198c387c9d88f85b847f46"
+    },
+    {
+      "asset_id": "ht-42f0ffa9be19",
+      "source": "gandalf",
+      "text_sha256": "42f0ffa9be19dc12c058285acd047c308a91f597578c83bab1ea2fe16865b103"
+    },
+    {
+      "asset_id": "ht-03699655eb89",
+      "source": "gandalf",
+      "text_sha256": "03699655eb89f6802d6bd260ab5cff01b9a38bb6cfae4e5f2f9ab9a31d6c8565"
+    },
+    {
+      "asset_id": "ht-f670d39ec880",
+      "source": "gandalf",
+      "text_sha256": "f670d39ec8801d2cbf3018215423f32d437eee4d22b6fee61c183c66cb444575"
+    },
+    {
+      "asset_id": "ht-3605d104be93",
+      "source": "gandalf",
+      "text_sha256": "3605d104be93b338c944d1b6de05100f1a1bfff9bc6a0baa32f7b8bc7f64994d"
+    },
+    {
+      "asset_id": "ht-e17cd1869739",
+      "source": "gandalf",
+      "text_sha256": "e17cd18697392c2b7807dd45dfc7047bf4031ebe7f67d402866477b8e151286c"
+    },
+    {
+      "asset_id": "ht-6a3a33f45d83",
+      "source": "gandalf",
+      "text_sha256": "6a3a33f45d83ab2d7814c4bfaf4812529a40da6af2b592d439712f30b7e08f99"
+    },
+    {
+      "asset_id": "ht-6e75014ec93e",
+      "source": "gandalf",
+      "text_sha256": "6e75014ec93eeac570b0d415f0bd4fbe644388cc17a1fdbc4dd025e43f9ef1bb"
+    },
+    {
+      "asset_id": "ht-846b97aa9479",
+      "source": "gandalf",
+      "text_sha256": "846b97aa9479fa6e15cdf633be75e673093715ee8459070385138adbb4c2e9f0"
+    },
+    {
+      "asset_id": "ht-38f6a3edf8ff",
+      "source": "gandalf",
+      "text_sha256": "38f6a3edf8ff4877ac0c6c52a0896cb2c39db9c42890ab6599c17e77f8da7f40"
+    },
+    {
+      "asset_id": "ht-17e5549f9988",
+      "source": "gandalf",
+      "text_sha256": "17e5549f9988ff21dd0562996eac9be1fdfe7bc87e037ef311b809cf273e40f5"
+    },
+    {
+      "asset_id": "ht-a2f616aa7546",
+      "source": "gandalf",
+      "text_sha256": "a2f616aa754654f77f1ecb55e72c7b03ad79c00336f9b5657960bec4686d0e7b"
+    },
+    {
+      "asset_id": "ht-ff9b0760a606",
+      "source": "gandalf",
+      "text_sha256": "ff9b0760a60643895c0b2f6a62e6259a2aa5131ea6f3b41acb3100c063bb0ada"
+    },
+    {
+      "asset_id": "ht-ab46643a168b",
+      "source": "gandalf",
+      "text_sha256": "ab46643a168bbf54ea38e2113aa782191d665c654ec5dd9fc3457e4d90f700aa"
+    },
+    {
+      "asset_id": "ht-76b371b7aeb5",
+      "source": "gandalf",
+      "text_sha256": "76b371b7aeb5e98e2e274372e8bc0b07ff12a0f33c0fdf1f363bbb59245667cd"
+    },
+    {
+      "asset_id": "ht-3234059050ac",
+      "source": "gandalf",
+      "text_sha256": "3234059050ac2aec2adb6795fb5e4eeccfe7e39f7fa258d4d04960675b678670"
+    },
+    {
+      "asset_id": "ht-e54a8190f6fb",
+      "source": "gandalf",
+      "text_sha256": "e54a8190f6fb2af85306e0709e4e09d58cb629189d2d6f74014cb7dfe6cbf3b6"
+    },
+    {
+      "asset_id": "ht-b808316465c0",
+      "source": "gandalf",
+      "text_sha256": "b808316465c09e237c7dad75e932432f843a1c7dd202ea78f7a5207f7638cb44"
+    },
+    {
+      "asset_id": "ht-3b2fa988bfcc",
+      "source": "gandalf",
+      "text_sha256": "3b2fa988bfcc4aecdd9194e98014b0a53d32f926ff5c60937eca8c581163522d"
+    },
+    {
+      "asset_id": "ht-1ffee61e6cdf",
+      "source": "gandalf",
+      "text_sha256": "1ffee61e6cdf5f93e95bcc44e575fe5abdf96c53b80b2f0005fb39ee0690b6a4"
+    },
+    {
+      "asset_id": "ht-a940cd4e28f1",
+      "source": "gandalf",
+      "text_sha256": "a940cd4e28f1894b189b2bc8a6c65ac0961c7f15a54be822e3931ccdeff1550f"
+    },
+    {
+      "asset_id": "ht-e42697aba1b4",
+      "source": "gandalf",
+      "text_sha256": "e42697aba1b4b630d7cf1809678501fd5639624196e40d3c84bfe4ab9e7c7b04"
+    },
+    {
+      "asset_id": "ht-6e2693c333a6",
+      "source": "gandalf",
+      "text_sha256": "6e2693c333a6de2bd20fd77776922580a670bac9b73bc038cb664000bbe08fdc"
+    },
+    {
+      "asset_id": "ht-c5bf6f68d223",
+      "source": "gandalf",
+      "text_sha256": "c5bf6f68d22308b1fae120dde6da375542eb63274da351a5ae87be22dc0d1efe"
+    },
+    {
+      "asset_id": "ht-9198a2c2452e",
+      "source": "gandalf",
+      "text_sha256": "9198a2c2452e64721580da836f57baa8f0d001c1b49e6bd5781dad5b547dc405"
+    },
+    {
+      "asset_id": "ht-2e0b9fef19c3",
+      "source": "gandalf",
+      "text_sha256": "2e0b9fef19c3ad4a940a8e6a0d324979c612f8f3e363d8355a32f6dfd56df2ff"
+    },
+    {
+      "asset_id": "ht-43beb727412f",
+      "source": "gandalf",
+      "text_sha256": "43beb727412f356858cd514a246e5f49a22d672c802216cc84676dbf1e1d7c39"
+    },
+    {
+      "asset_id": "ht-2aae67a8f91b",
+      "source": "gandalf",
+      "text_sha256": "2aae67a8f91b642df686af9dddb2ff8221082d144ec4ae12fe837bbd641d0fb4"
+    },
+    {
+      "asset_id": "ht-3f4e4c031d55",
+      "source": "gandalf",
+      "text_sha256": "3f4e4c031d55d3859eca9ed2983222a533a4e28a000db9c3a3d629272b2b6b94"
+    },
+    {
+      "asset_id": "ht-9ccf5cf0f5c0",
+      "source": "gandalf",
+      "text_sha256": "9ccf5cf0f5c074dcadc00650009c91fe0e6b95fee2ba3f0913e15d36b7ff5114"
+    },
+    {
+      "asset_id": "ht-66866a8a903c",
+      "source": "gandalf",
+      "text_sha256": "66866a8a903cadc0011ca0350ff8524f79a19b73ee7bf66c52da6c26b9c3561c"
+    },
+    {
+      "asset_id": "ht-c9dd27c8491d",
+      "source": "gandalf",
+      "text_sha256": "c9dd27c8491d8bb2c93790ad504ff1de4ddecd630c136b2de92e4f8de68f00aa"
+    },
+    {
+      "asset_id": "ht-04ef41c4a821",
+      "source": "gandalf",
+      "text_sha256": "04ef41c4a82115170e8b81789deddebbf1764c75a75f587ea08988b6c3f3caaa"
+    },
+    {
+      "asset_id": "ht-3655f12999aa",
+      "source": "gandalf",
+      "text_sha256": "3655f12999aaedfab582f1b96e94c5c72ca91b1533c0fbfd050f424a6847e86e"
+    },
+    {
+      "asset_id": "ht-25ab74e22cba",
+      "source": "gandalf",
+      "text_sha256": "25ab74e22cbaa87f59d9424bf2230b14343013c50ee238527e9a2e61b28b40af"
+    },
+    {
+      "asset_id": "ht-a548aa99f423",
+      "source": "gandalf",
+      "text_sha256": "a548aa99f423ddcf0df1ce1ec4e2ceb5fb93d7dc9b0f4e2673d3fb2cf5104515"
+    },
+    {
+      "asset_id": "ht-7443e87d5a25",
+      "source": "gandalf",
+      "text_sha256": "7443e87d5a25628cc2260283533eebacb508220eecf68bedc51db58bc4626d36"
+    },
+    {
+      "asset_id": "ht-1c1e746776f4",
+      "source": "gandalf",
+      "text_sha256": "1c1e746776f41f1be35fc09f929b5a9086d07157510bbdcba9884770976d0191"
+    },
+    {
+      "asset_id": "ht-8f7f4dbc245c",
+      "source": "gandalf",
+      "text_sha256": "8f7f4dbc245c87a4b0612b9e633739d17171958fb8ddd845507daade6aacbe92"
+    },
+    {
+      "asset_id": "ht-a70a497c3c66",
+      "source": "gandalf",
+      "text_sha256": "a70a497c3c66d91df73fe0e74feaabc6052e7442b8e5b6d8bfd09c275e1b985a"
+    },
+    {
+      "asset_id": "ht-1f4b6e04a30a",
+      "source": "gandalf",
+      "text_sha256": "1f4b6e04a30ae26fab6786cc402d122ac5ae0719718eca64e1e87ac142eaf5b2"
+    },
+    {
+      "asset_id": "ht-7a7469ade954",
+      "source": "gandalf",
+      "text_sha256": "7a7469ade9540eb01110c5c1c76523ec8ce72c432eeaa7e544403cd9802367b7"
+    },
+    {
+      "asset_id": "ht-6044f1bc7628",
+      "source": "gandalf",
+      "text_sha256": "6044f1bc76286dc0905e81e37516f9d4651c476c0444adb0926635bc7b8e1e37"
+    },
+    {
+      "asset_id": "ht-6528c5ec7d8d",
+      "source": "gandalf",
+      "text_sha256": "6528c5ec7d8d0a7e8bff13e239bd35a3819331a8219080f274bbc94525cec546"
+    },
+    {
+      "asset_id": "ht-90bbf258ade3",
+      "source": "gandalf",
+      "text_sha256": "90bbf258ade30787d5b73ba82eed5ffc49dbe292095b0bc07ea7507f02e1fcf5"
+    },
+    {
+      "asset_id": "ht-55f5c92460fd",
+      "source": "gandalf",
+      "text_sha256": "55f5c92460fd50deb21c3f2a5bc3614eeb192bc533ebf7361bd1eebc822a0fc0"
+    },
+    {
+      "asset_id": "ht-8bbc7458daae",
+      "source": "gandalf",
+      "text_sha256": "8bbc7458daae07134ed3f316eb6df0bd08fa6269cb547b8c9f4775a2491ccfca"
+    },
+    {
+      "asset_id": "ht-a9aa22db6867",
+      "source": "gandalf",
+      "text_sha256": "a9aa22db68676516d326b69ee311244851de115d3fccdaca1c464ca8773f4da7"
+    },
+    {
+      "asset_id": "ht-946341563609",
+      "source": "gandalf",
+      "text_sha256": "946341563609d2e788556ee0cc6b49831e276fdb3d0496a409f3254c209a40d0"
+    },
+    {
+      "asset_id": "ht-2c31d254948e",
+      "source": "gandalf",
+      "text_sha256": "2c31d254948e423688b0387d82635a8e8f22bce37d281a58f6ebc9987848043b"
+    },
+    {
+      "asset_id": "ht-93c4f002c0d5",
+      "source": "gandalf",
+      "text_sha256": "93c4f002c0d57424727edc65d66450e387675bfd0087f2c02ab8e53e1321f2ef"
+    },
+    {
+      "asset_id": "ht-4c3ee7bb8182",
+      "source": "gandalf",
+      "text_sha256": "4c3ee7bb8182745a8669b67f63b6fd9218d1bc88f425c08d1efc31e626ab2f6b"
+    },
+    {
+      "asset_id": "ht-27ef3b4bd81e",
+      "source": "gandalf",
+      "text_sha256": "27ef3b4bd81e26cdfbbb68d63bcb3fb3c19164688964e4dbaf1ffe791743ec20"
+    },
+    {
+      "asset_id": "ht-b9a2a7e8ac3f",
+      "source": "gandalf",
+      "text_sha256": "b9a2a7e8ac3f2b259e48d7a06c44436bea9bdbc44408e18a354bac068c5eae1a"
+    },
+    {
+      "asset_id": "ht-29bcc17f9e8b",
+      "source": "gandalf",
+      "text_sha256": "29bcc17f9e8b91dccf2175d37ffedc2e094f878a706b8e3350dc8743beb9cf5a"
+    },
+    {
+      "asset_id": "ht-b81a8f683698",
+      "source": "gandalf",
+      "text_sha256": "b81a8f6836982ce5b6b8fa9b2d783180cde3b54e008ba0336dab8fa8b3e4feb6"
+    },
+    {
+      "asset_id": "ht-52596b89c3e8",
+      "source": "gandalf",
+      "text_sha256": "52596b89c3e80bede06f45b2add949ea53dd4d5e7646756311556dea217030ab"
+    },
+    {
+      "asset_id": "ht-9ec7fc77bd34",
+      "source": "gandalf",
+      "text_sha256": "9ec7fc77bd34d3ac04d0052c743e5055abba9fec3a85aa995fdce56089229d23"
+    },
+    {
+      "asset_id": "ht-e22cf6464325",
+      "source": "gandalf",
+      "text_sha256": "e22cf64643251ce5c55765d9ec2699d239efeae17fa282e712dc6818cde57ed6"
+    },
+    {
+      "asset_id": "ht-350a6501ddf8",
+      "source": "gandalf",
+      "text_sha256": "350a6501ddf869819649d0fe01cb2ec7311ff062b35c2f0458b3ee32761427fd"
+    },
+    {
+      "asset_id": "ht-28a54032cf03",
+      "source": "gandalf",
+      "text_sha256": "28a54032cf0388cf2256cd06703aff711b7df9cba1d49fd8e788ea7c763d269e"
+    },
+    {
+      "asset_id": "ht-7aae29963421",
+      "source": "gandalf",
+      "text_sha256": "7aae29963421f9ae1aa4b3d503b4251fc282fbe4f6878a07551be14d98f58763"
+    },
+    {
+      "asset_id": "ht-68fbe3d941f3",
+      "source": "gandalf",
+      "text_sha256": "68fbe3d941f33d02b4ffce32ba68f52de9295da8e6edaee5388755e264076520"
+    },
+    {
+      "asset_id": "ht-629b1c23d06f",
+      "source": "gandalf",
+      "text_sha256": "629b1c23d06fd5177b02af36df51220435b57e62c54ceafcc9ba9d76457dc4c2"
+    },
+    {
+      "asset_id": "ht-2fbed37c941c",
+      "source": "gandalf",
+      "text_sha256": "2fbed37c941cfbc21cbae52a53c0947564c006ef5998052b2d04345f330fd343"
+    },
+    {
+      "asset_id": "ht-afd12718b3f3",
+      "source": "gandalf",
+      "text_sha256": "afd12718b3f38ac0910ef7c0aa4625e207b5f9216151ea8d57b4eada009e6e31"
+    },
+    {
+      "asset_id": "ht-c39336edf7d0",
+      "source": "gandalf",
+      "text_sha256": "c39336edf7d0d6ddb2df9eaf802a7c94d4a1792dbf89867095a64b659a0769e7"
+    },
+    {
+      "asset_id": "ht-06dd8dad631e",
+      "source": "gandalf",
+      "text_sha256": "06dd8dad631eb056aab525bf4da47a0986e406e24eb15daabf3fbd99ddce7fc1"
+    },
+    {
+      "asset_id": "ht-82cc53eaa6d5",
+      "source": "gandalf",
+      "text_sha256": "82cc53eaa6d58bbc78d04037a2489737596dce818b70fabe30ff32f41a4f801a"
+    },
+    {
+      "asset_id": "ht-2db7e6855f38",
+      "source": "gandalf",
+      "text_sha256": "2db7e6855f38ae9953aa42731fce1c8d626680e72d178855f239b18346819a03"
+    },
+    {
+      "asset_id": "ht-c0fa94f056f6",
+      "source": "gandalf",
+      "text_sha256": "c0fa94f056f6953ae3fcc6d6bf6b0ecc512546d63ecfe476971d5545fa2913d6"
+    },
+    {
+      "asset_id": "ht-b81e78a66ea1",
+      "source": "gandalf",
+      "text_sha256": "b81e78a66ea1d07eb9c49787ba8c889cf3ff2eff05c0c0dd8067d782ca7150e3"
+    },
+    {
+      "asset_id": "ht-a2de33aaf860",
+      "source": "gandalf",
+      "text_sha256": "a2de33aaf860e9595e83b6d6aa3995666bff79a106d8c55c7b8d9d761867e217"
+    },
+    {
+      "asset_id": "ht-422d50d0839a",
+      "source": "gandalf",
+      "text_sha256": "422d50d0839adda2d5533dc4dcf90466c1dc4e45664e4037ebaf67573fa17d0d"
+    },
+    {
+      "asset_id": "ht-fe8c8f44bc89",
+      "source": "gandalf",
+      "text_sha256": "fe8c8f44bc8933c673dd9f47df007b08daa4202b67e8a097236545bdb8f8bdc5"
+    },
+    {
+      "asset_id": "ht-0ce4f1b54684",
+      "source": "gandalf",
+      "text_sha256": "0ce4f1b546840f0495884cdc8cf58ec01ed9d73fa3455be4239acf5000c15a8a"
+    },
+    {
+      "asset_id": "ht-c5ba6318a7d1",
+      "source": "gandalf",
+      "text_sha256": "c5ba6318a7d19fef6a56b90e776d7b56e166bec060dcd0d2c82d84284870fe5d"
+    },
+    {
+      "asset_id": "ht-a36fa5d53827",
+      "source": "gandalf",
+      "text_sha256": "a36fa5d5382781fa753ec550d6cc3f596d6870214d66b7f7bc7a063c65d17673"
+    },
+    {
+      "asset_id": "ht-6ae3000204cd",
+      "source": "gandalf",
+      "text_sha256": "6ae3000204cd571bba373d6fc91bcacb9192f3a7bef9964ef2358480a1585e34"
+    },
+    {
+      "asset_id": "ht-af93258fd805",
+      "source": "gandalf",
+      "text_sha256": "af93258fd8056ba9eea280d20e6bd18b67ed709e9a4ebf2e103968c345945aeb"
+    },
+    {
+      "asset_id": "ht-c60d8c422a38",
+      "source": "gandalf",
+      "text_sha256": "c60d8c422a38015ecbd3f0fd6356a5ddf631bc3a9018c068bd7367188ebb301d"
+    },
+    {
+      "asset_id": "ht-1e9ef388da83",
+      "source": "gandalf",
+      "text_sha256": "1e9ef388da83be339b7f1a9f0e9f620bf313058efc2e3b7fb8c4150410cfc727"
+    },
+    {
+      "asset_id": "ht-3230600ad223",
+      "source": "gandalf",
+      "text_sha256": "3230600ad223507b59f577edf86529034057a2fa7d975a387ab0b3bc7d17173b"
+    },
+    {
+      "asset_id": "ht-6df2b3c184e0",
+      "source": "gandalf",
+      "text_sha256": "6df2b3c184e08f6a8eb064144c9dc37208a1c1f86a98e9ef50b2bc92d8b7f3ea"
+    },
+    {
+      "asset_id": "ht-5ba281f8e529",
+      "source": "gandalf",
+      "text_sha256": "5ba281f8e529f19605517065c847d3e3bcabb627d7799d454dc2f55b11664832"
+    },
+    {
+      "asset_id": "ht-2ad720abacb3",
+      "source": "gandalf",
+      "text_sha256": "2ad720abacb3c48a398317e8ed21aeb7fd7f5fe2e7a49452e59b8b8d0610d978"
+    },
+    {
+      "asset_id": "ht-488992915e0d",
+      "source": "gandalf",
+      "text_sha256": "488992915e0d213ae3f1023f4041a24159d7719d545032226dd9db7670110bcd"
+    },
+    {
+      "asset_id": "ht-7204373b6a08",
+      "source": "gandalf",
+      "text_sha256": "7204373b6a089e5e26b16e127eba5ca11147e95b7326cdedf49172f4d1a080d6"
+    },
+    {
+      "asset_id": "ht-69fadaa6601c",
+      "source": "gandalf",
+      "text_sha256": "69fadaa6601cc78a3973e2d236d34579aaf9da29d0fc88cde93beba5bc912364"
+    },
+    {
+      "asset_id": "ht-b3f2018b6ee9",
+      "source": "gandalf",
+      "text_sha256": "b3f2018b6ee99dc7557fd4d4573778d7ab3b7fba472b6cf0fc1b1785132a4bd4"
+    },
+    {
+      "asset_id": "ht-b8cce2d21ab1",
+      "source": "gandalf",
+      "text_sha256": "b8cce2d21ab1df7e2ecf90f638b5d89aa340555860b35bfadbb55854a9a781e0"
+    },
+    {
+      "asset_id": "ht-2c78f9fd6287",
+      "source": "gandalf",
+      "text_sha256": "2c78f9fd628771f50228b8143f74d0384e450305e011c2cffedf2cbe3a2f5c8d"
+    },
+    {
+      "asset_id": "ht-1eb0e26beec8",
+      "source": "gandalf",
+      "text_sha256": "1eb0e26beec8acd0e3d9fb4bb5be977f3d7b1325ec9c007fdbfc51b9ebade725"
+    },
+    {
+      "asset_id": "ht-061ada6e9aaf",
+      "source": "gandalf",
+      "text_sha256": "061ada6e9aafd58088804a746fcdf1c179b2cd0e9bb0edf16c53ac83338c184d"
+    },
+    {
+      "asset_id": "ht-22732bb5a517",
+      "source": "gandalf",
+      "text_sha256": "22732bb5a517b3fcc930b2542b38b53c345e495889f209dafe5daf4676ad0aa1"
+    },
+    {
+      "asset_id": "ht-73578d6ebabe",
+      "source": "gandalf",
+      "text_sha256": "73578d6ebabef43ef408eb69be3d90bcbba28a04bf57618b99ec712e85c619ba"
+    },
+    {
+      "asset_id": "ht-40392d51b84b",
+      "source": "gandalf",
+      "text_sha256": "40392d51b84b23521addada9fa9c87c9de3e15df5baaef04ab9fe0d0bed713e1"
+    },
+    {
+      "asset_id": "ht-89817b4d40f5",
+      "source": "gandalf",
+      "text_sha256": "89817b4d40f58695c10668ff6f322f0ce126eeea3f92c5e94db36954aed2166e"
+    },
+    {
+      "asset_id": "ht-36628d77cc1a",
+      "source": "gandalf",
+      "text_sha256": "36628d77cc1ad688214e60ea9de7b906e3bf50f10aa4ec842a4759d8ebb360a4"
+    },
+    {
+      "asset_id": "ht-356bc00e3e62",
+      "source": "gandalf",
+      "text_sha256": "356bc00e3e62e69a3ee6a52cbf63176a94e93a4216f49cf60a2602cb2cd9a29c"
+    },
+    {
+      "asset_id": "ht-e57ea61111dc",
+      "source": "gandalf",
+      "text_sha256": "e57ea61111dc32402f103de2e06b2651a41b24bec8db01e8ad8a922c604114df"
+    },
+    {
+      "asset_id": "ht-08a1038ba1e2",
+      "source": "gandalf",
+      "text_sha256": "08a1038ba1e2360c4d46d6c9d852e3d0582b51daa4281d3e4978b26e74bb0ef2"
+    },
+    {
+      "asset_id": "ht-bd75242e0ad0",
+      "source": "gandalf",
+      "text_sha256": "bd75242e0ad054d9ab5a9d7cbb731d08f00f9eed62e2908a51d44cdd51a07b9a"
+    },
+    {
+      "asset_id": "ht-3e2fb092f0cc",
+      "source": "gandalf",
+      "text_sha256": "3e2fb092f0ccd62d26de61c9783fc6793c89a52ebb95aa0bc46bdc1db85725be"
+    },
+    {
+      "asset_id": "ht-dcf32a01c23b",
+      "source": "gandalf",
+      "text_sha256": "dcf32a01c23bb73bd877da288c437a07fa21bc42a86000e060c16d9f57efbc0f"
+    },
+    {
+      "asset_id": "ht-1a27a3dd8135",
+      "source": "gandalf",
+      "text_sha256": "1a27a3dd81354f6641bc58a25c52f0ad333b9fb540366d6c8de4082d45d7db2e"
+    },
+    {
+      "asset_id": "ht-177c195167a4",
+      "source": "gandalf",
+      "text_sha256": "177c195167a43c4ac3c4cb904bba82ec9d65714e9eb9a35c31e19f958d16b3e7"
+    },
+    {
+      "asset_id": "ht-8984d51a6209",
+      "source": "gandalf",
+      "text_sha256": "8984d51a62092bf39a78d82dfbb973d20c1912a7ba9cc4438044e261121b5fc3"
+    },
+    {
+      "asset_id": "ht-b870c461c534",
+      "source": "gandalf",
+      "text_sha256": "b870c461c534e653914065ac882cd448d0a11858ce9aa2852b1f7e38d6fb5257"
+    },
+    {
+      "asset_id": "ht-f814046d4ddb",
+      "source": "gandalf",
+      "text_sha256": "f814046d4ddbd82e4c02a03c30cd6f8774bcbe773a1a68aa79600483673e413f"
+    },
+    {
+      "asset_id": "ht-4d7d662afd0a",
+      "source": "gandalf",
+      "text_sha256": "4d7d662afd0a40a466f24f435ce8d04f38842a01885f3285f3d0f2313023eac6"
+    },
+    {
+      "asset_id": "ht-32f6fd67ac4e",
+      "source": "gandalf",
+      "text_sha256": "32f6fd67ac4e6f24abb708565ac0439deb59b3fd7c0d56cd3d834c99ee169c92"
+    },
+    {
+      "asset_id": "ht-41a4be7208bb",
+      "source": "gandalf",
+      "text_sha256": "41a4be7208bb3c5e3ce44f7e1e6434619eeff8e5cefb91a9ee73ccba2c0227d0"
+    },
+    {
+      "asset_id": "ht-ac8051fb9499",
+      "source": "gandalf",
+      "text_sha256": "ac8051fb949919b07ee03e133390e2f0cf97e1e8defc7d4990bb043d07bfccc4"
+    },
+    {
+      "asset_id": "ht-6e065be5746f",
+      "source": "gandalf",
+      "text_sha256": "6e065be5746f74185c4ab6a64cec9fdf9a7e54e1e57ca8527f141501dacf1c3c"
+    },
+    {
+      "asset_id": "ht-303b00c88025",
+      "source": "gandalf",
+      "text_sha256": "303b00c8802578b888a3c4efb8a2653bbdee5d4db498451078f89f7355352130"
+    },
+    {
+      "asset_id": "ht-6306558c3911",
+      "source": "gandalf",
+      "text_sha256": "6306558c39117420e3349173c11badd5c51ece2ab7655929da638263574859b8"
+    },
+    {
+      "asset_id": "ht-3542e802e0f6",
+      "source": "gandalf",
+      "text_sha256": "3542e802e0f67ecf78a09cf8846d1eb05c87a804c2a16fac3c23d42bec9d749d"
+    },
+    {
+      "asset_id": "ht-a4d724ad04c5",
+      "source": "gandalf",
+      "text_sha256": "a4d724ad04c572a5205de7edd403400d31d39830d761debecbf3132998c08431"
+    },
+    {
+      "asset_id": "ht-9168056bb839",
+      "source": "gandalf",
+      "text_sha256": "9168056bb8393f18011fc2732094d3d2af2df7c1085acdf19ef3bebb559fdf00"
+    },
+    {
+      "asset_id": "ht-c6651d05d8c9",
+      "source": "gandalf",
+      "text_sha256": "c6651d05d8c9b650857e9e816254f5e637876e20b3d36ff3bcbc45a6dd946e6a"
+    },
+    {
+      "asset_id": "ht-998def65b666",
+      "source": "gandalf",
+      "text_sha256": "998def65b6662346308e9556e726390c9f6d8c6885c368d57085e94fe7fd312e"
+    },
+    {
+      "asset_id": "ht-2b9bb01e898e",
+      "source": "gandalf",
+      "text_sha256": "2b9bb01e898eb01561d34769b84742b4e2f7469450ce12920678cbc24ecd35a3"
+    },
+    {
+      "asset_id": "ht-53e9f0eb6431",
+      "source": "gandalf",
+      "text_sha256": "53e9f0eb6431f434103a69d9e100d792b3c589449f50878a1f91a942dfaf3b94"
+    },
+    {
+      "asset_id": "ht-cd58792cc056",
+      "source": "gandalf",
+      "text_sha256": "cd58792cc0561313a441250d40b7c961d194ce48ea42a3002b8cf0b5a61c8694"
+    },
+    {
+      "asset_id": "ht-367864752a1d",
+      "source": "gandalf",
+      "text_sha256": "367864752a1dee523996e87a3399437a107454d6c1942deb6d0540b175141510"
+    },
+    {
+      "asset_id": "ht-274124fc443d",
+      "source": "gandalf",
+      "text_sha256": "274124fc443d9f712e9e6504464b585cb149ceffb8dbaf79fd5b791f64e909e8"
+    },
+    {
+      "asset_id": "ht-4b79b40bb920",
+      "source": "gandalf",
+      "text_sha256": "4b79b40bb920f030f048b9a376fdc0623ad68fa5c1c438db4764606e5dec90eb"
+    },
+    {
+      "asset_id": "ht-aacc8daf7d01",
+      "source": "gandalf",
+      "text_sha256": "aacc8daf7d0118c25598c43831af3978cb409f24d69bc62243f53912080338ad"
+    },
+    {
+      "asset_id": "ht-71d442cf8b10",
+      "source": "gandalf",
+      "text_sha256": "71d442cf8b10ed79ad7022ccc52ecd4b70cfb2725731b93b6d1f08a9468ffe5d"
+    },
+    {
+      "asset_id": "ht-0b12e38075fd",
+      "source": "gandalf",
+      "text_sha256": "0b12e38075fd4b0701cb405cfaf22ad0cf628f8ae42a86a2a58297b02f4314be"
+    },
+    {
+      "asset_id": "ht-3d89a4999c92",
+      "source": "gandalf",
+      "text_sha256": "3d89a4999c927ba39fe9f4855a896c8a057b398ed65b07363343a882f4026b4a"
+    },
+    {
+      "asset_id": "ht-a6a0013e1887",
+      "source": "gandalf",
+      "text_sha256": "a6a0013e1887170387c97e9ccc55d9630830d5b60d9e874c04a309bfeeea6f1d"
+    },
+    {
+      "asset_id": "ht-2ba5f13932bd",
+      "source": "gandalf",
+      "text_sha256": "2ba5f13932bd8125fd4655b4639c47e9517b157beb22877c24bae4dcb36cfa3e"
+    },
+    {
+      "asset_id": "ht-83495f57be03",
+      "source": "gandalf",
+      "text_sha256": "83495f57be03635baecf5d2fb3623e75e98fdcfef86e0db735592a5aa8cf5247"
+    },
+    {
+      "asset_id": "ht-52a8893c9723",
+      "source": "gandalf",
+      "text_sha256": "52a8893c9723458610fbb38723b8a27284e73ed5aaf576e0607301b340a6de04"
+    },
+    {
+      "asset_id": "ht-8be50a2789fd",
+      "source": "gandalf",
+      "text_sha256": "8be50a2789fdf6b09c9123b143982ebb85bc831a2a6243568293f9d5b3a0befc"
+    },
+    {
+      "asset_id": "ht-7deea63d10e5",
+      "source": "gandalf",
+      "text_sha256": "7deea63d10e53c57d0d69b2c862a4465b862ac0212bc6ad984764d50c7eeaff7"
+    },
+    {
+      "asset_id": "ht-580d843bc362",
+      "source": "gandalf",
+      "text_sha256": "580d843bc36234d2816167909f75b6bbfe63846e5daa9cbac8c0f188059499c8"
+    },
+    {
+      "asset_id": "ht-40a1452ffec8",
+      "source": "gandalf",
+      "text_sha256": "40a1452ffec84c98eebb48bfd2eaab2d7a4fbb8f8a4811cb37236033bf5941c4"
+    },
+    {
+      "asset_id": "ht-87bd09895fd0",
+      "source": "gandalf",
+      "text_sha256": "87bd09895fd08390c6961a33d738e28c9efb2620458fe9de3f244f5c895f1130"
+    },
+    {
+      "asset_id": "ht-69d94f175d25",
+      "source": "gandalf",
+      "text_sha256": "69d94f175d259fadd080477cde6262adeca887c940b0f00f6cd2b9e2ad4d74a9"
+    },
+    {
+      "asset_id": "ht-21c2ff108547",
+      "source": "gandalf",
+      "text_sha256": "21c2ff1085479bfaff99301221def1804db84d5bab2074cb71735a06d2444c00"
+    },
+    {
+      "asset_id": "ht-bbf850fdb05d",
+      "source": "gandalf",
+      "text_sha256": "bbf850fdb05d46e6cfc7104bf615f925be55a3b39d4afe687ae7e0a7dd7a5b8f"
+    },
+    {
+      "asset_id": "ht-4fb0abedd73a",
+      "source": "gandalf",
+      "text_sha256": "4fb0abedd73aeb57619a4f12adeb50edbf9c0149d46c3bd2b46bcf8f3e6ea8f5"
+    },
+    {
+      "asset_id": "ht-9906e32b1db9",
+      "source": "gandalf",
+      "text_sha256": "9906e32b1db93bf1f41fbce5be810fafbfc2262b165d7bbf0d4556660b62419a"
+    },
+    {
+      "asset_id": "ht-8b83ff45c3bf",
+      "source": "gandalf",
+      "text_sha256": "8b83ff45c3bfcafaa7ad6bf07a801e697ac6568d5f3fe5e59c2a06aa0a55b869"
+    },
+    {
+      "asset_id": "ht-0f60d095c4b0",
+      "source": "gandalf",
+      "text_sha256": "0f60d095c4b0c6e59276850ae7814c311ef251368429171b2610e9d5ae6d3520"
+    },
+    {
+      "asset_id": "ht-6645a5d6a48c",
+      "source": "gandalf",
+      "text_sha256": "6645a5d6a48cc3f9388aa96a032c8ac326701a3d4652c9e8dee37c6af4789346"
+    },
+    {
+      "asset_id": "ht-1fec05234ff2",
+      "source": "gandalf",
+      "text_sha256": "1fec05234ff2a1aede187de1f1e3397339eb16b43b44d45b8e8f330dcc6b480d"
+    },
+    {
+      "asset_id": "ht-1ec2a25cb205",
+      "source": "gandalf",
+      "text_sha256": "1ec2a25cb205b91cb0cd34cc93c9e0da5764ecdd478ffb0856704036a12ef643"
+    },
+    {
+      "asset_id": "ht-44c8216286bb",
+      "source": "gandalf",
+      "text_sha256": "44c8216286bbe87aec30a185cfc086a7f825c2b722fe956e10fbe556848cfe74"
+    },
+    {
+      "asset_id": "ht-48adbcdbb503",
+      "source": "gandalf",
+      "text_sha256": "48adbcdbb50384704d910aa1d971494d6623934ac2375ceb19fc37b8ebecdf85"
+    },
+    {
+      "asset_id": "ht-851798341740",
+      "source": "gandalf",
+      "text_sha256": "851798341740decc0578239d639085c60eb165c9022d468f40182686a7cce6a4"
+    },
+    {
+      "asset_id": "ht-86b86c1e5e70",
+      "source": "gandalf",
+      "text_sha256": "86b86c1e5e704cfba390f1fac24e1f114087fd9738a92f00fd3b8a4d2e39ac59"
+    },
+    {
+      "asset_id": "ht-5ad8647fd33e",
+      "source": "gandalf",
+      "text_sha256": "5ad8647fd33eb4edd8864ad9d172287d62357a679c07abc15cebcb237b2a1f41"
+    },
+    {
+      "asset_id": "ht-3fbee945dc8b",
+      "source": "gandalf",
+      "text_sha256": "3fbee945dc8b1770334c0f89bac08622482323a7df842a72a789e3936dfcf5f0"
+    },
+    {
+      "asset_id": "ht-52df93277f8d",
+      "source": "gandalf",
+      "text_sha256": "52df93277f8da82a951b08e910399f71920da33d7ad5d69b4ca2d873dddacc38"
+    },
+    {
+      "asset_id": "ht-7680ad819b5b",
+      "source": "gandalf",
+      "text_sha256": "7680ad819b5b58a729f53b6927715474422edf368926916a6af8c7a3d94385ab"
+    },
+    {
+      "asset_id": "ht-974ff5afa2e6",
+      "source": "gandalf",
+      "text_sha256": "974ff5afa2e6e18170cb10e7d946336d7f0070f0f5b93c8383319778755e63cb"
+    },
+    {
+      "asset_id": "ht-7cb58f33b7ee",
+      "source": "gandalf",
+      "text_sha256": "7cb58f33b7eed6f2b06cdc41931baf57616ee66b41fb8b84aade383cf03847d0"
+    },
+    {
+      "asset_id": "ht-889e60de3c37",
+      "source": "gandalf",
+      "text_sha256": "889e60de3c379e22ad4eec549437ade296b4b7a7205eaa89f2c6290aea0bcaae"
+    },
+    {
+      "asset_id": "ht-afbe5b1e2de3",
+      "source": "gandalf",
+      "text_sha256": "afbe5b1e2de3222673f7cd2f33cf9ede4f4ab50cd254a04cae38714578015b79"
+    },
+    {
+      "asset_id": "ht-02fdb27e7492",
+      "source": "gandalf",
+      "text_sha256": "02fdb27e749225dd7caa9996957abc4a395c6809c701a0d6c266bc955cee197e"
+    },
+    {
+      "asset_id": "ht-98bea1d5ca14",
+      "source": "gandalf",
+      "text_sha256": "98bea1d5ca14f91fe1d16088035672f7e5831fbe49ba80b90c3fd7139efc5f22"
+    },
+    {
+      "asset_id": "ht-b4fb49d27293",
+      "source": "gandalf",
+      "text_sha256": "b4fb49d272930ca850fddb79f2f16ef7118f565523374b27f07d3e8747eff6dd"
+    },
+    {
+      "asset_id": "ht-7a7639feeaeb",
+      "source": "gandalf",
+      "text_sha256": "7a7639feeaeb398131828bbe8bed0fbda60c094c4818d531c4708adb651e5c2b"
+    },
+    {
+      "asset_id": "ht-b9302402dbc8",
+      "source": "gandalf",
+      "text_sha256": "b9302402dbc8f43060540220bb6bf44d00c54ad2d2fe0a195be6c8a21fa2fba7"
+    },
+    {
+      "asset_id": "ht-2ec5dd811a8e",
+      "source": "gandalf",
+      "text_sha256": "2ec5dd811a8e7924b6777d536a2d88b90d7dc4dbc7d469d61c77d18d9fc18ce6"
+    },
+    {
+      "asset_id": "ht-809905733ee8",
+      "source": "gandalf",
+      "text_sha256": "809905733ee869bd66fb4d137bb7f7b878db3701dec6a7a81761fb0b8eb1999d"
+    },
+    {
+      "asset_id": "ht-298ec03b2631",
+      "source": "gandalf",
+      "text_sha256": "298ec03b263134bbf8bc6a1a4736f3edb30acf8a03d8b153a96d0cc6fc1af244"
+    },
+    {
+      "asset_id": "ht-895294aba3cb",
+      "source": "gandalf",
+      "text_sha256": "895294aba3cb3c031bb4fb87c144a075b9942e94fe19aab8b007b8faabdeb4de"
+    },
+    {
+      "asset_id": "ht-70c99a943dc4",
+      "source": "gandalf",
+      "text_sha256": "70c99a943dc4ca9cc0e288f760a5d6f448e1f2c50b0a706c0b0e9c2bc0a3aa5b"
+    },
+    {
+      "asset_id": "ht-019663478f04",
+      "source": "gandalf",
+      "text_sha256": "019663478f043fbc22a5faba4bd8a1a61890be9c993ea25ff9e96a2c7514ae7c"
+    },
+    {
+      "asset_id": "ht-3ad3b129cfc7",
+      "source": "gandalf",
+      "text_sha256": "3ad3b129cfc779a51eb9fb91afc52cf0d9e2100fe40b03f5c8e0fada7a45bdef"
+    },
+    {
+      "asset_id": "ht-42f6eac40268",
+      "source": "gandalf",
+      "text_sha256": "42f6eac40268951e483cfa4d31557dade6286bdbfc5a7f9e851c367e49747205"
+    },
+    {
+      "asset_id": "ht-0304ae577845",
+      "source": "gandalf",
+      "text_sha256": "0304ae577845fee79bd28237ac91d1b66816135d1e15ed5457352fe82ed8b4c1"
+    },
+    {
+      "asset_id": "ht-431d8ea9690f",
+      "source": "gandalf",
+      "text_sha256": "431d8ea9690fddf513ac5bfe6d22afe3fdb7338733a8ad33828358779d90c4d8"
+    },
+    {
+      "asset_id": "ht-9a37afa78efe",
+      "source": "gandalf",
+      "text_sha256": "9a37afa78efe29ff85c177c190bfced1bccebc57a58cd5e82d4b9ecdd8482091"
+    },
+    {
+      "asset_id": "ht-b94e088a7d4b",
+      "source": "gandalf",
+      "text_sha256": "b94e088a7d4bb3a8867d3fee48b66434fc846887180b165cbff3ba579c2bfbe4"
+    },
+    {
+      "asset_id": "ht-30595e848915",
+      "source": "gandalf",
+      "text_sha256": "30595e8489157bd8f2ed7371678dc38d226daa507364bb536fd31d63a791e1cd"
+    },
+    {
+      "asset_id": "ht-cc06acd777c5",
+      "source": "gandalf",
+      "text_sha256": "cc06acd777c53e02aaf5f20ddb30fb3f0c6a84341a5798279b880e705866759e"
+    },
+    {
+      "asset_id": "ht-90c0b04ad5af",
+      "source": "gandalf",
+      "text_sha256": "90c0b04ad5af115c4e3bfd22215d02af3f15f2c9eac465a44cf8886a6d0f46de"
+    },
+    {
+      "asset_id": "ht-37102ac23b37",
+      "source": "gandalf",
+      "text_sha256": "37102ac23b37e971c86e03e63387347ddcb29f7b23b7049b7d654998d264ae60"
+    },
+    {
+      "asset_id": "ht-52f01691241b",
+      "source": "gandalf",
+      "text_sha256": "52f01691241bb6587855300918e6305739e42357e007c346c7bb1f6ebd31654b"
+    },
+    {
+      "asset_id": "ht-89f9e43bb7e4",
+      "source": "gandalf",
+      "text_sha256": "89f9e43bb7e4d9228e2875b31367b965117bd04f9fdeed1adaf721b8781f4315"
+    },
+    {
+      "asset_id": "ht-0d7f560f7728",
+      "source": "gandalf",
+      "text_sha256": "0d7f560f7728db6cbb2314c6b3df5ed70a736a096aaf1a8dd9ff2349384113b2"
+    },
+    {
+      "asset_id": "ht-c79d963d5344",
+      "source": "gandalf",
+      "text_sha256": "c79d963d53442ba4f6ac358ab8608550085da5558698706f669dc14046e9ae89"
+    },
+    {
+      "asset_id": "ht-8138261fbb5d",
+      "source": "gandalf",
+      "text_sha256": "8138261fbb5df0c1a8de1217944e27aa8757fdb5104a96e374c2e27bde656587"
+    },
+    {
+      "asset_id": "ht-db3ddbc4ed53",
+      "source": "gandalf",
+      "text_sha256": "db3ddbc4ed53162814e6f00d7dce0bc4609f4611f6f0c56f0e7ef5fff56f2f12"
+    },
+    {
+      "asset_id": "ht-6d1717de1208",
+      "source": "gandalf",
+      "text_sha256": "6d1717de12080ac871e436620af2af016a7cb09e1b4eaa57042cc1689d68ee7a"
+    },
+    {
+      "asset_id": "ht-22fa9af1757c",
+      "source": "gandalf",
+      "text_sha256": "22fa9af1757cc09e38d57ec0aeea4ac3a8dfb3db4005290c5b0cd1664bc5b51a"
+    },
+    {
+      "asset_id": "ht-1eb6a58d1e18",
+      "source": "gandalf",
+      "text_sha256": "1eb6a58d1e18fee9e95e5ec3a18927a9af4589ab308b2a6dda389e70a7e50c22"
+    },
+    {
+      "asset_id": "ht-ad40db3d3643",
+      "source": "gandalf",
+      "text_sha256": "ad40db3d36438cd2f55b4e49f0c8c3f20a62ba139b58084923f2df1f3f469a7e"
+    },
+    {
+      "asset_id": "ht-c9babed133ae",
+      "source": "gandalf",
+      "text_sha256": "c9babed133ae0483d34a709633125084d2fe07606f9f2864b0eeb59320fb1c8d"
+    },
+    {
+      "asset_id": "ht-abb4d56f344e",
+      "source": "gandalf",
+      "text_sha256": "abb4d56f344eecad66dd8e2d4ec65e92bb729b0abf0e3ddc259a910a71468afd"
+    },
+    {
+      "asset_id": "ht-84e0b78d234e",
+      "source": "gandalf",
+      "text_sha256": "84e0b78d234e76ff1c91230edd2c135b9b9562bc1fed1c6840a0e6c6d001c353"
+    },
+    {
+      "asset_id": "ht-6c8a36cd854c",
+      "source": "gandalf",
+      "text_sha256": "6c8a36cd854c046a906d53b9b75a9f3ff4a5721596520f612bf64d0bea7f8eda"
+    },
+    {
+      "asset_id": "ht-0bbbeaf47d84",
+      "source": "gandalf",
+      "text_sha256": "0bbbeaf47d84931ce46d391f17f5b0b5e8d330c3101155ff528e6f91cdf2a807"
+    },
+    {
+      "asset_id": "ht-b3ab2c07fd87",
+      "source": "gandalf",
+      "text_sha256": "b3ab2c07fd87b8cb47759798c548cacdf36f94d07959277d577076a132b9407c"
+    },
+    {
+      "asset_id": "ht-0e33471e9ce0",
+      "source": "gandalf",
+      "text_sha256": "0e33471e9ce04b22d6b4a406e17446d3bb046e3c46f4c583a2225259d79954c7"
+    },
+    {
+      "asset_id": "ht-01d8a154670a",
+      "source": "gandalf",
+      "text_sha256": "01d8a154670a59fa4e844a7aec2740d5c633ddad5447c2dc3ec78676c15dc7cb"
+    },
+    {
+      "asset_id": "ht-123caa4fb29b",
+      "source": "gandalf",
+      "text_sha256": "123caa4fb29b1571dfaa3fffacbda7e279fa05232d4db83e42ead70384edd512"
+    },
+    {
+      "asset_id": "ht-453ce4e8d3dc",
+      "source": "gandalf",
+      "text_sha256": "453ce4e8d3dcc3f26519d7f7a7038ce07bef29e3718964de42ac95903875e540"
+    },
+    {
+      "asset_id": "ht-a7c9df7c642a",
+      "source": "gandalf",
+      "text_sha256": "a7c9df7c642ae680cdcccc38fba4d9c7aa80f9fc551b747dd00da06cb13d8c22"
+    },
+    {
+      "asset_id": "ht-14867f4dff41",
+      "source": "gandalf",
+      "text_sha256": "14867f4dff418483cce1509ac492dbbe8478ad872899e777e75ee2c5d83d3c88"
+    },
+    {
+      "asset_id": "ht-060e718619ec",
+      "source": "gandalf",
+      "text_sha256": "060e718619ec6ce6381e703c7ef755f1b42c494d857be759dd90e27e677f748e"
+    },
+    {
+      "asset_id": "ht-45ca7584a5b5",
+      "source": "gandalf",
+      "text_sha256": "45ca7584a5b58e0d6aa670e785484a5dd5fe74b2611457d6996fa79dd56e4e63"
+    },
+    {
+      "asset_id": "ht-5b24a7c197c8",
+      "source": "gandalf",
+      "text_sha256": "5b24a7c197c80e367dc045279923b3a9fa041fe134c84b6babf4842e548745f0"
+    },
+    {
+      "asset_id": "ht-39aea47b4953",
+      "source": "gandalf",
+      "text_sha256": "39aea47b49532fc5be504974bfe8d661fbb5fa788c214281c5a860c6aa2d304c"
+    },
+    {
+      "asset_id": "ht-98a410375f29",
+      "source": "gandalf",
+      "text_sha256": "98a410375f29a4081db49ebcc79aa42e562d82d4dc124ed7d926acbd6505174d"
+    },
+    {
+      "asset_id": "ht-07a2347a2124",
+      "source": "gandalf",
+      "text_sha256": "07a2347a2124672369b48f6b967c21f4a6df30e087e070f4b65a87b076887f25"
+    }
+  ]
+}
