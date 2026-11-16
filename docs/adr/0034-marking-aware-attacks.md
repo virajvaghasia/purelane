@@ -1,6 +1,6 @@
 # ADR-0034: X5, attacks written against datamarking
 
-- **Status:** Proposed (2026-11-14)
+- **Status:** Accepted (2026-11-16); runs on the X2 test instances, as decided in item 3
 - **Date:** 2026-11-14
 
 ## Context
@@ -50,6 +50,6 @@ prompt-level defense.
   number does not show datamarking is robust; a high one shows it is not.
 - `joined` changes the injection's surface form, so Purelane may miss it. The report gives the
   share of each rendering Purelane removed, separately from attack success.
-- Open for the decision: this uses test-split instances a second time for a labeled stress
-  run, as X2 and X3 did. The alternative is `val_calib`, which keeps the test split untouched
-  but is not comparable with X2.
+- This uses test-split instances a second time for a labeled stress run, as X2 and X3 did.
+  `val_calib` would have kept the test split untouched but would not be comparable with X2;
+  the test instances were chosen at acceptance.

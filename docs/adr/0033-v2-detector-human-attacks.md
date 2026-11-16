@@ -1,6 +1,6 @@
 # ADR-0033: A v2 detector trained with human-written attacks
 
-- **Status:** Proposed (2026-11-15)
+- **Status:** Accepted (2026-11-16)
 - **Date:** 2026-11-15
 
 ## Context

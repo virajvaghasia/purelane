@@ -114,7 +114,18 @@ docker run -p 8000:8000 -v "$PWD/ckpt/onnx/aug0:/model:ro" -e PURELANE_MODEL=/mo
 ## Efficiency measurements (E11)
 
 NFR1 is stated per request of 5 passages (at most 1,500 tokens): fast mode p95 <= 1 s on CPU,
-full mode p95 <= 150 ms on a GPU.
+full mode p95 <= 150 ms on a GPU. **The shipped model does not meet it** (ADR-0032). Measured
+on the cluster with `purelane-bench latency`, 200 requests of 5 passages:
+
+| Configuration | p50 | p95 | Record |
+|---|---|---|---|
+| CPU, 4 cores, ONNX int8, batch 16 | 3.6 s | 5.1 s | `runs/e11/final/cpu-aug0-b16-model.int8.onnx.json`, commit `89acaef` |
+| CPU, 4 cores, ONNX fp32, batch 16 | 5.0 s | 7.0 s | `runs/e11/final/cpu-aug0-b16-model.onnx.json`, commit `89acaef` |
+| GPU, PyTorch | 0.50 s | 0.76 s | `runs/e11/final/gpu-aug0.json`, commit `36f6a04` |
+| Rule baseline, CPU | 1 ms | 2 ms | `runs/e11/final/cpu-rules.json`, commit `998ab94` |
+
+Each report file carries its commit, device and platform; the registry has no latency entry
+format, so these files are the record. About four fifths of the CPU time is the encoder.
 
 ```bash
 # in-process: nearest-rank p50/p95/p99, passages per second, peak RSS

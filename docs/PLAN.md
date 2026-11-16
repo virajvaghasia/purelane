@@ -132,7 +132,7 @@ These are *targets*, validated by a load test in Week 6. Unmeasured numbers are 
 
 | ID | Requirement |
 |---|---|
-| NFR1 latency | Full mode (GPU): p95 ≤ 150 ms per 5-passage request (≤ 1,500 tokens).<br>Fast mode (CPU, ONNX int8, no LM features): p95 ≤ 1 s |
+| NFR1 latency | Full mode (GPU): p95 ≤ 150 ms per 5-passage request (≤ 1,500 tokens).<br>Fast mode (CPU, ONNX int8, no LM features): p95 ≤ 1 s.<br>Not met in v1; measured values and the decision are in ADR-0032 |
 | NFR2 throughput | ≥ 50 passages/s in batch mode on one L40S |
 | NFR3 memory | ≤ 4 GB GPU memory in full mode; ≤ 2 GB RAM in fast mode |
 | NFR4 robustness | Zero crashes on a 10k-case fuzz corpus. Oversized input gets a typed error (HTTP 413), never a crash |

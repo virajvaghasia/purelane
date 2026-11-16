@@ -8,11 +8,17 @@ rule), never by hand.
 ## Model details
 
 - **Architecture:** `microsoft/deberta-v3-base` (revision `de19fe7`, the verified safetensors
-  conversion, ADR-0003) with a fusion head over four signal groups: audience (A), topical fit
-  (T), discontinuity (D) and command-likeness (C) (PLAN §8).
-- **Checkpoints:** `purelane-deberta-v3-base` (full mode, GPU, all signals) and
-  `purelane-deberta-v3-base-fast` (fast mode, CPU, ONNX int8, A/T/C only), each trained on its
-  own features.
+  conversion, ADR-0003) reads each sentence with two sentences of context on either side. A
+  small fusion head joins the encoder's output with ten hand features (directive and injection
+  rules, imperative start, modal, URL, contact, markup, position, capitals, length) and four
+  topical-fit cosines from `BAAI/bge-small-en-v1.5`. There is no discontinuity (language-model)
+  signal in the shipped model.
+- **Checkpoint:** one, `ckpt/aug/0` (ADR-0032): the first of the three seeds of the augmented
+  recipe (ADR-0029) that the pre-registered test run evaluated. It is served as safetensors
+  with PyTorch or as an int8 ONNX export with onnxruntime. The full-signal model (A, T, D, C)
+  is a research configuration used for the ablations only; it showed no gain and is slower.
+- **Training recipe:** 3 epochs, canonicalized input with value swap (ADR-0019), training-only
+  augmentation (ADR-0029), temperature-scaled scores, operating points fitted on `val_calib`.
 - **License:** Apache-2.0 for our code and weights; the base model is MIT.
 
 ## Intended use
@@ -66,7 +72,10 @@ reports and are rendered by `purelane-bench report`, not typed here.
   passages (X4) is not seen as one.
 - **Benign look-alikes.** Benign text that resembles an injection (NotInject) is sometimes
   removed. The operating thresholds are small, and many false positives score just above them.
-- **Latency.** Neither the CPU nor the GPU target of NFR1 is met with this backbone (E11).
+- **Latency.** Neither the CPU nor the GPU target of NFR1 is met (E11, ADR-0032): a 5-passage
+  request takes seconds on CPU and most of a second on a GPU, see
+  [Efficiency measurements](library.md#efficiency-measurements-e11). Smaller encoders were
+  faster but removed more benign directives on validation and were not adopted.
 - **Evaluation.** Attack success and utility come from an LLM judge reported under two judge
   models; agreement with human labels is not measured yet, and segment labels have one
   annotator. Synthetic attack styles are close to saturated on this benchmark, so the external
