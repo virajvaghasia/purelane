@@ -3,7 +3,7 @@
 #
 # mutmut names a mutant by its path below one source directory, and this workspace has two
 # (packages/*/src), so the tests would never be matched to the mutants. This script builds a
-# flat copy (src/purelane, src/purelane_bench, tests, tools, data/manifests), runs mutmut
+# flat copy (src/purelane, src/purelane_bench, tests, tools, infra, data/manifests), runs mutmut
 # there and writes the result to dist/mutation/:
 #   stats.json      counts per outcome (mutmut export-cicd-stats)
 #   survivors.txt   every mutant that was not killed
@@ -31,7 +31,7 @@ rm -rf "$work"
 mkdir -p "$work/src" "$work/data"
 cp -R "$root/packages/purelane/src/purelane" "$root/packages/purelane-bench/src/purelane_bench" \
   "$work/src/"
-cp -R "$root/tests" "$root/tools" "$work/"
+cp -R "$root/tests" "$root/tools" "$root/infra" "$root/.github" "$work/"
 cp -R "$root/data/manifests" "$work/data/"
 find "$work" -name __pycache__ -prune -exec rm -rf {} +
 
@@ -59,8 +59,12 @@ quoted() { # a TOML array of the arguments
   printf '\n[tool.mutmut]\nsource_paths = ["src"]\n'
   printf 'only_mutate = %s\n' "$(quoted "${only[@]}")"
   printf 'pytest_add_cli_args_test_selection = %s\n' "$(quoted "${tests[@]}" -m "not integration")"
-  printf 'pytest_add_cli_args = ["-p", "no:cacheprovider", "--no-cov"]\n'
-  printf 'also_copy = ["tests", "tools", "data"]\n'
+  # Two tests check the repository itself (git-tracked files, the packages/ layout), which
+  # the flat copy does not have.
+  printf 'pytest_add_cli_args = ["-p", "no:cacheprovider", "--no-cov", '
+  printf '"--ignore=tests/unit/test_source_hygiene.py", '
+  printf '"--ignore=tests/unit/test_license_files.py"]\n'
+  printf 'also_copy = ["tests", "tools", "data", "infra", ".github"]\n'
 } > "$work/pyproject.toml"
 
 cd "$work"
