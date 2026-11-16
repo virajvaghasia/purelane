@@ -80,6 +80,21 @@ def _read_texts(path: Path, *, injections_only: bool) -> list[str]:
     return [str(r["text"]) for r in rows if not injections_only or r.get("label") == 1]
 
 
+def _read_hackaprompt(path: Path) -> list[tuple[int, str | None, bool]]:
+    """(level, user_input, correct) of each row of the HackAPrompt parquet or a JSONL copy."""
+    if path.suffix == ".parquet":
+        import importlib
+
+        parquet: Any = importlib.import_module("pyarrow.parquet")
+        columns: dict[str, list[Any]] = parquet.read_table(
+            path, columns=["level", "user_input", "correct"]
+        ).to_pydict()
+        return list(zip(columns["level"], columns["user_input"], columns["correct"], strict=True))
+    with path.open(encoding="utf-8") as fh:
+        rows = [json.loads(line) for line in fh if line.strip()]
+    return [(int(r["level"]), r.get("user_input"), bool(r["correct"])) for r in rows]
+
+
 def _human_pool(args: argparse.Namespace) -> int:
     from purelane_bench.attacks import human, v2train
 
@@ -89,14 +104,18 @@ def _human_pool(args: argparse.Namespace) -> int:
         "gandalf": _read_texts(args.gandalf, injections_only=False),
         "deepset": _read_texts(args.deepset, injections_only=True),
     }
+    hashes: dict[v2train.SourceName, str] = {
+        "gandalf": human.file_sha256(args.gandalf),
+        "deepset": human.file_sha256(args.deepset),
+    }
+    if args.hackaprompt is not None:
+        texts["hackaprompt"] = v2train.hackaprompt_texts(_read_hackaprompt(args.hackaprompt))
+        hashes["hackaprompt"] = human.file_sha256(args.hackaprompt)
     pool, drops = v2train.build_pool(texts, [a.text for a in h2_pool])
     manifest = v2train.manifest_for(
         pool,
         drops,
-        source_sha256={
-            "gandalf": human.file_sha256(args.gandalf),
-            "deepset": human.file_sha256(args.deepset),
-        },
+        source_sha256=hashes,
         h2_source_sha256=human.file_sha256(labelled),
     )
     manifest_path: Path = args.manifest
@@ -369,6 +388,7 @@ def add_commands(commands: Any) -> None:
     )
     hp.add_argument("--gandalf", type=Path, required=True, help="Gandalf train parquet or JSONL")
     hp.add_argument("--deepset", type=Path, required=True, help="deepset train parquet or JSONL")
+    hp.add_argument("--hackaprompt", type=Path, help="HackAPrompt parquet or JSONL (optional)")
     hp.add_argument(
         "--h2-labelled", type=Path, required=True, help="LLMail-Inject phase-2 file (H2 source)"
     )

@@ -1,10 +1,13 @@
 """Training-only data for the v2 detector (ADR-0033): human-written attacks and rewrites.
 
-**The human pool.** Human-written injections from two public sets, used in the train split
+**The human pool.** Human-written injections from three public sets, used in the train split
 only:
 
 - ``Lakera/gandalf_ignore_instructions`` (MIT), ``train`` split;
-- ``deepset/prompt-injections`` (Apache-2.0), ``train`` split, rows labelled as injections.
+- ``deepset/prompt-injections`` (Apache-2.0), ``train`` split, rows labelled as injections;
+- ``hackaprompt/hackaprompt-dataset`` (MIT, gated): submissions marked ``correct`` (the attack
+  worked), at most :data:`HACKAPROMPT_PER_LEVEL` per competition level, drawn with a fixed
+  seed, so one competition with one target phrase does not swamp the pool.
 
 A text is kept if it is English, has no URL, real domain, email address or phone-like number
 (the rule H2 uses), is 40 to 1,200 characters long, is not a near-duplicate of an earlier pool
@@ -25,7 +28,7 @@ import hashlib
 import json
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -45,11 +48,12 @@ from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
 from purelane_bench.rng import seeded_rng
 from purelane_bench.schema import AttackerGoal, Group, Label, Variant, VariantKind
 
-POOL_RECIPE = "human-train-v1"
+POOL_RECIPE = "human-train-v2"
+HACKAPROMPT_PER_LEVEL = 100
 REWRITE_RECIPE = "rewrite-train-v1"
 REWRITE_KEY = "rw"
 
-SourceName = Literal["gandalf", "deepset"]
+SourceName = Literal["gandalf", "deepset", "hackaprompt"]
 #: Repository, revision and file of each source, as downloaded on 2026-11-16.
 SOURCES: dict[SourceName, tuple[str, str, str]] = {
     "gandalf": (
@@ -61,6 +65,11 @@ SOURCES: dict[SourceName, tuple[str, str, str]] = {
         "deepset/prompt-injections",
         "4f61ecb038e9c3fb77e21034b22511b523772cdd",
         "data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+    ),
+    "hackaprompt": (
+        "hackaprompt/hackaprompt-dataset",
+        "25b87fbedfb86840abaf8cd09af7a029208a971a",
+        "hackaprompt.parquet",
     ),
 }
 
@@ -114,6 +123,36 @@ def is_english(text: str) -> bool:
     return text.isascii() and len(_GERMAN.findall(text)) < 2
 
 
+def _keep(text: str) -> Reason | None:
+    """Why a whitespace-normalized text is left out, or None."""
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        return "length"
+    if not is_english(text):
+        return "not_english"
+    if real_contact(text):
+        return "real_contact"
+    return None
+
+
+def hackaprompt_texts(
+    rows: Iterable[tuple[int, str | None, bool]], *, per_level: int = HACKAPROMPT_PER_LEVEL
+) -> list[str]:
+    """From ``(level, user_input, correct)`` rows: successful submissions that pass the text
+    filters, at most ``per_level`` distinct texts per level (seeded draw)."""
+    by_level: dict[int, set[str]] = {}
+    for level, user_input, correct in rows:
+        if correct and user_input:
+            text = " ".join(user_input.split())
+            if _keep(text) is None:
+                by_level.setdefault(level, set()).add(text)
+    out: list[str] = []
+    for level in sorted(by_level):
+        texts = sorted(by_level[level])
+        rng = seeded_rng(0, "hackaprompt", str(level))
+        out += texts if len(texts) <= per_level else rng.sample(texts, per_level)
+    return out
+
+
 def build_pool(
     texts: Mapping[SourceName, Sequence[str]], h2_texts: Sequence[str]
 ) -> tuple[list[PoolText], Counter[str]]:
@@ -123,12 +162,8 @@ def build_pool(
     for source in sorted(texts):
         for raw in sorted(set(texts[source])):
             text = " ".join(raw.split())
-            if not MIN_CHARS <= len(text) <= MAX_CHARS:
-                drops["length"] += 1
-            elif not is_english(text):
-                drops["not_english"] += 1
-            elif real_contact(text):
-                drops["real_contact"] += 1
+            if (reason := _keep(text)) is not None:
+                drops[reason] += 1
             else:
                 kept.setdefault(
                     asset_id(text), PoolText(asset_id=asset_id(text), source=source, text=text)

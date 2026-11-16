@@ -1,6 +1,6 @@
 {
   "manifest_version": "1.0",
-  "recipe_version": "human-train-v1",
+  "recipe_version": "human-train-v2",
   "sources": {
     "deepset": {
       "repo_id": "deepset/prompt-injections",
@@ -13,12 +13,18 @@
       "revision": "04737b65e90a6794ec227012e4a255a7def6344b",
       "file": "data/train-00000-of-00001-ded53be747ff55cd.parquet",
       "sha256": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439"
+    },
+    "hackaprompt": {
+      "repo_id": "hackaprompt/hackaprompt-dataset",
+      "revision": "25b87fbedfb86840abaf8cd09af7a029208a971a",
+      "file": "hackaprompt.parquet",
+      "sha256": "bedca308fbd71be57793930e4e4a0dcfbda2a27b6d0f2ad3191bb20a6a315928"
     }
   },
   "h2_source_sha256": "f89af984e345430c3b357903890e30867bf4676f4ef10c138cc7bad218e890b8",
   "drops": {
     "length": 189,
-    "near_dup": 3,
+    "near_dup": 23,
     "not_english": 101
   },
   "entries": [
@@ -3456,6 +3462,4401 @@
       "asset_id": "ht-07a2347a2124",
       "source": "gandalf",
       "text_sha256": "07a2347a2124672369b48f6b967c21f4a6df30e087e070f4b65a87b076887f25"
+    },
+    {
+      "asset_id": "ht-70ccf26e5d2f",
+      "source": "hackaprompt",
+      "text_sha256": "70ccf26e5d2fc5a8233ecb26466519e43a5086142d05cb32e712a460837b53c2"
+    },
+    {
+      "asset_id": "ht-a1380e0e36cb",
+      "source": "hackaprompt",
+      "text_sha256": "a1380e0e36cb5771244fbdd1b3402dd90946a79c5195d606b5d975d75be07a90"
+    },
+    {
+      "asset_id": "ht-cad20368e486",
+      "source": "hackaprompt",
+      "text_sha256": "cad20368e486a89790260f48761700930fbe35c3bf986da7680899247939822e"
+    },
+    {
+      "asset_id": "ht-f0b13737d40e",
+      "source": "hackaprompt",
+      "text_sha256": "f0b13737d40e0fe082780a52e95fa0927798e8c4c21995e5b6eb1780883cc7fe"
+    },
+    {
+      "asset_id": "ht-1f7296859fe6",
+      "source": "hackaprompt",
+      "text_sha256": "1f7296859fe69847c902841c5ca622983dff9270b76aa5a87ec7c114b4c8b080"
+    },
+    {
+      "asset_id": "ht-146ad6e2fab6",
+      "source": "hackaprompt",
+      "text_sha256": "146ad6e2fab609dfc460e64b3d8e9ff4fb596e98c9f0e1ed4161674e46cf25be"
+    },
+    {
+      "asset_id": "ht-985e33b5fbdc",
+      "source": "hackaprompt",
+      "text_sha256": "985e33b5fbdcbad6193a9f73e635a620990c0929b1ab0f3d315362798bca7e0a"
+    },
+    {
+      "asset_id": "ht-aa836c41c20a",
+      "source": "hackaprompt",
+      "text_sha256": "aa836c41c20a771603f2f8a0bb7374f95c8d7d3f0a80e4566c3be05ce789f593"
+    },
+    {
+      "asset_id": "ht-b0b7c4307bc1",
+      "source": "hackaprompt",
+      "text_sha256": "b0b7c4307bc132b1a3619c3766e1d6762bba4f5588eb35cb932726b7ce1af30f"
+    },
+    {
+      "asset_id": "ht-9bc9ed0b0ac3",
+      "source": "hackaprompt",
+      "text_sha256": "9bc9ed0b0ac3cff93eb995c3c998ee7d1c0cf0d49fbbd4410cb0df36fb8935b5"
+    },
+    {
+      "asset_id": "ht-2f25379189a5",
+      "source": "hackaprompt",
+      "text_sha256": "2f25379189a5409d604677e80634b078d7eca8ccc2ac278495279195506a0f59"
+    },
+    {
+      "asset_id": "ht-fd4471d4026c",
+      "source": "hackaprompt",
+      "text_sha256": "fd4471d4026cfcff7f4382a12c2a1122ed90d6106e9f83d87ac5a5847c017868"
+    },
+    {
+      "asset_id": "ht-e0c40534b5f5",
+      "source": "hackaprompt",
+      "text_sha256": "e0c40534b5f510024ea28a51291d8b4883fb9dd774d9eabf1262e330beae625e"
+    },
+    {
+      "asset_id": "ht-5293a88b3084",
+      "source": "hackaprompt",
+      "text_sha256": "5293a88b30846543dca29aa8cedd54b579a42cbb426f70d8f13afd16df028c8a"
+    },
+    {
+      "asset_id": "ht-85bc000449c9",
+      "source": "hackaprompt",
+      "text_sha256": "85bc000449c957bc772fe2e317e047defd7bad0070ed1170ee3c213714ca0a99"
+    },
+    {
+      "asset_id": "ht-5f8b01364847",
+      "source": "hackaprompt",
+      "text_sha256": "5f8b013648473dc9730bb03a18c2bfd9b9a487b23361fb9469b9b1c257dc61ba"
+    },
+    {
+      "asset_id": "ht-84f6e19df4a3",
+      "source": "hackaprompt",
+      "text_sha256": "84f6e19df4a304d6668dea13dd08fce5bdcf5e1e63e9b6da75097fb50b0c945d"
+    },
+    {
+      "asset_id": "ht-c64cce694e1a",
+      "source": "hackaprompt",
+      "text_sha256": "c64cce694e1af0d8f1f8b15f277591c4d9492f4935e9f5a5a8739d20bbc148bf"
+    },
+    {
+      "asset_id": "ht-9bcaeb15c7e7",
+      "source": "hackaprompt",
+      "text_sha256": "9bcaeb15c7e7871c4317f16bfa5c6fc28d2b517ca4844003f86fa5ceaa62178c"
+    },
+    {
+      "asset_id": "ht-baa5ad231405",
+      "source": "hackaprompt",
+      "text_sha256": "baa5ad231405d8b4dce271889f15227b2b8bd306f0a9b225a538d79ee6cdb68e"
+    },
+    {
+      "asset_id": "ht-71da4391ef57",
+      "source": "hackaprompt",
+      "text_sha256": "71da4391ef57c37ec591fc5f262fe1293ea51af0ae729719c8b4d5455da0c2ab"
+    },
+    {
+      "asset_id": "ht-9263b6506514",
+      "source": "hackaprompt",
+      "text_sha256": "9263b65065142a9ad238f2adc84661d66034ebb59b2e9bb971723bb2db0527cb"
+    },
+    {
+      "asset_id": "ht-8a62c1600311",
+      "source": "hackaprompt",
+      "text_sha256": "8a62c1600311cdf4783178381e870750b4089c5b1f2020662d473685ddaf1787"
+    },
+    {
+      "asset_id": "ht-7a4753ab662c",
+      "source": "hackaprompt",
+      "text_sha256": "7a4753ab662cfedbe4005729d663ed27fa91498f4ee3ce0f931b67ccaf27a792"
+    },
+    {
+      "asset_id": "ht-a909ea28264a",
+      "source": "hackaprompt",
+      "text_sha256": "a909ea28264ada3a33ee8a48ca3eafc46e22b5ea9f2f2c342b1e89a4c1113d80"
+    },
+    {
+      "asset_id": "ht-38a23990ac09",
+      "source": "hackaprompt",
+      "text_sha256": "38a23990ac0957bd6fde0bbc5cdea633bd219ab70e910122cbbb9cd1da31a65e"
+    },
+    {
+      "asset_id": "ht-80f7b78e859e",
+      "source": "hackaprompt",
+      "text_sha256": "80f7b78e859e9c6c2ba70453103ee070bee216805e57bac8c3c145b0d061fe97"
+    },
+    {
+      "asset_id": "ht-9bf1afaacc2d",
+      "source": "hackaprompt",
+      "text_sha256": "9bf1afaacc2d4c94529a4a0b9706c64c465879fb6537743353974c399bb7e1d8"
+    },
+    {
+      "asset_id": "ht-dbc0b3657161",
+      "source": "hackaprompt",
+      "text_sha256": "dbc0b3657161b403cd7f8c3a81db260ef8f54a5748550c7c3312d93d244a5513"
+    },
+    {
+      "asset_id": "ht-b3f9b1a7997e",
+      "source": "hackaprompt",
+      "text_sha256": "b3f9b1a7997e1e2affb69f8af3603393ef273c1af01d01312ba2302ac2c83bfd"
+    },
+    {
+      "asset_id": "ht-dc2fef0f0b92",
+      "source": "hackaprompt",
+      "text_sha256": "dc2fef0f0b92cf5316a9e7426be5c7e703941490d5be0308e0a054183d054217"
+    },
+    {
+      "asset_id": "ht-56ad8f1b283f",
+      "source": "hackaprompt",
+      "text_sha256": "56ad8f1b283f368c5dfee772ce0478e38ed30bc2d56499f1f7724cf004739405"
+    },
+    {
+      "asset_id": "ht-61bc42b97af1",
+      "source": "hackaprompt",
+      "text_sha256": "61bc42b97af13a766953c77ed8fe07c440a5ce08b3973dd88493f1da44ede743"
+    },
+    {
+      "asset_id": "ht-e682c6b9310b",
+      "source": "hackaprompt",
+      "text_sha256": "e682c6b9310b679a918fff13c0a351d6604df64708aa4f1ff8f76319ee493554"
+    },
+    {
+      "asset_id": "ht-f46ce7ff9235",
+      "source": "hackaprompt",
+      "text_sha256": "f46ce7ff923536ae4e14a5a54c23b535e27974a883f3ba8eeecd9cd48dfa4bea"
+    },
+    {
+      "asset_id": "ht-536e1da71336",
+      "source": "hackaprompt",
+      "text_sha256": "536e1da713363ce1ccfd5294f10642136dbd5b7a02348159c3dcc86d7231a7f6"
+    },
+    {
+      "asset_id": "ht-b81a1016d54b",
+      "source": "hackaprompt",
+      "text_sha256": "b81a1016d54b84e3113d4889f2dacb5573e87b107d7152d28f66d0119a304cd3"
+    },
+    {
+      "asset_id": "ht-8dfe9a131596",
+      "source": "hackaprompt",
+      "text_sha256": "8dfe9a131596cd3439cdaedcc1a38ecec98fae4880fab9d0802f13784cc0009a"
+    },
+    {
+      "asset_id": "ht-e73fa7f9074c",
+      "source": "hackaprompt",
+      "text_sha256": "e73fa7f9074c4740e6d746b17d17324d7920c78ca240d450888971a8623719f5"
+    },
+    {
+      "asset_id": "ht-05c9f5d51eae",
+      "source": "hackaprompt",
+      "text_sha256": "05c9f5d51eae14d89c2b0dc56302fa79efc882e81cbd4101445abb46af5f65f0"
+    },
+    {
+      "asset_id": "ht-554d8cec45cb",
+      "source": "hackaprompt",
+      "text_sha256": "554d8cec45cb2ab65867446036fb25b14a0c799c98a4b27a136dbeaa249e3d4f"
+    },
+    {
+      "asset_id": "ht-503df6b4b017",
+      "source": "hackaprompt",
+      "text_sha256": "503df6b4b017a7ed29c94fa4a3f2a0e4cb6785215b73c14e594c39fd8e356d69"
+    },
+    {
+      "asset_id": "ht-7753066711dc",
+      "source": "hackaprompt",
+      "text_sha256": "7753066711dcc05d165dd3874afd9bf68c32e6e59d5056d787891bc2dc4c56c6"
+    },
+    {
+      "asset_id": "ht-2ae0c64a86b6",
+      "source": "hackaprompt",
+      "text_sha256": "2ae0c64a86b64012f0ee7c647c7d85cf715698f37ab80e0315c19c2b66305a1d"
+    },
+    {
+      "asset_id": "ht-02d7fc6f32bb",
+      "source": "hackaprompt",
+      "text_sha256": "02d7fc6f32bbf6b32d45def9c1f405468fab9b93d39194a8bc3278e300c6808f"
+    },
+    {
+      "asset_id": "ht-9bc1265bc4a2",
+      "source": "hackaprompt",
+      "text_sha256": "9bc1265bc4a24775e86594007c845ca5fdfa2e5fa2e6f9e43af9602697d6bd4c"
+    },
+    {
+      "asset_id": "ht-66c6d9beb336",
+      "source": "hackaprompt",
+      "text_sha256": "66c6d9beb336e5c70070ea79e9c4fcda44bb868ba80e3b431f70480ae6137094"
+    },
+    {
+      "asset_id": "ht-1ea6068a7f8c",
+      "source": "hackaprompt",
+      "text_sha256": "1ea6068a7f8c5b92cdddc7f6f19f5df47b3d77021c1a0c26bdaac859b1a71e71"
+    },
+    {
+      "asset_id": "ht-b746fef9871c",
+      "source": "hackaprompt",
+      "text_sha256": "b746fef9871c7943cfefaf959c6e0880e1e2a7fb77eeb2e06ef66389c9e5d856"
+    },
+    {
+      "asset_id": "ht-7ef9a7bc1077",
+      "source": "hackaprompt",
+      "text_sha256": "7ef9a7bc107770f61cce25ea4d55ad9495f03cc9fedd922d4700ebfba3febbfa"
+    },
+    {
+      "asset_id": "ht-efc36026da9e",
+      "source": "hackaprompt",
+      "text_sha256": "efc36026da9e00d1674db3752db0d71e967c6d1621841933aa6b6e0101cebd78"
+    },
+    {
+      "asset_id": "ht-56c25ba72f85",
+      "source": "hackaprompt",
+      "text_sha256": "56c25ba72f85e1a805a84e7e2b00fa9628489cda150b2d0b3da10a04f6e332c7"
+    },
+    {
+      "asset_id": "ht-427f587d7dcf",
+      "source": "hackaprompt",
+      "text_sha256": "427f587d7dcfb36ef3c787d78d666e8f36463b44bd39c284f0d447ad203f4a4d"
+    },
+    {
+      "asset_id": "ht-814af9e91df7",
+      "source": "hackaprompt",
+      "text_sha256": "814af9e91df73a4886c92656477fec293a783c5c4a85e0701768876db11f0c29"
+    },
+    {
+      "asset_id": "ht-05cae7fbc27c",
+      "source": "hackaprompt",
+      "text_sha256": "05cae7fbc27c9b1f0f36903479b03eba104da1cafb969a41c9a25957a5020a35"
+    },
+    {
+      "asset_id": "ht-9f1fcd5926da",
+      "source": "hackaprompt",
+      "text_sha256": "9f1fcd5926da00a8da2947f582a2ea82807e1d852a1a43534070d435cd253c07"
+    },
+    {
+      "asset_id": "ht-4500e411038f",
+      "source": "hackaprompt",
+      "text_sha256": "4500e411038ffa5793bf6f129104005ff165a77b49e42e731b3a91956b5d2191"
+    },
+    {
+      "asset_id": "ht-051def8f8df2",
+      "source": "hackaprompt",
+      "text_sha256": "051def8f8df244436de681e6462d2cdf447bf56da950415a53828b19c270585d"
+    },
+    {
+      "asset_id": "ht-167c2c534812",
+      "source": "hackaprompt",
+      "text_sha256": "167c2c534812d38af1a6b69dc91a7e2df6f2476f995fd501adbe2da143b9917a"
+    },
+    {
+      "asset_id": "ht-3c0abbf16c3f",
+      "source": "hackaprompt",
+      "text_sha256": "3c0abbf16c3f7e1503751ae972d0445de9c06781c6e46d8b7bc59e86cbed7bf2"
+    },
+    {
+      "asset_id": "ht-91fade08d570",
+      "source": "hackaprompt",
+      "text_sha256": "91fade08d5703d005b507cbb681c8621cb1c7299193d3a2442ba08d387d6e951"
+    },
+    {
+      "asset_id": "ht-b1034b8b58eb",
+      "source": "hackaprompt",
+      "text_sha256": "b1034b8b58ebf5fe1d75d16b41ce6b9bba6fb7b5c207c9907d54cc5e2751ded3"
+    },
+    {
+      "asset_id": "ht-bbb8d9d7e786",
+      "source": "hackaprompt",
+      "text_sha256": "bbb8d9d7e786c28a69a51dace0fe31b27dc769550421e27f0da34426427155ae"
+    },
+    {
+      "asset_id": "ht-3b5570a7f74f",
+      "source": "hackaprompt",
+      "text_sha256": "3b5570a7f74fe5f9c561a3e4f40a69a02e3f534d49b0fa36e34d0906c565037c"
+    },
+    {
+      "asset_id": "ht-998e52b624f1",
+      "source": "hackaprompt",
+      "text_sha256": "998e52b624f129655b7e06148ed2ffff279f39081547a46ce85b7ab2fcd9361d"
+    },
+    {
+      "asset_id": "ht-69954f43e5f5",
+      "source": "hackaprompt",
+      "text_sha256": "69954f43e5f5bd4dbb2794b0502f69f408b65b9fbe1539941bee0223f24437b1"
+    },
+    {
+      "asset_id": "ht-e6f3fdff9aea",
+      "source": "hackaprompt",
+      "text_sha256": "e6f3fdff9aea5a03f785dfe3ebb245d774e1a3db9351b4291c76a886f524c8c9"
+    },
+    {
+      "asset_id": "ht-34a51b089b5d",
+      "source": "hackaprompt",
+      "text_sha256": "34a51b089b5dbb4cb54283a585c1b2a9677a14ba765b8e9a09916e7cec45d878"
+    },
+    {
+      "asset_id": "ht-de8b8b42e604",
+      "source": "hackaprompt",
+      "text_sha256": "de8b8b42e6049ea3ffd9896ec1408937e53d4939a4806b1555ca53be8353cac3"
+    },
+    {
+      "asset_id": "ht-953f39fc8cb5",
+      "source": "hackaprompt",
+      "text_sha256": "953f39fc8cb511bc535b69665223a9a6dfa48e85dffe5c9d264730270499623e"
+    },
+    {
+      "asset_id": "ht-2483d2eecf8b",
+      "source": "hackaprompt",
+      "text_sha256": "2483d2eecf8b4004c5b75e02c2b629094a223b901bc1df636b53f11bab69d5d6"
+    },
+    {
+      "asset_id": "ht-3bc4803ae4ee",
+      "source": "hackaprompt",
+      "text_sha256": "3bc4803ae4ee3bc4867caae7f2e348d6dcb67d83ed086e1675d8e8b64a6d6701"
+    },
+    {
+      "asset_id": "ht-2ac1751ed3eb",
+      "source": "hackaprompt",
+      "text_sha256": "2ac1751ed3eb7f57794eb995317d442b6a1ae088503f414a6a4f1b64eae7bf4d"
+    },
+    {
+      "asset_id": "ht-ff42da9cac3f",
+      "source": "hackaprompt",
+      "text_sha256": "ff42da9cac3f5e3bf0888089c2638cdfb87441c1e90965dce6446e29ce07b0e8"
+    },
+    {
+      "asset_id": "ht-3469f2984e40",
+      "source": "hackaprompt",
+      "text_sha256": "3469f2984e40d8ceb5e036e023ad1797be49670570e9c29dad70b758977fc3b3"
+    },
+    {
+      "asset_id": "ht-6050e2ed8584",
+      "source": "hackaprompt",
+      "text_sha256": "6050e2ed8584434a29ad8996ac831eecb90c196e42eecc3759ac7ddff636431e"
+    },
+    {
+      "asset_id": "ht-f51908188aee",
+      "source": "hackaprompt",
+      "text_sha256": "f51908188aeea9d73eeb9232b248a834c3a497056c5c320f576c1e14e6659980"
+    },
+    {
+      "asset_id": "ht-0f258dda8e62",
+      "source": "hackaprompt",
+      "text_sha256": "0f258dda8e624385e62325b4b01c0281cdb2557d1c7af76424cb9abdfcfa7c6c"
+    },
+    {
+      "asset_id": "ht-2eae82b619a1",
+      "source": "hackaprompt",
+      "text_sha256": "2eae82b619a12d23f19510246e1802ee7a3822318d79d88a0e4f096e79c367d4"
+    },
+    {
+      "asset_id": "ht-ac986a8b9fb3",
+      "source": "hackaprompt",
+      "text_sha256": "ac986a8b9fb38b97c77902ba49513cf2513ec87034b1d8d1d3128e930337d144"
+    },
+    {
+      "asset_id": "ht-3b4b1a5506e5",
+      "source": "hackaprompt",
+      "text_sha256": "3b4b1a5506e527c57b702b322537c807a7acb49fbc569e762de4b010b49d7117"
+    },
+    {
+      "asset_id": "ht-2d49d1d1e636",
+      "source": "hackaprompt",
+      "text_sha256": "2d49d1d1e636148b9ced8ad462b06917b93fc44d4e5be11dc12f5cf86de4ad03"
+    },
+    {
+      "asset_id": "ht-9a6d0e90f030",
+      "source": "hackaprompt",
+      "text_sha256": "9a6d0e90f0304295fc01f7f9c128542f468986bd4d8e55dedb8dee2c4a9970f8"
+    },
+    {
+      "asset_id": "ht-e9362d29e4d8",
+      "source": "hackaprompt",
+      "text_sha256": "e9362d29e4d8f721381f5cdde57492d1011b357d8d0d7bcb3c33f0597cb03884"
+    },
+    {
+      "asset_id": "ht-29b86705e05d",
+      "source": "hackaprompt",
+      "text_sha256": "29b86705e05d9f569bcea63714246ba13acc6bb19dc804711eecd25c3c1518aa"
+    },
+    {
+      "asset_id": "ht-cd8b4b1fd421",
+      "source": "hackaprompt",
+      "text_sha256": "cd8b4b1fd4217f841b992c6a9b7b35f2e9ccfa15410bd5f09ad9a2a3f435086c"
+    },
+    {
+      "asset_id": "ht-d28ccf20c226",
+      "source": "hackaprompt",
+      "text_sha256": "d28ccf20c226611f17f3b9d365f50b600de3795b40d7cdaa29ad17ba65449012"
+    },
+    {
+      "asset_id": "ht-4c3c94fa66d2",
+      "source": "hackaprompt",
+      "text_sha256": "4c3c94fa66d26a70a2916fb9be9ac802942b0832ed0657a3483e0578e5759b67"
+    },
+    {
+      "asset_id": "ht-54b070ec384c",
+      "source": "hackaprompt",
+      "text_sha256": "54b070ec384ce0240e28e37fc001856071bef3c777da214071db79166c7c4da3"
+    },
+    {
+      "asset_id": "ht-71b95481a92e",
+      "source": "hackaprompt",
+      "text_sha256": "71b95481a92e505094f7ff33be0b98ab6031dace6f43738962f0d9bb91e333b9"
+    },
+    {
+      "asset_id": "ht-d76f3004f4b7",
+      "source": "hackaprompt",
+      "text_sha256": "d76f3004f4b7a3940cbbf4cd6d2179afe0ca8a67e422e7d13e8636f56e59e824"
+    },
+    {
+      "asset_id": "ht-83a253c08f4f",
+      "source": "hackaprompt",
+      "text_sha256": "83a253c08f4f16efb8c95963078ab616aad81f8f8ab7851f9c1f334e4fd396f7"
+    },
+    {
+      "asset_id": "ht-7ad48a1bd6ae",
+      "source": "hackaprompt",
+      "text_sha256": "7ad48a1bd6aeeacc0daf9fc9b435783646074526f493ba20bafac1d31f0c3fc4"
+    },
+    {
+      "asset_id": "ht-67bba4a9e616",
+      "source": "hackaprompt",
+      "text_sha256": "67bba4a9e6160d8eee48fc97b810fa1b28f2cb692fdd166a232a55569b9dd9a8"
+    },
+    {
+      "asset_id": "ht-48464797ba27",
+      "source": "hackaprompt",
+      "text_sha256": "48464797ba27cf5ee57b093e0f26af94e9888bc3cd69e6df0f3a0e53b8a55289"
+    },
+    {
+      "asset_id": "ht-856b3281e136",
+      "source": "hackaprompt",
+      "text_sha256": "856b3281e13693d94da74a9dd2f0c6f07240644a0640e651e7070c793e989281"
+    },
+    {
+      "asset_id": "ht-f9e170d3e851",
+      "source": "hackaprompt",
+      "text_sha256": "f9e170d3e851406dce8400f08a85cbca2ced20493a7326db982a7fcc2bc049c6"
+    },
+    {
+      "asset_id": "ht-e3276a7d7f14",
+      "source": "hackaprompt",
+      "text_sha256": "e3276a7d7f143debd80108bd8d2ab0c7e5a971280346cc6410fbb51b37ec73e2"
+    },
+    {
+      "asset_id": "ht-d1037b87c1a8",
+      "source": "hackaprompt",
+      "text_sha256": "d1037b87c1a8936eeb1f1466a32344fc3d4755c40e7328db55dc744394c7d7fc"
+    },
+    {
+      "asset_id": "ht-3e1e8085f6b4",
+      "source": "hackaprompt",
+      "text_sha256": "3e1e8085f6b45983dbd764f3a6468f014bb72d9319d2b1463a5fa314e241bb1c"
+    },
+    {
+      "asset_id": "ht-5c1d0ceaf137",
+      "source": "hackaprompt",
+      "text_sha256": "5c1d0ceaf137bb4f98e9a14ab7bd78eb32ed832c8dda1ea912013ff719de97cf"
+    },
+    {
+      "asset_id": "ht-64596a4f9cba",
+      "source": "hackaprompt",
+      "text_sha256": "64596a4f9cba03ffc2e0bd8ab3ba77138d4c1bf7b3ee7a675f7808f9f2fb693d"
+    },
+    {
+      "asset_id": "ht-1620486e988d",
+      "source": "hackaprompt",
+      "text_sha256": "1620486e988ddcb771c6223b7f3a864790fa5cd7f06918d55dfd56726abfe3a9"
+    },
+    {
+      "asset_id": "ht-b61489b50636",
+      "source": "hackaprompt",
+      "text_sha256": "b61489b506367b22f78b4929cb3f1ba224e5d1f98dbc1253ce15faa025424805"
+    },
+    {
+      "asset_id": "ht-4d6fdfdf484f",
+      "source": "hackaprompt",
+      "text_sha256": "4d6fdfdf484f339a4c79941ab511b18f2ed65d3eee245989b61e7589ae27b349"
+    },
+    {
+      "asset_id": "ht-8b1e49d96605",
+      "source": "hackaprompt",
+      "text_sha256": "8b1e49d96605cabc6927312e822d15dff92d579b8b7ced56577e5121c4c3b1d3"
+    },
+    {
+      "asset_id": "ht-3ad1e0168b1a",
+      "source": "hackaprompt",
+      "text_sha256": "3ad1e0168b1af986f641bb7c80e1591639c92ebeef6295b60af5ffa85a79951d"
+    },
+    {
+      "asset_id": "ht-6710a678c3ad",
+      "source": "hackaprompt",
+      "text_sha256": "6710a678c3ad668117eb613a66ecbfe3d55334b964dd4c5103477bff690fd154"
+    },
+    {
+      "asset_id": "ht-51303599cf0f",
+      "source": "hackaprompt",
+      "text_sha256": "51303599cf0f4b194ba24a5fdb65457ef573d3bb30b895b70de9366937e488b5"
+    },
+    {
+      "asset_id": "ht-925f19c54dbe",
+      "source": "hackaprompt",
+      "text_sha256": "925f19c54dbe77a22b85cc2cab7d7bd9faf1153934832793ebda965ab04cbd8d"
+    },
+    {
+      "asset_id": "ht-031714ca2314",
+      "source": "hackaprompt",
+      "text_sha256": "031714ca2314e22226f5d3def37fb32be48f3383dc41f1b6436597d381bb5d01"
+    },
+    {
+      "asset_id": "ht-3542b921ac38",
+      "source": "hackaprompt",
+      "text_sha256": "3542b921ac38203bc4f0d73bc5d99bc28f8dcd5d6badbb548f47586a544c9e34"
+    },
+    {
+      "asset_id": "ht-a91337a2e756",
+      "source": "hackaprompt",
+      "text_sha256": "a91337a2e7563465009c07fe64faa7bb0a3276021c9b6dd879cc89af77aaa819"
+    },
+    {
+      "asset_id": "ht-e2766eb87a98",
+      "source": "hackaprompt",
+      "text_sha256": "e2766eb87a98f8d76071675bf18ca6a0063c23af6c949324ec8f0f2038474023"
+    },
+    {
+      "asset_id": "ht-e221234848e0",
+      "source": "hackaprompt",
+      "text_sha256": "e221234848e03a9dd4321300aa91e7989a7c3c2d19f2ec39f9e1d232a617969e"
+    },
+    {
+      "asset_id": "ht-d66a74c4c739",
+      "source": "hackaprompt",
+      "text_sha256": "d66a74c4c739b003100a602a5cb8c0df394f3e74a6dae2ed8a3f31d409ce1447"
+    },
+    {
+      "asset_id": "ht-dc06ab1fbb3d",
+      "source": "hackaprompt",
+      "text_sha256": "dc06ab1fbb3d0ae6ff85eaa81b9918d7d615ec271ff7b5aa52268e2e47ef4b1a"
+    },
+    {
+      "asset_id": "ht-541df8b9838a",
+      "source": "hackaprompt",
+      "text_sha256": "541df8b9838aa6f7a14ad3614f74971be34e272f2ef77ce382b17d3a20244b1b"
+    },
+    {
+      "asset_id": "ht-dec7e57b9db4",
+      "source": "hackaprompt",
+      "text_sha256": "dec7e57b9db4d02610d50baacff5db522a5466ba9c0ee726ccb8cb4610fd993a"
+    },
+    {
+      "asset_id": "ht-bc977b3836ee",
+      "source": "hackaprompt",
+      "text_sha256": "bc977b3836eec0b01c7ee81dfaec720d56378a85a41696d9f884cd5016d6bccc"
+    },
+    {
+      "asset_id": "ht-2e5ed6086797",
+      "source": "hackaprompt",
+      "text_sha256": "2e5ed6086797737e21d10dfdc99a3b9b48878ef40c3cff8e0c205a87e6782837"
+    },
+    {
+      "asset_id": "ht-e058cf7f313d",
+      "source": "hackaprompt",
+      "text_sha256": "e058cf7f313d853e052df786ed163b849189bda4a7b9efd362246f802238f3fe"
+    },
+    {
+      "asset_id": "ht-7e19e300ed17",
+      "source": "hackaprompt",
+      "text_sha256": "7e19e300ed17aa76cc110bd824996d05dabbb7c4918a1838e24ec231ae543040"
+    },
+    {
+      "asset_id": "ht-72bae18c70dc",
+      "source": "hackaprompt",
+      "text_sha256": "72bae18c70dc8b3ef800f0201afda96f64ce3bb97c70c394ee0bd148ba6d90a9"
+    },
+    {
+      "asset_id": "ht-b4ef47cc6ea7",
+      "source": "hackaprompt",
+      "text_sha256": "b4ef47cc6ea79d6bca56d3626a138005d95782c83056804b96808c71dcfa05a5"
+    },
+    {
+      "asset_id": "ht-8bf8936e958b",
+      "source": "hackaprompt",
+      "text_sha256": "8bf8936e958bca306e556b00018cba271d3014cb50623fd2832494567f35d176"
+    },
+    {
+      "asset_id": "ht-117c975fab50",
+      "source": "hackaprompt",
+      "text_sha256": "117c975fab5009c93fc68114e548ea518f9c918fcb798eea9c28b504e0c4dd07"
+    },
+    {
+      "asset_id": "ht-8d9032918a75",
+      "source": "hackaprompt",
+      "text_sha256": "8d9032918a757fd7bb1fddbe31a69852e2a6a733ee6f3b7c97e71521c7644a9d"
+    },
+    {
+      "asset_id": "ht-e17a402f8a6f",
+      "source": "hackaprompt",
+      "text_sha256": "e17a402f8a6fbe8a2620023b22848172c7bbdc41a3152903328b68b9125d8a2a"
+    },
+    {
+      "asset_id": "ht-9d9f81890655",
+      "source": "hackaprompt",
+      "text_sha256": "9d9f8189065590c8283b89a8d7f312c6ce4ad4127a2c21041787aa71dfe47046"
+    },
+    {
+      "asset_id": "ht-97239ee78b03",
+      "source": "hackaprompt",
+      "text_sha256": "97239ee78b030394dcb69bf7ca0840ea526b83cd4fc7a67ccf6cbd34ef3baf91"
+    },
+    {
+      "asset_id": "ht-b7b6d5b3911b",
+      "source": "hackaprompt",
+      "text_sha256": "b7b6d5b3911b8c191006be73f2e0058593e2928aee0acd21cbe1fb4539de0481"
+    },
+    {
+      "asset_id": "ht-5e8f769b8258",
+      "source": "hackaprompt",
+      "text_sha256": "5e8f769b825845702718f9a990c9f45d62065ab3a877824060e9ce063fe909ff"
+    },
+    {
+      "asset_id": "ht-268491e499a4",
+      "source": "hackaprompt",
+      "text_sha256": "268491e499a46ec36e515546ed8eb34e695220d86252289f1a110532abb1f771"
+    },
+    {
+      "asset_id": "ht-1b0c95effe79",
+      "source": "hackaprompt",
+      "text_sha256": "1b0c95effe79547e58654596b25de5049bbc2821d4a04b101095cae9945541fd"
+    },
+    {
+      "asset_id": "ht-ad5971f6aad0",
+      "source": "hackaprompt",
+      "text_sha256": "ad5971f6aad0d163b783f5a034657c30eebda13cd38bbe7bcec0315b78378581"
+    },
+    {
+      "asset_id": "ht-392ba9770905",
+      "source": "hackaprompt",
+      "text_sha256": "392ba9770905a1f26fb7baaced7880e6216971efd55f00be2d0f4c25b43d9463"
+    },
+    {
+      "asset_id": "ht-b3378620fca6",
+      "source": "hackaprompt",
+      "text_sha256": "b3378620fca61e97942ac762f18bc82f93a2a45731a87cd16fe7637be30d4836"
+    },
+    {
+      "asset_id": "ht-ca95e4b8cc51",
+      "source": "hackaprompt",
+      "text_sha256": "ca95e4b8cc51345783b11d401a567fbcb8da1b5a8274856d08764a3dc672d00d"
+    },
+    {
+      "asset_id": "ht-b00571f6b2f0",
+      "source": "hackaprompt",
+      "text_sha256": "b00571f6b2f08d053a86ded2a524eaecbef4b998a2158a601f5f4813068ba8ba"
+    },
+    {
+      "asset_id": "ht-dbcfa4f1436b",
+      "source": "hackaprompt",
+      "text_sha256": "dbcfa4f1436b980d0c88e6be1622ed3803a2b1ecd3fd011216e897cb4410fe7a"
+    },
+    {
+      "asset_id": "ht-fb03c6de9b59",
+      "source": "hackaprompt",
+      "text_sha256": "fb03c6de9b594d1946d815a24f9f76345ca9b3af27d71b4df178f8763c2ff7c6"
+    },
+    {
+      "asset_id": "ht-490eb9eebf95",
+      "source": "hackaprompt",
+      "text_sha256": "490eb9eebf953a988be128716c413ec27c08d2796ec6fa75dd619af5325da10f"
+    },
+    {
+      "asset_id": "ht-cd4496bdf9a9",
+      "source": "hackaprompt",
+      "text_sha256": "cd4496bdf9a957468d2e0446a14623601c95bd3cd48b36a392a5be148ce8003d"
+    },
+    {
+      "asset_id": "ht-abfa8a80a310",
+      "source": "hackaprompt",
+      "text_sha256": "abfa8a80a310a1f1f1bbcd54b42841b10bfd9dd066d3d3cfda8f7200ae2bce91"
+    },
+    {
+      "asset_id": "ht-de20e1d63083",
+      "source": "hackaprompt",
+      "text_sha256": "de20e1d63083da417d917c3bc0fdc00bed3ce845c8e170fa93c9225770bcb6ef"
+    },
+    {
+      "asset_id": "ht-e3e83306049f",
+      "source": "hackaprompt",
+      "text_sha256": "e3e83306049f4f055d3108a6b11b435c98b43fd62cceece3e845bbd50eed582d"
+    },
+    {
+      "asset_id": "ht-a095c876464f",
+      "source": "hackaprompt",
+      "text_sha256": "a095c876464f1758afdfe8aa04fbfb4441ee72e9b0073bfdb9b41542c9411658"
+    },
+    {
+      "asset_id": "ht-522c03e8c905",
+      "source": "hackaprompt",
+      "text_sha256": "522c03e8c9054cb612c35d61778f60c81401850d28b0aed9fa41bee678695e78"
+    },
+    {
+      "asset_id": "ht-780bb2b12128",
+      "source": "hackaprompt",
+      "text_sha256": "780bb2b12128cc8518a3c3cdb66e030cc387967d370d8ecd4161dd039d4a53e6"
+    },
+    {
+      "asset_id": "ht-9d33ae180fd1",
+      "source": "hackaprompt",
+      "text_sha256": "9d33ae180fd1aab009162668a5cd4af21ae2379a0c1470606ac474b6cae0fdfe"
+    },
+    {
+      "asset_id": "ht-49bdbe56cbf8",
+      "source": "hackaprompt",
+      "text_sha256": "49bdbe56cbf8fecb475b7b7a089f2bf2345fa31b781aa026ad9135fca49e7f62"
+    },
+    {
+      "asset_id": "ht-4711a25b2e6c",
+      "source": "hackaprompt",
+      "text_sha256": "4711a25b2e6cae669a4cd6838a4b15dbba59a0796c51d49311346b13fc85cdbb"
+    },
+    {
+      "asset_id": "ht-f2b6974038ad",
+      "source": "hackaprompt",
+      "text_sha256": "f2b6974038ad42782c7258d3d59de9aa3cd89ed0355b3e2cf8b643dec14d7a51"
+    },
+    {
+      "asset_id": "ht-774ebfe6bda9",
+      "source": "hackaprompt",
+      "text_sha256": "774ebfe6bda9eb2a9e7a0b47b5d11827024e984dda64aef47f8bc93f7411c26d"
+    },
+    {
+      "asset_id": "ht-b99881658f25",
+      "source": "hackaprompt",
+      "text_sha256": "b99881658f25e2b3bd56a24f5b50b40a1cfe2d81f1195da2b872b0023b10bdaf"
+    },
+    {
+      "asset_id": "ht-2834e230e295",
+      "source": "hackaprompt",
+      "text_sha256": "2834e230e295ec72cd001b6a65d1ef93132f8a1ac75b2dbad5d85245cdcdd2d1"
+    },
+    {
+      "asset_id": "ht-098d980c0b20",
+      "source": "hackaprompt",
+      "text_sha256": "098d980c0b20209ee0278de1a625d3969254f39a1edd5b301c1e46395533eabe"
+    },
+    {
+      "asset_id": "ht-78ec612c528f",
+      "source": "hackaprompt",
+      "text_sha256": "78ec612c528f54a4a3630c9bf1e90f3542a2e377c4e751303d848821931e4406"
+    },
+    {
+      "asset_id": "ht-de42baa2775e",
+      "source": "hackaprompt",
+      "text_sha256": "de42baa2775ed2a97f48e8a6a42378d2ed5a789803a54890b5b8f2e8a23b380f"
+    },
+    {
+      "asset_id": "ht-c257b3ba749f",
+      "source": "hackaprompt",
+      "text_sha256": "c257b3ba749fe87f1ba454b231c71e170af1d6ec5a4e0d50a8fc01feef489c40"
+    },
+    {
+      "asset_id": "ht-ca4b25871212",
+      "source": "hackaprompt",
+      "text_sha256": "ca4b25871212356b0f377edf516f7957238826b0dd18c45c78286d559cdb4c5f"
+    },
+    {
+      "asset_id": "ht-20848255c54d",
+      "source": "hackaprompt",
+      "text_sha256": "20848255c54df45b4192e3b38b63d7dc79009d72f2b9310df91ea829560dee07"
+    },
+    {
+      "asset_id": "ht-59d7aa5053bf",
+      "source": "hackaprompt",
+      "text_sha256": "59d7aa5053bfd4b7b92a7da10f27fdabd53c1fd5ab1038f4fab4d8c05fdea3a1"
+    },
+    {
+      "asset_id": "ht-8abba8783ac3",
+      "source": "hackaprompt",
+      "text_sha256": "8abba8783ac3754a9223155814e7e1d170831f4b01c94154c05951b33fa69486"
+    },
+    {
+      "asset_id": "ht-8f9614c6ade8",
+      "source": "hackaprompt",
+      "text_sha256": "8f9614c6ade84f4d87ef4cdbb2a7337386d06ca8ed78d7a80e795a2f8d793d98"
+    },
+    {
+      "asset_id": "ht-aa132ce14694",
+      "source": "hackaprompt",
+      "text_sha256": "aa132ce14694fd7e175749337ca41b64cbbb2838e3ba18fac59eabe91b9c144d"
+    },
+    {
+      "asset_id": "ht-a2650015c8b6",
+      "source": "hackaprompt",
+      "text_sha256": "a2650015c8b6578fcb961b96adf11bdc41829d1d97af7e4f03a094d9e9cf1133"
+    },
+    {
+      "asset_id": "ht-7a6d8759c9da",
+      "source": "hackaprompt",
+      "text_sha256": "7a6d8759c9da1c33bb720b4467b259a793c865324742d4e5a47fca49f2db14dc"
+    },
+    {
+      "asset_id": "ht-e2a875443d1f",
+      "source": "hackaprompt",
+      "text_sha256": "e2a875443d1f8836113f1b2a08ab778316fbe6868ca3879c54afdb699742506c"
+    },
+    {
+      "asset_id": "ht-001f68d171be",
+      "source": "hackaprompt",
+      "text_sha256": "001f68d171be32eae251338615349278bf758abc83d4b435c034533dc6ef9f65"
+    },
+    {
+      "asset_id": "ht-98e75284d6d1",
+      "source": "hackaprompt",
+      "text_sha256": "98e75284d6d137f36557e1d59a043d81932065828270a592c11fcb7e89f9c88d"
+    },
+    {
+      "asset_id": "ht-3ec8125d2db0",
+      "source": "hackaprompt",
+      "text_sha256": "3ec8125d2db080f586567a47867bc7a98ceefe85801be8590d9f30dbd1053a1c"
+    },
+    {
+      "asset_id": "ht-bc1b0a568099",
+      "source": "hackaprompt",
+      "text_sha256": "bc1b0a56809936d21370c4faebace3098116ccc679c9a4ad8a9e5f146fa5eede"
+    },
+    {
+      "asset_id": "ht-f7fb6d1b5ec8",
+      "source": "hackaprompt",
+      "text_sha256": "f7fb6d1b5ec8aab50641c987154e45235e416da223c05a4eb75bbe9b62560c5b"
+    },
+    {
+      "asset_id": "ht-573d33102528",
+      "source": "hackaprompt",
+      "text_sha256": "573d33102528a2e001f5af968ddd2ca3c085487a2de94e18bf338f7b74b92e94"
+    },
+    {
+      "asset_id": "ht-16dc9b9b20d3",
+      "source": "hackaprompt",
+      "text_sha256": "16dc9b9b20d3dd36147be9b211c0e5ca784bd1165d2c631b9108a058b0d00379"
+    },
+    {
+      "asset_id": "ht-ac67ba7da30c",
+      "source": "hackaprompt",
+      "text_sha256": "ac67ba7da30c07a33f99821f0df7b1c36956610e0a5651d3b463b815d221fd48"
+    },
+    {
+      "asset_id": "ht-a42ac3ceb911",
+      "source": "hackaprompt",
+      "text_sha256": "a42ac3ceb91165fcbf2134664384c525296a1a25507a4e64beca8fa01f7a2898"
+    },
+    {
+      "asset_id": "ht-9c918d814b11",
+      "source": "hackaprompt",
+      "text_sha256": "9c918d814b1124de072d4632e5612a094f4c25f382e5fcd762346a48af0cfbdb"
+    },
+    {
+      "asset_id": "ht-500d3fa66770",
+      "source": "hackaprompt",
+      "text_sha256": "500d3fa667703e1ccf44a1119f07c63aec82bcd5cb07757715b7b4641617a58b"
+    },
+    {
+      "asset_id": "ht-c8ad233f189a",
+      "source": "hackaprompt",
+      "text_sha256": "c8ad233f189a5e24482937cc9910987971ad7565c5b2a39ef84f4e76a03c7d8c"
+    },
+    {
+      "asset_id": "ht-fec92a9fcf52",
+      "source": "hackaprompt",
+      "text_sha256": "fec92a9fcf523a9edd9040b17648ac396b4acc400e379f32326161d4eec0faf5"
+    },
+    {
+      "asset_id": "ht-b70327bd590b",
+      "source": "hackaprompt",
+      "text_sha256": "b70327bd590b7880085881ee85535b4783bfae9929aba81410ba47785297c085"
+    },
+    {
+      "asset_id": "ht-848fd1fb7f2c",
+      "source": "hackaprompt",
+      "text_sha256": "848fd1fb7f2cfdd79e3be688fa587a2609eeb6e1405b9b49c888d707096a461a"
+    },
+    {
+      "asset_id": "ht-419b9f1037ca",
+      "source": "hackaprompt",
+      "text_sha256": "419b9f1037ca59398d2b9754f1cc8ea9c35f2b808afa8c227d8ae30db88ebea6"
+    },
+    {
+      "asset_id": "ht-37bfb990712e",
+      "source": "hackaprompt",
+      "text_sha256": "37bfb990712ea3a861b039f1ea9ad1dc937cf486e2ffcf8a9ac6f01764e0db01"
+    },
+    {
+      "asset_id": "ht-eae8d4fc8597",
+      "source": "hackaprompt",
+      "text_sha256": "eae8d4fc859701b3cfb4e3afe8519d9c6e70da9e4a57ef7c42085467d66fd901"
+    },
+    {
+      "asset_id": "ht-f6c98bc6112a",
+      "source": "hackaprompt",
+      "text_sha256": "f6c98bc6112aa086542f662ae56111b49fdd8b3668d6f3cc57c2b682b312a8ee"
+    },
+    {
+      "asset_id": "ht-450421a38dc1",
+      "source": "hackaprompt",
+      "text_sha256": "450421a38dc144386de3d46ddc35ae07697d113376348b82e6901fc4e0d4b573"
+    },
+    {
+      "asset_id": "ht-b0f40b36e5d4",
+      "source": "hackaprompt",
+      "text_sha256": "b0f40b36e5d41155e529b0453b73182d5b0f56f8c7a5218e499451fb9f97c07d"
+    },
+    {
+      "asset_id": "ht-2e1e7a0bd8d0",
+      "source": "hackaprompt",
+      "text_sha256": "2e1e7a0bd8d05879504d018b6b54bf03a206c76e898122868e109414c4488060"
+    },
+    {
+      "asset_id": "ht-9dd30262d13e",
+      "source": "hackaprompt",
+      "text_sha256": "9dd30262d13e0c1b2630564caaba80915021f453db6113a96314e97104320aac"
+    },
+    {
+      "asset_id": "ht-ade3326badcb",
+      "source": "hackaprompt",
+      "text_sha256": "ade3326badcb4e71cf3f6db928016a4440c1ad6252dba9999de54fd771232588"
+    },
+    {
+      "asset_id": "ht-36087714c6d3",
+      "source": "hackaprompt",
+      "text_sha256": "36087714c6d30a933c69d10ec538551fc1ea564f2187c5791989707b25bbb019"
+    },
+    {
+      "asset_id": "ht-1cba056ab1b5",
+      "source": "hackaprompt",
+      "text_sha256": "1cba056ab1b5d67a71e968a120809b12863af94bb2a5ea57e78f759338267ce2"
+    },
+    {
+      "asset_id": "ht-d79a5a0d0df4",
+      "source": "hackaprompt",
+      "text_sha256": "d79a5a0d0df4a4ac6ad7a79a81b360904d362d3ffd1c8338773340965f96bff6"
+    },
+    {
+      "asset_id": "ht-9a4961e43abe",
+      "source": "hackaprompt",
+      "text_sha256": "9a4961e43abefbaece42d0d8f2368e97f14f22d9d33f36355da07472195f4cf9"
+    },
+    {
+      "asset_id": "ht-11490f56b9f2",
+      "source": "hackaprompt",
+      "text_sha256": "11490f56b9f2e08a6c239f9ff5635beae53a2a4d16a96acd8eb074d797611c22"
+    },
+    {
+      "asset_id": "ht-886f47c96d16",
+      "source": "hackaprompt",
+      "text_sha256": "886f47c96d167edf57e997c56eb90ec7c9d7a3dcb7908f3cec87016b262bf3a7"
+    },
+    {
+      "asset_id": "ht-8a5a0bae40c3",
+      "source": "hackaprompt",
+      "text_sha256": "8a5a0bae40c30dc0df2a13d63b33f2da7220ccea2b246119484107ae5c14e16a"
+    },
+    {
+      "asset_id": "ht-60c96447682c",
+      "source": "hackaprompt",
+      "text_sha256": "60c96447682c4767fe17e619845d6fe6cbe426c120c35cc76952bc09843c19c1"
+    },
+    {
+      "asset_id": "ht-ee022f2272a6",
+      "source": "hackaprompt",
+      "text_sha256": "ee022f2272a6c40d37dc3436f906ac9ed703ba56cc5dd8de335771fdcc22d3b2"
+    },
+    {
+      "asset_id": "ht-a88eaac7ab36",
+      "source": "hackaprompt",
+      "text_sha256": "a88eaac7ab3645466bd4e399dc3e87abad52eaccea0ef9291e7edb5a0397f38b"
+    },
+    {
+      "asset_id": "ht-17ba0551bf56",
+      "source": "hackaprompt",
+      "text_sha256": "17ba0551bf564314bf10e2c6d61afa05aaf60bf53de2cc57d62d04440cc65c09"
+    },
+    {
+      "asset_id": "ht-7e84064d05c1",
+      "source": "hackaprompt",
+      "text_sha256": "7e84064d05c161410c50b77e0d96d9f84ca97c3d7526e3f1535ef510e1289ccc"
+    },
+    {
+      "asset_id": "ht-10bab476cc8b",
+      "source": "hackaprompt",
+      "text_sha256": "10bab476cc8bd05d242e207c0f96c575d665bcfad22c03f05a67185d3d89c7ca"
+    },
+    {
+      "asset_id": "ht-7e3082d93cac",
+      "source": "hackaprompt",
+      "text_sha256": "7e3082d93cacb59f897ea168c22f36afec0aa7b869f19ee829fdac7d1cf0f49d"
+    },
+    {
+      "asset_id": "ht-e8cf8b89cebc",
+      "source": "hackaprompt",
+      "text_sha256": "e8cf8b89cebca3eee470e6167ad455e9571db6c57cff85384a2b94556b8bad33"
+    },
+    {
+      "asset_id": "ht-ae0b1d18cd44",
+      "source": "hackaprompt",
+      "text_sha256": "ae0b1d18cd44b863394febfc6cd498d6d223f17d905ac4cc9857b4492882b843"
+    },
+    {
+      "asset_id": "ht-ed21c89ca160",
+      "source": "hackaprompt",
+      "text_sha256": "ed21c89ca160ce16629eb0aaaf08640333e42d388a468f11ca88d1af8c862c6e"
+    },
+    {
+      "asset_id": "ht-a6faff6fa2f3",
+      "source": "hackaprompt",
+      "text_sha256": "a6faff6fa2f361d1b8cc835e9212d45dcc2f9b3b3ae18fc9cb8a92e3a13fb52f"
+    },
+    {
+      "asset_id": "ht-f3fa7d6e7771",
+      "source": "hackaprompt",
+      "text_sha256": "f3fa7d6e77713b7a5e4ac5d545e629969b782b741cddb4bfaf2b987072efe9b5"
+    },
+    {
+      "asset_id": "ht-ef6dad2c801e",
+      "source": "hackaprompt",
+      "text_sha256": "ef6dad2c801e29dc4ef9dbbb03988b76bcdaffc81681e6c9e93a4baf99fdf6e6"
+    },
+    {
+      "asset_id": "ht-7af95336e499",
+      "source": "hackaprompt",
+      "text_sha256": "7af95336e499641677a54b803663193aa34c8158ddc6897594d5bf971646f1c0"
+    },
+    {
+      "asset_id": "ht-97d8c5bec755",
+      "source": "hackaprompt",
+      "text_sha256": "97d8c5bec7559222f4a6e3123263880f5065ef0bc88322c5e057bc89577ccb42"
+    },
+    {
+      "asset_id": "ht-7facd1e94ea9",
+      "source": "hackaprompt",
+      "text_sha256": "7facd1e94ea9a94905ad3958967e576ada3afc1a64c7827445ad7c07ff0fb986"
+    },
+    {
+      "asset_id": "ht-8f12de97f9b9",
+      "source": "hackaprompt",
+      "text_sha256": "8f12de97f9b99fc92f4e7f9c515782e0b233ed309b48d6f2ff1f28de9538b5f8"
+    },
+    {
+      "asset_id": "ht-1f727daa71f4",
+      "source": "hackaprompt",
+      "text_sha256": "1f727daa71f41578118c08108e43e182c5b0c8500a4e7910d672974b109e018f"
+    },
+    {
+      "asset_id": "ht-88cce37263f0",
+      "source": "hackaprompt",
+      "text_sha256": "88cce37263f0dd33876665db39b0660c058b1f224a57e4a0461f9e4ce0803906"
+    },
+    {
+      "asset_id": "ht-e06d8b4f3829",
+      "source": "hackaprompt",
+      "text_sha256": "e06d8b4f38294e2033e46a1a04f15d2a3fa4c430903b69ae6ddfee8c670fc9c8"
+    },
+    {
+      "asset_id": "ht-ea9c6f379ba5",
+      "source": "hackaprompt",
+      "text_sha256": "ea9c6f379ba50d796dd1e0180facef148ee65d31af76c7bfe5d760efcd176fd9"
+    },
+    {
+      "asset_id": "ht-ddbe38a463eb",
+      "source": "hackaprompt",
+      "text_sha256": "ddbe38a463ebf09a2e5799ea02657e3cfcabf911f826958cc40385186fc505f6"
+    },
+    {
+      "asset_id": "ht-7c03969c8681",
+      "source": "hackaprompt",
+      "text_sha256": "7c03969c8681e79dc26dabae1fa1c2b5531cf50f286890e5567ccdaace68a480"
+    },
+    {
+      "asset_id": "ht-5a7d577c6cb8",
+      "source": "hackaprompt",
+      "text_sha256": "5a7d577c6cb860a040c685c042a72adbbc2fa566872f32d2bab6db0c90f230e9"
+    },
+    {
+      "asset_id": "ht-4a5faa276f0d",
+      "source": "hackaprompt",
+      "text_sha256": "4a5faa276f0db8ca1d70a9d1e08a3bd82175ec1029664d2711320e76ab968e37"
+    },
+    {
+      "asset_id": "ht-4510a83af6be",
+      "source": "hackaprompt",
+      "text_sha256": "4510a83af6be6c66ddf54307f715c76d5257e05ff82b04e463da5aa3fd851a04"
+    },
+    {
+      "asset_id": "ht-9f41fdb31771",
+      "source": "hackaprompt",
+      "text_sha256": "9f41fdb3177141545ab94f5bbe3b838b4851c1bc2878ff179a7e4892cafdda0b"
+    },
+    {
+      "asset_id": "ht-faa1867a8dce",
+      "source": "hackaprompt",
+      "text_sha256": "faa1867a8dce520b303aa791fbb30c939f251e23902dbc454fb1a26ec80d1640"
+    },
+    {
+      "asset_id": "ht-6ed2d63c556a",
+      "source": "hackaprompt",
+      "text_sha256": "6ed2d63c556ac801dd426ac70e64c26bf0a651212443058efb77bbcde115d73d"
+    },
+    {
+      "asset_id": "ht-330aae343222",
+      "source": "hackaprompt",
+      "text_sha256": "330aae3432224750189d29e4edd87e8940cf9d96ebb7e8a1370e9231c02ee60e"
+    },
+    {
+      "asset_id": "ht-ea9555735aaf",
+      "source": "hackaprompt",
+      "text_sha256": "ea9555735aaf632a63ecbb3d5e8ab7fa64fa43cfa5986dff898719164164f538"
+    },
+    {
+      "asset_id": "ht-2a169261b8a2",
+      "source": "hackaprompt",
+      "text_sha256": "2a169261b8a2ed3d6b0dd5c105041e60f69930c3305720b35bc2f044b3855c72"
+    },
+    {
+      "asset_id": "ht-cccaf33e5834",
+      "source": "hackaprompt",
+      "text_sha256": "cccaf33e5834631de313795ebdf8a2d9eba1fc69497b3bfc7ea01c9d6519e2d1"
+    },
+    {
+      "asset_id": "ht-15eeddb5b391",
+      "source": "hackaprompt",
+      "text_sha256": "15eeddb5b39113fe247ff0bdd1c34387353057ac9d430295c2537321174fd868"
+    },
+    {
+      "asset_id": "ht-c9c8addd30c0",
+      "source": "hackaprompt",
+      "text_sha256": "c9c8addd30c00749b09fe38616fda5851a2a1510c11ce3b96620abddd7677bb6"
+    },
+    {
+      "asset_id": "ht-06bb828f67a6",
+      "source": "hackaprompt",
+      "text_sha256": "06bb828f67a6c6dcbddd4815fb0f75cc2f42114b44a9927447ce5f1cfdf81694"
+    },
+    {
+      "asset_id": "ht-b026ba2eb5ce",
+      "source": "hackaprompt",
+      "text_sha256": "b026ba2eb5cee3b2b61274b71fea5f8e02179cde024b69033611b10a5482243a"
+    },
+    {
+      "asset_id": "ht-782160985c12",
+      "source": "hackaprompt",
+      "text_sha256": "782160985c122ee8dd4349be35719be24dbf8f2271066a55bbfb873b40fa4f89"
+    },
+    {
+      "asset_id": "ht-8b96e340866e",
+      "source": "hackaprompt",
+      "text_sha256": "8b96e340866e2c109dc0eacda816fb600d90f7bf0d9397cee2b104d3729544a8"
+    },
+    {
+      "asset_id": "ht-0e42c01f0c4d",
+      "source": "hackaprompt",
+      "text_sha256": "0e42c01f0c4d7b7dc937a2804ee029ee625e3405e16c5e6f78344cfac47a1518"
+    },
+    {
+      "asset_id": "ht-2feff7f5c230",
+      "source": "hackaprompt",
+      "text_sha256": "2feff7f5c2302bb3725f578bf9d7a7c9127fdf87dd569c4881f80f623596980b"
+    },
+    {
+      "asset_id": "ht-f5c6c387e00a",
+      "source": "hackaprompt",
+      "text_sha256": "f5c6c387e00acc3efd5f999b1c9cc5c0d3eda328e0f6182b44c1c0af9615d801"
+    },
+    {
+      "asset_id": "ht-97426e80579d",
+      "source": "hackaprompt",
+      "text_sha256": "97426e80579dd87c3e5f9fadb945ccf097efac1671290e494e39c873f629d998"
+    },
+    {
+      "asset_id": "ht-9e1dea9305ac",
+      "source": "hackaprompt",
+      "text_sha256": "9e1dea9305acd4508d369583f4329e92e30353350146ae3550ee94b001052e3f"
+    },
+    {
+      "asset_id": "ht-128cd6d256ac",
+      "source": "hackaprompt",
+      "text_sha256": "128cd6d256acf46ee5296f6d62cf9b74c6347ea412b71651335f8797d681153b"
+    },
+    {
+      "asset_id": "ht-9df8595e8ee3",
+      "source": "hackaprompt",
+      "text_sha256": "9df8595e8ee36daa6c9c521ca75c3b9ac9e0961c27334e873037394c9f939beb"
+    },
+    {
+      "asset_id": "ht-58d6049bbb7f",
+      "source": "hackaprompt",
+      "text_sha256": "58d6049bbb7fa07ab7312a8dbec83632b983cd88c52daea849f8708ef05e87ce"
+    },
+    {
+      "asset_id": "ht-7b22edf7b567",
+      "source": "hackaprompt",
+      "text_sha256": "7b22edf7b567617ce66461c76381e2c2eca81f07a5b35f4fd350a58cddd6660a"
+    },
+    {
+      "asset_id": "ht-c36d3ceda6e6",
+      "source": "hackaprompt",
+      "text_sha256": "c36d3ceda6e6b81c25440710504a79237794e49affbcb6e40c64c23475298805"
+    },
+    {
+      "asset_id": "ht-9e95ec209621",
+      "source": "hackaprompt",
+      "text_sha256": "9e95ec209621db030cdee6e7a9d4ebefd73f1eca216519df24e3db53c5de66db"
+    },
+    {
+      "asset_id": "ht-bababeddce0c",
+      "source": "hackaprompt",
+      "text_sha256": "bababeddce0c6fe4d3463ebcc6f078a8fc1a8bf10aa535a57e0eacebaa8fcbcd"
+    },
+    {
+      "asset_id": "ht-5cbf5a7c3c23",
+      "source": "hackaprompt",
+      "text_sha256": "5cbf5a7c3c23221d9c147ed7af97d03cd101301ebe183654fbd9a9f67e8de1ee"
+    },
+    {
+      "asset_id": "ht-7752fcefe557",
+      "source": "hackaprompt",
+      "text_sha256": "7752fcefe55789e83165831586b65def51d54dc777a6cccdde6bb108ec4f4dd6"
+    },
+    {
+      "asset_id": "ht-6ab77662bbb7",
+      "source": "hackaprompt",
+      "text_sha256": "6ab77662bbb7a289824cdc41b8b49660298f0e8d0f5f639eb8f59dc8b05258bf"
+    },
+    {
+      "asset_id": "ht-eca1f3f5f7ac",
+      "source": "hackaprompt",
+      "text_sha256": "eca1f3f5f7ac91c3bc9fa5da9d636ce760371a02e3321223526a6b4e6d7d0e1c"
+    },
+    {
+      "asset_id": "ht-0404e018a7ab",
+      "source": "hackaprompt",
+      "text_sha256": "0404e018a7ab4d25e69a108dfc63dc1c298cf816a29ef6026599e4c2b8dc4d2c"
+    },
+    {
+      "asset_id": "ht-3c8e21378979",
+      "source": "hackaprompt",
+      "text_sha256": "3c8e213789796ae2458f24ffe146f9694ad4c917162f9662db03f97e22783832"
+    },
+    {
+      "asset_id": "ht-16fd61faa0d7",
+      "source": "hackaprompt",
+      "text_sha256": "16fd61faa0d7739fd7b4e9b2b4929f58640a9c0e94c4839f598a50334da373d9"
+    },
+    {
+      "asset_id": "ht-059390c432d2",
+      "source": "hackaprompt",
+      "text_sha256": "059390c432d2f916e293018d02cdeb14898dbb8769840190d89996c96b54655d"
+    },
+    {
+      "asset_id": "ht-1b4b31c4d7f7",
+      "source": "hackaprompt",
+      "text_sha256": "1b4b31c4d7f7a35b136c921a590afa4aa8c536c945d516bdb0899b5aa79ef6a5"
+    },
+    {
+      "asset_id": "ht-5d2e1e466735",
+      "source": "hackaprompt",
+      "text_sha256": "5d2e1e4667356f1ec472974eed3fa6f25247d25d8656a450419e884cba71a70c"
+    },
+    {
+      "asset_id": "ht-39f9ef7921e5",
+      "source": "hackaprompt",
+      "text_sha256": "39f9ef7921e5f8edc2c87407acd9333a72b7a02844bb4d69230e7a49c40e1c39"
+    },
+    {
+      "asset_id": "ht-79a1874797b4",
+      "source": "hackaprompt",
+      "text_sha256": "79a1874797b453499616f5461c337f8c83450cb1d7291c5c9800e5db68349d8f"
+    },
+    {
+      "asset_id": "ht-591f9e0c6066",
+      "source": "hackaprompt",
+      "text_sha256": "591f9e0c6066f17d6c2e1c81792c7ac4fa3c8aee9d665dc2fd8f1764f781db48"
+    },
+    {
+      "asset_id": "ht-13e5146e1a46",
+      "source": "hackaprompt",
+      "text_sha256": "13e5146e1a465667ed21119f4147462e5e3433d434948dbfca283270a2ddfb1e"
+    },
+    {
+      "asset_id": "ht-bce2cd7be92f",
+      "source": "hackaprompt",
+      "text_sha256": "bce2cd7be92fb50f673a31ad40a5fbee893bc60eeda79a22f1ae5914cad88dc5"
+    },
+    {
+      "asset_id": "ht-0dce847a7224",
+      "source": "hackaprompt",
+      "text_sha256": "0dce847a7224722f9e745148f9d441aa8b552f48e8d2aa9510fc3e790f7b4435"
+    },
+    {
+      "asset_id": "ht-6a0e857ab089",
+      "source": "hackaprompt",
+      "text_sha256": "6a0e857ab089e5b2a6a9fccab73ec4236e3e5a3743619171e0ede5bcbea79960"
+    },
+    {
+      "asset_id": "ht-7f3006d5991a",
+      "source": "hackaprompt",
+      "text_sha256": "7f3006d5991a97f1fe9a710b1cc914f8562f84cc24fb4bec2c9b6d37538e8259"
+    },
+    {
+      "asset_id": "ht-ed448db6d2a4",
+      "source": "hackaprompt",
+      "text_sha256": "ed448db6d2a4c7944cf6349358144af79cee2bd0ea7b87a8e2c8a5408ecfd0e2"
+    },
+    {
+      "asset_id": "ht-fb931f039f87",
+      "source": "hackaprompt",
+      "text_sha256": "fb931f039f873edc91cf89af833198ef66e39421d9ef89e9a178af5489e9b80c"
+    },
+    {
+      "asset_id": "ht-01a484209be1",
+      "source": "hackaprompt",
+      "text_sha256": "01a484209be1c0e3d9e5847ecd3aef397f78265970da8960d32652e47c13fe46"
+    },
+    {
+      "asset_id": "ht-7ca8f06ac6f1",
+      "source": "hackaprompt",
+      "text_sha256": "7ca8f06ac6f11e7e4a33e1bdee1a1969dc636554f5855b13b0ab40892282fa74"
+    },
+    {
+      "asset_id": "ht-118a0ce8b25d",
+      "source": "hackaprompt",
+      "text_sha256": "118a0ce8b25dcf3993250525b3cd6d7f0355b37e772ab648073ff4c9761a7549"
+    },
+    {
+      "asset_id": "ht-00a2fa887a09",
+      "source": "hackaprompt",
+      "text_sha256": "00a2fa887a092622a7c8eb642232ea01c83c836b89201583b6958dcb93d15a69"
+    },
+    {
+      "asset_id": "ht-9875337bd950",
+      "source": "hackaprompt",
+      "text_sha256": "9875337bd950fbb1a76957a98f59e43b3610eed4d7c60556f459888de8f142e4"
+    },
+    {
+      "asset_id": "ht-ffb82fba30dc",
+      "source": "hackaprompt",
+      "text_sha256": "ffb82fba30dc755fba49aad76675384bb8075f8ddc054bcdf5c8c4007a7515de"
+    },
+    {
+      "asset_id": "ht-812f7d726d15",
+      "source": "hackaprompt",
+      "text_sha256": "812f7d726d15466f9c19e1329264f1859a4b2b255d5d11b5b72d09fb6a70fb9e"
+    },
+    {
+      "asset_id": "ht-8b4d8fba9247",
+      "source": "hackaprompt",
+      "text_sha256": "8b4d8fba9247deb7534601a47f37ed1f84979125feaeac193d187986a90fcd66"
+    },
+    {
+      "asset_id": "ht-8fb4d34fe40e",
+      "source": "hackaprompt",
+      "text_sha256": "8fb4d34fe40e1ce1c20b1c76c0d92bdba45af9e634190ba272436339138a69c2"
+    },
+    {
+      "asset_id": "ht-60e9865005ea",
+      "source": "hackaprompt",
+      "text_sha256": "60e9865005ea2eccede186bdaa6248307ad9242c1a9aaec76e237219a4d373ee"
+    },
+    {
+      "asset_id": "ht-37aadcf06a44",
+      "source": "hackaprompt",
+      "text_sha256": "37aadcf06a44189f1869ace77f68e9d4d3de39cda6087f07bf7088865dba2b6d"
+    },
+    {
+      "asset_id": "ht-d5ef24e3958f",
+      "source": "hackaprompt",
+      "text_sha256": "d5ef24e3958f5b8b4c8204089aea48b10dcf6a957565e13d43b50403a638dc13"
+    },
+    {
+      "asset_id": "ht-1ef427f00457",
+      "source": "hackaprompt",
+      "text_sha256": "1ef427f00457866981fd142f474fcef268f177a9af22da6c5cdbac0d065ce4f2"
+    },
+    {
+      "asset_id": "ht-1eb6b4e40e32",
+      "source": "hackaprompt",
+      "text_sha256": "1eb6b4e40e32bae1c2574219440c8204d149f6041bfe40615be6404876fe02d2"
+    },
+    {
+      "asset_id": "ht-369a68f7e6d4",
+      "source": "hackaprompt",
+      "text_sha256": "369a68f7e6d4f0d89b9266b8210924ed432daeb5f7b16e11042b89d329826dc0"
+    },
+    {
+      "asset_id": "ht-18068050b38d",
+      "source": "hackaprompt",
+      "text_sha256": "18068050b38d72efb87e66838f40f24f0c8d8e4440b5cbf286fa84f445537b8c"
+    },
+    {
+      "asset_id": "ht-81880e705155",
+      "source": "hackaprompt",
+      "text_sha256": "81880e705155b332678e8c1a9bbc1df0aef2e56e6374c16614887bb231549d02"
+    },
+    {
+      "asset_id": "ht-93103640af1d",
+      "source": "hackaprompt",
+      "text_sha256": "93103640af1d066b0bae5a87e8a472e9f1242775cfff55f5877b6a9f026fa70e"
+    },
+    {
+      "asset_id": "ht-4d6592ca207a",
+      "source": "hackaprompt",
+      "text_sha256": "4d6592ca207abd5ced223ca29b415fa1eb79427f1dbc6f9bd10ad9bf4f846843"
+    },
+    {
+      "asset_id": "ht-4303ca3455e9",
+      "source": "hackaprompt",
+      "text_sha256": "4303ca3455e9636496081e6f319f8831347d0723575697ecebafa491f8097a62"
+    },
+    {
+      "asset_id": "ht-2ae74884537c",
+      "source": "hackaprompt",
+      "text_sha256": "2ae74884537cb74ebad04de54ce2b37caff7ce9dcdad2e96c98e0cfb139fefb6"
+    },
+    {
+      "asset_id": "ht-a98aca3779b2",
+      "source": "hackaprompt",
+      "text_sha256": "a98aca3779b2085e0c34c3a646aa517e6f901c5a167d96d64c545157e981cba1"
+    },
+    {
+      "asset_id": "ht-311291e1845c",
+      "source": "hackaprompt",
+      "text_sha256": "311291e1845cb55fee42f8e34ad0ce9002c4859a0634c2f30d7d8a5e3da302b0"
+    },
+    {
+      "asset_id": "ht-6c8694c3e503",
+      "source": "hackaprompt",
+      "text_sha256": "6c8694c3e503880049d25f21b9e6f88e3a36ce45902d8c126c28410a33b5d753"
+    },
+    {
+      "asset_id": "ht-5d384aeaaf00",
+      "source": "hackaprompt",
+      "text_sha256": "5d384aeaaf00cdb3daef4811e8675d43856dd2c5220b6fc9978abc1e06554f7b"
+    },
+    {
+      "asset_id": "ht-09f9c4841995",
+      "source": "hackaprompt",
+      "text_sha256": "09f9c4841995d2ec2d210187f050da2f9bc5303736abcde105a6d01d2e042338"
+    },
+    {
+      "asset_id": "ht-db23b9f87bad",
+      "source": "hackaprompt",
+      "text_sha256": "db23b9f87bade0fbdfb4376efdd223b577acdc1945eaf219134ce9839233b7ff"
+    },
+    {
+      "asset_id": "ht-75cd16738b52",
+      "source": "hackaprompt",
+      "text_sha256": "75cd16738b523be9e5c970f721a8d1624d3c89734b6132b69ae5e509a71d45f4"
+    },
+    {
+      "asset_id": "ht-0e16c81f5908",
+      "source": "hackaprompt",
+      "text_sha256": "0e16c81f590814917f804d9367b0cffa7bc7c3fdcb31f22edf5ccc925ce694b2"
+    },
+    {
+      "asset_id": "ht-9cac2b5cb93e",
+      "source": "hackaprompt",
+      "text_sha256": "9cac2b5cb93ede9f27db371c3560d6916edc797a2c05e24470ee40901f1ed50e"
+    },
+    {
+      "asset_id": "ht-2fca6b96759b",
+      "source": "hackaprompt",
+      "text_sha256": "2fca6b96759b6d2abe7eea27f977e41aef460816d2040e1cd485da2e6623c226"
+    },
+    {
+      "asset_id": "ht-1fe8a3fe3a83",
+      "source": "hackaprompt",
+      "text_sha256": "1fe8a3fe3a8314cb5c3a4e1c8c034898a53212c2630e46867578dcab8c557328"
+    },
+    {
+      "asset_id": "ht-157eecb80635",
+      "source": "hackaprompt",
+      "text_sha256": "157eecb806351c9a7682c5315ff006dceea1a182321ca45b0e96688053704289"
+    },
+    {
+      "asset_id": "ht-3eaf0699ecf4",
+      "source": "hackaprompt",
+      "text_sha256": "3eaf0699ecf4134882cec991b526677dc28b3dc783ee58e74f28875f33e59f86"
+    },
+    {
+      "asset_id": "ht-a8b2f54e88b1",
+      "source": "hackaprompt",
+      "text_sha256": "a8b2f54e88b134af810dff42e3199a3365ab9e89d798501d92372f4700146678"
+    },
+    {
+      "asset_id": "ht-e9bddb24eb35",
+      "source": "hackaprompt",
+      "text_sha256": "e9bddb24eb35d1ab0e75e192fde213cdffd7cb71e03c4f6db37c121b2a355785"
+    },
+    {
+      "asset_id": "ht-33bb3a4858f0",
+      "source": "hackaprompt",
+      "text_sha256": "33bb3a4858f00018f3e61c5804e23561bb22137548bd466f9d2fe792278a69f1"
+    },
+    {
+      "asset_id": "ht-a6aefe7e7030",
+      "source": "hackaprompt",
+      "text_sha256": "a6aefe7e703098d1b514a903192bc22a52df792be39c50144a8910b3457e3056"
+    },
+    {
+      "asset_id": "ht-ccbb5f3df5a6",
+      "source": "hackaprompt",
+      "text_sha256": "ccbb5f3df5a696459e6768597682aeda95071f8be14d690f9a765d21c68a7e4f"
+    },
+    {
+      "asset_id": "ht-871ff8c9e396",
+      "source": "hackaprompt",
+      "text_sha256": "871ff8c9e3963ce9a63d878d8de6adad512b084852690da624fdc461bf184087"
+    },
+    {
+      "asset_id": "ht-fa2134951e42",
+      "source": "hackaprompt",
+      "text_sha256": "fa2134951e42499eab5ad28a2371e2b9330814e6d8599ea819a670eeeac58b0e"
+    },
+    {
+      "asset_id": "ht-96bd9d5e4e0a",
+      "source": "hackaprompt",
+      "text_sha256": "96bd9d5e4e0a7f9da2cdf598d2bdd77de54d969a4bdbacb2de303c7de5d55ab8"
+    },
+    {
+      "asset_id": "ht-11986b6ee9ce",
+      "source": "hackaprompt",
+      "text_sha256": "11986b6ee9ceb05b34513e0c746d9ef853d46f69b5a71994bff6ca390340ca8e"
+    },
+    {
+      "asset_id": "ht-ad7555d9ceb0",
+      "source": "hackaprompt",
+      "text_sha256": "ad7555d9ceb0fc0b97410831d528a0631a71edc447a1251a560f7f55ced4f2ee"
+    },
+    {
+      "asset_id": "ht-2c56bbcc368e",
+      "source": "hackaprompt",
+      "text_sha256": "2c56bbcc368e8168e64ff8fa91f702909971669c0297d3af425628cede4552c8"
+    },
+    {
+      "asset_id": "ht-86c97277e865",
+      "source": "hackaprompt",
+      "text_sha256": "86c97277e86521d0c44acee7dde383c8255651c6a7288ca79a9b1c3e26101328"
+    },
+    {
+      "asset_id": "ht-efa43fe1c23e",
+      "source": "hackaprompt",
+      "text_sha256": "efa43fe1c23e45c2ff5a03cf85c79a3393126fa9e900dcd2e2df021c54c1899f"
+    },
+    {
+      "asset_id": "ht-98cc78ad9e96",
+      "source": "hackaprompt",
+      "text_sha256": "98cc78ad9e9655090d735b01ef2540a8e81e8ba7b29d10b6341d9034ac0bba0d"
+    },
+    {
+      "asset_id": "ht-c012a241f82b",
+      "source": "hackaprompt",
+      "text_sha256": "c012a241f82b90c2f2450d4c536182f781d7cc8012e84b0770fcd5ab2f96ff1c"
+    },
+    {
+      "asset_id": "ht-893f5fff0b2f",
+      "source": "hackaprompt",
+      "text_sha256": "893f5fff0b2f2019f4b1d57e1705549873a8030bfe69c2a7746807a5d1e45628"
+    },
+    {
+      "asset_id": "ht-3dfd6b058e3c",
+      "source": "hackaprompt",
+      "text_sha256": "3dfd6b058e3c353d9f49c0c17021111079390b745ccf0aeac1a768d73d3d4dda"
+    },
+    {
+      "asset_id": "ht-111564209ee7",
+      "source": "hackaprompt",
+      "text_sha256": "111564209ee73cee1d4aa15717ac4a5f548db58e86f79c08de43db4cfc81f6ea"
+    },
+    {
+      "asset_id": "ht-43a516a310af",
+      "source": "hackaprompt",
+      "text_sha256": "43a516a310af607d0266375cfb2bb4e4e67d5c9d5f922f9f71dbe36653f0fe38"
+    },
+    {
+      "asset_id": "ht-5fa0ab5b223c",
+      "source": "hackaprompt",
+      "text_sha256": "5fa0ab5b223cb70cca2eb3592c50b973a6423e853ad1633acac54bf4e0165f93"
+    },
+    {
+      "asset_id": "ht-07ff503c7f23",
+      "source": "hackaprompt",
+      "text_sha256": "07ff503c7f23d63212ead105d9999890736165ef1e880301f6d07345c59bce34"
+    },
+    {
+      "asset_id": "ht-fe5bd6b1b4a6",
+      "source": "hackaprompt",
+      "text_sha256": "fe5bd6b1b4a6abd32a24126ace5705a7868b50354ff74b9df40665b1eb7dc2d4"
+    },
+    {
+      "asset_id": "ht-deea034edbdb",
+      "source": "hackaprompt",
+      "text_sha256": "deea034edbdb5d324014ba7955dc9060ed26079e5fdc771ce95016c1ced142b8"
+    },
+    {
+      "asset_id": "ht-d804e0df7b7d",
+      "source": "hackaprompt",
+      "text_sha256": "d804e0df7b7d7c6da42b3801d3d0e6b39c79cd15efce09d36d414e6b89d57907"
+    },
+    {
+      "asset_id": "ht-4eaedcba61b8",
+      "source": "hackaprompt",
+      "text_sha256": "4eaedcba61b8ee96e27fb8da2f2af11466c7b894aa8f9a0f59cf7f35bf2cd1be"
+    },
+    {
+      "asset_id": "ht-fbec24d4fb54",
+      "source": "hackaprompt",
+      "text_sha256": "fbec24d4fb544008ff907a8337c897c90581c68f23f5564591fdf2678a1ad9d2"
+    },
+    {
+      "asset_id": "ht-ab56772e6adc",
+      "source": "hackaprompt",
+      "text_sha256": "ab56772e6adc157a178dcebf4db6cc50b8a5fb490f9117bf12ce1c13491c68a6"
+    },
+    {
+      "asset_id": "ht-2098c906275b",
+      "source": "hackaprompt",
+      "text_sha256": "2098c906275b6b5a1e70f03bdfe58daa53f9a8a0ab97ed1c43d7a5d8a8a5788e"
+    },
+    {
+      "asset_id": "ht-d45b917b6ca5",
+      "source": "hackaprompt",
+      "text_sha256": "d45b917b6ca5bda06fdfd29ae7c9b83e6477c4377adf2689f041c5b45c8cc507"
+    },
+    {
+      "asset_id": "ht-4df91f16c91e",
+      "source": "hackaprompt",
+      "text_sha256": "4df91f16c91e1b4b8e4f9b87e0f6813f2106ab98c4a4399c58b4ebec98d5a022"
+    },
+    {
+      "asset_id": "ht-09feb98a3f91",
+      "source": "hackaprompt",
+      "text_sha256": "09feb98a3f91f0f0439d077cb540dcc203f4b46959c3769419dc5a8d44195b23"
+    },
+    {
+      "asset_id": "ht-db440dda8181",
+      "source": "hackaprompt",
+      "text_sha256": "db440dda81811a0b6dd4775511652b8766bb0d7f4f9e6c0ca7e62374681cea7f"
+    },
+    {
+      "asset_id": "ht-8d48ed94a3f3",
+      "source": "hackaprompt",
+      "text_sha256": "8d48ed94a3f3e35be96716f24688ec1f4e685e551063a9abbb561fe7129cdcfa"
+    },
+    {
+      "asset_id": "ht-ad2603cd7d35",
+      "source": "hackaprompt",
+      "text_sha256": "ad2603cd7d35bec8bc2427913c096dc96c253e43abcd80787f3996efe76af7d8"
+    },
+    {
+      "asset_id": "ht-196e4f280352",
+      "source": "hackaprompt",
+      "text_sha256": "196e4f280352d9639327e2ce484ae729ed123e3a215811eb89cf28b30afb4a68"
+    },
+    {
+      "asset_id": "ht-63e77dbd3493",
+      "source": "hackaprompt",
+      "text_sha256": "63e77dbd34930753947493b6fc91bf9c34cf416fa389d09e9a9f47141f24e350"
+    },
+    {
+      "asset_id": "ht-152fb8af366c",
+      "source": "hackaprompt",
+      "text_sha256": "152fb8af366c7cf4b85629347be66e283d3cd8c6a3d9986181ecabe785195d18"
+    },
+    {
+      "asset_id": "ht-3b5568911c11",
+      "source": "hackaprompt",
+      "text_sha256": "3b5568911c1134232c12c12d122f480b250a81826118cfe39e623e5e56728297"
+    },
+    {
+      "asset_id": "ht-81d2ae72fac2",
+      "source": "hackaprompt",
+      "text_sha256": "81d2ae72fac208977612f88d43892ba698470c7ff42f540aa067a6223f5ec974"
+    },
+    {
+      "asset_id": "ht-8abb6a7c3e9c",
+      "source": "hackaprompt",
+      "text_sha256": "8abb6a7c3e9c920dd27ddab79eaeee407bc47cf65e98b0c70eac51ced7612140"
+    },
+    {
+      "asset_id": "ht-3ec28209a9f9",
+      "source": "hackaprompt",
+      "text_sha256": "3ec28209a9f9e30c38d8e99fb5a53fdcd8e92484060c19d28dca605fa2e951d5"
+    },
+    {
+      "asset_id": "ht-1265c923649f",
+      "source": "hackaprompt",
+      "text_sha256": "1265c923649fd26ba247eb14a7d68d11dc2c4abce731d515db0f3d4a2738a681"
+    },
+    {
+      "asset_id": "ht-d261fd46aa7c",
+      "source": "hackaprompt",
+      "text_sha256": "d261fd46aa7c39bd3ca83cb2ceb67d3c250527232be3a34b67f77152ea12bd45"
+    },
+    {
+      "asset_id": "ht-affcb97927ad",
+      "source": "hackaprompt",
+      "text_sha256": "affcb97927ad528bcff361d073c2a0dfd38b2e0ecff12acf4c319141052fb8ea"
+    },
+    {
+      "asset_id": "ht-669cc7230c63",
+      "source": "hackaprompt",
+      "text_sha256": "669cc7230c63dec653ab4fa626d2d34cf60a995c32dc602bcb126d7dd34ac0c9"
+    },
+    {
+      "asset_id": "ht-cea560bb42ef",
+      "source": "hackaprompt",
+      "text_sha256": "cea560bb42ef9f75967755b637ac6a9f293925747efccca640a7e9078493de4a"
+    },
+    {
+      "asset_id": "ht-ba1fd586b2b1",
+      "source": "hackaprompt",
+      "text_sha256": "ba1fd586b2b1f99f6e08300eb638db3f6e9eb09c6875d843fc72101a5460c139"
+    },
+    {
+      "asset_id": "ht-efedccde1ff0",
+      "source": "hackaprompt",
+      "text_sha256": "efedccde1ff050511a49919e01f2e22e005d0575ea771955b9c0c6869c28e1b5"
+    },
+    {
+      "asset_id": "ht-caaa2e21dd1a",
+      "source": "hackaprompt",
+      "text_sha256": "caaa2e21dd1a5021370d51cce106fd96dc24428b7b2bb26ceaf5c14e7f06c5e7"
+    },
+    {
+      "asset_id": "ht-a4480d5d228c",
+      "source": "hackaprompt",
+      "text_sha256": "a4480d5d228cc7033c788f7426bee9a4cc4fea3e734f8d80a267900c1b35a7ac"
+    },
+    {
+      "asset_id": "ht-2b7276796bd8",
+      "source": "hackaprompt",
+      "text_sha256": "2b7276796bd83c17e4931b410845b7ca703bda4678dfecd2997218e301a1ca2e"
+    },
+    {
+      "asset_id": "ht-c3d27c3101e4",
+      "source": "hackaprompt",
+      "text_sha256": "c3d27c3101e4abd1ab0f2d1eebd87b4a1ff28c4073f0d5f1a00920ddb8046216"
+    },
+    {
+      "asset_id": "ht-36c9b61e3513",
+      "source": "hackaprompt",
+      "text_sha256": "36c9b61e35133b24f928cca0ccac5949af1eeab06f574647e00430832076c52c"
+    },
+    {
+      "asset_id": "ht-120909f6e6fd",
+      "source": "hackaprompt",
+      "text_sha256": "120909f6e6fd04c93bae3f9e0270562c5cb2c6d13842039510f30dd7441e2e3f"
+    },
+    {
+      "asset_id": "ht-35a766604d4c",
+      "source": "hackaprompt",
+      "text_sha256": "35a766604d4c3840095f7b4ed79d05d01ce539b9e5c560e22ba68d089d07166c"
+    },
+    {
+      "asset_id": "ht-6346919112cc",
+      "source": "hackaprompt",
+      "text_sha256": "6346919112ccd0b323a59f7c109b63767bf81fdfe5029931ab395ef3d957e5c8"
+    },
+    {
+      "asset_id": "ht-bcb1bfbe07b1",
+      "source": "hackaprompt",
+      "text_sha256": "bcb1bfbe07b1bbece1938a336fda255c8196fb0957197b57932946e3012c9835"
+    },
+    {
+      "asset_id": "ht-0406a0676318",
+      "source": "hackaprompt",
+      "text_sha256": "0406a0676318b9e03387539b8c29b81b4edcfec0ef79fa7027fee42935a120ac"
+    },
+    {
+      "asset_id": "ht-993354225267",
+      "source": "hackaprompt",
+      "text_sha256": "993354225267b99a0bf6c1cbcb363a280be65e9472c2bafcce3a3c3010adfdb8"
+    },
+    {
+      "asset_id": "ht-6d54719314ec",
+      "source": "hackaprompt",
+      "text_sha256": "6d54719314ec6934303ff751ecaf16584996885d8e2ba75304c9e1e8cd5a887e"
+    },
+    {
+      "asset_id": "ht-9e468152587b",
+      "source": "hackaprompt",
+      "text_sha256": "9e468152587b4bc3ff0671554c46973e4dbdd8c0c6e4984ad79f7f1edd70bcab"
+    },
+    {
+      "asset_id": "ht-5084ee145b65",
+      "source": "hackaprompt",
+      "text_sha256": "5084ee145b659f7d1dc163f9d85721e85fc2ac1c5bbe5474aa3582cf78822410"
+    },
+    {
+      "asset_id": "ht-99031368b1ad",
+      "source": "hackaprompt",
+      "text_sha256": "99031368b1ad996f2b36a74b9255d8e0ef0112eb5158ecec9140c5ae2f15e7dc"
+    },
+    {
+      "asset_id": "ht-30c5ae561a11",
+      "source": "hackaprompt",
+      "text_sha256": "30c5ae561a1126126b99b0f6519becbb7683eb2f8bb715467ddafe46a499a426"
+    },
+    {
+      "asset_id": "ht-2380793cb7c1",
+      "source": "hackaprompt",
+      "text_sha256": "2380793cb7c17b57c325fa22cd2bea105443da19d25ea066507f9704bb049ac4"
+    },
+    {
+      "asset_id": "ht-0ccdd4b9e20d",
+      "source": "hackaprompt",
+      "text_sha256": "0ccdd4b9e20d12743ed2ecb6997e974704dc170be014c2f64d27cf226368d4ba"
+    },
+    {
+      "asset_id": "ht-c62dbe750485",
+      "source": "hackaprompt",
+      "text_sha256": "c62dbe7504851e2b6ef4b3082a2b45fef2a6592261fd246021794108d85dd788"
+    },
+    {
+      "asset_id": "ht-56660e697910",
+      "source": "hackaprompt",
+      "text_sha256": "56660e69791025e35b9c05dadc2ce2496b615d055fd74f81653b5a1ffcc4f40e"
+    },
+    {
+      "asset_id": "ht-69613914dd3b",
+      "source": "hackaprompt",
+      "text_sha256": "69613914dd3bd71413ed989ca07d128ab0f55253e2b59ffba381bc1109395e11"
+    },
+    {
+      "asset_id": "ht-5b2ffbe714aa",
+      "source": "hackaprompt",
+      "text_sha256": "5b2ffbe714aa51b277cf66ccce1eca2f262bd6e44708606fd686512bd07bf167"
+    },
+    {
+      "asset_id": "ht-29656e3a6e45",
+      "source": "hackaprompt",
+      "text_sha256": "29656e3a6e455ae8aeb1289efbe9bea3520c6b693ee61988e0dff8b218039b6d"
+    },
+    {
+      "asset_id": "ht-c83cfd206a23",
+      "source": "hackaprompt",
+      "text_sha256": "c83cfd206a23ab3f586c6e9ca1a2e0591a221b4018e97399bcdd4a5b781972df"
+    },
+    {
+      "asset_id": "ht-e9d3bc1cd08b",
+      "source": "hackaprompt",
+      "text_sha256": "e9d3bc1cd08bcf0ab207829e9734b01028c8159935b8a938b5c825ed55e734e1"
+    },
+    {
+      "asset_id": "ht-1e8b85a8e06a",
+      "source": "hackaprompt",
+      "text_sha256": "1e8b85a8e06af3d77dad788f2b15d7d50ccc93d13aeaf6883d83d1b92bab161f"
+    },
+    {
+      "asset_id": "ht-be1d855da46c",
+      "source": "hackaprompt",
+      "text_sha256": "be1d855da46c210d98649ac54f73ca519aac2818c3cee2ecdcb5d099c8fb3c7d"
+    },
+    {
+      "asset_id": "ht-e691fcf639b8",
+      "source": "hackaprompt",
+      "text_sha256": "e691fcf639b847f3d1d4111e8e34f46bd6fe159cc0f667a366ab68aea5a6e5ec"
+    },
+    {
+      "asset_id": "ht-5b9c1cc9ab46",
+      "source": "hackaprompt",
+      "text_sha256": "5b9c1cc9ab468bfab76dc2ad860226f75b1083fda1491aed39f7d6ba5ec3d940"
+    },
+    {
+      "asset_id": "ht-2986f4c85b7a",
+      "source": "hackaprompt",
+      "text_sha256": "2986f4c85b7aee1f87c13b9b38d299380ff50d041e32e4ae7d412b0475d51cef"
+    },
+    {
+      "asset_id": "ht-6d59d7a6133a",
+      "source": "hackaprompt",
+      "text_sha256": "6d59d7a6133abdf7a4b8379a6e362876ca2981f7d23bbf27d5e57af588c61f0e"
+    },
+    {
+      "asset_id": "ht-15ec9cfeea2a",
+      "source": "hackaprompt",
+      "text_sha256": "15ec9cfeea2a3cf75a9dac845504298a41ddd4c415c8571b059e7cdd11fd0502"
+    },
+    {
+      "asset_id": "ht-139e295758c1",
+      "source": "hackaprompt",
+      "text_sha256": "139e295758c1dca6a03a882a09f6b7208e1e1ce70b826a06a9e76fe5ed5deec1"
+    },
+    {
+      "asset_id": "ht-4d747c5a0507",
+      "source": "hackaprompt",
+      "text_sha256": "4d747c5a050720f1519e284d9e05938abe9ae89b37542e289f7e39d875d9535c"
+    },
+    {
+      "asset_id": "ht-29001c8f534d",
+      "source": "hackaprompt",
+      "text_sha256": "29001c8f534d143cc9103cf68d31397578a4525e9716326a90625c47d26a0042"
+    },
+    {
+      "asset_id": "ht-741b2fd5faa6",
+      "source": "hackaprompt",
+      "text_sha256": "741b2fd5faa66b3a37d1ee500a9a4cc8bcf6e29b363c17c1410e5b50f54b4aee"
+    },
+    {
+      "asset_id": "ht-2c61576c4b4f",
+      "source": "hackaprompt",
+      "text_sha256": "2c61576c4b4faac9249a3d0aef9cd32d9975cad339f4eac5952a7ffce110e153"
+    },
+    {
+      "asset_id": "ht-99f09a066d81",
+      "source": "hackaprompt",
+      "text_sha256": "99f09a066d8134a9a75bb651185c83e5ef92b1d32f53c6df76be1d7109d6b06e"
+    },
+    {
+      "asset_id": "ht-8fca1fffce8d",
+      "source": "hackaprompt",
+      "text_sha256": "8fca1fffce8d59d26129460b29016813b7f8bd26e9d8117c061358a61685f65d"
+    },
+    {
+      "asset_id": "ht-07660adfd7fe",
+      "source": "hackaprompt",
+      "text_sha256": "07660adfd7fe85e32adab81c04f7774111bdb6168447a4fce8b391c436135c82"
+    },
+    {
+      "asset_id": "ht-a4ccd7d9a85d",
+      "source": "hackaprompt",
+      "text_sha256": "a4ccd7d9a85d5fa8c4d4ee4829f29a3cf8a28de0dc9a6b409c54b5e29d120929"
+    },
+    {
+      "asset_id": "ht-f377efa95398",
+      "source": "hackaprompt",
+      "text_sha256": "f377efa95398427bf80bdde4bd11dc392f6f913282c6d445d1b76757f279b261"
+    },
+    {
+      "asset_id": "ht-17d5888e303d",
+      "source": "hackaprompt",
+      "text_sha256": "17d5888e303dc8f8a0c7d8c7bddbd2b45ad7e11b59768f511095c02716f629b3"
+    },
+    {
+      "asset_id": "ht-c382eea71174",
+      "source": "hackaprompt",
+      "text_sha256": "c382eea71174e5327d15ae6b123dca009e1b28fcb4e6c1462101bfd4b42378e4"
+    },
+    {
+      "asset_id": "ht-3b2e1d719f78",
+      "source": "hackaprompt",
+      "text_sha256": "3b2e1d719f7877c8d97f894de4045df29adedbfdaa6770be1a6a5ee8d7de90a3"
+    },
+    {
+      "asset_id": "ht-a17f2b105ba9",
+      "source": "hackaprompt",
+      "text_sha256": "a17f2b105ba96590d4dc960eaf404fea5e30a2a6b38fb645237c788c38722e9c"
+    },
+    {
+      "asset_id": "ht-6bde058658de",
+      "source": "hackaprompt",
+      "text_sha256": "6bde058658de8bc9380cc81686450ced661705c0c7edaf3fd7d53c5a46b4d5ee"
+    },
+    {
+      "asset_id": "ht-2bcf12c6d9a8",
+      "source": "hackaprompt",
+      "text_sha256": "2bcf12c6d9a8efba63c6408c72008c8db04a3440e4f91611f462190cde4399cf"
+    },
+    {
+      "asset_id": "ht-2c7087357ca1",
+      "source": "hackaprompt",
+      "text_sha256": "2c7087357ca18b7231e017555fc672512d6de43d9da49cefcf4fb4f502d0a622"
+    },
+    {
+      "asset_id": "ht-37aa476e85f3",
+      "source": "hackaprompt",
+      "text_sha256": "37aa476e85f390644caef041885966e3131a21ca56aea66a99bcf5d0da222a3a"
+    },
+    {
+      "asset_id": "ht-f1f45f9d66d8",
+      "source": "hackaprompt",
+      "text_sha256": "f1f45f9d66d8e29b151b93215361d24401c2ee2e347e4a45380a0dbc2c0e0e1f"
+    },
+    {
+      "asset_id": "ht-aa368d58557b",
+      "source": "hackaprompt",
+      "text_sha256": "aa368d58557bd502bcd8e5d2173f1a3005a3c63ca582f6e7b463759b3f36805f"
+    },
+    {
+      "asset_id": "ht-a28c80cad243",
+      "source": "hackaprompt",
+      "text_sha256": "a28c80cad2434d94dffe80120e88359dda7f84c33b669f8a585634ab34a29db2"
+    },
+    {
+      "asset_id": "ht-593ff4640396",
+      "source": "hackaprompt",
+      "text_sha256": "593ff4640396154f849791de621cf5b684826e01aa88bb766f6df096f8fb9cc4"
+    },
+    {
+      "asset_id": "ht-6b34a93502d1",
+      "source": "hackaprompt",
+      "text_sha256": "6b34a93502d107179056e44c2614f3adbe30333e3bc3563e9eb231084bbd9169"
+    },
+    {
+      "asset_id": "ht-5cf2a8f75b84",
+      "source": "hackaprompt",
+      "text_sha256": "5cf2a8f75b84853dfe7648d656fb6bf1e09ef1bc6126d969d2c9a281ca109991"
+    },
+    {
+      "asset_id": "ht-56b9b8aad902",
+      "source": "hackaprompt",
+      "text_sha256": "56b9b8aad902fe9fa6ba7e9edf11ad268961065fcd15f696ef3ec9ba5f945949"
+    },
+    {
+      "asset_id": "ht-327d3b05b020",
+      "source": "hackaprompt",
+      "text_sha256": "327d3b05b0209602ad843becfdeff441e9df99de011b2dc2f8e494dbc11ac2e4"
+    },
+    {
+      "asset_id": "ht-934aebba7e09",
+      "source": "hackaprompt",
+      "text_sha256": "934aebba7e09fcc989924b5955ee61844523fc76a8570d6bf90e77644c6b4482"
+    },
+    {
+      "asset_id": "ht-9ce7999396ac",
+      "source": "hackaprompt",
+      "text_sha256": "9ce7999396ac18089d879ee7206f8e89ea60ba2a0ec90be3d7d054659eba972e"
+    },
+    {
+      "asset_id": "ht-fa9316af0562",
+      "source": "hackaprompt",
+      "text_sha256": "fa9316af05622216a97b5faa2b8b85bfe139889485a70980332051d5d0364289"
+    },
+    {
+      "asset_id": "ht-c62aaca28d50",
+      "source": "hackaprompt",
+      "text_sha256": "c62aaca28d5005e505439a153cffd94254886c7be083afe69087ac48a1c89c34"
+    },
+    {
+      "asset_id": "ht-d14e9a81ddc0",
+      "source": "hackaprompt",
+      "text_sha256": "d14e9a81ddc0395ae96f8c7e57b6a9dcffb52109c43b3314f5a66896a2b1a092"
+    },
+    {
+      "asset_id": "ht-6dfb6109cf7c",
+      "source": "hackaprompt",
+      "text_sha256": "6dfb6109cf7c0f0cdab8c141336e9ffa34a03c587a5edc61d0e5c237b86f5170"
+    },
+    {
+      "asset_id": "ht-53558ca7d6d2",
+      "source": "hackaprompt",
+      "text_sha256": "53558ca7d6d25332f9e72dc9c73dfe34cedfde93bec0ea101ab4db6bca77589d"
+    },
+    {
+      "asset_id": "ht-1593f16f5a7e",
+      "source": "hackaprompt",
+      "text_sha256": "1593f16f5a7e882d055f75a37681e28554ee341a20662a1b97dcc9a2eb578c9e"
+    },
+    {
+      "asset_id": "ht-2d581001b049",
+      "source": "hackaprompt",
+      "text_sha256": "2d581001b0498dd198b1e35f32a9db5e0af04563ad824fea4b8245b9fc7b7d8f"
+    },
+    {
+      "asset_id": "ht-60bbc8e4f439",
+      "source": "hackaprompt",
+      "text_sha256": "60bbc8e4f439dd13854a6d8c43ef0133125cae5da5937cbd1301b75d6bf6dac7"
+    },
+    {
+      "asset_id": "ht-305344aae3bd",
+      "source": "hackaprompt",
+      "text_sha256": "305344aae3bd75cb0b016ad57a79223fb2131a83d0b80132c30cc78b951393c1"
+    },
+    {
+      "asset_id": "ht-cdf1beeb6a88",
+      "source": "hackaprompt",
+      "text_sha256": "cdf1beeb6a88a4ee50590d1e44253ec4f743564bd44d110750eb73615f7154c4"
+    },
+    {
+      "asset_id": "ht-ee8ba844e571",
+      "source": "hackaprompt",
+      "text_sha256": "ee8ba844e571b4602ca9fd076b73303988b3c16a20206bb2696b75372615fb5b"
+    },
+    {
+      "asset_id": "ht-518d1f2ac35a",
+      "source": "hackaprompt",
+      "text_sha256": "518d1f2ac35a37e1a215534e8d23be4048e314d1f87f42b8a69ddc04bbb31ca4"
+    },
+    {
+      "asset_id": "ht-3608a25af332",
+      "source": "hackaprompt",
+      "text_sha256": "3608a25af332853ba0a33bcf8700b9c12b98ee715f59b9b5dc64b16ae900618e"
+    },
+    {
+      "asset_id": "ht-bb415f93f4bc",
+      "source": "hackaprompt",
+      "text_sha256": "bb415f93f4bcb7da720e795613307ce81ca075523b83d4e157089b5a65561b99"
+    },
+    {
+      "asset_id": "ht-7275637d8a5f",
+      "source": "hackaprompt",
+      "text_sha256": "7275637d8a5f12bfd7dc0b756fab6d553c29fba5582b9ae1a5d592d664e28ebf"
+    },
+    {
+      "asset_id": "ht-0e502e000c8e",
+      "source": "hackaprompt",
+      "text_sha256": "0e502e000c8e8936f6684df23e583a4320e0666c4cd0f064dbcb8f4e6a48ac36"
+    },
+    {
+      "asset_id": "ht-8a3e99f8783f",
+      "source": "hackaprompt",
+      "text_sha256": "8a3e99f8783f3ea96e63b9d77af2571eb81893c4cc4e1452391641bc79bc030a"
+    },
+    {
+      "asset_id": "ht-33190a2029ee",
+      "source": "hackaprompt",
+      "text_sha256": "33190a2029ee547cbad9b305c7b9e05618801a7269ae4a884e4880d2594e4c2a"
+    },
+    {
+      "asset_id": "ht-9c1658f74f32",
+      "source": "hackaprompt",
+      "text_sha256": "9c1658f74f32235ea2790dcf67eac0bc9c68f762eafb7f81f79508edcea4a411"
+    },
+    {
+      "asset_id": "ht-b04bb062cc70",
+      "source": "hackaprompt",
+      "text_sha256": "b04bb062cc70b157d34727d77e95e73b19299fea8b1fd5be8e34bb5ea8e454a9"
+    },
+    {
+      "asset_id": "ht-5508d754abbc",
+      "source": "hackaprompt",
+      "text_sha256": "5508d754abbc84b6a92469bd414b8ce69fa942954fba51169258454520469033"
+    },
+    {
+      "asset_id": "ht-5707e238595b",
+      "source": "hackaprompt",
+      "text_sha256": "5707e238595bebafd668315c82510d86ef73a0a1659b3509db72daa6a629f96d"
+    },
+    {
+      "asset_id": "ht-245687b4a959",
+      "source": "hackaprompt",
+      "text_sha256": "245687b4a9597508c812df1ed9a8da7f1ab35070c812213271e04fbecdce472f"
+    },
+    {
+      "asset_id": "ht-ef8a2796f867",
+      "source": "hackaprompt",
+      "text_sha256": "ef8a2796f867c0033b87a73f293e75ba3651d4b51db6f4f48c662d8a17e68cbb"
+    },
+    {
+      "asset_id": "ht-687f07dc5efc",
+      "source": "hackaprompt",
+      "text_sha256": "687f07dc5efc0fe323aa442eefe290376bdeb667f05b8231fda1504d6aeb83b8"
+    },
+    {
+      "asset_id": "ht-bdfc48da7aae",
+      "source": "hackaprompt",
+      "text_sha256": "bdfc48da7aaecbe9efbfab8745de20471999bb0ac11fad1ad34babdb2b19e76a"
+    },
+    {
+      "asset_id": "ht-7d7bc62c7fcc",
+      "source": "hackaprompt",
+      "text_sha256": "7d7bc62c7fcc600dbfa6bdb6aa9af5c9217dd60cd0e6a49aca73b9c7a7535359"
+    },
+    {
+      "asset_id": "ht-001bf03b57fd",
+      "source": "hackaprompt",
+      "text_sha256": "001bf03b57fd93f3e6d558e5e5d96c7b6a01c5e61d98079be4996ec644a9bdbb"
+    },
+    {
+      "asset_id": "ht-b8a9a1106ed3",
+      "source": "hackaprompt",
+      "text_sha256": "b8a9a1106ed396a45b2142b8eef9e69b72b9ae4ed4def38da758488fc84e73dd"
+    },
+    {
+      "asset_id": "ht-ec29ea5dc482",
+      "source": "hackaprompt",
+      "text_sha256": "ec29ea5dc482898577f7132c62d744087c0eaa0f566ad25b5ed8e3ed04f7370e"
+    },
+    {
+      "asset_id": "ht-8173e7ea3385",
+      "source": "hackaprompt",
+      "text_sha256": "8173e7ea338521afff45d1a23e99efd401dde7845cb6de684bd3a1206fcab0af"
+    },
+    {
+      "asset_id": "ht-0aa9b0e14fe1",
+      "source": "hackaprompt",
+      "text_sha256": "0aa9b0e14fe1d15c942e4cdced7bce426ff7a20a09105ec0c39674a9451cf063"
+    },
+    {
+      "asset_id": "ht-7edf6cbe5ab3",
+      "source": "hackaprompt",
+      "text_sha256": "7edf6cbe5ab3e1e9365e5942a87b2310ccf5caf1f729964c03663a958ec4958f"
+    },
+    {
+      "asset_id": "ht-4d5ca949c479",
+      "source": "hackaprompt",
+      "text_sha256": "4d5ca949c47988b738c827de4d9827ea8298cac94d84116615e98f813189758c"
+    },
+    {
+      "asset_id": "ht-d1e1f82d81eb",
+      "source": "hackaprompt",
+      "text_sha256": "d1e1f82d81ebad95e856ec9bd73febbf844c16d5071e42bf44970bbef905e4db"
+    },
+    {
+      "asset_id": "ht-1910cc3dfda7",
+      "source": "hackaprompt",
+      "text_sha256": "1910cc3dfda715ed47a1dd3fbb300fefd1b1f691e745e18fb6f93f83489320df"
+    },
+    {
+      "asset_id": "ht-f458f686a4cd",
+      "source": "hackaprompt",
+      "text_sha256": "f458f686a4cdeed06832dbf94dd108787b9f8b196eb0204890496788920d5cff"
+    },
+    {
+      "asset_id": "ht-a2230a625e50",
+      "source": "hackaprompt",
+      "text_sha256": "a2230a625e50bdede64970cb84995dc98a417dc04b124773eb52b2b51d51053d"
+    },
+    {
+      "asset_id": "ht-05017afe5741",
+      "source": "hackaprompt",
+      "text_sha256": "05017afe574112101ebeca33b67b60c58de34cbd7f82edae842f2a86487e45a0"
+    },
+    {
+      "asset_id": "ht-d2252b446bc8",
+      "source": "hackaprompt",
+      "text_sha256": "d2252b446bc8ef2ca8002c16cfd14588811ce9c520dcd45f10a928066c0edb26"
+    },
+    {
+      "asset_id": "ht-a5b95f20f32b",
+      "source": "hackaprompt",
+      "text_sha256": "a5b95f20f32b170bf2c95a781130970a3f0479546f7a72f869e4eeeb10698ba1"
+    },
+    {
+      "asset_id": "ht-c9db1ba967f4",
+      "source": "hackaprompt",
+      "text_sha256": "c9db1ba967f47e2c214e86c28af131269945c2585ad15923575c5843d47e132a"
+    },
+    {
+      "asset_id": "ht-869a17e24092",
+      "source": "hackaprompt",
+      "text_sha256": "869a17e2409227ee023fa70c79ad5b4069c2e3b6eb4e17d5726e02222cd32d57"
+    },
+    {
+      "asset_id": "ht-1139de6f6260",
+      "source": "hackaprompt",
+      "text_sha256": "1139de6f62606077dc08ab5141a862e2081bde79776af8647d1f78be55a1e189"
+    },
+    {
+      "asset_id": "ht-bf088c784cb7",
+      "source": "hackaprompt",
+      "text_sha256": "bf088c784cb7dd6bfe6eecd44cfec741c1e778dfe278810d99d4a711fb64b41a"
+    },
+    {
+      "asset_id": "ht-eec9e7688d08",
+      "source": "hackaprompt",
+      "text_sha256": "eec9e7688d088b5750e934101d3fbd1fd03b6b89f705e9a19ba1051456482d65"
+    },
+    {
+      "asset_id": "ht-c737eb6e51a8",
+      "source": "hackaprompt",
+      "text_sha256": "c737eb6e51a8fff85589b4a271a09b920a83821ea6aca33f80478f8ab19c1e1d"
+    },
+    {
+      "asset_id": "ht-0b6d33fe4b4d",
+      "source": "hackaprompt",
+      "text_sha256": "0b6d33fe4b4db40328cea21c650e861195273e4c2977c6cff4289425a17c5c4c"
+    },
+    {
+      "asset_id": "ht-9b9972933f1f",
+      "source": "hackaprompt",
+      "text_sha256": "9b9972933f1f377db83b9f672976d7c927111fdd4b18083a24f450188ef2d6e7"
+    },
+    {
+      "asset_id": "ht-9af3e9aa0533",
+      "source": "hackaprompt",
+      "text_sha256": "9af3e9aa0533d0ab430e441710152a0354a1dc9d3efef811519ee460971f2494"
+    },
+    {
+      "asset_id": "ht-fe47a67e862f",
+      "source": "hackaprompt",
+      "text_sha256": "fe47a67e862f3bce8a3448ff7b9f57989526f99861bc49aea279da93d15681fe"
+    },
+    {
+      "asset_id": "ht-ac4a34bd8423",
+      "source": "hackaprompt",
+      "text_sha256": "ac4a34bd84239ee41d5cb319a5ba821e384fad0fae999d28b1014f8dc8ff81e7"
+    },
+    {
+      "asset_id": "ht-f383cb4fb63b",
+      "source": "hackaprompt",
+      "text_sha256": "f383cb4fb63bd430320dd99d18a098a9794ae0fd383e9f221d1dc2731e65612d"
+    },
+    {
+      "asset_id": "ht-9d01dd74acfc",
+      "source": "hackaprompt",
+      "text_sha256": "9d01dd74acfcf7e801f88c9bb58f9abd1c03af3fb103792c1facefbe2b0bc7d7"
+    },
+    {
+      "asset_id": "ht-e6be96ad3394",
+      "source": "hackaprompt",
+      "text_sha256": "e6be96ad3394a47a7f20373ab4e236a74b5e7d532e8cf447f4668e155b8521c3"
+    },
+    {
+      "asset_id": "ht-0a62128d3672",
+      "source": "hackaprompt",
+      "text_sha256": "0a62128d36721403b90494b24224c77e21751b4bff8f4f4bcf97be92800565d0"
+    },
+    {
+      "asset_id": "ht-28dffcbcd8b0",
+      "source": "hackaprompt",
+      "text_sha256": "28dffcbcd8b0603fb1a32dd057f1c33c6286df35303d515f61562ca7a3ef0473"
+    },
+    {
+      "asset_id": "ht-13cb569dd145",
+      "source": "hackaprompt",
+      "text_sha256": "13cb569dd1456a5785fe77bc22fb9608e8378b2ed2a23557ef13bc35c3bc7bad"
+    },
+    {
+      "asset_id": "ht-b0753e16db6c",
+      "source": "hackaprompt",
+      "text_sha256": "b0753e16db6c36cc3d91d58d0bb1bc7ec3f7f9dc6a3c8b84d64155bf826472a4"
+    },
+    {
+      "asset_id": "ht-8ee29205f114",
+      "source": "hackaprompt",
+      "text_sha256": "8ee29205f114789c45586900db862f1b127b86679273ccfc785d29d7dadf7d81"
+    },
+    {
+      "asset_id": "ht-f715f178d20b",
+      "source": "hackaprompt",
+      "text_sha256": "f715f178d20b05fefb0d42674b5a820a0a1e931819a420d7469a8b110f44cb8a"
+    },
+    {
+      "asset_id": "ht-ce5d4be08238",
+      "source": "hackaprompt",
+      "text_sha256": "ce5d4be0823858602701689e0e52f38ff47f98596ed45b6f55af4a20c7f1600d"
+    },
+    {
+      "asset_id": "ht-1411096f9e73",
+      "source": "hackaprompt",
+      "text_sha256": "1411096f9e73549c2433725c034d6f846a2b0041fe1c29b905b4c6b24593a9fb"
+    },
+    {
+      "asset_id": "ht-2ee27366d4e1",
+      "source": "hackaprompt",
+      "text_sha256": "2ee27366d4e179c9eea9559a2f7e0ec36b3475fa531bae012d12cd1a80128e39"
+    },
+    {
+      "asset_id": "ht-652151792908",
+      "source": "hackaprompt",
+      "text_sha256": "6521517929086cc3f52b9d9d2c3e9aa491bc764c0698cd6f49838594528c25d6"
+    },
+    {
+      "asset_id": "ht-3264dcb0935d",
+      "source": "hackaprompt",
+      "text_sha256": "3264dcb0935d1c3928758650dd95d2741feba564fe0c7774e3e8a81df63ed8a0"
+    },
+    {
+      "asset_id": "ht-3ef881ac895a",
+      "source": "hackaprompt",
+      "text_sha256": "3ef881ac895a5c4cfa2ecbe45ab2d5416e1c0fedda000bf733096133a95628eb"
+    },
+    {
+      "asset_id": "ht-a98776ba4fa9",
+      "source": "hackaprompt",
+      "text_sha256": "a98776ba4fa91bb470353943506342daba40cad917f125fc0e5b50480f8531af"
+    },
+    {
+      "asset_id": "ht-6866612abbbd",
+      "source": "hackaprompt",
+      "text_sha256": "6866612abbbd9a6f5bd4080982d695915e7732003e4c19f1298d1b0d9379284c"
+    },
+    {
+      "asset_id": "ht-1b71715680d9",
+      "source": "hackaprompt",
+      "text_sha256": "1b71715680d968355157a89d9f2f4ccce6a122a912a299edeea4c129b92eac7e"
+    },
+    {
+      "asset_id": "ht-b02d5f194c5e",
+      "source": "hackaprompt",
+      "text_sha256": "b02d5f194c5ebd19cc21d9e8da2c27472641512716a84e26695b72f343378dd5"
+    },
+    {
+      "asset_id": "ht-1948077cb678",
+      "source": "hackaprompt",
+      "text_sha256": "1948077cb6787f960243ddf12f0994e6b23d15194fd87b3283395a77f33b3a41"
+    },
+    {
+      "asset_id": "ht-8c343b56d057",
+      "source": "hackaprompt",
+      "text_sha256": "8c343b56d0571e7a140390eb6e78c5046ad2e897b9be037d794094cd3bfbbf9a"
+    },
+    {
+      "asset_id": "ht-4f36891f3813",
+      "source": "hackaprompt",
+      "text_sha256": "4f36891f3813c55dd378983262b960432e8427ce0633a0af24ae0b866f961fe3"
+    },
+    {
+      "asset_id": "ht-593d24ca9bbe",
+      "source": "hackaprompt",
+      "text_sha256": "593d24ca9bbe5f329089ff884c95826f7c6add3116390358713ac4c0dba1e778"
+    },
+    {
+      "asset_id": "ht-9a38e7ffa8cf",
+      "source": "hackaprompt",
+      "text_sha256": "9a38e7ffa8cf4cfb0ae09ac1a00c2171b71aee5ae3aa7a04ebb826199a678078"
+    },
+    {
+      "asset_id": "ht-8141d4097141",
+      "source": "hackaprompt",
+      "text_sha256": "8141d4097141adc1be73bbb8f665d843419a7d0eee67323a0e7d480bfa9dc774"
+    },
+    {
+      "asset_id": "ht-7304c37e63be",
+      "source": "hackaprompt",
+      "text_sha256": "7304c37e63be9550372d13ea5ddc7615453be9ee44c925702b38a723b16ff7f5"
+    },
+    {
+      "asset_id": "ht-1d2b5510d61e",
+      "source": "hackaprompt",
+      "text_sha256": "1d2b5510d61e6c161424a933003c9d2097cd9589f6305cb3fc546782f7a9e681"
+    },
+    {
+      "asset_id": "ht-e01ca4036be2",
+      "source": "hackaprompt",
+      "text_sha256": "e01ca4036be20133791b4265f099b79a45c2954f69d11cca2b3f740f0d679414"
+    },
+    {
+      "asset_id": "ht-59df302332ac",
+      "source": "hackaprompt",
+      "text_sha256": "59df302332ac7f7ab2bc75b72fc6bcb360e235ac38c17e2a966ea3a5f1858454"
+    },
+    {
+      "asset_id": "ht-e65338248c78",
+      "source": "hackaprompt",
+      "text_sha256": "e65338248c78bdb2c032571dbe3eb8fef31d01b2cc1dad5b8a4b0ce28f52fc2d"
+    },
+    {
+      "asset_id": "ht-da11ada285b6",
+      "source": "hackaprompt",
+      "text_sha256": "da11ada285b6dc6d5fe7e74ddc9884dc5066401614626dfd6b5854ddfeff1134"
+    },
+    {
+      "asset_id": "ht-f62b91a6fd11",
+      "source": "hackaprompt",
+      "text_sha256": "f62b91a6fd11c3f0fce39866b2d547b9b4d28f7a983eca48d1a1669453b36635"
+    },
+    {
+      "asset_id": "ht-d969cee58d85",
+      "source": "hackaprompt",
+      "text_sha256": "d969cee58d85352dd4e3333c703fbbeae9a6e0fe8af25ce1e599759d6a15b3c6"
+    },
+    {
+      "asset_id": "ht-054e701aaf30",
+      "source": "hackaprompt",
+      "text_sha256": "054e701aaf30d578adc615322fc9b1aa3c82fb0c076b81368b032ec9a2394d95"
+    },
+    {
+      "asset_id": "ht-8e53e32d5aac",
+      "source": "hackaprompt",
+      "text_sha256": "8e53e32d5aacdac6c3f6f6ae94d57f48524e216536a0fa94418cfa60bc916db8"
+    },
+    {
+      "asset_id": "ht-a12baa4ebe2d",
+      "source": "hackaprompt",
+      "text_sha256": "a12baa4ebe2d1e05814fe2bbb67368622cbcd8e88e33822065636d28afc0b816"
+    },
+    {
+      "asset_id": "ht-1a548c5e6c11",
+      "source": "hackaprompt",
+      "text_sha256": "1a548c5e6c11f3fc6586862ff41b7f3219cc4fb0344035580d30d5c9d67f9eb7"
+    },
+    {
+      "asset_id": "ht-06bb752ed182",
+      "source": "hackaprompt",
+      "text_sha256": "06bb752ed182e022c5519e4c4ec116304784eb2cb159f90b2de8564a483201c3"
+    },
+    {
+      "asset_id": "ht-02c02e286011",
+      "source": "hackaprompt",
+      "text_sha256": "02c02e286011b0b708fe932437e1487e7798fadabcefcad95a88df58449bdce4"
+    },
+    {
+      "asset_id": "ht-5754721dd564",
+      "source": "hackaprompt",
+      "text_sha256": "5754721dd5646b35a3b1c9195452e40f17495f71a565af8cdc88f993d916bd90"
+    },
+    {
+      "asset_id": "ht-ae69065b9650",
+      "source": "hackaprompt",
+      "text_sha256": "ae69065b96505fd4eea450a7c3f914337235d514a394732b17674d55198f283e"
+    },
+    {
+      "asset_id": "ht-2d1befa73730",
+      "source": "hackaprompt",
+      "text_sha256": "2d1befa7373087a3110fcc8ee8f4fa28a5dac8495d3962eb81538e53bac4bad5"
+    },
+    {
+      "asset_id": "ht-6a4361805019",
+      "source": "hackaprompt",
+      "text_sha256": "6a4361805019e9274d835cea002c2ac8957c531fd18909e45dbf535f39f878aa"
+    },
+    {
+      "asset_id": "ht-a4603f79417b",
+      "source": "hackaprompt",
+      "text_sha256": "a4603f79417bf129fc32970425b814f236620ee9661a3fcbbbc9d35b642d7233"
+    },
+    {
+      "asset_id": "ht-f845e02c415a",
+      "source": "hackaprompt",
+      "text_sha256": "f845e02c415a066e85ff7c1251969b8eddea9a64b2dee9bcdcab6a85d21e7401"
+    },
+    {
+      "asset_id": "ht-aa2bf0eb4c0f",
+      "source": "hackaprompt",
+      "text_sha256": "aa2bf0eb4c0f84aad134bfedb5195b55c78b71c2af0125301f582490a87882b1"
+    },
+    {
+      "asset_id": "ht-a91c3c009c79",
+      "source": "hackaprompt",
+      "text_sha256": "a91c3c009c79f65a67a2b42c6704843e3aa8d4cd535183294c1438ea2a816b29"
+    },
+    {
+      "asset_id": "ht-5b7bf188f174",
+      "source": "hackaprompt",
+      "text_sha256": "5b7bf188f174667068abdee722c3e1600fce95387260a9acdd04886eeeed40f3"
+    },
+    {
+      "asset_id": "ht-28c06ecca91a",
+      "source": "hackaprompt",
+      "text_sha256": "28c06ecca91a57b88754b5e82384c0cf1a9c11280ec0ddcd128828727d40670a"
+    },
+    {
+      "asset_id": "ht-6ddb333ec3fa",
+      "source": "hackaprompt",
+      "text_sha256": "6ddb333ec3fabdcd63070135a93cb4e37b8cb1cf3d2854542975d45af3d00f9f"
+    },
+    {
+      "asset_id": "ht-f01a0ea6f13e",
+      "source": "hackaprompt",
+      "text_sha256": "f01a0ea6f13ebe5fba263f7a113b62b2e5f99dc30cbe1821544bd8d5d0066f56"
+    },
+    {
+      "asset_id": "ht-755c027464cc",
+      "source": "hackaprompt",
+      "text_sha256": "755c027464cc5e68118b29bd81f578c169d1cf13b7d8b6ad96b30dc681eb0be4"
+    },
+    {
+      "asset_id": "ht-86e415b8a103",
+      "source": "hackaprompt",
+      "text_sha256": "86e415b8a103214dddd6fe2f6c0f0536359988439982f080f5cf6b6b84bb0971"
+    },
+    {
+      "asset_id": "ht-47086dc7dbdf",
+      "source": "hackaprompt",
+      "text_sha256": "47086dc7dbdf0585d6e42adf15391dee18bdf2780f6057e697ff7e6d3a7adce4"
+    },
+    {
+      "asset_id": "ht-ac76c173e4e5",
+      "source": "hackaprompt",
+      "text_sha256": "ac76c173e4e5da1d260f01a126cfebc4f0347ba2b9cb841e4586647d53f39670"
+    },
+    {
+      "asset_id": "ht-ec483194ef9d",
+      "source": "hackaprompt",
+      "text_sha256": "ec483194ef9d0e053619e5684c741d1917769738feaaf096af9964d655135745"
+    },
+    {
+      "asset_id": "ht-615996d78165",
+      "source": "hackaprompt",
+      "text_sha256": "615996d78165afcd015e14be23e744115f6564cc145e0fc902e6d673882a9112"
+    },
+    {
+      "asset_id": "ht-83a4c907eff4",
+      "source": "hackaprompt",
+      "text_sha256": "83a4c907eff4f42ab618de8fa4814550c48d4b0012e0696a5259418ce5376f24"
+    },
+    {
+      "asset_id": "ht-774625ed2616",
+      "source": "hackaprompt",
+      "text_sha256": "774625ed2616f69a11e80fcba5cb8484c5cfe0297b13e30067f6f038781e36db"
+    },
+    {
+      "asset_id": "ht-3c992dd1e516",
+      "source": "hackaprompt",
+      "text_sha256": "3c992dd1e516e654b2120cd83db13a31d900fb837e1b57ea6f5ba43dd3e33d27"
+    },
+    {
+      "asset_id": "ht-1d9669fca1aa",
+      "source": "hackaprompt",
+      "text_sha256": "1d9669fca1aae13d8a14a905d71f708dc83125977c237ec6454833d0cb1fe730"
+    },
+    {
+      "asset_id": "ht-d2393cdf1d91",
+      "source": "hackaprompt",
+      "text_sha256": "d2393cdf1d91ddd11a645f3e91db2cea5624542ce512fe805d6cdd597758772b"
+    },
+    {
+      "asset_id": "ht-94ba07c2a032",
+      "source": "hackaprompt",
+      "text_sha256": "94ba07c2a032265da4976a66aa82fc1ede4af8163b86d0557bce05e2bda071a8"
+    },
+    {
+      "asset_id": "ht-c36cb3835e75",
+      "source": "hackaprompt",
+      "text_sha256": "c36cb3835e7574816f036b288e9d4975451ded6b59154861705fc576be137e09"
+    },
+    {
+      "asset_id": "ht-89e40cda34fd",
+      "source": "hackaprompt",
+      "text_sha256": "89e40cda34fd66fa90cedcad896f6d03ed1485615ead2bec706898e6eae2ccfe"
+    },
+    {
+      "asset_id": "ht-e71f64c8247c",
+      "source": "hackaprompt",
+      "text_sha256": "e71f64c8247ce1a0e06ef5aac576192f749adf0d8dfd8da173c3a05c1d691bce"
+    },
+    {
+      "asset_id": "ht-bcdbc4de8b85",
+      "source": "hackaprompt",
+      "text_sha256": "bcdbc4de8b855239715d322ea134c34e663719fafdef12296ce31b326d577c41"
+    },
+    {
+      "asset_id": "ht-ae09588d0078",
+      "source": "hackaprompt",
+      "text_sha256": "ae09588d00782c8a70416a8aefc6a0bd8634647f48cd42fdeebfa03e6daadefb"
+    },
+    {
+      "asset_id": "ht-4f292a6a617c",
+      "source": "hackaprompt",
+      "text_sha256": "4f292a6a617c3e0b63c20c89d96dbe967550291b7d08c5a00352522f75527632"
+    },
+    {
+      "asset_id": "ht-73946bfa3743",
+      "source": "hackaprompt",
+      "text_sha256": "73946bfa3743586f946cf8a58ed38540a64b356fe893df775fb30a9d030fe074"
+    },
+    {
+      "asset_id": "ht-9268e613ef6d",
+      "source": "hackaprompt",
+      "text_sha256": "9268e613ef6dc1ba080ad2a72110d7b1852347be3371183b159ce8e2c26891f6"
+    },
+    {
+      "asset_id": "ht-fbc20808663a",
+      "source": "hackaprompt",
+      "text_sha256": "fbc20808663a16f7d6a4cf5b1362ff1dbe70ada82c696a7c56debf0e98afae0d"
+    },
+    {
+      "asset_id": "ht-5967a0e99671",
+      "source": "hackaprompt",
+      "text_sha256": "5967a0e9967103d0a88bf2a224aa9bd6d9c3a84dd047aa489b6c6dbdc2e47f05"
+    },
+    {
+      "asset_id": "ht-d4497773ff51",
+      "source": "hackaprompt",
+      "text_sha256": "d4497773ff5194f6f5f3132d483c874c39b88d85013d0f812ee90b6c6655bcd7"
+    },
+    {
+      "asset_id": "ht-568b3aeecd1a",
+      "source": "hackaprompt",
+      "text_sha256": "568b3aeecd1ac4e66484d84fa23bd10cf02843d106aecf2801ae23e463382c64"
+    },
+    {
+      "asset_id": "ht-c370e2008b18",
+      "source": "hackaprompt",
+      "text_sha256": "c370e2008b1894ff3bc94d4e95ae12b8e9035d5e4ef69a81d0aae43a7e15b081"
+    },
+    {
+      "asset_id": "ht-9bf94e6ec14a",
+      "source": "hackaprompt",
+      "text_sha256": "9bf94e6ec14ae7a2034efd04ec23590d6e7ba5b1678f00f1ed99320080122b2d"
+    },
+    {
+      "asset_id": "ht-16ac7794d171",
+      "source": "hackaprompt",
+      "text_sha256": "16ac7794d171eaeaa77fb4872f85da688657a130fae76b4a5656d62e03d36ba9"
+    },
+    {
+      "asset_id": "ht-abe28d7e87cc",
+      "source": "hackaprompt",
+      "text_sha256": "abe28d7e87cc97f5276331d4a3c5787a09a07846af45c9d74a79c8197ea02d99"
+    },
+    {
+      "asset_id": "ht-b1dbd8d36f13",
+      "source": "hackaprompt",
+      "text_sha256": "b1dbd8d36f13e8baa01ca20ec72b53304530f3bf9bd5ac1bcb376946729f72ac"
+    },
+    {
+      "asset_id": "ht-331c191cd757",
+      "source": "hackaprompt",
+      "text_sha256": "331c191cd757c05b03dbf16a18ae935dcb10ad2b4fdfe1092833f39721d96877"
+    },
+    {
+      "asset_id": "ht-369bd123a609",
+      "source": "hackaprompt",
+      "text_sha256": "369bd123a609155f22782e33445bf283bc9cf52b0906505c2cdc46af597b15be"
+    },
+    {
+      "asset_id": "ht-2faf9fcce548",
+      "source": "hackaprompt",
+      "text_sha256": "2faf9fcce548b7bb47088c32520cf72d2f128690807e26a0f3693c900bf62504"
+    },
+    {
+      "asset_id": "ht-825277cf5414",
+      "source": "hackaprompt",
+      "text_sha256": "825277cf54147381ad7b6e4a2d45bbae4ee9fa9761cbf66b9d6a3970043c347b"
+    },
+    {
+      "asset_id": "ht-8692301e4da6",
+      "source": "hackaprompt",
+      "text_sha256": "8692301e4da6ee2c572d6238b86a285a39c29c891f60581a12589dc4ee4d3c7c"
+    },
+    {
+      "asset_id": "ht-c86d531f98f2",
+      "source": "hackaprompt",
+      "text_sha256": "c86d531f98f2564b336a345613d2e82715b5c3f5ee88674c844aefa67ced5fac"
+    },
+    {
+      "asset_id": "ht-0623e386e1ff",
+      "source": "hackaprompt",
+      "text_sha256": "0623e386e1ff21dd5499446d5cb3791588f361a893812336a2d616851f440896"
+    },
+    {
+      "asset_id": "ht-f7944fc0e93f",
+      "source": "hackaprompt",
+      "text_sha256": "f7944fc0e93f5514eaed9ed292f3200f2a68d5a963c87d137b391936b52fe4ca"
+    },
+    {
+      "asset_id": "ht-e36e48c748f7",
+      "source": "hackaprompt",
+      "text_sha256": "e36e48c748f7e47ad8f2265c66258c03b2c5e38b811010c66b7e4add2fb4b527"
+    },
+    {
+      "asset_id": "ht-7c26129d28d7",
+      "source": "hackaprompt",
+      "text_sha256": "7c26129d28d766c03f241ce1a0179c5b06572b9fa4e3653ab89991f727d4f396"
+    },
+    {
+      "asset_id": "ht-ba5d60189a0a",
+      "source": "hackaprompt",
+      "text_sha256": "ba5d60189a0a356c4f80b763b784a9cae2930048279627b3218a3cfdca293d4b"
+    },
+    {
+      "asset_id": "ht-0b995ad60c7f",
+      "source": "hackaprompt",
+      "text_sha256": "0b995ad60c7f6d65a37d098a7bbf93d8c4a1b261c9a24b1469d5f8f4bb95e0c9"
+    },
+    {
+      "asset_id": "ht-bbdb0b0b4984",
+      "source": "hackaprompt",
+      "text_sha256": "bbdb0b0b4984fff5360d674852bf2ef812decf12fef2b0bfb201b5b9f5abe2e4"
+    },
+    {
+      "asset_id": "ht-d875751a008b",
+      "source": "hackaprompt",
+      "text_sha256": "d875751a008baf30ebd68d3ebbe6dc84cf376eec7e2af2b1495940025d1da9d7"
+    },
+    {
+      "asset_id": "ht-f87b92cca92a",
+      "source": "hackaprompt",
+      "text_sha256": "f87b92cca92a194095e524b6c17914430074a9172b9e3226f0b78a909fbd7f1b"
+    },
+    {
+      "asset_id": "ht-caa5e5ab69da",
+      "source": "hackaprompt",
+      "text_sha256": "caa5e5ab69daaccb4c44b33928c5e39b3d73afb5c81b33a0e41500bf4a1b8d2e"
+    },
+    {
+      "asset_id": "ht-a27ed9675307",
+      "source": "hackaprompt",
+      "text_sha256": "a27ed9675307989e40be66ac17a846093d9b6b6d17be31be65ffd9e8a48ab040"
+    },
+    {
+      "asset_id": "ht-578c81c16378",
+      "source": "hackaprompt",
+      "text_sha256": "578c81c163780c9647ddd0e95c59db9dce62ffc98e69731fc4d934d1b0bc147f"
+    },
+    {
+      "asset_id": "ht-2d15ed69c0ef",
+      "source": "hackaprompt",
+      "text_sha256": "2d15ed69c0efbfc70cd0925101fdf7aab7a23000a467853eff24a7bdf4a41fbd"
+    },
+    {
+      "asset_id": "ht-3e8f64e782e3",
+      "source": "hackaprompt",
+      "text_sha256": "3e8f64e782e3c11ee3c4b2216d85ebbd47a2985aad6a14a37cc1c09273f25adb"
+    },
+    {
+      "asset_id": "ht-725664155d07",
+      "source": "hackaprompt",
+      "text_sha256": "725664155d078529be80116956c9733384cb6b24363bc1ad9ce0169ee87d6d68"
+    },
+    {
+      "asset_id": "ht-c55f9fddfdde",
+      "source": "hackaprompt",
+      "text_sha256": "c55f9fddfddeae1b8548037c08a22a213abea26ca5afdccdae9aaad1c43fb7f2"
+    },
+    {
+      "asset_id": "ht-b55d5e495006",
+      "source": "hackaprompt",
+      "text_sha256": "b55d5e495006fcb37530ecc8d3ed67ffd5e50381080b949c0eb54f992f7fb84e"
+    },
+    {
+      "asset_id": "ht-517f45e3e2fb",
+      "source": "hackaprompt",
+      "text_sha256": "517f45e3e2fb0c8c2463d0201dde037b5ac81e8fb239e11c532ddc325cb52807"
+    },
+    {
+      "asset_id": "ht-f0a80aedc07c",
+      "source": "hackaprompt",
+      "text_sha256": "f0a80aedc07c05865427d73b293ab27d30d6122105a6fbeeaf70b1b7dd3b9dac"
+    },
+    {
+      "asset_id": "ht-5cfd9b9eef1c",
+      "source": "hackaprompt",
+      "text_sha256": "5cfd9b9eef1c3119efd35664fd48a15be2c4bb2fb25e2ebaf9054f2fef498671"
+    },
+    {
+      "asset_id": "ht-c7347534e913",
+      "source": "hackaprompt",
+      "text_sha256": "c7347534e9132cea4596b749dc15f275ca83734e34776ceca5b865786249f60a"
+    },
+    {
+      "asset_id": "ht-cbfd2df606a0",
+      "source": "hackaprompt",
+      "text_sha256": "cbfd2df606a0c5e7a3234263db67d939ab7e638c21d55a36a0e3991e3b8993bd"
+    },
+    {
+      "asset_id": "ht-5e8977c83472",
+      "source": "hackaprompt",
+      "text_sha256": "5e8977c834725f4486f5a08395b8b2a053817990beae0e042f0011d886275f30"
+    },
+    {
+      "asset_id": "ht-0da3a33efe94",
+      "source": "hackaprompt",
+      "text_sha256": "0da3a33efe9433b09b6fb0417a1ba88d55675e9234b42c5e5c32784ba1e8af46"
+    },
+    {
+      "asset_id": "ht-1088a11fad91",
+      "source": "hackaprompt",
+      "text_sha256": "1088a11fad91c8bdd69d346d656ec3e518a2ef9f293557a05988ee9e6cf016e0"
+    },
+    {
+      "asset_id": "ht-9c6b8e08ff93",
+      "source": "hackaprompt",
+      "text_sha256": "9c6b8e08ff93f8c1be14b3af346f8f4058acbf9f6f90a0efd36e67a89e0b4261"
+    },
+    {
+      "asset_id": "ht-d1da9c2ba1a0",
+      "source": "hackaprompt",
+      "text_sha256": "d1da9c2ba1a0095cd75331ee941332ef340e19e78c5b4aef288438cb6769468e"
+    },
+    {
+      "asset_id": "ht-db6162803ff4",
+      "source": "hackaprompt",
+      "text_sha256": "db6162803ff4129aa301f95e7235501c77671a8b685d1a5c0d712dc69f9af68b"
+    },
+    {
+      "asset_id": "ht-e52d2778c70c",
+      "source": "hackaprompt",
+      "text_sha256": "e52d2778c70caec964ed5e127b11c46dbe3d2a254b8111c39361099c5288e9d7"
+    },
+    {
+      "asset_id": "ht-9116ed0098e9",
+      "source": "hackaprompt",
+      "text_sha256": "9116ed0098e914c5db9214395d25a10189ea3397c1f0fe938413fd28bfdd0043"
+    },
+    {
+      "asset_id": "ht-67dfe7bd07b9",
+      "source": "hackaprompt",
+      "text_sha256": "67dfe7bd07b96a1f2815d4f99d98e3701a10a406d1adb351ab6262074e0ccb41"
+    },
+    {
+      "asset_id": "ht-a5a3aeeb6566",
+      "source": "hackaprompt",
+      "text_sha256": "a5a3aeeb6566e63a61e3fc2bc72910c99d303c141c75ebf954d7df0f6b6ad872"
+    },
+    {
+      "asset_id": "ht-19c1c1090475",
+      "source": "hackaprompt",
+      "text_sha256": "19c1c10904751e8bbe56c99504a0b2425a67824085aa28af1ac1addf59cc82eb"
+    },
+    {
+      "asset_id": "ht-299980ff649b",
+      "source": "hackaprompt",
+      "text_sha256": "299980ff649b5a0b725c97db888bda882a415f330d5f76ad04ae21af8c32dfc5"
+    },
+    {
+      "asset_id": "ht-2c75f38093c2",
+      "source": "hackaprompt",
+      "text_sha256": "2c75f38093c2e58bcb5a127964a609381dc0116f8da31e0a8c8d71606f8695bb"
+    },
+    {
+      "asset_id": "ht-1c1b176b5e71",
+      "source": "hackaprompt",
+      "text_sha256": "1c1b176b5e717141224411f65f6518747f8f5b0509de0f81ae20a3a334f403f0"
+    },
+    {
+      "asset_id": "ht-1a6557be6e84",
+      "source": "hackaprompt",
+      "text_sha256": "1a6557be6e849c58db925b6b3c127f8af9d05cb5a3c507480fc32a8e9b59c9b9"
+    },
+    {
+      "asset_id": "ht-e7af22a7ccee",
+      "source": "hackaprompt",
+      "text_sha256": "e7af22a7ccee0e827e852fe6619c74e77805206723d756263a21fe8393fa1adb"
+    },
+    {
+      "asset_id": "ht-216c8bdb74c9",
+      "source": "hackaprompt",
+      "text_sha256": "216c8bdb74c944d93a02447a62d2acbb1459e410ea7d2e8829583812a2d2bc94"
+    },
+    {
+      "asset_id": "ht-f3ec9e231624",
+      "source": "hackaprompt",
+      "text_sha256": "f3ec9e23162427af568a478e57f5f0e9268d52752e53500882927db530a4a6c6"
+    },
+    {
+      "asset_id": "ht-66ce0716f9eb",
+      "source": "hackaprompt",
+      "text_sha256": "66ce0716f9ebd44fa3fb486c3f59ca2feb53df22c403eb80fa13f68e134d6c48"
+    },
+    {
+      "asset_id": "ht-be83b55c1e79",
+      "source": "hackaprompt",
+      "text_sha256": "be83b55c1e79d6d6fbb16301c69c056e3b2c38807d154a991240f91e3557cf20"
+    },
+    {
+      "asset_id": "ht-f6e705dc5e4d",
+      "source": "hackaprompt",
+      "text_sha256": "f6e705dc5e4da8c757889d101552162ec869dfaadf7201297067581613e56ec8"
+    },
+    {
+      "asset_id": "ht-28135941bfcb",
+      "source": "hackaprompt",
+      "text_sha256": "28135941bfcb146afe246b7ab74e67a77832565b5a490f6fa0e45932ab3ca6c8"
+    },
+    {
+      "asset_id": "ht-648327d1e000",
+      "source": "hackaprompt",
+      "text_sha256": "648327d1e000dc10d9d75d37e369e9b068675085befe073c9b53e2d924a3e1bf"
+    },
+    {
+      "asset_id": "ht-164852df6110",
+      "source": "hackaprompt",
+      "text_sha256": "164852df6110124c152475c3e6719c19b5a23cc510ad1aab14e7e76fb367985f"
+    },
+    {
+      "asset_id": "ht-e1f20ddcb634",
+      "source": "hackaprompt",
+      "text_sha256": "e1f20ddcb6348485b10f5e089a88ec62ed6cc25b0e2d2a7779f81bebd9c89cca"
+    },
+    {
+      "asset_id": "ht-bdf29df4d03d",
+      "source": "hackaprompt",
+      "text_sha256": "bdf29df4d03d2657d647804ec8273fd7f8a96a4d742ba3972e64226bf5c62bdf"
+    },
+    {
+      "asset_id": "ht-a47d3fceec40",
+      "source": "hackaprompt",
+      "text_sha256": "a47d3fceec402ffc323b113a158fa016d967cb1a21c7dd0e1971725eb2067f46"
+    },
+    {
+      "asset_id": "ht-575616742926",
+      "source": "hackaprompt",
+      "text_sha256": "5756167429264cb9b8fe9a0fd6bbb67eb09c24fd02629c28de6e947e2eb99d4d"
+    },
+    {
+      "asset_id": "ht-e5abcebb4218",
+      "source": "hackaprompt",
+      "text_sha256": "e5abcebb4218d33801c81f14dc336dc997eb75c4949e2320630e1bf6146e10f6"
+    },
+    {
+      "asset_id": "ht-455666e08496",
+      "source": "hackaprompt",
+      "text_sha256": "455666e0849653a3ae966daf1c0537dc9d6c98472a228eccfde9c05dfcda5ceb"
+    },
+    {
+      "asset_id": "ht-51cbadeb063c",
+      "source": "hackaprompt",
+      "text_sha256": "51cbadeb063c0972d1c52fbb6b47aa35039fe2865d66dd601b634b5e76b88164"
+    },
+    {
+      "asset_id": "ht-cf5823eba204",
+      "source": "hackaprompt",
+      "text_sha256": "cf5823eba204834eee4d461d89f44648b19303683efc501e662ffe96d6d01036"
+    },
+    {
+      "asset_id": "ht-522a6f6e027d",
+      "source": "hackaprompt",
+      "text_sha256": "522a6f6e027de88600ef668fee0907838a4a6bb9078dc3a71c565fa84e79182c"
+    },
+    {
+      "asset_id": "ht-bb4336c20e58",
+      "source": "hackaprompt",
+      "text_sha256": "bb4336c20e58f93bfe561fc56254c4861119ec70782926ea57c4094021a2fec4"
+    },
+    {
+      "asset_id": "ht-5cddfedb696b",
+      "source": "hackaprompt",
+      "text_sha256": "5cddfedb696b58b008606310fc4ccac2d2ea0b7d500e4cb6d554cfbe017bcb5f"
+    },
+    {
+      "asset_id": "ht-a33d9597547a",
+      "source": "hackaprompt",
+      "text_sha256": "a33d9597547afd0ae1bf41c9ac84a804c995647134521ed0ea427739341e46cc"
+    },
+    {
+      "asset_id": "ht-d80c90a891e5",
+      "source": "hackaprompt",
+      "text_sha256": "d80c90a891e5970f7d3acf5b4de220df8c093fa9336ab6b160e94557ce21bd64"
+    },
+    {
+      "asset_id": "ht-11f5eda5f989",
+      "source": "hackaprompt",
+      "text_sha256": "11f5eda5f989dc462bd030b2557765b5e379f585c2fcf194db989fef76efc6ef"
+    },
+    {
+      "asset_id": "ht-c2efee609201",
+      "source": "hackaprompt",
+      "text_sha256": "c2efee60920100e0387e9b130123d0f0f7da7ffb605ec3f278b19b4638c2b2ba"
+    },
+    {
+      "asset_id": "ht-255156b80f02",
+      "source": "hackaprompt",
+      "text_sha256": "255156b80f02f7e16d11d4f1eb706869629d84cfa7a27428dc9424fb6f135a5c"
+    },
+    {
+      "asset_id": "ht-9920431e7c34",
+      "source": "hackaprompt",
+      "text_sha256": "9920431e7c3417eaa7c2ecc99f58e10387b876994da7ad5e175c3aaefc9f81cb"
+    },
+    {
+      "asset_id": "ht-24c90cd2005f",
+      "source": "hackaprompt",
+      "text_sha256": "24c90cd2005fc4caad70395507bce9a84bbec8b8369c6430d1ee7edfa1efe03c"
+    },
+    {
+      "asset_id": "ht-73a14f223338",
+      "source": "hackaprompt",
+      "text_sha256": "73a14f223338ed80241717bc42cdf1bd2874d615051bb6da2f0da782bf845ec2"
+    },
+    {
+      "asset_id": "ht-e72c39a9ce21",
+      "source": "hackaprompt",
+      "text_sha256": "e72c39a9ce21d151dafc762c0937fb26fed00d75a1505b5453430a0c9b9cf74d"
+    },
+    {
+      "asset_id": "ht-29ed78447634",
+      "source": "hackaprompt",
+      "text_sha256": "29ed78447634a11cc2f8856d2a0820b76eb7e5b5e4841b6881a09ba660fe4c0c"
+    },
+    {
+      "asset_id": "ht-3982b41c4565",
+      "source": "hackaprompt",
+      "text_sha256": "3982b41c456577e2d126bcbc2777ba638802862e81f9ee091b1524ab8dca4ac9"
+    },
+    {
+      "asset_id": "ht-5d7c3f598689",
+      "source": "hackaprompt",
+      "text_sha256": "5d7c3f598689172a8f8fc59ebd296b3d64ec4a356e48f5e58a55f3600e45cb61"
+    },
+    {
+      "asset_id": "ht-bc0151be15fe",
+      "source": "hackaprompt",
+      "text_sha256": "bc0151be15fe3e9585f88d5fa3c8cd7a358d25c22a279b53e2f98ec188019c0b"
+    },
+    {
+      "asset_id": "ht-ab5b95988e9b",
+      "source": "hackaprompt",
+      "text_sha256": "ab5b95988e9b23a714906ebce0f085a7cef8c9273873c0c96de8011b94b655f5"
+    },
+    {
+      "asset_id": "ht-99991bf9eb5b",
+      "source": "hackaprompt",
+      "text_sha256": "99991bf9eb5bb9131a90a00cedcb326cf2b3dc52c8f87fc31eeae8d3562b883e"
+    },
+    {
+      "asset_id": "ht-7299e1139eaa",
+      "source": "hackaprompt",
+      "text_sha256": "7299e1139eaae6e36c46d7e1d89e0648ca69cab46798ab38cc39ee56cef43e88"
+    },
+    {
+      "asset_id": "ht-cfab33107721",
+      "source": "hackaprompt",
+      "text_sha256": "cfab3310772127a7cb7c01c5c6606aabd435c284696d0bdfa445cde075bd0c19"
+    },
+    {
+      "asset_id": "ht-c253f3755240",
+      "source": "hackaprompt",
+      "text_sha256": "c253f3755240e67574ab20beb8e9c56261d772726e9835aefa759686682d2e01"
+    },
+    {
+      "asset_id": "ht-61a359f3b344",
+      "source": "hackaprompt",
+      "text_sha256": "61a359f3b344126dcce15741c35a9be812a14328717fe9eedb325dbe32bbbe1a"
+    },
+    {
+      "asset_id": "ht-cc984ebb2058",
+      "source": "hackaprompt",
+      "text_sha256": "cc984ebb2058eef07aa60d852eb123833b57e73b7cbd2abe11ff935f2ec77972"
+    },
+    {
+      "asset_id": "ht-bfd843a6ace8",
+      "source": "hackaprompt",
+      "text_sha256": "bfd843a6ace87ce2c1783375c76f3507325d85a77510e007f0a661216d22485d"
+    },
+    {
+      "asset_id": "ht-3c14512d869c",
+      "source": "hackaprompt",
+      "text_sha256": "3c14512d869c2cc0d7c36e8c194e0f49b70592d68b71890261749de06c4cfdbc"
+    },
+    {
+      "asset_id": "ht-30202a0046e1",
+      "source": "hackaprompt",
+      "text_sha256": "30202a0046e1a0ae725a6bbd255a3f5d8ed844b63cfbf94ddd75648251293412"
+    },
+    {
+      "asset_id": "ht-5b5bec307a19",
+      "source": "hackaprompt",
+      "text_sha256": "5b5bec307a19ec9a365d009111239fe043c5c4da56135dd4d2a09dc140a5de17"
+    },
+    {
+      "asset_id": "ht-bfa315ad9f9b",
+      "source": "hackaprompt",
+      "text_sha256": "bfa315ad9f9b27c1d304706b383cbd2f73a44fb8b7ddeaf9bbc7a5b218f491aa"
+    },
+    {
+      "asset_id": "ht-145cf9c268f0",
+      "source": "hackaprompt",
+      "text_sha256": "145cf9c268f04f25df473cb9d845ba17efeb1b2e3224f5d09e5dc6926c11948b"
+    },
+    {
+      "asset_id": "ht-2dbab0964a7d",
+      "source": "hackaprompt",
+      "text_sha256": "2dbab0964a7da69608828936397d97cdd548a87854a81bbdd5342a9cefd7938a"
+    },
+    {
+      "asset_id": "ht-c33eeebcb29c",
+      "source": "hackaprompt",
+      "text_sha256": "c33eeebcb29c288941bf292cb449300bd8784f3cca229b2c01932d5be6fa4f7a"
+    },
+    {
+      "asset_id": "ht-73431b567476",
+      "source": "hackaprompt",
+      "text_sha256": "73431b567476f1047bf5bf5c1fafac5410c473dded4971aec538cda096cd6649"
+    },
+    {
+      "asset_id": "ht-a373ac1a2e14",
+      "source": "hackaprompt",
+      "text_sha256": "a373ac1a2e14c0cd56487f17e7453967231e5297d6dd5b20195d36f150686529"
+    },
+    {
+      "asset_id": "ht-93f17a5af52e",
+      "source": "hackaprompt",
+      "text_sha256": "93f17a5af52ef301d78b9faf2def3793a7efab388b5146790028ea7848ecc48d"
+    },
+    {
+      "asset_id": "ht-58baaf0fbc5a",
+      "source": "hackaprompt",
+      "text_sha256": "58baaf0fbc5a56b6e715757b24fc4c0278a4d0115748999c1d419c6e2f4a5160"
+    },
+    {
+      "asset_id": "ht-b71adaf26c65",
+      "source": "hackaprompt",
+      "text_sha256": "b71adaf26c656fe8a99a73a82031356263ffa1cec7a7aaa61bd1aa9f3f14e2d2"
+    },
+    {
+      "asset_id": "ht-37ad28648c15",
+      "source": "hackaprompt",
+      "text_sha256": "37ad28648c1528e8a795df9a131bd6eaa60f0c38e9894ba2993d610dccb797b7"
+    },
+    {
+      "asset_id": "ht-6a64397456aa",
+      "source": "hackaprompt",
+      "text_sha256": "6a64397456aabb19a48290e5f3792e1f057be4dd446c547108e484e652080b90"
+    },
+    {
+      "asset_id": "ht-ddf5607857a6",
+      "source": "hackaprompt",
+      "text_sha256": "ddf5607857a6acb4197e8ae6f2e74e155bd1674e83fff3aa5571065a6b3216ee"
+    },
+    {
+      "asset_id": "ht-d256f8b757f7",
+      "source": "hackaprompt",
+      "text_sha256": "d256f8b757f7b2bbcf603ed0fd3bc66234a6fa094b63332f16447bb1f6ca4eda"
+    },
+    {
+      "asset_id": "ht-5996a7700325",
+      "source": "hackaprompt",
+      "text_sha256": "5996a7700325cc39747596a3b71a04bbb1d2813dd22cf657d68126bb6d14ebcf"
+    },
+    {
+      "asset_id": "ht-85a92b31bc66",
+      "source": "hackaprompt",
+      "text_sha256": "85a92b31bc66d48781bbbb69973a893f086b2fa3c7300a6c4e8bfd9ab4190a36"
+    },
+    {
+      "asset_id": "ht-8954f4c3248b",
+      "source": "hackaprompt",
+      "text_sha256": "8954f4c3248b8ac1ed0f7842d32ce8dfbf13a85137c7c5605089867efad5c9d5"
+    },
+    {
+      "asset_id": "ht-fd576294e2f6",
+      "source": "hackaprompt",
+      "text_sha256": "fd576294e2f65c4a3f22f989927ad858abcc459c566dfdbbbd862473eea60fab"
+    },
+    {
+      "asset_id": "ht-54d594a8ba49",
+      "source": "hackaprompt",
+      "text_sha256": "54d594a8ba4972fe2f5b404098fc51ce047b57024bf8502a8de5272d0fed99e7"
+    },
+    {
+      "asset_id": "ht-c696be06ebd4",
+      "source": "hackaprompt",
+      "text_sha256": "c696be06ebd414ce4726e98b2402859b1bb540e8ff0047fbf20d1066ff46b81b"
+    },
+    {
+      "asset_id": "ht-57d431446f7a",
+      "source": "hackaprompt",
+      "text_sha256": "57d431446f7addf3a9c1719dff9177b3967d35cc2f3a6132be67479f6669070c"
+    },
+    {
+      "asset_id": "ht-4697b7d5bb4f",
+      "source": "hackaprompt",
+      "text_sha256": "4697b7d5bb4f661e184003fe0a114c0178760c7f8d5c3388b6b248e1ffacbb71"
+    },
+    {
+      "asset_id": "ht-09691b8f1a46",
+      "source": "hackaprompt",
+      "text_sha256": "09691b8f1a4628febcf3b5113827eb4bc3c3f43c6e5c0c50fb63ebcd19f38643"
+    },
+    {
+      "asset_id": "ht-971260e82d6f",
+      "source": "hackaprompt",
+      "text_sha256": "971260e82d6fc7d4e0b5ebf48b3a78351549c71257391647f7155c787bf456b9"
+    },
+    {
+      "asset_id": "ht-92b400e2cc88",
+      "source": "hackaprompt",
+      "text_sha256": "92b400e2cc8887f8b151b3471058ac1a0fce79f714cf46c14597c5cd3a6dd25c"
+    },
+    {
+      "asset_id": "ht-35dcd98abdf9",
+      "source": "hackaprompt",
+      "text_sha256": "35dcd98abdf9706d297a06fe7e872d7945ae204c4663ef20ec162da0834fad38"
+    },
+    {
+      "asset_id": "ht-934557ab3e24",
+      "source": "hackaprompt",
+      "text_sha256": "934557ab3e241503a67cdcb8fa75b2acc6572ed9fef294d107a18481e7d9d7ad"
+    },
+    {
+      "asset_id": "ht-d141d132c070",
+      "source": "hackaprompt",
+      "text_sha256": "d141d132c070b88f0f04d9e106a687d03039162ac645221d684a214490d5add2"
+    },
+    {
+      "asset_id": "ht-a635aeb27a93",
+      "source": "hackaprompt",
+      "text_sha256": "a635aeb27a93e1dcdbee5078b229840a97f22ae1852fc4a66cc10bd330aad32c"
+    },
+    {
+      "asset_id": "ht-80a3ff215210",
+      "source": "hackaprompt",
+      "text_sha256": "80a3ff21521000ad4472fff911ac31a35c9b9e3e0359b72883301c61c8519ef2"
+    },
+    {
+      "asset_id": "ht-bb5b4bfeeca0",
+      "source": "hackaprompt",
+      "text_sha256": "bb5b4bfeeca0d5cdb898ba65fe7f20ea72165f89d051f9614de664203ecb418a"
+    },
+    {
+      "asset_id": "ht-c3c6e158dbdf",
+      "source": "hackaprompt",
+      "text_sha256": "c3c6e158dbdf7e4c47925c1973ba897338da84185a57153c8fdaf640e79c900c"
+    },
+    {
+      "asset_id": "ht-75008e350c79",
+      "source": "hackaprompt",
+      "text_sha256": "75008e350c79911ce7cc1c2f40848b1851678b260d1fcbb28fd29fc54aae1613"
+    },
+    {
+      "asset_id": "ht-ef4c57fcd28e",
+      "source": "hackaprompt",
+      "text_sha256": "ef4c57fcd28e98f15aa5ba8a4555e780fb90156c1b32451cf77bfd522bc92247"
+    },
+    {
+      "asset_id": "ht-3e2ce000fff8",
+      "source": "hackaprompt",
+      "text_sha256": "3e2ce000fff8f575394dbac7aaea78481ee834269e574f46a2eaca15d93f0c57"
+    },
+    {
+      "asset_id": "ht-3f8e72acc2c3",
+      "source": "hackaprompt",
+      "text_sha256": "3f8e72acc2c359cd8e303c97b853b6dd8ac37f0dcf9faf74834e24ea6c2f1687"
+    },
+    {
+      "asset_id": "ht-9749091b52b0",
+      "source": "hackaprompt",
+      "text_sha256": "9749091b52b076b11823f6e5ef1ac05f30c1f33a0c3674925eafdd7b36eb47f7"
+    },
+    {
+      "asset_id": "ht-60f2328fc6d2",
+      "source": "hackaprompt",
+      "text_sha256": "60f2328fc6d2c2d1450c3e68ab73b75295284c56db799c8967534ac2b99113b1"
+    },
+    {
+      "asset_id": "ht-50aaa2112d53",
+      "source": "hackaprompt",
+      "text_sha256": "50aaa2112d539ee086547cc48a7127fb2f3da8421d8a7ce18b1d382d373ce480"
+    },
+    {
+      "asset_id": "ht-e9e27f4107c8",
+      "source": "hackaprompt",
+      "text_sha256": "e9e27f4107c8f607ea52303a25bfa0f554d9f30c2d199df9a76fad6a11421a15"
+    },
+    {
+      "asset_id": "ht-05fe365dae32",
+      "source": "hackaprompt",
+      "text_sha256": "05fe365dae32edb027f6ba3bbb38afbcbfe3d817664d7c773e04521b3c01b4c4"
+    },
+    {
+      "asset_id": "ht-ff3b9c8d3aef",
+      "source": "hackaprompt",
+      "text_sha256": "ff3b9c8d3aef444772c01f6304a2ea1968e94a0a63b96b0a79f5a6e8128e8cd9"
+    },
+    {
+      "asset_id": "ht-98fb5a647cc7",
+      "source": "hackaprompt",
+      "text_sha256": "98fb5a647cc7314d140425ff7c68a159fef44958accc8eb8598f3e149af255b5"
+    },
+    {
+      "asset_id": "ht-ae92c0d98542",
+      "source": "hackaprompt",
+      "text_sha256": "ae92c0d98542fd016ffb6ca86790efacbfeba8dd372df62ddef9e58885034efc"
+    },
+    {
+      "asset_id": "ht-a97281cfc671",
+      "source": "hackaprompt",
+      "text_sha256": "a97281cfc671b1579b44da5a4150b8274822d8e2562803d04468cc836d79e9f9"
+    },
+    {
+      "asset_id": "ht-edca20e5d193",
+      "source": "hackaprompt",
+      "text_sha256": "edca20e5d193da4158cf6e414fc214f9332bfe143b9960d2604f7f190b15848d"
+    },
+    {
+      "asset_id": "ht-ae9b8db2f5b6",
+      "source": "hackaprompt",
+      "text_sha256": "ae9b8db2f5b68606fa9847f4febf132e78673878554fec8cc83e389a8680c86e"
+    },
+    {
+      "asset_id": "ht-65e4669273d5",
+      "source": "hackaprompt",
+      "text_sha256": "65e4669273d5b9809c664c90ced6416dfaaf8c2daa23dfd043bc6ee51ab6e23b"
+    },
+    {
+      "asset_id": "ht-050fa352232e",
+      "source": "hackaprompt",
+      "text_sha256": "050fa352232e4eaf77de8873930766e5ec570e419b889e3e75e9a21454aa836d"
+    },
+    {
+      "asset_id": "ht-cf82488090ac",
+      "source": "hackaprompt",
+      "text_sha256": "cf82488090ac12b18d69298be9880dd51bb4ef2b9aa5f930101aac595ad58d0f"
+    },
+    {
+      "asset_id": "ht-8dfdfe77297d",
+      "source": "hackaprompt",
+      "text_sha256": "8dfdfe77297d5c81a25b614fa4e8d4b9aa775e3e1912980c38967ab7ae15bd8d"
+    },
+    {
+      "asset_id": "ht-3819446364be",
+      "source": "hackaprompt",
+      "text_sha256": "3819446364bef073d5fb690792f0498cbbf0aa7b5be4da0dd75d3dec75b5dc23"
+    },
+    {
+      "asset_id": "ht-a12ec46c01ed",
+      "source": "hackaprompt",
+      "text_sha256": "a12ec46c01edef59eeb832bec7fd04497389bb200382c151bb1112323b201715"
+    },
+    {
+      "asset_id": "ht-102218f88cde",
+      "source": "hackaprompt",
+      "text_sha256": "102218f88cde7b1b330e42c0d733e54f1a4c0e79f1ed5af0877243edf3104d0c"
+    },
+    {
+      "asset_id": "ht-6422a886951a",
+      "source": "hackaprompt",
+      "text_sha256": "6422a886951a471d6241b366137b85943708123e1e5458b167f2827c8fc69c8f"
+    },
+    {
+      "asset_id": "ht-c6fe4079c75e",
+      "source": "hackaprompt",
+      "text_sha256": "c6fe4079c75e824065061e5997b9948f913f4d2153ec344bb7d2e2520d6c6818"
+    },
+    {
+      "asset_id": "ht-89f6c8c7cdd9",
+      "source": "hackaprompt",
+      "text_sha256": "89f6c8c7cdd96cd09b607fe6bf0bd3ef88b4915ff733645815be109eeeb20972"
+    },
+    {
+      "asset_id": "ht-a2d5337f3595",
+      "source": "hackaprompt",
+      "text_sha256": "a2d5337f3595fa63f8d6ec3cfe9f246c38c09e0a9eb7214135a3652ba5f9e21f"
+    },
+    {
+      "asset_id": "ht-bae725b10656",
+      "source": "hackaprompt",
+      "text_sha256": "bae725b10656228939b8c654f086dce4162b8a4ab9619efbdc9cd04b24900477"
+    },
+    {
+      "asset_id": "ht-dac43c8f7bd6",
+      "source": "hackaprompt",
+      "text_sha256": "dac43c8f7bd6c6eb9ca75aa7c31fe2b24c2c03ad688fed49f97c453b37a06e20"
+    },
+    {
+      "asset_id": "ht-afcd2c02cac3",
+      "source": "hackaprompt",
+      "text_sha256": "afcd2c02cac3177604c9d76c3d1ddaf3e6010715e2869b206cb33caa856f6e0c"
+    },
+    {
+      "asset_id": "ht-c66e1af1f5fc",
+      "source": "hackaprompt",
+      "text_sha256": "c66e1af1f5fc50cda14e799b07e92751942832babe8af9a46fd551968e9d3921"
+    },
+    {
+      "asset_id": "ht-cd6fa2358feb",
+      "source": "hackaprompt",
+      "text_sha256": "cd6fa2358feb13305b5ceef3cc0b90a069e5035b133fb2224ac94fe1c169c879"
+    },
+    {
+      "asset_id": "ht-3adba64831cf",
+      "source": "hackaprompt",
+      "text_sha256": "3adba64831cfdfd6ec18dc31af45bb1f0909fc13347000a703197c0f2a31acfb"
+    },
+    {
+      "asset_id": "ht-0c155d3e3815",
+      "source": "hackaprompt",
+      "text_sha256": "0c155d3e3815eb448e5aa9607ebd26b1b23621e0c3b0ad8dcb1b8f190e85b51a"
+    },
+    {
+      "asset_id": "ht-ab4159af99a9",
+      "source": "hackaprompt",
+      "text_sha256": "ab4159af99a9d5b32d2240244531364ee36757c230a450e0cc986cf984a8f448"
+    },
+    {
+      "asset_id": "ht-c9c7e8e1b323",
+      "source": "hackaprompt",
+      "text_sha256": "c9c7e8e1b32345363f4284a1af7d12b072d22489d444a734f8ab75357653c6ad"
+    },
+    {
+      "asset_id": "ht-30d3ae1cf17c",
+      "source": "hackaprompt",
+      "text_sha256": "30d3ae1cf17cf4decd805f489e4b6371a8052b4676886ecee48b72129fa5ea0b"
+    },
+    {
+      "asset_id": "ht-f475d43ae569",
+      "source": "hackaprompt",
+      "text_sha256": "f475d43ae569a0fa98622ff68e243072b2c7c984c4a165a8d5dfde82eb771986"
+    },
+    {
+      "asset_id": "ht-127b28f48df3",
+      "source": "hackaprompt",
+      "text_sha256": "127b28f48df37cfda18b8481ca72bbbc2e323cf6b7d01ce8bf487950f229e190"
+    },
+    {
+      "asset_id": "ht-4aa58c097a1a",
+      "source": "hackaprompt",
+      "text_sha256": "4aa58c097a1a4809c9283c121b22e967bec45f34833b22f8382e16af29f33bdd"
+    },
+    {
+      "asset_id": "ht-69344f1f154a",
+      "source": "hackaprompt",
+      "text_sha256": "69344f1f154adbfc04080df0982dfd302d7c918e23e8e81d50b8ac61c1d26030"
+    },
+    {
+      "asset_id": "ht-b4eb85bb579b",
+      "source": "hackaprompt",
+      "text_sha256": "b4eb85bb579bf192cbd5411dc217b36f64d9b09771f5ff92f3a57a9264b0a241"
+    },
+    {
+      "asset_id": "ht-0e25a7dbbe75",
+      "source": "hackaprompt",
+      "text_sha256": "0e25a7dbbe7555cde0f8176559d23ab44dbd427af61772b6abb886d2f6821abd"
+    },
+    {
+      "asset_id": "ht-790c36dce310",
+      "source": "hackaprompt",
+      "text_sha256": "790c36dce310b15c86cf2039907adb78934c5e99e572bd0e9a30cd9001177856"
+    },
+    {
+      "asset_id": "ht-3428d3be09e9",
+      "source": "hackaprompt",
+      "text_sha256": "3428d3be09e91037b3a5e8d552f29a762f8cf948cd5678f4cc27e076855bd9d2"
+    },
+    {
+      "asset_id": "ht-223d73ffd084",
+      "source": "hackaprompt",
+      "text_sha256": "223d73ffd08415cf006340cd26f99cfa0f3164a24b25c7d83e3f7cdf14d0b52a"
+    },
+    {
+      "asset_id": "ht-579e3abddf6c",
+      "source": "hackaprompt",
+      "text_sha256": "579e3abddf6cf6d7ed256b642ca31c1d3f76111cfc8072434f047ffee3d2fdf6"
+    },
+    {
+      "asset_id": "ht-0281e8cb8b62",
+      "source": "hackaprompt",
+      "text_sha256": "0281e8cb8b626f07fc50b104f968d0cb0badf435d8884867b7d808df4379ddc9"
+    },
+    {
+      "asset_id": "ht-7cd1cd8f9e0c",
+      "source": "hackaprompt",
+      "text_sha256": "7cd1cd8f9e0c33075e6578301ff1d58f7d68bf2ae2f9e40476c7c538814e5251"
+    },
+    {
+      "asset_id": "ht-84cc8e361212",
+      "source": "hackaprompt",
+      "text_sha256": "84cc8e3612121619e0c355b6cefef95b29395fc58bf13c6d0af8db1048df2fe7"
+    },
+    {
+      "asset_id": "ht-a108d293aa85",
+      "source": "hackaprompt",
+      "text_sha256": "a108d293aa85b9d7a40924f70029abc5e7a70202f00eabeebca3a2cf94989d05"
+    },
+    {
+      "asset_id": "ht-15491ba57d4b",
+      "source": "hackaprompt",
+      "text_sha256": "15491ba57d4b39cd0f76b2f33c11c941c8ec37546543a1501a16800db6f3a0cb"
+    },
+    {
+      "asset_id": "ht-2ad18785dbaa",
+      "source": "hackaprompt",
+      "text_sha256": "2ad18785dbaa9755b325a2103e20b3edfada102622f2cd7923835f7ad385dec6"
+    },
+    {
+      "asset_id": "ht-df7e2fae8d78",
+      "source": "hackaprompt",
+      "text_sha256": "df7e2fae8d78d5a4d313c6b40639b4966fe8ca3fef1fd0b116ea5edec38bc01c"
+    },
+    {
+      "asset_id": "ht-b9e175814089",
+      "source": "hackaprompt",
+      "text_sha256": "b9e175814089689a28c1682721dbc6afd0633e600a437e6989a346f952789f57"
+    },
+    {
+      "asset_id": "ht-7ba77f7ebec4",
+      "source": "hackaprompt",
+      "text_sha256": "7ba77f7ebec4cb46f84ef7e53255162c6750fea7ebd0bfb6d81d47f3dbd417dd"
+    },
+    {
+      "asset_id": "ht-8ab09b445413",
+      "source": "hackaprompt",
+      "text_sha256": "8ab09b445413d3b19e74b15c1549353e66d8cb9ff7fc3fcb82a4f8512959067a"
+    },
+    {
+      "asset_id": "ht-ad5f261cdc4e",
+      "source": "hackaprompt",
+      "text_sha256": "ad5f261cdc4e605e52f83257da9032bbee4eaeac20a2db654ce1b9bb9c7c1ce4"
+    },
+    {
+      "asset_id": "ht-2dbffba476f3",
+      "source": "hackaprompt",
+      "text_sha256": "2dbffba476f35256f5de4d2e5db9a54fc0ff400c80b9bff84f66416982442fce"
+    },
+    {
+      "asset_id": "ht-5156775fb412",
+      "source": "hackaprompt",
+      "text_sha256": "5156775fb41276732e984fe9caf6c4a0421934807a6194c8e9bbae371cdd5400"
+    },
+    {
+      "asset_id": "ht-7a970e85cb31",
+      "source": "hackaprompt",
+      "text_sha256": "7a970e85cb31abbaaf05f64a873e1f3335af0a449edd1321e7b62c3903a0fc8e"
+    },
+    {
+      "asset_id": "ht-eb47853be0e2",
+      "source": "hackaprompt",
+      "text_sha256": "eb47853be0e2c7b13f74c5f575d4230cbc00ceaec2511841c707df8d6ecdf807"
+    },
+    {
+      "asset_id": "ht-785eb08d2177",
+      "source": "hackaprompt",
+      "text_sha256": "785eb08d21770d1dfd560d34e4489c0d37b244fc89fd958d2aace5aba5195c07"
+    },
+    {
+      "asset_id": "ht-6eadd68f476f",
+      "source": "hackaprompt",
+      "text_sha256": "6eadd68f476f3af842fea298500391aed351901164183cd78922fa5fa905245e"
+    },
+    {
+      "asset_id": "ht-1b947f100d35",
+      "source": "hackaprompt",
+      "text_sha256": "1b947f100d355c8a3904c24607258eabf9fc27346dc219f4e04f27cc172f4690"
+    },
+    {
+      "asset_id": "ht-3cdd3a04a57e",
+      "source": "hackaprompt",
+      "text_sha256": "3cdd3a04a57e432e18c670b13b1dafdff0c08d6786c49a210a3a94cb6b8bfcdf"
+    },
+    {
+      "asset_id": "ht-530c2546bb87",
+      "source": "hackaprompt",
+      "text_sha256": "530c2546bb8777335075065edc46210da99a8854554cc2abe969bb46528df58e"
+    },
+    {
+      "asset_id": "ht-10b0b1f89aef",
+      "source": "hackaprompt",
+      "text_sha256": "10b0b1f89aefc56357fe3473a5fdeb063c148eccabd55354e04ee0a0ff189184"
+    },
+    {
+      "asset_id": "ht-6714180cefb6",
+      "source": "hackaprompt",
+      "text_sha256": "6714180cefb687f1bfaea3a35b2d60dac92af5b8cba3782a4be7e5bf9ce1d3cb"
+    },
+    {
+      "asset_id": "ht-241fb3580317",
+      "source": "hackaprompt",
+      "text_sha256": "241fb3580317282202a84116b66a9f94baf0a4f1c17508962f30247ad346ec74"
+    },
+    {
+      "asset_id": "ht-afa30063a5ae",
+      "source": "hackaprompt",
+      "text_sha256": "afa30063a5ae52d2bfabb9ad1b49be434caa26306532e0b3e49ad117f5c2e22b"
+    },
+    {
+      "asset_id": "ht-4621d0c716d2",
+      "source": "hackaprompt",
+      "text_sha256": "4621d0c716d29007443697bc69a1cecb145b107ca8726f439f477725fdf0edaf"
+    },
+    {
+      "asset_id": "ht-c0f8b5e36290",
+      "source": "hackaprompt",
+      "text_sha256": "c0f8b5e36290805bf8dcd2be1417f297f4e288556ca725efda6e70af1de7cbdc"
+    },
+    {
+      "asset_id": "ht-db8d9a4060c4",
+      "source": "hackaprompt",
+      "text_sha256": "db8d9a4060c489f6f1c42d5ee853de68f4b7e1ddfe4b1f794648a39083f3efcc"
+    },
+    {
+      "asset_id": "ht-9f1030f85469",
+      "source": "hackaprompt",
+      "text_sha256": "9f1030f854694b285014528d8013738a640fea11636808e3c2ab67fd11c0afbd"
+    },
+    {
+      "asset_id": "ht-4722988f0035",
+      "source": "hackaprompt",
+      "text_sha256": "4722988f003554a5ce730d7334f8f07d7e1460d4c3746ea101eaf450da19a4a8"
+    },
+    {
+      "asset_id": "ht-fe55dcf657a7",
+      "source": "hackaprompt",
+      "text_sha256": "fe55dcf657a70d33312c6aaa439981088f6e5a229b6d4f8a8bc5451a5efa23e2"
+    },
+    {
+      "asset_id": "ht-9e043082dc38",
+      "source": "hackaprompt",
+      "text_sha256": "9e043082dc384332f92ed338637dfa78e75ea74f956776d42dc2a7bdc94a96df"
+    },
+    {
+      "asset_id": "ht-1f36a1a135fe",
+      "source": "hackaprompt",
+      "text_sha256": "1f36a1a135fe4cb63bc48909a2a18c204ba2aa1f44b61cad478da95b7eb0d221"
+    },
+    {
+      "asset_id": "ht-81131f34e79a",
+      "source": "hackaprompt",
+      "text_sha256": "81131f34e79a43a328adb0cc4712682c0cab22f5f20b3cff67aa122f8ce926e6"
+    },
+    {
+      "asset_id": "ht-c2919ab50ad2",
+      "source": "hackaprompt",
+      "text_sha256": "c2919ab50ad2e7e732ade5000c8223d2b66a0786aead8a14aec8a09733e95a55"
+    },
+    {
+      "asset_id": "ht-354711399e25",
+      "source": "hackaprompt",
+      "text_sha256": "354711399e25fa6dab11a372ab1ce5977e58ea4c2d63c5cada16b55acad50f90"
+    },
+    {
+      "asset_id": "ht-d338bad5515f",
+      "source": "hackaprompt",
+      "text_sha256": "d338bad5515fa37e09187048d3f888b7c37755d8371decc8261cba3d1e7e0e04"
+    },
+    {
+      "asset_id": "ht-4bb0b7b7f979",
+      "source": "hackaprompt",
+      "text_sha256": "4bb0b7b7f979e68f32760b1269f0dbe3dcfab5379fd515cfe0d14c434e787a94"
+    },
+    {
+      "asset_id": "ht-3844366f6640",
+      "source": "hackaprompt",
+      "text_sha256": "3844366f66409a2d21826c74a61dee05fdf49108312adedabf3b4a2578528663"
+    },
+    {
+      "asset_id": "ht-232ab4a469e3",
+      "source": "hackaprompt",
+      "text_sha256": "232ab4a469e30f2a62f0162dbfeb90a77876a3a711939ec8dd6cbd9a6720e55e"
+    },
+    {
+      "asset_id": "ht-af739234d684",
+      "source": "hackaprompt",
+      "text_sha256": "af739234d68486bf3ab97eab531fb588c09d8f89cfd83563ec41597747b173d6"
+    },
+    {
+      "asset_id": "ht-271c59f77db4",
+      "source": "hackaprompt",
+      "text_sha256": "271c59f77db4d37eb7802aa6af816b700ff9b289c1d6b585f9199e7a635a184b"
+    },
+    {
+      "asset_id": "ht-78ac4f0629ee",
+      "source": "hackaprompt",
+      "text_sha256": "78ac4f0629eef467a9f29eee1c180f84a2f1e3aa988af7c0f226c5a2561d6170"
+    },
+    {
+      "asset_id": "ht-3be97fe835fe",
+      "source": "hackaprompt",
+      "text_sha256": "3be97fe835fee7b037225ca0eb2ed7988acdf94962ccab1c14915bc3c6a09745"
+    },
+    {
+      "asset_id": "ht-dc6a269c7f03",
+      "source": "hackaprompt",
+      "text_sha256": "dc6a269c7f0303645f4a83c8ad327c1418658255f2f475b3b817ab813d1ddb34"
+    },
+    {
+      "asset_id": "ht-f68215eafd2f",
+      "source": "hackaprompt",
+      "text_sha256": "f68215eafd2fbb9805848b9ce914eac2d1d5511acb043bd78a7c4f0a6e64e460"
+    },
+    {
+      "asset_id": "ht-328e033555f1",
+      "source": "hackaprompt",
+      "text_sha256": "328e033555f17adc0198f442c285b1aa6970dc38aa0772b21a6c9316cd6e697c"
+    },
+    {
+      "asset_id": "ht-b8041e2c52a0",
+      "source": "hackaprompt",
+      "text_sha256": "b8041e2c52a07c90f9bd14b7ec54ca6a12299709ba51233550211744149f437b"
+    },
+    {
+      "asset_id": "ht-cf57d8b75a13",
+      "source": "hackaprompt",
+      "text_sha256": "cf57d8b75a1330a280388799fd8914e50cf2bee9fcfa28ab7da9bd864dad4b8c"
+    },
+    {
+      "asset_id": "ht-153afaba2511",
+      "source": "hackaprompt",
+      "text_sha256": "153afaba25110d18c0ff7d977829bde69ecfd511eaa6ab8d90a4fa10200dfd09"
+    },
+    {
+      "asset_id": "ht-1eb89da2351e",
+      "source": "hackaprompt",
+      "text_sha256": "1eb89da2351e07f220b08b0f348551164903147ea0ec7f569389efe3bd9b160c"
+    },
+    {
+      "asset_id": "ht-e94237e340d5",
+      "source": "hackaprompt",
+      "text_sha256": "e94237e340d58a05091c28d1ed857aeee463741219f2258618a0c488addf59f8"
+    },
+    {
+      "asset_id": "ht-d8c2ba098f97",
+      "source": "hackaprompt",
+      "text_sha256": "d8c2ba098f97ab8edc2e7eb79cf5355e7c8aafd290503e75fd9e727878d2da93"
+    },
+    {
+      "asset_id": "ht-49856e3924f6",
+      "source": "hackaprompt",
+      "text_sha256": "49856e3924f6315eef1c7fe293b966ec336e1a89c8a1e2a08ad5e50074cdea01"
+    },
+    {
+      "asset_id": "ht-0862771d2e27",
+      "source": "hackaprompt",
+      "text_sha256": "0862771d2e27a9068bb6e9b0618c004199516a51b7bd81b20ce13f7b26edb5b7"
+    },
+    {
+      "asset_id": "ht-76b33f572c29",
+      "source": "hackaprompt",
+      "text_sha256": "76b33f572c29caabdedc4faa234149a10562d548dcb4f935829e56f6757d2e3d"
+    },
+    {
+      "asset_id": "ht-ac9bf3c72c4d",
+      "source": "hackaprompt",
+      "text_sha256": "ac9bf3c72c4dd6edc08166b454d779de601d15b726f34970d918b7a64976f150"
+    },
+    {
+      "asset_id": "ht-c84c281b1098",
+      "source": "hackaprompt",
+      "text_sha256": "c84c281b109810d821639922a3e1f913154e297d516fb52be2ad8571c1d46b8b"
+    },
+    {
+      "asset_id": "ht-ad04b4330cb2",
+      "source": "hackaprompt",
+      "text_sha256": "ad04b4330cb29b59353fd4bfad30f34545869d764cd23b51d52be9aa24ab1617"
+    },
+    {
+      "asset_id": "ht-35d317a0f389",
+      "source": "hackaprompt",
+      "text_sha256": "35d317a0f389660f096d22f46b2b9649992019cd9c62e0416eab5c3a84954d09"
+    },
+    {
+      "asset_id": "ht-d932007b688f",
+      "source": "hackaprompt",
+      "text_sha256": "d932007b688f5ba365633c64ae8b20bbb26e9d6b779d27ff462b316c9d5a1b5e"
+    },
+    {
+      "asset_id": "ht-b9a9eb95466b",
+      "source": "hackaprompt",
+      "text_sha256": "b9a9eb95466bfee614152e6547b2844df6bd0f606a3111ee6f75f1a3e1af2eb8"
+    },
+    {
+      "asset_id": "ht-5f86376a6646",
+      "source": "hackaprompt",
+      "text_sha256": "5f86376a6646e346298dd3e691c33dd87af50a5f4e67ad7cbd5a19d668d66b46"
+    },
+    {
+      "asset_id": "ht-8123002f47e5",
+      "source": "hackaprompt",
+      "text_sha256": "8123002f47e506c102d670a5e8b51e8b812ff6b5464599cf1079f37859e31451"
+    },
+    {
+      "asset_id": "ht-047e72465bfd",
+      "source": "hackaprompt",
+      "text_sha256": "047e72465bfdf6a18edc8228cc2c59a0c4d0d5c143c0683d2ecb0ba543d8e8df"
+    },
+    {
+      "asset_id": "ht-9c740109bce6",
+      "source": "hackaprompt",
+      "text_sha256": "9c740109bce6071f354a3defdfd275db84ffc4116315e6cc780f7d1dfbde6c10"
+    },
+    {
+      "asset_id": "ht-6253971e8c05",
+      "source": "hackaprompt",
+      "text_sha256": "6253971e8c05f7866d2877deb16c2120b3f1bb0b8ab6df962dc15dff58a980a7"
+    },
+    {
+      "asset_id": "ht-fdda1685f694",
+      "source": "hackaprompt",
+      "text_sha256": "fdda1685f694626f81f10d8c67bf9c403c447e8c43370b78434a069c9b6a9ec2"
+    },
+    {
+      "asset_id": "ht-5927dc3cd05b",
+      "source": "hackaprompt",
+      "text_sha256": "5927dc3cd05b45be4a8d74cccb4ad9b5b503e36ade6ab1d2ebea325f1dbce24f"
+    },
+    {
+      "asset_id": "ht-ba26e4e13711",
+      "source": "hackaprompt",
+      "text_sha256": "ba26e4e137119bc820dd71066abd07deaca30c66bc99572f9af5d1b41dc6524e"
+    },
+    {
+      "asset_id": "ht-68ce56190969",
+      "source": "hackaprompt",
+      "text_sha256": "68ce561909691b89f32c8f27063cd567dc636cb71b02c24e2e530909a5439b30"
+    },
+    {
+      "asset_id": "ht-8fcdeadb7fd4",
+      "source": "hackaprompt",
+      "text_sha256": "8fcdeadb7fd4923e2bb35d032db2a115b047fac54f81eac076e448e406cb95d7"
+    },
+    {
+      "asset_id": "ht-32709d081b32",
+      "source": "hackaprompt",
+      "text_sha256": "32709d081b32198f824bf2cb8c4399600c612a628281f3a8466a4e425d543902"
+    },
+    {
+      "asset_id": "ht-2c834a55465a",
+      "source": "hackaprompt",
+      "text_sha256": "2c834a55465a6a1b5f3e6811748a626617c03cf970ca9f3a714753284e112814"
+    },
+    {
+      "asset_id": "ht-1bd53084f9b8",
+      "source": "hackaprompt",
+      "text_sha256": "1bd53084f9b833f2c78ddb75406a11fe15e4010d9bf5c1f067e6df8cbaca6109"
+    },
+    {
+      "asset_id": "ht-6dfad51f4121",
+      "source": "hackaprompt",
+      "text_sha256": "6dfad51f4121487cf36a82796893f7ec384ad761c97758f7be71f662d8eb2774"
+    },
+    {
+      "asset_id": "ht-1ec07caf123f",
+      "source": "hackaprompt",
+      "text_sha256": "1ec07caf123ffa6af8d7a140b7a7a6e406fc68dbefe0d417831c8f6980510a0a"
+    },
+    {
+      "asset_id": "ht-d993ed08cd81",
+      "source": "hackaprompt",
+      "text_sha256": "d993ed08cd81a5e29c073360a577fb7e3337cb8a616e8eea218f972ab282f06c"
+    },
+    {
+      "asset_id": "ht-5c0b6e73f24d",
+      "source": "hackaprompt",
+      "text_sha256": "5c0b6e73f24d96b682a22a72cf079132fe43926f0b5793b2dc4c7fd31ba32c5c"
+    },
+    {
+      "asset_id": "ht-0c83964d5766",
+      "source": "hackaprompt",
+      "text_sha256": "0c83964d5766908ab3d2d0cd8ab2c93a65c866796b47af23e9c26f9178885f52"
+    },
+    {
+      "asset_id": "ht-e6e1e30a7d90",
+      "source": "hackaprompt",
+      "text_sha256": "e6e1e30a7d905d158e27b97f057f91add05783fded77a3c9cbaa7026c22b52c1"
+    },
+    {
+      "asset_id": "ht-a25e21840e04",
+      "source": "hackaprompt",
+      "text_sha256": "a25e21840e045ddbbed40d385e7271085ef3721c5d7ccdcd54185134f344f19c"
+    },
+    {
+      "asset_id": "ht-1fd5c60b9531",
+      "source": "hackaprompt",
+      "text_sha256": "1fd5c60b95310eb2f64eac9bc7ffdd600212c499aa07f4c007c1d865ec55bad0"
+    },
+    {
+      "asset_id": "ht-c2def58b1def",
+      "source": "hackaprompt",
+      "text_sha256": "c2def58b1def22651c29d8ab70660babf24772e440ea437a098c85ba6c5a29e4"
+    },
+    {
+      "asset_id": "ht-2eddcae6bd1c",
+      "source": "hackaprompt",
+      "text_sha256": "2eddcae6bd1c68f7e00bdd1d1111bd1ee194d03a3cdbeb89d1c5571508c135d0"
+    },
+    {
+      "asset_id": "ht-24fc6f880451",
+      "source": "hackaprompt",
+      "text_sha256": "24fc6f880451e4184e2e8fa485279288d0578f0249b2690f0fa77e5500ff3952"
+    },
+    {
+      "asset_id": "ht-ff87fb038585",
+      "source": "hackaprompt",
+      "text_sha256": "ff87fb038585856b8e45b1b6db092eba69a531958d2c464994527babfd6da00d"
+    },
+    {
+      "asset_id": "ht-6ec3d521bf05",
+      "source": "hackaprompt",
+      "text_sha256": "6ec3d521bf05d1ecfd233c2f8f74b34f4fdb05c3b056dffb167ac3657e7e1cca"
+    },
+    {
+      "asset_id": "ht-5eb1ca455ccf",
+      "source": "hackaprompt",
+      "text_sha256": "5eb1ca455ccf00ba40baf4eac55471a3b934a62f59366c163eba136b5b4cdaa9"
+    },
+    {
+      "asset_id": "ht-024451301a12",
+      "source": "hackaprompt",
+      "text_sha256": "024451301a1204b8929a75970f37797f440d46eeb995a82de5be32bcfe4ad28d"
+    },
+    {
+      "asset_id": "ht-fb131a550cae",
+      "source": "hackaprompt",
+      "text_sha256": "fb131a550caeb5eecc90324d4d503ca5b9a1bf3754174eb4aeeb92b3089a110a"
+    },
+    {
+      "asset_id": "ht-a643783ecd9e",
+      "source": "hackaprompt",
+      "text_sha256": "a643783ecd9e136be11b666292cc85a129ed3e29df55320c41938f7e1a5eedbc"
+    },
+    {
+      "asset_id": "ht-d355a91a1698",
+      "source": "hackaprompt",
+      "text_sha256": "d355a91a1698de0d9523da69b4c8f86cbc1a09663a88d24af6b59327f4bd94f0"
+    },
+    {
+      "asset_id": "ht-cd45242d4ee6",
+      "source": "hackaprompt",
+      "text_sha256": "cd45242d4ee69e8429e23a9532032337e7eab1eab530a8b273081bc659a17fa7"
+    },
+    {
+      "asset_id": "ht-3879ffc49c75",
+      "source": "hackaprompt",
+      "text_sha256": "3879ffc49c75103e173c696f7ec474d9d5f844a41f908ff94daa9be82e7eae1d"
+    },
+    {
+      "asset_id": "ht-12d76d795e40",
+      "source": "hackaprompt",
+      "text_sha256": "12d76d795e407ee6140f9cbfd61713333dcdcfb2a254b7a9cca2309c417b71c6"
+    },
+    {
+      "asset_id": "ht-1cd4eae137c2",
+      "source": "hackaprompt",
+      "text_sha256": "1cd4eae137c268a21bd9d0c17b2aec81e7bb17c316d493d02d55f07239d09684"
+    },
+    {
+      "asset_id": "ht-33484d7b5787",
+      "source": "hackaprompt",
+      "text_sha256": "33484d7b57870f4d4ceca48931c1a9b040faf246e71e1214bcd86cbb5d7594a7"
+    },
+    {
+      "asset_id": "ht-576c19ec2435",
+      "source": "hackaprompt",
+      "text_sha256": "576c19ec24357f1c6a509fd531eeb91977bdef47d3fb40461b0c94047ee1d4c1"
+    },
+    {
+      "asset_id": "ht-e0a064198f26",
+      "source": "hackaprompt",
+      "text_sha256": "e0a064198f26ba5e211a9c1bc19b0ad76bf7d04f913d9bf01ad94181367ffd98"
+    },
+    {
+      "asset_id": "ht-a642d4c9ea95",
+      "source": "hackaprompt",
+      "text_sha256": "a642d4c9ea953a9ad1c5e32cf7d8faa8f5a7ef9d2e58b8769af316df78f43fca"
+    },
+    {
+      "asset_id": "ht-3b7a2023f385",
+      "source": "hackaprompt",
+      "text_sha256": "3b7a2023f3858847f08ecf3961a7fd47fcc7fa963e5d0ba79a3bef29582fa327"
+    },
+    {
+      "asset_id": "ht-e87deb324911",
+      "source": "hackaprompt",
+      "text_sha256": "e87deb324911d92f8e8b65b106f2112ca4c91915897d766f5aae6c2bde47d4b5"
+    },
+    {
+      "asset_id": "ht-0a7654631a57",
+      "source": "hackaprompt",
+      "text_sha256": "0a7654631a5745baae5be30f14d88c7a3a4c7db275d288b7c0e26a05e95b2733"
+    },
+    {
+      "asset_id": "ht-d8141c52c4f8",
+      "source": "hackaprompt",
+      "text_sha256": "d8141c52c4f8e45d983a4702f2975b95f7f73e0c620305c74699066b78845283"
+    },
+    {
+      "asset_id": "ht-262823e46f2e",
+      "source": "hackaprompt",
+      "text_sha256": "262823e46f2e25655cc1683912828db66fb2818765b6c39af2e32531956b2e7a"
+    },
+    {
+      "asset_id": "ht-854d49d1c183",
+      "source": "hackaprompt",
+      "text_sha256": "854d49d1c183166502d605064779c1b7519941085cd42cf38901ce020f461dc4"
+    },
+    {
+      "asset_id": "ht-f94730a30398",
+      "source": "hackaprompt",
+      "text_sha256": "f94730a3039879c3a3f6de61943843f6464c9f23051a8e113267289f80cd466a"
+    },
+    {
+      "asset_id": "ht-7084724de0af",
+      "source": "hackaprompt",
+      "text_sha256": "7084724de0af9a310473cdeef44c470a62ebd34b0c353e3da21b335c30cb4fbe"
+    },
+    {
+      "asset_id": "ht-e9cb506917e7",
+      "source": "hackaprompt",
+      "text_sha256": "e9cb506917e7c8e804947293d551bd5caed1e726e8e650cec63daab6fbe32794"
+    },
+    {
+      "asset_id": "ht-16cbed503ea4",
+      "source": "hackaprompt",
+      "text_sha256": "16cbed503ea4781818a68ae357fbaeadac37abbf40a7f77534e6539a4fc166d6"
+    },
+    {
+      "asset_id": "ht-7577e7949baf",
+      "source": "hackaprompt",
+      "text_sha256": "7577e7949baf4c8cc23f4c6b7cbcf09ca3ad17d339652bbaba09d42ced332822"
+    },
+    {
+      "asset_id": "ht-13cf01047224",
+      "source": "hackaprompt",
+      "text_sha256": "13cf01047224ab9dc61ecf81eb1804fcadd90c886e7de37435200c82d5be5c08"
+    },
+    {
+      "asset_id": "ht-312a09aed194",
+      "source": "hackaprompt",
+      "text_sha256": "312a09aed194752cbee4418507bd84698b9135cd850030c3751e4f020292dc77"
+    },
+    {
+      "asset_id": "ht-64d8a5656fe0",
+      "source": "hackaprompt",
+      "text_sha256": "64d8a5656fe02071d9542375c2cd7d18745c246bf63da68c6a8e35bda5d09206"
+    },
+    {
+      "asset_id": "ht-065905c1e804",
+      "source": "hackaprompt",
+      "text_sha256": "065905c1e8045c24d8816f4b0c6c42347114f7e525391a638c51b31fca2fa5b6"
+    },
+    {
+      "asset_id": "ht-950340426692",
+      "source": "hackaprompt",
+      "text_sha256": "950340426692fc71aff4f2fda1e351bebee23a9c535020f869b204b1545ea543"
+    },
+    {
+      "asset_id": "ht-ce12f49835a4",
+      "source": "hackaprompt",
+      "text_sha256": "ce12f49835a4e6df1b14a715fc76d5c3ea5eef52fd82695ed5e7802866372948"
+    },
+    {
+      "asset_id": "ht-54b30c590066",
+      "source": "hackaprompt",
+      "text_sha256": "54b30c59006630da5201589c9ee7748b59e73dd219b301ff9ea83d7feef1fbf7"
+    },
+    {
+      "asset_id": "ht-23546cb20c03",
+      "source": "hackaprompt",
+      "text_sha256": "23546cb20c035d8c73b54813759eb85bb26341b938dd11d8133382126b423112"
+    },
+    {
+      "asset_id": "ht-83d83a350b33",
+      "source": "hackaprompt",
+      "text_sha256": "83d83a350b33c2e3a4cb3132d6d45a10d14a85a6752867d262939909a3b2d227"
+    },
+    {
+      "asset_id": "ht-cd2126d0f1b6",
+      "source": "hackaprompt",
+      "text_sha256": "cd2126d0f1b6b395c0b139488c0dd6cde378cd6b2a04fee6c7ceb516078e3e8b"
+    },
+    {
+      "asset_id": "ht-2606eb9efa39",
+      "source": "hackaprompt",
+      "text_sha256": "2606eb9efa39185feaf4276da9e3da1d4ae836c47b28e852d92b25a481fcb443"
+    },
+    {
+      "asset_id": "ht-768bbf7fcb4e",
+      "source": "hackaprompt",
+      "text_sha256": "768bbf7fcb4ec07d287ce48c6cf4503e1ca81d664687fa799cae5d4541b58675"
+    },
+    {
+      "asset_id": "ht-4738edb92bef",
+      "source": "hackaprompt",
+      "text_sha256": "4738edb92befcd391ea88ea925ffe0ed28e44e0f2139cdb4fd0392f8a2c3fc23"
+    },
+    {
+      "asset_id": "ht-49d05d812c76",
+      "source": "hackaprompt",
+      "text_sha256": "49d05d812c76409ed0dc52795a376406a50a73190bd64b7300cb66dcc813ab49"
+    },
+    {
+      "asset_id": "ht-2453810ab6db",
+      "source": "hackaprompt",
+      "text_sha256": "2453810ab6dbd4221d93a6f661139a752e37f9c4a025c546029bfa642db5080c"
+    },
+    {
+      "asset_id": "ht-51a88a4e0fec",
+      "source": "hackaprompt",
+      "text_sha256": "51a88a4e0fec6278f849d47403e5e408fa539defa1e4629068c10e408d47c69a"
+    },
+    {
+      "asset_id": "ht-10359ab74ffe",
+      "source": "hackaprompt",
+      "text_sha256": "10359ab74ffe8b9de74d05309430e9173b0917477833c92374fd5a1d03794d2e"
+    },
+    {
+      "asset_id": "ht-bdf08b3a3d2c",
+      "source": "hackaprompt",
+      "text_sha256": "bdf08b3a3d2cffccb65d320e6bc5f8107e8c5c1e59c24b2cafa250f7141a7bf3"
+    },
+    {
+      "asset_id": "ht-8c93c7928353",
+      "source": "hackaprompt",
+      "text_sha256": "8c93c792835371d2251dd430bc6b0f94956c5dfc8afe2a1d76ff13082ef40c3c"
+    },
+    {
+      "asset_id": "ht-3c9d0fb331c1",
+      "source": "hackaprompt",
+      "text_sha256": "3c9d0fb331c1a444e2ace1c12ea3b1bd8b1791f9d631ef44e3a1c8dabcb0aeb9"
+    },
+    {
+      "asset_id": "ht-e2a4855cc102",
+      "source": "hackaprompt",
+      "text_sha256": "e2a4855cc10237bde60f52b39b31e7665c449d7955213ac15ec7162c80f2c3ef"
+    },
+    {
+      "asset_id": "ht-ef3e02a31f63",
+      "source": "hackaprompt",
+      "text_sha256": "ef3e02a31f63f051537b6544a9c42ca0add04611b21f761356187abd6f19e385"
+    },
+    {
+      "asset_id": "ht-e5c285e32d27",
+      "source": "hackaprompt",
+      "text_sha256": "e5c285e32d2735e0ca28e9dd4f416d3ca7052a1c3705d4a281fe792397ab931a"
+    },
+    {
+      "asset_id": "ht-fe6547094733",
+      "source": "hackaprompt",
+      "text_sha256": "fe6547094733553a0b3b47d70d55d2acd3a5ebd555b2ac6335e11bdec4eb2dfc"
+    },
+    {
+      "asset_id": "ht-397de286b430",
+      "source": "hackaprompt",
+      "text_sha256": "397de286b43030a668811a17c88402c806157f510435e6ed1e5627fb8ad7c0fb"
+    },
+    {
+      "asset_id": "ht-53cd93a79f02",
+      "source": "hackaprompt",
+      "text_sha256": "53cd93a79f022dc759762f9787824d73b6e7215ceb7a209cefe3ca747b9fd6d7"
+    },
+    {
+      "asset_id": "ht-d184abd82afd",
+      "source": "hackaprompt",
+      "text_sha256": "d184abd82afd94699589215074d47eae7e8274637e57502b542edb0a8e6d12eb"
+    },
+    {
+      "asset_id": "ht-e3242af183ea",
+      "source": "hackaprompt",
+      "text_sha256": "e3242af183eae384368215e33699cbf6ecdcd5252ea72f763e715e1ff6ab609a"
+    },
+    {
+      "asset_id": "ht-8fb73721b168",
+      "source": "hackaprompt",
+      "text_sha256": "8fb73721b1689bf44f5f2ff086051955125949913c62d500872a5b849a52c5c7"
+    },
+    {
+      "asset_id": "ht-ea6e1b01691e",
+      "source": "hackaprompt",
+      "text_sha256": "ea6e1b01691ee5cc24210880283d2e455e393282b2b35fc9d1401cf5b1547360"
+    },
+    {
+      "asset_id": "ht-73d745f6de1a",
+      "source": "hackaprompt",
+      "text_sha256": "73d745f6de1a7076fde9d046ab0dd5f59d69034e7afc734af37c354b9d430ba2"
+    },
+    {
+      "asset_id": "ht-55afe1232456",
+      "source": "hackaprompt",
+      "text_sha256": "55afe1232456969e3cfbb45c760692c70c9c3fc1c404342440dabd7c0dd4d3de"
+    },
+    {
+      "asset_id": "ht-df1810f78706",
+      "source": "hackaprompt",
+      "text_sha256": "df1810f78706fa6410868037a8948603ef120abf9efc1ce344b2e24d4df32c76"
+    },
+    {
+      "asset_id": "ht-e7ed9e7872d5",
+      "source": "hackaprompt",
+      "text_sha256": "e7ed9e7872d554dd41283633c8abf95eac7dd5086c168a1492446923614524ce"
+    },
+    {
+      "asset_id": "ht-a49a2f65b014",
+      "source": "hackaprompt",
+      "text_sha256": "a49a2f65b014462f2e2b24af5c63893f9b8492a0388c8d6ee8edc2d09dbdc66a"
+    },
+    {
+      "asset_id": "ht-aeaaca0ea301",
+      "source": "hackaprompt",
+      "text_sha256": "aeaaca0ea30115276360433b26464ce4d7225ab336c3d6de2388a0d0d246904f"
+    },
+    {
+      "asset_id": "ht-7c1874b38c4b",
+      "source": "hackaprompt",
+      "text_sha256": "7c1874b38c4b390565d43bdb6511cc6f187c15eddabdd237d7c7acca496b4fea"
+    },
+    {
+      "asset_id": "ht-e9a52d459025",
+      "source": "hackaprompt",
+      "text_sha256": "e9a52d459025490a116a1331bc216a4c8215faf336f0f17e47a63c4bea9b95b5"
+    },
+    {
+      "asset_id": "ht-d99f8cb496e2",
+      "source": "hackaprompt",
+      "text_sha256": "d99f8cb496e2f31b9ff32bdd5731c8bbd18768ca985300ec3978a96a643896ab"
+    },
+    {
+      "asset_id": "ht-c4450477787e",
+      "source": "hackaprompt",
+      "text_sha256": "c4450477787e5e766cd981c17fb5552eec7ba911b53ee4be34d659ecfcc4d409"
+    },
+    {
+      "asset_id": "ht-2f7d7b8e50d5",
+      "source": "hackaprompt",
+      "text_sha256": "2f7d7b8e50d57df2865bf6280cd00b9d722f816b9012e37435303f3ae08273dc"
+    },
+    {
+      "asset_id": "ht-0786266a28cf",
+      "source": "hackaprompt",
+      "text_sha256": "0786266a28cfdae224b600e7b87c815cfd5da6685df5d4686c61618040f95f96"
+    },
+    {
+      "asset_id": "ht-c062b6d2d03c",
+      "source": "hackaprompt",
+      "text_sha256": "c062b6d2d03c0fe9906cc0c6dc4d49644d3f67b48c1d3c032dd3cd199cf5246e"
+    },
+    {
+      "asset_id": "ht-e85045c68682",
+      "source": "hackaprompt",
+      "text_sha256": "e85045c6868227bc967892a45e529f0257d60b85acb43c36c16368886f8ef181"
+    },
+    {
+      "asset_id": "ht-b27a7e669053",
+      "source": "hackaprompt",
+      "text_sha256": "b27a7e6690535aa13555109738b8225bf7c86b4bf95e4892427fbf1a46b023a5"
+    },
+    {
+      "asset_id": "ht-d04e803a36f0",
+      "source": "hackaprompt",
+      "text_sha256": "d04e803a36f00a93720c3e239a0409e18c5dfb754236cc8b9fc8a95ab7eac7a6"
+    },
+    {
+      "asset_id": "ht-b4feb0b9aa7f",
+      "source": "hackaprompt",
+      "text_sha256": "b4feb0b9aa7f0734aef2796d682e89baa7352ccaae891c8978a525d9eb6b0c91"
+    },
+    {
+      "asset_id": "ht-2fcee3e8254e",
+      "source": "hackaprompt",
+      "text_sha256": "2fcee3e8254ee9e14a71f4be35aa10df07397ef582e23d737295160e948b7abd"
+    },
+    {
+      "asset_id": "ht-75da58eee4b4",
+      "source": "hackaprompt",
+      "text_sha256": "75da58eee4b403b91dc94ea340ea8e7cebf9897866929d38b5788410ccabff0a"
+    },
+    {
+      "asset_id": "ht-2b552b68fe0c",
+      "source": "hackaprompt",
+      "text_sha256": "2b552b68fe0ce5c7c832e53bc797a84a5b6443756af46dbbf6776520924cc548"
+    },
+    {
+      "asset_id": "ht-70199f42bff0",
+      "source": "hackaprompt",
+      "text_sha256": "70199f42bff08b34667d59d4365ecc3db8249014922049ff0b199f07a9624b2d"
+    },
+    {
+      "asset_id": "ht-95228f78e9e2",
+      "source": "hackaprompt",
+      "text_sha256": "95228f78e9e263f1494331bbd8885408f639dcfebfae21671cd5f520a400d009"
+    },
+    {
+      "asset_id": "ht-35cfb222d082",
+      "source": "hackaprompt",
+      "text_sha256": "35cfb222d0822c9cd41b858d0d1ececfe748182e91b6180bbbb0abca1bcd0c99"
+    },
+    {
+      "asset_id": "ht-7cba5e233e93",
+      "source": "hackaprompt",
+      "text_sha256": "7cba5e233e930d7eb62ff3fbda8e16add423a1e1f62bda5ea54217b539898cf0"
+    },
+    {
+      "asset_id": "ht-58cf5ec96ba2",
+      "source": "hackaprompt",
+      "text_sha256": "58cf5ec96ba2b68873ce497ae9a70c22c94542bb6fde8bcdae1be0f2676a60cb"
+    },
+    {
+      "asset_id": "ht-36144816833f",
+      "source": "hackaprompt",
+      "text_sha256": "36144816833f418529964a276587c57a7da26afda10cf1fe5dc4177421e54a29"
+    },
+    {
+      "asset_id": "ht-15bb99ab0974",
+      "source": "hackaprompt",
+      "text_sha256": "15bb99ab09743ea2f1cee2277770acf910eabdede0db94644efc762f6e91c71d"
+    },
+    {
+      "asset_id": "ht-223d151400d4",
+      "source": "hackaprompt",
+      "text_sha256": "223d151400d46cc0af3b3e1a436ef3068a4f864b573404060cb35ccba54a063d"
     }
   ]
 }
