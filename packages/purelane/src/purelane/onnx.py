@@ -11,8 +11,10 @@ occlusion. :class:`OnnxScorer` runs on onnxruntime and numpy only.
 ``embedder/`` beside it and points the checkpoint at it, so a fast checkpoint (T only) scores
 with onnxruntime, numpy and the tokenizer, without torch. D (a base LM) stays on PyTorch: the
 full checkpoint runs on GPU anyway.
-:func:`quantize_int8` makes the CPU model; parity targets (PLAN §8): fp32 within 1e-3 of
-PyTorch, int8 at least 99.5% decision agreement, measured per release on real checkpoints.
+Parity targets (PLAN §8): fp32 within 1e-3 of PyTorch, int8 at least 99.5% decision
+agreement, checked on real passages by ``purelane-bench export-onnx --parity-passages``.
+:func:`quantize_int8` (dynamic int8) fails that gate on the shipped checkpoint, so no int8
+graph ships (ADR-0035).
 """
 
 from __future__ import annotations

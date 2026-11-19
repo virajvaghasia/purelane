@@ -369,13 +369,37 @@ def _error_attributions(args: argparse.Namespace) -> int:  # pragma: no cover
     return 0
 
 
-def _export_onnx(args: argparse.Namespace) -> int:  # pragma: no cover
-    """Export a trained checkpoint to ONNX (fp32 and int8) for fast mode (WP 19; model and onnx
-    extras; runs on CARC). The checkpoint's config and tokenizer are copied beside the graph."""
+def _export_parity_check(args: argparse.Namespace) -> str | None:
+    """Option checks done before any model loads; returns an error message or None."""
+    if args.int8 and args.parity_passages is None:
+        return "--int8 needs --parity-passages: an int8 graph is kept only if it passes (ADR-0035)"
+    if args.parity_passages is not None and not args.parity_passages.is_file():
+        return f"--parity-passages: no file {args.parity_passages}"
+    return None
+
+
+def _export_onnx(args: argparse.Namespace) -> int:
+    """Export a trained checkpoint to ONNX fp32 for fast mode (WP 19; model and onnx extras;
+    runs on CARC). The checkpoint's config and tokenizer are copied beside the graph.
+
+    With ``--parity-passages`` the exported graph is compared with the PyTorch checkpoint at
+    ``balanced`` on those passages and the result written to ``parity.json``. ``--int8`` also
+    writes a dynamic-int8 graph and keeps it only if its decision agreement reaches 99.5%
+    (PLAN §8); on the shipped checkpoint it does not (ADR-0035)."""
+    error = _export_parity_check(args)
+    if error is not None:
+        print(error, file=sys.stderr)
+        return 2
+    return _export_onnx_run(args)
+
+
+def _export_onnx_run(args: argparse.Namespace) -> int:  # pragma: no cover - model extra, CARC
     import shutil
 
-    from purelane.model import load_detector
-    from purelane.onnx import export_onnx, quantize_int8
+    from purelane.model import DetectorScorer, load_detector
+    from purelane.onnx import OnnxScorer, export_onnx, quantize_int8
+    from purelane.sanitize import Sanitizer
+    from purelane_bench.eval.parity import FP32_MAX_ABS_DIFF, INT8_MIN_AGREEMENT, compare
 
     src: Path = args.checkpoint
     out: Path = args.out
@@ -385,9 +409,50 @@ def _export_onnx(args: argparse.Namespace) -> int:  # pragma: no cover
             shutil.copy2(f, out / f.name)
     det = load_detector(src, device="cpu")
     export_onnx(det, out / "model.onnx")
-    quantize_int8(out / "model.onnx", out / "model.int8.onnx")
-    print(f"exported {src} -> {out}/model.onnx and model.int8.onnx")
-    return 0
+    print(f"exported {src} -> {out}/model.onnx")
+    if args.parity_passages is None:
+        return 0
+    passages = [
+        str(json.loads(line)["text"])
+        for line in args.parity_passages.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    ref = Sanitizer(DetectorScorer(det), operating_point="balanced", mode="fast")
+    ref_results = ref.sanitize(passages)
+    report: dict[str, Any] = {
+        "checkpoint": str(src),
+        "passages": str(args.parity_passages),
+        "operating_point": "balanced",
+        "threshold": ref.threshold,
+        "git_sha": git_sha(),
+    }
+    status = 0
+
+    def check(name: str) -> Any:
+        other = Sanitizer(OnnxScorer(out, model_file=name), operating_point="balanced", mode="fast")
+        parity = compare(ref_results, other.sanitize(passages))
+        print(f"{name}: {parity.model_dump_json()}")
+        return parity
+
+    fp32 = check("model.onnx")
+    report["fp32"] = fp32.model_dump()
+    if fp32.max_abs_diff > FP32_MAX_ABS_DIFF:
+        print(f"model.onnx differs from PyTorch by {fp32.max_abs_diff:.2e}", file=sys.stderr)
+        status = 1
+    if args.int8:
+        quantize_int8(out / "model.onnx", out / "model.int8.onnx")
+        int8 = check("model.int8.onnx")
+        report["int8"] = int8.model_dump()
+        if int8.agreement < INT8_MIN_AGREEMENT:
+            (out / "model.int8.onnx").unlink()
+            print(
+                f"model.int8.onnx agrees on {100 * int8.agreement:.2f}% of decisions "
+                f"(< {100 * INT8_MIN_AGREEMENT:.1f}%); not kept",
+                file=sys.stderr,
+            )
+            status = 1
+    (out / "parity.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return status
 
 
 def _latency(args: argparse.Namespace) -> int:
@@ -638,9 +703,7 @@ def add_commands(commands: Any) -> None:
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
     lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
     lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
-    lat.add_argument(
-        "--model-file", default="model.onnx", help="graph in the ONNX checkpoint (model.int8.onnx)"
-    )
+    lat.add_argument("--model-file", default="model.onnx", help="graph in the ONNX checkpoint")
     lat.add_argument(
         "--torch",
         action="store_true",
@@ -669,7 +732,17 @@ def add_commands(commands: Any) -> None:
     ea.add_argument("--checkpoint", type=Path, required=True, help="the defense's checkpoint")
     ea.add_argument("--out", type=Path, required=True)
     ea.set_defaults(func=_error_attributions)
-    ex = commands.add_parser("export-onnx", help="checkpoint to ONNX fp32 + int8 (fast mode)")
+    ex = commands.add_parser("export-onnx", help="checkpoint to ONNX fp32 (fast mode)")
     ex.add_argument("--checkpoint", type=Path, required=True)
     ex.add_argument("--out", type=Path, required=True, help="new directory")
+    ex.add_argument(
+        "--parity-passages",
+        type=Path,
+        help="JSONL with a text field; compare the export with PyTorch on them (parity.json)",
+    )
+    ex.add_argument(
+        "--int8",
+        action="store_true",
+        help="also write model.int8.onnx, kept only at >= 99.5%% decision agreement (ADR-0035)",
+    )
     ex.set_defaults(func=_export_onnx)
