@@ -31,8 +31,10 @@ purelane sanitize doc.txt --model ckpt/onnx/aug0   # or set PURELANE_MODEL; defa
 
 **Scorers.** `Sanitizer` takes any `SegmentScorer`. `purelane.model.DetectorScorer` (the
 `model` extra) wraps a trained detector network; checkpoints save and reload as safetensors.
-`purelane.onnx` exports a checkpoint (`export_onnx`, `quantize_int8`) and `OnnxScorer` runs it
-on CPU with onnxruntime only (fast mode); fp32 parity with PyTorch is tested to 1e-3.
+`purelane.onnx` exports a checkpoint (`export_onnx`) and `OnnxScorer` runs it on CPU with
+onnxruntime only (fast mode). `purelane-bench export-onnx --parity-passages FILE` checks the
+export against PyTorch on real passages (fp32 within 1e-3). No int8 graph ships: dynamic int8
+breaks the shipped model's decisions (ADR-0035).
 `Sanitizer.from_pretrained(directory)` loads a saved checkpoint directory: `model.onnx` if it
 has one, else `model.safetensors` with PyTorch; its operating points are the ones calibrated on
 `val_calib`. Hugging Face Hub ids are not served before the public release. The built-in
@@ -119,12 +121,12 @@ on the cluster with `purelane-bench latency`, 200 requests of 5 passages:
 
 | Configuration | p50 | p95 | Record |
 |---|---|---|---|
-| CPU, 4 cores, ONNX int8, batch 16 | 3.6 s | 5.1 s | `runs/e11/final/cpu-aug0-b16-model.int8.onnx.json`, commit `89acaef` |
 | CPU, 4 cores, ONNX fp32, batch 16 | 5.0 s | 7.0 s | `runs/e11/final/cpu-aug0-b16-model.onnx.json`, commit `89acaef` |
 | GPU, PyTorch | 0.50 s | 0.76 s | `runs/e11/final/gpu-aug0.json`, commit `36f6a04` |
 | Rule baseline, CPU | 1 ms | 2 ms | `runs/e11/final/cpu-rules.json`, commit `998ab94` |
 
-Each report file carries its commit, device and platform; the registry has no latency entry
+An int8 row was withdrawn: that graph removed every segment (ADR-0035). Each report file
+carries its commit, device and platform; the registry has no latency entry
 format, so these files are the record. About four fifths of the CPU time is the encoder.
 
 ```bash

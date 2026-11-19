@@ -88,6 +88,7 @@ nav:
       - adr/0032-shipped-checkpoint-and-latency.md
       - adr/0033-v2-detector-human-attacks.md
       - adr/0034-marking-aware-attacks.md
+      - adr/0035-int8-onnx-withdrawn.md
 
 markdown_extensions:
   - admonition

@@ -15,7 +15,7 @@ rule), never by hand.
   signal in the shipped model.
 - **Checkpoint:** one, `ckpt/aug/0` (ADR-0032): the first of the three seeds of the augmented
   recipe (ADR-0029) that the pre-registered test run evaluated. It is served as safetensors
-  with PyTorch or as an int8 ONNX export with onnxruntime. The full-signal model (A, T, D, C)
+  with PyTorch or as an fp32 ONNX export with onnxruntime (no int8, ADR-0035). The full-signal model (A, T, D, C)
   is a research configuration used for the ablations only; it showed no gain and is slower.
 - **Training recipe:** 3 epochs, canonicalized input with value swap (ADR-0019), training-only
   augmentation (ADR-0029), temperature-scaled scores, operating points fitted on `val_calib`.
