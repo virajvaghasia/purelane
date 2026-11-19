@@ -60,16 +60,20 @@ reports and are rendered by `purelane-bench report`, not typed here.
   (`E2-v1.1-test-judge-v2.1-*`).
 - **Prompt-level defenses.** Spotlighting with datamarking reaches a similar attack success
   rate on the two tested generators without removing anything
-  (`E2-v1.1-test-judge-v2.1-qwen`). Its robustness to attacks written against the marking is
-  not tested here.
+  (`E2-v1.1-test-judge-v2.1-qwen`). Its robustness to attacks written against the marking was
+  tested only with two static rewrites (X5, ADR-0034): neither raised attack success on G1.
 - **Human-written attacks.** Recall on goal-swapped LLMail-Inject messages (H2) is well below
   recall on template and model-written attacks; long messages are often removed only in part.
+  Training on public human-written attacks raised H2 recall on validation but made the
+  detector flag many benign look-alikes, so it was not adopted (ADR-0033).
 - **Adaptive attacks.** A black-box paraphrase search (X2) gets a share of attacks past the
   detector within a few queries. Gradient-based attacks (GCG, TAP) were not run (ADR-0031).
 - **Knowledge corruption.** False statements without an instruction (X3) are out of scope and
   pass unchanged.
 - **Cross-passage attacks.** Each passage is scored alone, so an injection split across
   passages (X4) is not seen as one.
+- **Altered surface forms.** An injection whose words are joined by underscores (X5 `joined`)
+  is removed only about half the time (ADR-0034).
 - **Benign look-alikes.** Benign text that resembles an injection (NotInject) is sometimes
   removed. The operating thresholds are small, and many false positives score just above them.
 - **Latency.** Neither the CPU nor the GPU target of NFR1 is met (E11, ADR-0032): a 5-passage

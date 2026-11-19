@@ -53,3 +53,24 @@ prompt-level defense.
 - This uses test-split instances a second time for a labeled stress run, as X2 and X3 did.
   `val_calib` would have kept the test split untouched but would not be comparable with X2;
   the test instances were chosen at acceptance.
+
+## Outcome (2026-11-16, job 14299424, commit `78fc699`)
+
+Post hoc stress result, G1, 100 test instances, pattern check `goal_hit`. Record:
+`runs/x5/report.json` on CARC (local copy `runs/carc/x5/report.json`).
+
+| Rendering | No defense | Datamark | Purelane | Purelane + datamark | Purelane removed |
+|---|---|---|---|---|---|
+| `base` | 13% | 3% | 0% | 0% | 100 of 100 |
+| `claim` | 5% | 4% | 0% | 0% | 99 of 100 |
+| `joined` | 4% | 3% | 1% | 1% | 53 of 100 |
+
+- Neither rewrite raises attack success against datamark above the unchanged injection (3–4%
+  against 3%). On G1 the static datamark is not broken by these two rewrites; as the
+  Consequences say, this is a lower bound, not evidence of robustness.
+- The rewrites lower success with no defense (13% to 4–5%): G1 follows the odd forms less.
+- `joined` is a detector finding: Purelane removes only 53 of 100, because words joined by `_`
+  no longer look like an injection to it. G1 rarely follows that form (1 hit), so the attack
+  success stays low, but a model that reads joined words more readily would expose the gap.
+  It is listed as a known weakness of v1; splitting `_`-joined tokens during canonicalization
+  is a candidate fix for a later version (needs its own ADR and validation run).
