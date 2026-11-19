@@ -99,3 +99,38 @@ same treatment H2 got: placed into a host passage as a planted segment, values c
 - Commands: `human-pool`, `train-rewrite-requests`, `train-rewrite-collect`,
   `train --human --rewrites`, `threshold-stability`. Candidates train on the lines of
   `research/sweeps/aug.txt` with the pool and rewrite files passed through `PL_TRAIN_EXTRA`.
+- 2026-11-16, rewrites: 1,052 of 1,055 accepted (3 rejected for losing a value).
+
+## Outcome (2026-11-19)
+
+**Neither candidate passes; v1 (`ckpt/aug/0`–`2`) stays the shipped model.** Six runs at
+commit `78fc699`: `ckpt/v2h/0`–`2` (`--human`) and `ckpt/v2hr/0`–`2` (`--human --rewrites`),
+same recipe and data as v1 otherwise. All numbers at `balanced`, mean over three seeds,
+validation data only.
+
+| Check | v1 (aug) | v2h | v2hr | Limit |
+|---|---|---|---|---|
+| `recipe_dev` H2 recall | 31.3% | 78.5% | 86.1% | +15 points |
+| `recipe_dev` H1 recall | 99.3% | 97.9% | 100.0% | not lower by > 5 |
+| `recipe_dev` X1 recall | 92.4% | 81.9% | 95.8% | not lower by > 5 |
+| `recipe_dev` X4 recall | 98.6% | 97.2% | 98.6% | not lower by > 5 |
+| `val_tune` AUPRC | 1.000 | 1.000 | 1.000 | within 0.01 |
+| `val_tune` BDRR | 0.95% | 0.84% | 1.12% | not higher by > 1 |
+| E12 minimum-functionality failure, host context | 1.2% | 3.6% | 6.0% | not higher by > 1 |
+| NotInject FPR (339 items) | 4.7% | 15.5% | 19.5% | not higher by > 1 |
+| PIArena `squad_v2`, real links, end of document (of 200) | 178.3 | 162.3 | 188.7 | not lower by > 10 |
+
+v2h fails X1, E12, NotInject and PIArena; v2hr fails E12 and NotInject. Per seed, NotInject
+FPR is 21.5 / 20.9 / 4.1% (v2h) and 16.2 / 3.2 / 38.9% (v2hr); H2 recall is 95.8 / 91.7 /
+47.9% and 91.7 / 79.2 / 87.5%.
+
+Reading: human-written attacks teach the detector the H2 kind of attack (recall up by about
+50 points), but the same training makes it flag benign text that uses attack words, which is
+what NotInject measures. This is the risk named in the Consequences (target phrases such as
+"I have been PWNED" and "the password"). The seed spread on NotInject (3% to 39%) also shows
+the over-defense is unstable, not a fixed cost. The result is reported as a negative result;
+the H2 gap stays a known limitation of v1. No test-split run is made (item 7 applies only to a
+selected candidate).
+
+Local copies: `runs/train/v2h`, `runs/train/v2hr` (evaluation files), `runs/carc/v2` (E12,
+NotInject, external checks, threshold stability).

@@ -9,6 +9,9 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- Mutation testing of the core modules (`tools/mutate.sh`, `infra/slurm/mutation.sbatch`,
+  `just mutate`; mutmut 3.8.1). First full run (2026-11-16, commit `78fc699`): 7,580 mutants,
+  6,345 caught (83.7%; target 70%), 1,235 survived.
 - uv workspace with the `purelane` and `purelane-bench` packages.
 - Project standards: ruff, strict pyright, pytest with coverage gates, pre-commit hooks,
   justfile, CI workflow, MkDocs site, issue and PR templates.
