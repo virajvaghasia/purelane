@@ -271,7 +271,9 @@ def _derive_recipe(args: argparse.Namespace) -> int:
         return 2
     out.mkdir(parents=True)
     for entry in sorted(src.iterdir()):
-        if entry.name != "detector.json":
+        # The source's own evaluation outputs are results, not part of the checkpoint; linking
+        # them would let a run of the derived checkpoint write into the source's results.
+        if entry.name != "detector.json" and not entry.name.startswith("eval_"):
             os.symlink(entry.resolve(), out / entry.name)
     config["canonical"] = recipe
     config["derived_from"] = {

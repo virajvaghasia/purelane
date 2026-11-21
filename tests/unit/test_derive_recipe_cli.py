@@ -15,6 +15,7 @@ def _checkpoint(tmp_path: Path, canonical: str | None = "canon-v2+swap") -> Path
     config = {"k": 2, "features": [], "canonical": canonical}
     (ckpt / "detector.json").write_text(json.dumps(config), encoding="utf-8")
     (ckpt / "model.safetensors").write_bytes(b"weights")
+    (ckpt / "eval_val_tune").mkdir()
     return ckpt
 
 
@@ -28,6 +29,7 @@ def test_derived_checkpoint_links_the_weights_and_records_its_source(tmp_path: P
     assert _run(ckpt, out) == 0
     assert (out / "model.safetensors").is_symlink()
     assert (out / "model.safetensors").read_bytes() == b"weights"
+    assert not (out / "eval_val_tune").exists()  # results of the source stay with it
     config = json.loads((out / "detector.json").read_text(encoding="utf-8"))
     assert config["canonical"] == "canon-v2+swap+split"
     assert config["k"] == 2
