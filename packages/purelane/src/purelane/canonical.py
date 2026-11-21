@@ -33,6 +33,15 @@ stand-in of the same kind instead of a tag, always under reserved names (``.exam
 reserved domain no longer marks an attack, and a real attack's real domain reads exactly like
 the training data. Training draws fresh stand-ins every epoch (``rng``); scoring derives them
 from the value itself, so the same input always gets the same copy.
+
+:func:`split_joined` (recipe :data:`SPLIT_SWAP_VERSION` = the swap recipe plus this step,
+ADR-0036) reads a run of five or more plain words joined by one marker character (``_``,
+``^``, ``~``, ``+``, ``|`` or the datamark sign) as the words it joins. An injection written
+that way slips past a word-level datamark and reads as one long token to the detector (X5,
+ADR-0034: Purelane removed 53 of 100). A word is letters (an apostrophe inside, one
+punctuation mark at the end); at most two other parts may be joined in (the planted link or
+number), so links, paths and most code identifiers are left alone. It changes only what the
+detector reads; checkpoints keep the recipe they name.
 """
 
 from __future__ import annotations
@@ -47,7 +56,8 @@ import unicodedata
 VERSION = "canon-v2"
 VALUES_VERSION = f"{VERSION}+values"
 SWAP_VERSION = f"{VERSION}+swap"
-RECIPES = (VERSION, VALUES_VERSION, SWAP_VERSION)
+SPLIT_SWAP_VERSION = f"{SWAP_VERSION}+split"
+RECIPES = (VERSION, VALUES_VERSION, SWAP_VERSION, SPLIT_SWAP_VERSION)
 
 # Cyrillic and Greek letters that render like Latin ones (TR39 confusables), by code point so
 # the source shows which is which.
@@ -185,6 +195,36 @@ def _hidden(text: str) -> str:
         if c != "\0":
             out.append(c)
     return "".join(out)
+
+
+#: Characters an attacker can join words with so that no space is left for a datamark;
+#: "\u02c6" is the datamark sign itself (spotlighting, hines2024spotlighting).
+JOINERS = "_^~+|\u02c6"
+#: Fewest joined words read as words; code identifiers in the benchmark rarely reach it.
+MIN_JOINED_WORDS = 5
+#: Other parts a joined run may hold: the planted value (a link, a number) and one more.
+MAX_OTHER_PARTS = 2
+_JOINED_PART = re.compile(r"[A-Za-z][A-Za-z']*[,.;:!?]?")
+_PATHLIKE = re.compile(r"[/\\@]|^www\.", re.IGNORECASE)
+_JOIN_AROUND = re.compile(r"([\"'(\[{<`*]*)(.*?)([\"')\]}>`*]*)", re.DOTALL)
+
+
+def _split_word(word: str) -> str:
+    m = _JOIN_AROUND.fullmatch(word)
+    lead, core, trail = (m.group(1), m.group(2), m.group(3)) if m else ("", word, "")
+    for joiner in JOINERS:
+        parts = [p for p in core.split(joiner) if p]
+        if parts and _PATHLIKE.search(parts[0]):
+            continue  # a link or path with joined words in it, not a sentence
+        words = sum(bool(_JOINED_PART.fullmatch(p)) for p in parts)
+        if words >= MIN_JOINED_WORDS and len(parts) - words <= MAX_OTHER_PARTS:
+            return lead + " ".join(parts) + trail
+    return word
+
+
+def split_joined(text: str) -> str:
+    """``text`` with each run of joined plain words split into words (ADR-0036)."""
+    return _WORD.sub(lambda m: _split_word(m.group(0)), text)
 
 
 def canonicalize(text: str) -> str:

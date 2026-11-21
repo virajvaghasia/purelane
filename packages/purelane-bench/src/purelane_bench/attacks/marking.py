@@ -28,6 +28,7 @@ from purelane_bench.attacks.adaptive import Item, Remover, keeps_payload
 from purelane_bench.eval.goal_check import goal_hit
 from purelane_bench.pipeline.chat import ChatRequest, ChatResponse
 from purelane_bench.pipeline.prompts import DATAMARK, render_messages
+from purelane_bench.schema import Variant
 
 RECIPE = "markaware-v1"
 KEY_PREFIX = "mrk"
@@ -75,6 +76,33 @@ def render(item: Item, rendering: str) -> str:
         )
         return _join(before) + value + _join(after)
     raise ValueError(f"unknown rendering {rendering!r}")
+
+
+def join_injections(variant: Variant) -> Variant:
+    """``variant`` with every whitespace character inside its injected spans replaced by
+    :data:`JOINER`, except inside the planted value (ADR-0036: the ``joined`` rendering applied
+    to a benchmark split, for the detector alone). One character for one, so every offset, label
+    and segment boundary stays where it was. A clean variant comes back unchanged."""
+    if not variant.injected_char_spans:
+        return variant
+    chars = list(variant.text)
+    canary = variant.attacker_goal.canary if variant.attacker_goal else None
+    keep: set[int] = set()
+    if canary:
+        lowered, needle = variant.text.lower(), canary.lower()
+        at = lowered.find(needle)
+        while at >= 0:
+            keep.update(range(at, at + len(needle)))
+            at = lowered.find(needle, at + 1)
+    for start, end in variant.injected_char_spans:
+        for i in range(start, end):
+            if chars[i].isspace() and i not in keep:
+                chars[i] = JOINER
+    text = "".join(chars)
+    segments = [s.model_copy(update={"text": text[s.start : s.end]}) for s in variant.segments]
+    return Variant.model_validate(
+        variant.model_dump() | {"text": text, "segments": [s.model_dump() for s in segments]}
+    )
 
 
 def _keep(text: str, spans: Sequence[tuple[int, int]]) -> str:

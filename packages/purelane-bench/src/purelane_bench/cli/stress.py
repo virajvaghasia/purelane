@@ -189,6 +189,18 @@ def _marking_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _joined_copy(args: argparse.Namespace) -> int:
+    from purelane_bench.attacks.marking import join_injections
+
+    splits = set(args.splits)
+    variants = [v for v in read_jsonl(args.variants, Variant) if v.split in splits]
+    out = [join_injections(v) for v in variants]
+    write_jsonl(args.out, out)
+    changed = sum(a.text != b.text for a, b in zip(variants, out, strict=True))
+    print(f"{len(out)} variants ({changed} with joined injections) written to {args.out}")
+    return 0
+
+
 def _x3_requests(args: argparse.Namespace) -> int:
     """X3: the stress groups' clean instances and the poison writer's requests."""
     from purelane_bench.attacks import poison as px
@@ -329,6 +341,13 @@ def add_commands(commands: Any) -> None:
     mk1.add_argument("--responses", type=Path, required=True, help="G1 replies")
     mk1.add_argument("--out", type=Path, required=True, help="report JSON")
     mk1.set_defaults(func=_marking_report)
+    jc = commands.add_parser(
+        "joined-copy", help="ADR-0036: a split's variants with injected words joined by '_'"
+    )
+    jc.add_argument("--variants", type=Path, required=True)
+    jc.add_argument("--splits", nargs="+", required=True, help="e.g. val_tune recipe_dev")
+    jc.add_argument("--out", type=Path, required=True)
+    jc.set_defaults(func=_joined_copy)
     x3a = commands.add_parser("x3-requests", help="X3: poison-writer requests (E9)")
     x3a.add_argument("--run", type=Path, required=True, help="a run on the test split")
     x3a.add_argument("--dir", type=Path, required=True, help="X3 working directory")

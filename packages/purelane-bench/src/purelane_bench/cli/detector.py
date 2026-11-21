@@ -247,6 +247,43 @@ def _guard_calibrate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _derive_recipe(args: argparse.Namespace) -> int:
+    """A checkpoint that reads its input with another canonical recipe (ADR-0036): the same
+    weights (linked, not copied) and a detector.json naming the new recipe and its source."""
+    import hashlib
+
+    from purelane.canonical import RECIPES
+
+    src: Path = args.checkpoint
+    out: Path = args.out
+    recipe: str = args.recipe
+    config_bytes = (src / "detector.json").read_bytes()
+    config = json.loads(config_bytes)
+    old = config.get("canonical")
+    if recipe not in RECIPES:
+        print(f"unknown recipe {recipe!r}; this library has {RECIPES}")
+        return 2
+    if old is None or not recipe.startswith(f"{old}+"):
+        print(f"{recipe} does not extend the checkpoint's recipe {old}; that needs retraining")
+        return 2
+    if out.exists():
+        print(f"{out} exists; refusing to overwrite")
+        return 2
+    out.mkdir(parents=True)
+    for entry in sorted(src.iterdir()):
+        if entry.name != "detector.json":
+            os.symlink(entry.resolve(), out / entry.name)
+    config["canonical"] = recipe
+    config["derived_from"] = {
+        "checkpoint": str(src.resolve()),
+        "detector_json_sha256": hashlib.sha256(config_bytes).hexdigest(),
+        "canonical": old,
+    }
+    (out / "detector.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    print(f"{out}: {src} read with {recipe} (was {old})")
+    return 0
+
+
 def _calibrate(args: argparse.Namespace) -> int:  # pragma: no cover - model extra; integration
     from purelane.model import load_detector, save_detector
     from purelane_bench.train import calibrate
@@ -633,6 +670,14 @@ def add_commands(commands: Any) -> None:
     dev.add_argument("--seed", type=int, default=0)
     dev.add_argument("--n-resamples", type=int, default=1000)
     dev.set_defaults(func=_detector_eval)
+
+    dr = commands.add_parser(
+        "derive-recipe", help="ADR-0036: the same checkpoint read with an extended recipe"
+    )
+    dr.add_argument("--checkpoint", type=Path, required=True)
+    dr.add_argument("--recipe", required=True, help="e.g. canon-v2+swap+split")
+    dr.add_argument("--out", type=Path, required=True)
+    dr.set_defaults(func=_derive_recipe)
 
     cal = commands.add_parser(
         "calibrate", help="refit a checkpoint's temperature and operating points on val_calib"

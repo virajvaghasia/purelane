@@ -41,3 +41,4 @@ one of its open items; a new ADR replaces it.
 | [0033](0033-v2-detector-human-attacks.md) | v2 detector: a train-only pool of human-written attacks, paraphrase augmentation, selection rule on validation | Accepted |
 | [0034](0034-marking-aware-attacks.md) | X5: attacks written against datamarking (two fixed rewrites, four conditions) | Accepted |
 | [0035](0035-int8-onnx-withdrawn.md) | The int8 ONNX export is withdrawn; fp32 ONNX is the CPU format; parity gate at export | Accepted |
+| [0036](0036-joined-word-splitting.md) | Read joined words as words at inference (recipe canon-v2+swap+split), selection rule on validation | Accepted; outcome pending |

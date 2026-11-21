@@ -35,7 +35,15 @@ from typing import Any
 
 from purelane import __version__
 from purelane.canonical import RECIPES as CANONICAL_RECIPES
-from purelane.canonical import SWAP_VERSION, VALUES_VERSION, canonicalize, mask_values, swap_values
+from purelane.canonical import (
+    SPLIT_SWAP_VERSION,
+    SWAP_VERSION,
+    VALUES_VERSION,
+    canonicalize,
+    mask_values,
+    split_joined,
+    swap_values,
+)
 from purelane.canonical import VERSION as CANONICAL_VERSION
 from purelane.device import pick_device
 from purelane.features import command_features, structure_features
@@ -189,12 +197,14 @@ def windowed_examples(det: Detector, segments: Sequence[str]) -> list[tuple[int,
             raise ValueError(
                 f"checkpoint uses {det.canonical}; this library has {CANONICAL_RECIPES}"
             )
+        if det.canonical == SPLIT_SWAP_VERSION:
+            segments = [split_joined(s) for s in segments]
         segments = [canonicalize(s) for s in segments]
     # The hand features still see the values (has_url, has_contact); the encoder and the
     # signals read them masked or swapped for stand-ins.
     if det.canonical == VALUES_VERSION:
         read = [mask_values(s) for s in segments]
-    elif det.canonical == SWAP_VERSION:
+    elif det.canonical in (SWAP_VERSION, SPLIT_SWAP_VERSION):
         read = [swap_values(s) for s in segments]
     else:
         read = list(segments)
