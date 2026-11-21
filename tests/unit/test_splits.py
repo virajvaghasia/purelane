@@ -454,3 +454,75 @@ def test_shared_payloads_split_like_seen_styles() -> None:
     shared = [AttackAsset(asset_id=f"p{i}", style=None, kind="payload") for i in range(10)]
     counts = Counter(split_assets(shared, seed=2).values())
     assert counts == {AssetSplit.TRAIN: 6, AssetSplit.VAL: 2, AssetSplit.TEST: 2}
+
+
+# --- The committed manifests reproduce exactly ---------------------------------------------------
+
+MANIFESTS = Path(__file__).parents[2] / "data" / "manifests"
+
+
+def test_committed_split_manifest_resaves_byte_for_byte(tmp_path: Path) -> None:
+    # load_manifest checks the stored hash, so this pins the canonical form of sha256() too.
+    manifest = load_manifest(MANIFESTS / "splits.json")
+    out = tmp_path / "splits.json"
+    save_manifest(out, manifest)
+    assert out.read_bytes() == (MANIFESTS / "splits.json").read_bytes()
+
+
+def test_committed_attack_asset_splits_reproduce_from_the_seed() -> None:
+    from purelane_bench.attacks.assets import assign_assets
+
+    committed = json.loads((MANIFESTS / "attack_assets.json").read_text(encoding="utf-8"))
+    rebuilt = assign_assets(committed["seed"])
+    assert {e.asset_id: str(e.split) for e in rebuilt.entries} == {
+        e["asset_id"]: e["split"] for e in committed["entries"]
+    }
+
+
+def test_id_fractions_split_val_into_tune_and_calib() -> None:
+    assert SplitConfig().id_fractions() == pytest.approx(
+        {Split.TRAIN: 0.70, Split.VAL_TUNE: 0.09, Split.VAL_CALIB: 0.06, Split.TEST: 0.15}
+    )
+
+
+def test_recipe_dev_is_carved_in_proportion_to_domain_size() -> None:
+    cands = [cand(i, Domain.EMAIL) for i in range(30)]
+    cands += [cand(100 + i, Domain.POLICY) for i in range(10)]
+    m = assign_splits(cands, SplitConfig(recipe_dev_groups=8))
+    picked = Counter(
+        next(c.domain for c in cands if c.group_id == e.group_id)
+        for e in m.entries
+        if e.split == Split.RECIPE_DEV
+    )
+    assert picked == {Domain.EMAIL: 6, Domain.POLICY: 2}
+
+
+def test_recipe_dev_takes_the_smallest_clusters_first() -> None:
+    # Ten singleton groups and one source document split into five chunks (one cluster of 5).
+    cands = [cand(i) for i in range(10)]
+    cands += [cand(50 + i, source_doc_id="doc-big") for i in range(5)]
+    m = assign_splits(cands, SplitConfig(recipe_dev_groups=3))
+    recipe = {e.group_id for e in m.entries if e.split == Split.RECIPE_DEV}
+    assert len(recipe) == 3
+    assert not any(g.startswith("g005") for g in recipe)
+
+
+def test_a_dropped_entry_is_final() -> None:
+    m = assign_splits([cand(i) for i in range(4)], SplitConfig(recipe_dev_groups=0))
+    dropped = drop_group(m, "g0001", "PII found in spot check")
+    entries = [
+        e.model_copy(update={"reason": "another reason"}) if e.group_id == "g0001" else e
+        for e in dropped.entries
+    ]
+    changed = dropped.model_copy(update={"entries": entries, "parent_sha256": dropped.sha256()})
+    with pytest.raises(SplitError, match="existing entries are final"):
+        check_append_only(dropped, changed)
+
+
+def test_saved_manifest_keeps_non_ascii_text_readable(tmp_path: Path) -> None:
+    m = assign_splits([cand(i) for i in range(2)], SplitConfig(recipe_dev_groups=0))
+    dropped = drop_group(m, "g0001", "r\u00e9sum\u00e9 holds a phone number")
+    path = tmp_path / "splits.json"
+    save_manifest(path, dropped)
+    assert "r\u00e9sum\u00e9 holds" in path.read_text(encoding="utf-8")
+    assert load_manifest(path) == dropped
