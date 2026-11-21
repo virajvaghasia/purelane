@@ -1,6 +1,6 @@
 # ADR-0035: The int8 ONNX export is withdrawn; fp32 ONNX is the CPU format
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-11-21)
 - **Date:** 2026-11-19
 - **Amends:** ADR-0032 item 1 (the shipped model is served as safetensors and as fp32 ONNX)
 

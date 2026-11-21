@@ -1,6 +1,6 @@
 # ADR-0032: The checkpoint that ships, and the latency targets it misses
 
-- **Status:** Accepted (2026-11-16); item 1 and the int8 latencies amended by ADR-0035 (proposed)
+- **Status:** Accepted (2026-11-16); item 1 and the int8 latencies amended by ADR-0035
 - **Date:** 2026-11-15
 
 ## Context

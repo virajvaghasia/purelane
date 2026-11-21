@@ -40,4 +40,4 @@ one of its open items; a new ADR replaces it.
 | [0032](0032-shipped-checkpoint-and-latency.md) | `ckpt/aug/0` ships; smaller encoders not adopted; NFR1 latency recorded as not met in v1 | Accepted |
 | [0033](0033-v2-detector-human-attacks.md) | v2 detector: a train-only pool of human-written attacks, paraphrase augmentation, selection rule on validation | Accepted |
 | [0034](0034-marking-aware-attacks.md) | X5: attacks written against datamarking (two fixed rewrites, four conditions) | Accepted |
-| [0035](0035-int8-onnx-withdrawn.md) | The int8 ONNX export is withdrawn; fp32 ONNX is the CPU format; parity gate at export | Proposed |
+| [0035](0035-int8-onnx-withdrawn.md) | The int8 ONNX export is withdrawn; fp32 ONNX is the CPU format; parity gate at export | Accepted |
