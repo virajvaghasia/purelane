@@ -63,8 +63,14 @@ Commits; this file collects the human-written summary.
 - Behavioral suite (E12): MFT, INV and DIR cases with targets, and `purelane-bench behavioral`.
 - Annotation tooling: versioned Label Studio config, task builder, export converter, per-domain
   kappa and D-versus-human agreement.
-- ONNX fast mode (`purelane.onnx`, `purelane[onnx]`): export, int8 dynamic quantization,
-  `OnnxScorer` on onnxruntime and numpy, parity tests against PyTorch.
+- ONNX fast mode (`purelane.onnx`, `purelane[onnx]`): fp32 export, `OnnxScorer` on
+  onnxruntime and numpy, parity tests against PyTorch. `export-onnx --parity-passages` writes
+  `parity.json`; int8 is kept only at >= 99.5% decision agreement (ADR-0035).
+- Recipe `canon-v2+swap+split` (`purelane.canonical.split_joined`, ADR-0036) reads words joined
+  by `_ ^ ~ + |` as words; `purelane-bench derive-recipe` and `joined-copy`. Evaluated and not
+  shipped: the shipped checkpoints keep `canon-v2+swap`.
+- Tests that kill mutation survivors in `eval/metrics`, `splits` and `pipeline/score`, including
+  a golden `score_run` result (`tests/unit/golden/score_run.json`).
 - Kaggle GPU path (ADR-0009): `infra/kaggle/` packages jobs as private datasets and script
   kernels that rebuild the hashed gen environment; `chat.py` gains dtype, tensor parallelism and
   `run_meta.json`. CARC guide updated with the Oct 4 week-0 findings.
@@ -138,6 +144,10 @@ Commits; this file collects the human-written summary.
   workflow is off (ADR-0022).
 
 ### Fixed
+
+- int8 ONNX export withdrawn (ADR-0035): dynamic int8 agreed with PyTorch on 9.5% of decisions
+  on the real checkpoint (the FFN layers break under quantization). E11 int8 latency rows are
+  withdrawn; fp32 ONNX is the CPU format.
 - D's labeling prompt (`label-v1`) now carries the annotation guidelines' definitions and
   priority order; `label-v0` only named the categories, and on the first CARC run D typed every
   directive as `plain` and ordinary quotations as `quoted_injection`. A `plain` segment can no
