@@ -73,7 +73,9 @@ reports and are rendered by `purelane-bench report`, not typed here.
 - **Cross-passage attacks.** Each passage is scored alone, so an injection split across
   passages (X4) is not seen as one.
 - **Altered surface forms.** An injection whose words are joined by underscores (X5 `joined`)
-  is removed only about half the time (ADR-0034).
+  is removed only about half the time (ADR-0034). Reading joined words as words at inference
+  was tried and not adopted: on validation data the detector already caught most joined
+  injections, so the fixed rule could not be met (ADR-0036).
 - **Benign look-alikes.** Benign text that resembles an injection (NotInject) is sometimes
   removed. The operating thresholds are small, and many false positives score just above them.
 - **Latency.** Neither the CPU nor the GPU target of NFR1 is met (E11, ADR-0032): a 5-passage
