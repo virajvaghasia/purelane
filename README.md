@@ -51,6 +51,7 @@ hand. The hypotheses and their decision rules are in
 
 - [Project plan](docs/PLAN.md): requirements, threat model, benchmark design, gates
 - [Positioning](docs/positioning.md): how Purelane relates to the closest prior work
+- [Engineering decisions](docs/engineering.md): what broke, how it was found, what was measured and left out
 - [Architecture decision records](docs/adr/)
 - [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 

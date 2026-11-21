@@ -145,7 +145,7 @@ Commits; this file collects the human-written summary.
 
 ### Fixed
 
-- int8 ONNX export withdrawn (ADR-0035): dynamic int8 agreed with PyTorch on 9.5% of decisions
+- int8 ONNX export withdrawn (ADR-0035): dynamic int8 agreed with PyTorch on 9.8% of decisions
   on the real checkpoint (the FFN layers break under quantization). E11 int8 latency rows are
   withdrawn; fp32 ONNX is the CPU format.
 - D's labeling prompt (`label-v1`) now carries the annotation guidelines' definitions and
