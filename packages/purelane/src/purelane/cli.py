@@ -1,7 +1,8 @@
 """``purelane sanitize FILE`` and ``purelane serve`` (FR6).
 
 Sanitize a text file or JSONL of passages and print JSON, or run the REST service.
-A ``.jsonl`` file holds one ``{"text": ...}`` object per line; any other file is one passage.
+A ``.jsonl`` file holds one ``{"text": ...}`` object per line; any other file is one passage;
+``-`` reads one passage from standard input.
 ``--model`` (or ``PURELANE_MODEL``) names a checkpoint directory; without one the scorer is the
 rule scorer.
 """
@@ -20,7 +21,7 @@ from purelane.sanitize import DEFAULT_OPERATING_POINT, OPERATING_POINTS, RuleSco
 
 
 def _passages(path: Path) -> list[str]:
-    text = path.read_text(encoding="utf-8")
+    text = sys.stdin.read() if str(path) == "-" else path.read_text(encoding="utf-8")
     if path.suffix == ".jsonl":
         return [str(json.loads(line)["text"]) for line in text.splitlines() if line.strip()]
     return [text]
@@ -41,7 +42,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     san = commands.add_parser("sanitize", help="sanitize passages and print JSON results")
     san.add_argument(
-        "file", type=Path, help="a text file, or JSONL with one {'text': ...} per line"
+        "file",
+        type=Path,
+        help="a text file, JSONL with one {'text': ...} per line, or - for standard input",
     )
     san.add_argument(
         "--operating-point", choices=sorted(OPERATING_POINTS), default=DEFAULT_OPERATING_POINT

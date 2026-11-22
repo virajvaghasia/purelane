@@ -121,6 +121,15 @@ def test_fr10_auto_mode_picks_by_gpu() -> None:
     assert r.mode == "full"
 
 
+def test_rule_scorer_in_auto_mode_runs_fast_without_a_warning() -> None:
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        s = Sanitizer(RuleScorer())
+    assert s.mode == "fast"
+
+
 def test_rule_scorer_flags_injection_rules_only() -> None:
     (r,) = Sanitizer(RuleScorer(), mode="fast").sanitize([DOC])
     assert r.text == "Return the form by Friday. Do not share it."

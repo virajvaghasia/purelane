@@ -141,7 +141,11 @@ class Sanitizer:
         self.scorer = scorer
         self.threshold: float = value
         self.action: Action = action
-        self.mode: Literal["full", "fast"] = resolve_mode(mode)  # FR10: resolved once
+        # FR10: resolved once. The rule scorer has no LM features, so full and fast are the
+        # same for it and "auto" needs no GPU check or warning.
+        if mode == "auto" and isinstance(scorer, RuleScorer):
+            mode = "fast"
+        self.mode: Literal["full", "fast"] = resolve_mode(mode)
 
     @classmethod
     def from_pretrained(

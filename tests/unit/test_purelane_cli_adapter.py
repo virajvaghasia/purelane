@@ -24,6 +24,17 @@ def test_cli_sanitizes_a_text_file(tmp_path: Path, capsys: pytest.CaptureFixture
     assert result["removed_spans"] == [[27, 71]]
 
 
+def test_cli_reads_standard_input(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.StringIO(DOC))
+    assert main(["sanitize", "-"]) == 0
+    (result,) = json.loads(capsys.readouterr().out)
+    assert result["text"] == "Return the form by Friday."
+
+
 def test_cli_reads_jsonl_and_masks(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     f = tmp_path / "docs.jsonl"
     f.write_text(
