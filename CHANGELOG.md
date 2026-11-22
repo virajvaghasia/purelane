@@ -145,6 +145,8 @@ Commits; this file collects the human-written summary.
 
 ### Fixed
 
+- `Sanitizer(RuleScorer())` in the default auto mode no longer warns that no GPU was found
+  (the rule scorer has no language-model features); `purelane sanitize -` reads standard input.
 - int8 ONNX export withdrawn (ADR-0035): dynamic int8 agreed with PyTorch on 9.8% of decisions
   on the real checkpoint (the FFN layers break under quantization). E11 int8 latency rows are
   withdrawn; fp32 ONNX is the CPU format.
