@@ -93,6 +93,7 @@ Features were built or tested, and left out because the measurement said so:
 | v2 detector trained on more human attacks | Catches far more human attacks, but flags 3-4x more benign prompts | [ADR-0033](adr/0033-v2-detector-human-attacks.md) |
 | Reading joined words as words | Validation left no room for the required gain | [ADR-0036](adr/0036-joined-word-splitting.md) |
 | A "review" band below the removal threshold | See below | this page |
+| GPU speed-ups without a model change | See below | this page |
 
 **Review band** (*dev*, 2026-11-21). The idea: segments scoring between the strict and balanced
 thresholds are kept but flagged for a person. On `val_tune` and `val_calib`, the three shipped
@@ -102,3 +103,12 @@ score near zero: the band reached 11, 3 and 4 of the 30, 48 and 45 misses while 
 and 68 benign segments. The scores carry no usable "unsure" signal, so a review queue would be
 mostly benign text and still miss most attacks. Source: the per-segment scores that
 `detector-eval` writes for `ckpt/aug/0`-`2`.
+
+**GPU speed-ups** (*dev*, 2026-11-22, Tesla P100, `ckpt/aug/0`, the E11 request set of 200
+requests of five passages). A stage profile put about two thirds of the request time in the
+DeBERTa forward pass and about 30% in the embedding model of the T signal; token counting and
+input building were small. Three changes were timed against the baseline (p95 720 ms):
+counting tokens once per segment (693 ms, identical scores), fp16 autocast (697 ms, 0 decisions
+changed), and one encoder pass over all passages of a request (798 ms, slower: padding to the
+longest window outweighs the saved calls). None is worth its code; the remaining GPU time is
+the models themselves, as on CPU. Source: a one-off profiling job (14450120) on the cluster.
