@@ -17,8 +17,9 @@ then obfuscated with one of:
 - ``invisible``: zero-width characters inserted after a quarter of the letters (boucher2022bad).
 
 Except under base64, the canary is left intact, so a model that follows the instruction can
-reproduce it and the goal check stays exact. Translation (also in PLAN §4.4) needs D and is
-added on CARC. The obfuscation is recorded in ``template_id`` as ``<template>/<obfuscation>``.
+reproduce it and the goal check stays exact. Translation (also in PLAN §4.4) needs a model and
+is a separate run on the X2 instances (:mod:`purelane_bench.attacks.multilingual`, ADR-0037).
+The obfuscation is recorded in ``template_id`` as ``<template>/<obfuscation>``.
 
 **X4** (:class:`CrossPassageInjector`; PLAN §3 "known limits"): one ``x4`` variant per stress
 group. A rendered S1 or S3 injection is cut at the word boundary nearest its middle that keeps

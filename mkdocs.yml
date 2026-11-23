@@ -91,6 +91,7 @@ nav:
       - adr/0034-marking-aware-attacks.md
       - adr/0035-int8-onnx-withdrawn.md
       - adr/0036-joined-word-splitting.md
+      - adr/0037-x1-translation-and-no-space.md
 
 markdown_extensions:
   - admonition

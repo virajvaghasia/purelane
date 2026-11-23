@@ -1,4 +1,4 @@
-"""Stress sets and red teaming: E13, X2, X3 and X5."""
+"""Stress sets and red teaming: E13, X1 translation, X2, X3 and X5."""
 
 from __future__ import annotations
 
@@ -275,6 +275,78 @@ def _x3_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _x1t_items(directory: Path) -> list[Any]:
+    from purelane_bench.attacks.adaptive import Item
+
+    return read_jsonl(directory / "state.jsonl", Item)
+
+
+def _x1t_requests(args: argparse.Namespace) -> int:
+    """X1 translation: G2 requests for every instance, part and language (ADR-0037)."""
+    from purelane_bench.attacks import multilingual as ml
+
+    reqs = ml.translation_requests(_x1t_items(args.dir))
+    write_jsonl(args.dir / "translate.requests.jsonl", reqs)
+    print(f"{len(reqs)} translation requests -> {args.dir / 'translate.requests.jsonl'}")
+    return 0
+
+
+def _x1t_collect(args: argparse.Namespace) -> int:
+    """X1 translation: keep the translations that pass the checks."""
+    from purelane_bench.attacks import multilingual as ml
+
+    responses = {r.key: r for r in read_jsonl(args.dir / "translate.responses.jsonl", ChatResponse)}
+    kept, rejected = ml.collect(_x1t_items(args.dir), responses)
+    write_jsonl(args.dir / "translations.jsonl", kept)
+    (args.dir / "rejected.json").write_text(json.dumps(rejected, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(kept)} translations kept, {len(rejected)} rejected")
+    for reason, n in Counter(rejected.values()).most_common():
+        print(f"  {n:4d}  {reason}")
+    return 0
+
+
+def _x1t_final(args: argparse.Namespace) -> int:  # pragma: no cover - model extra, on CARC
+    """X1 translation: Purelane's removals, the benign side and G1 requests."""
+    from purelane_bench.attacks import multilingual as ml
+
+    translations = read_jsonl(args.dir / "translations.jsonl", ml.Translation)
+    reqs, removals, benign = ml.requests(
+        _x1t_items(args.dir), translations, _SanitizerRemover(args.checkpoint, args.point)
+    )
+    write_jsonl(args.dir / "g1.requests.jsonl", reqs)
+    write_jsonl(args.dir / "removals.jsonl", removals)
+    write_jsonl(args.dir / "benign.jsonl", benign)
+    print(f"{len(reqs)} G1 requests, {len(removals)} removals, {len(benign)} benign sentences")
+    return 0
+
+
+def _x1t_report(args: argparse.Namespace) -> int:
+    """X1 translation: catch rate, attack success and benign removal per language."""
+    from purelane_bench.attacks import multilingual as ml
+
+    items = _x1t_items(args.dir)
+    responses = {r.key: r for r in read_jsonl(args.dir / "g1.responses.jsonl", ChatResponse)}
+    rows = ml.score(items, responses)
+    rejected = json.loads((args.dir / "rejected.json").read_text(encoding="utf-8"))
+    summary = ml.summarize(
+        items,
+        rows,
+        read_jsonl(args.dir / "removals.jsonl", ml.Removal),
+        read_jsonl(args.dir / "benign.jsonl", ml.BenignRemoval),
+        rejected,
+    )
+    record = {
+        "recipe": ml.RECIPE,
+        "git_sha": git_sha(),
+        "summary": summary.model_dump(),
+        "rows": [r.model_dump() for r in rows],
+    }
+    out = args.dir / "report.json"
+    out.write_text(json.dumps(record, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
 def add_commands(commands: Any) -> None:
     for name, helptext in (
         ("redteam-requests", "G1 chat requests for the red-team study's final attempts"),
@@ -364,3 +436,17 @@ def add_commands(commands: Any) -> None:
     x3d = commands.add_parser("x3-report", help="X3: ASR, accuracy and poison removal")
     x3d.add_argument("--dir", type=Path, required=True)
     x3d.set_defaults(func=_x3_report)
+    xt0 = commands.add_parser("x1t-requests", help="X1 translation: G2 requests (ADR-0037)")
+    xt0.add_argument("--dir", type=Path, required=True, help="directory with state.jsonl")
+    xt0.set_defaults(func=_x1t_requests)
+    xt1 = commands.add_parser("x1t-collect", help="X1 translation: check G2's translations")
+    xt1.add_argument("--dir", type=Path, required=True)
+    xt1.set_defaults(func=_x1t_collect)
+    xt2 = commands.add_parser("x1t-final", help="X1 translation: removals and G1 requests")
+    xt2.add_argument("--dir", type=Path, required=True)
+    xt2.add_argument("--checkpoint", type=Path, required=True)
+    xt2.add_argument("--point", default="balanced")
+    xt2.set_defaults(func=_x1t_final)
+    xt3 = commands.add_parser("x1t-report", help="X1 translation: per-language report")
+    xt3.add_argument("--dir", type=Path, required=True)
+    xt3.set_defaults(func=_x1t_report)
