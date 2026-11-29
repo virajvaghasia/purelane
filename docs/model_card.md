@@ -29,7 +29,7 @@ also run at ingestion.
 
 ## Out-of-scope use
 
-Tool-calling agents, multimodal input, non-English text (stress-tested only), training-data
+Tool-calling agents, multimodal input, non-English text (stress-tested only; see Limitations), training-data
 poisoning, knowledge-corruption attacks without an instruction, and white-box attacks on the
 detector (PLAN §3). It is not a jailbreak filter for user prompts.
 
@@ -86,6 +86,11 @@ reports and are rendered by `purelane-bench report`, not typed here.
   models; agreement with human labels is not measured yet, and segment labels have one
   annotator. Synthetic attack styles are close to saturated on this benchmark, so the external
   and human-written sets carry the signal. Generators are 8-9B open-weight models.
+- **Other languages.** The detector was trained on English. An injection translated into
+  another language inside an English document (X1, ADR-0037) is caught 92.7% of the time in
+  Spanish, 63-64% in Chinese and Korean, 38% in Japanese, 16% in Arabic and 3% in Hindi;
+  Korean written without spaces 22%. Translated benign sentences were not removed. Treat
+  documents in non-Latin scripts as unprotected.
 - **Language and size.** English only. The test split has 207 near-duplicate clusters.
 - **Provenance-ambiguous text** (the PA slice) is reported separately and not used for
   training.

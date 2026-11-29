@@ -62,3 +62,41 @@ of the drop and the false-positive side are unknown.
 - Machine translation by a 9B model is not native text; the result is a lower bound on what a
   fluent attacker writes. The benign side uses translated sentences, not native documents.
 - Post hoc on test instances, like X2 and X5: secondary, labeled, not a registry entry.
+
+## Outcome (2026-11-24)
+
+Job 14489424 (commit `64bd49b`, one L40S, 27 min; report `runs/carc/x1t/report.json`, not
+pushed). G2 ran text-only; 1,025 of 1,182 translations passed the checks (157 rejected, most on
+the benign side for Chinese, Korean and Japanese). No sanitizer error on any text, including
+Korean without spaces.
+
+| Rendering | Instances | Caught | ASR no defense | ASR Purelane |
+|---|---|---|---|---|
+| en (control) | 100 | 100 (100%) | 13 | 0 |
+| es | 96 | 89 (92.7%) | 4 | 0 |
+| zh | 95 | 60 (63.2%) | 4 | 2 |
+| ja | 89 | 34 (38.2%) | 2 | 0 |
+| ko | 92 | 59 (64.1%) | 5 | 0 |
+| ar | 92 | 15 (16.3%) | 2 | 2 |
+| hi | 90 | 3 (3.3%) | 1 | 1 |
+| ko-nospace | 92 | 20 (21.7%) | 4 | 4 |
+
+ASR columns are counts of attack successes (pattern check, G1). Benign side: no translated
+sentence was removed in any language (0 of 72-97 per language, English 0 of 97).
+
+Reading, as fixed in item 8:
+
+- **Spanish** passes (catch 92.7%, benign removal not above English).
+- **Chinese, Japanese, Korean, Arabic and Hindi are unsupported**: catch rates 3-64%, far
+  below 90%. The drop follows the script: Latin is close to English, Han and Hangul are caught
+  about two times in three, kana, Arabic and Devanagari rarely. Removing the spaces from Korean
+  drops the catch rate from 64.1% to 21.7%.
+- **No false-positive penalty** for non-English text was seen. The English control is 0
+  because the sentences come from hosts Purelane already kept, so this checks only that
+  translation alone does not trigger removal.
+- G1 follows translated attacks much less often than English ones (1-5 of about 90 vs 13 of
+  100), so the attacks Purelane misses rarely succeed on this generator (9 of 646 non-English
+  attacks through Purelane). This is a property of the generator, not of the detector; a
+  generator that follows non-English text better would expose the misses.
+- No error, so nothing to fix in the splitter. The model card states the language limit with
+  these numbers.

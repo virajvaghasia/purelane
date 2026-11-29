@@ -72,6 +72,12 @@ run; the 3 failures were reported (counted as attack successes in the worst case
 (commit `e62effa`). A property-based fuzz test (`just fuzz`) now runs 10,000 random inputs through the
 sanitizer and 1,000 through the service.
 
+Korean without spaces was later tested on purpose: the X1 translation stress set
+([ADR-0037](adr/0037-x1-translation-and-no-space.md)) ran 92 Korean injections with every space
+removed and 1,025 translated texts in six languages through the sanitizer with no error. It also
+showed the limit that a crash hides: injections in non-Latin scripts are mostly not caught
+(3-64%), which the model card now states.
+
 ## Every number is traceable
 
 - Every cluster job records the full commit, marked dirty if tracked files changed; the

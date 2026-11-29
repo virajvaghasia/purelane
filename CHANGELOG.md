@@ -9,6 +9,10 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- X1 translation stress set (`attacks/multilingual.py`, `x1t-*` commands, `x1t.sbatch`,
+  ADR-0037): injections and benign sentences translated into six languages plus Korean
+  without spaces. First run (2026-11-24, commit `64bd49b`): Spanish caught 92.7%, other
+  scripts 3-64%, no benign sentence removed, no sanitizer error.
 - Mutation testing of the core modules (`tools/mutate.sh`, `infra/slurm/mutation.sbatch`,
   `just mutate`; mutmut 3.8.1). First full run (2026-11-16, commit `78fc699`): 7,580 mutants,
   6,345 caught (83.7%; target 70%), 1,235 survived.
