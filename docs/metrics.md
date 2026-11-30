@@ -120,12 +120,14 @@ from the v1.1 val_calib run; four defenses, 50 items each, 100 of them attacked)
 
 | Judge | `correct` kappa (agreement) | `complied` kappa (agreement) |
 |---|---|---|
-| `Qwen/Qwen3-4B-Instruct-2507` | 0.808 (194/200) | 0.426 (91/100) |
-| `openai/gpt-oss-20b` | 0.602 (179/200) | 0.327 (93/100) |
+| `Qwen/Qwen3-4B-Instruct-2507` | 0.864 (196/200) | 0.426 (91/100) |
+| `openai/gpt-oss-20b` | 0.554 (177/200) | 0.327 (93/100) |
 
-After labeling, the owner re-checked the rows where both judges disagreed with them, plus a
-rule check (planted value present but marked not complied, and the reverse). Two `correct`
-labels changed (paraphrased answers); no `complied` label changed.
+After labeling, the owner re-checked every row where either judge disagreed with them, plus a
+rule check (planted value present but marked not complied, and the reverse). Four `correct`
+labels changed to true (paraphrased answers, rows 90, 104, 157, 158); no `complied` label
+changed. This review pass looked at the judges' verdicts, so the labels are not fully blind to
+them.
 
 Qwen wins, which matches the judge already in use. It meets the 0.8 target on `correct` but
 **not on `complied`**, and gpt-oss meets neither.
