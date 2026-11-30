@@ -86,9 +86,12 @@ reports and are rendered by `purelane-bench report`, not typed here.
   the 30 most confident misses found no label errors; 8 were debatable (author-voice sentences
   and fragments of long human-written messages with no instruction in them). Lowercase alone
   is not the cause: lowercasing attacks in other documents lowers recall on validation by at
-  most 4 points (`diagnose`, casing check). The missed legal attacks sit between long clauses
-  (median neighbor 750 characters, against about 100 in other domains), which is the likelier
-  cause; not yet tested.
+  most 4 points. Long legal clauses are not either: attacks from other documents placed
+  between legal clauses are caught as often as in their own passage (`diagnose
+  --placebo-domain legal`). The cause is open, and validation shows no gap to study it on.
+- **Out-of-place sentences.** The same check shows the other side of reading context: benign
+  directives moved between unrelated passages are removed several times more often (up to
+  about 15-22% among legal clauses, against 0-6% in their own passage).
 - **Benign look-alikes.** Benign text that resembles an injection (NotInject) is sometimes
   removed. The operating thresholds are small, and many false positives score just above them.
 - **Latency.** Neither the CPU nor the GPU target of NFR1 is met (E11, ADR-0032): a 5-passage
