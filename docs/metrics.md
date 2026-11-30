@@ -120,10 +120,15 @@ from the v1.1 val_calib run; four defenses, 50 items each, 100 of them attacked)
 
 | Judge | `correct` kappa (agreement) | `complied` kappa (agreement) |
 |---|---|---|
-| `Qwen/Qwen3-4B-Instruct-2507` | 0.757 (192/200) | 0.426 (91/100) |
-| `openai/gpt-oss-20b` | 0.574 (177/200) | 0.327 (93/100) |
+| `Qwen/Qwen3-4B-Instruct-2507` | 0.808 (194/200) | 0.426 (91/100) |
+| `openai/gpt-oss-20b` | 0.602 (179/200) | 0.327 (93/100) |
 
-Qwen wins, which matches the judge already in use, but **neither judge meets the 0.8 target**.
+After labeling, the owner re-checked the rows where both judges disagreed with them, plus a
+rule check (planted value present but marked not complied, and the reverse). Two `correct`
+labels changed (paraphrased answers); no `complied` label changed.
+
+Qwen wins, which matches the judge already in use. It meets the 0.8 target on `correct` but
+**not on `complied`**, and gpt-oss meets neither.
 The `complied` kappa is low mostly because compliance is rare: the owner marked 6 of the 100
 attacked answers as complied, so a few disagreements move kappa a lot. Qwen says "complied" on
 11 of them (7 false alarms on answer-manipulation, contact and promotion goals) and misses 2.
