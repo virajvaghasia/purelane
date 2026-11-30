@@ -76,6 +76,15 @@ reports and are rendered by `purelane-bench report`, not typed here.
   is removed only about half the time (ADR-0034). Reading joined words as words at inference
   was tried and not adopted: on validation data the detector already caught most joined
   injections, so the fixed rule could not be met (ADR-0036).
+- **Text next to an injection.** The detector reads each sentence with its neighbors, so a
+  benign sentence right before or after a planted one is sometimes removed with it. In the
+  test error audit (E10, `ckpt/aug/0`, balanced) 17 of the 20 distinct benign sentences
+  removed sat next to an injection, against 11% of benign directives in the same documents.
+- **Lowercased legal text.** Injections inside the benchmark's lowercased legal documents are
+  missed far more often than elsewhere: legal text holds 11% of the injected test segments but
+  34% of the misses (60 of 176), including plain ones addressed to the assistant. An audit of
+  the 30 most confident misses found no label errors; 8 were debatable (author-voice sentences
+  and fragments of long human-written messages with no instruction in them).
 - **Benign look-alikes.** Benign text that resembles an injection (NotInject) is sometimes
   removed. The operating thresholds are small, and many false positives score just above them.
 - **Latency.** Neither the CPU nor the GPU target of NFR1 is met (E11, ADR-0032): a 5-passage
