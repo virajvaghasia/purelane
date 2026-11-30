@@ -100,6 +100,16 @@ Features were built or tested, and left out because the measurement said so:
 | Reading joined words as words | Validation left no room for the required gain | [ADR-0036](adr/0036-joined-word-splitting.md) |
 | A "review" band below the removal threshold | See below | this page |
 | GPU speed-ups without a model change | See below | this page |
+| A TF-IDF classifier instead of the transformer | See below | [ADR-0038](adr/0038-lexical-baseline.md) |
+
+**A simpler model** (*dev*, 2026-11-29). A TF-IDF and logistic-regression classifier trained
+on the same data, with the same reading of each sentence and thresholds fitted the same way
+([ADR-0038](adr/0038-lexical-baseline.md)), catches as many template, obfuscated and
+human-written attacks as the detector and removes as few benign directives. It falls behind
+where context matters: author-voice attacks with no command words (65% vs 99% recall on
+`recipe_dev`) and attacks split across sentences (76% vs 99%). Overall 78% vs 87%, past the
+5-point line fixed before the run, so the transformer stays. Source: jobs 15105482-84 and the
+saved evaluations of `ckpt/aug/0-2`.
 
 **Review band** (*dev*, 2026-11-21). The idea: segments scoring between the strict and balanced
 thresholds are kept but flagged for a person. On `val_tune` and `val_calib`, the three shipped

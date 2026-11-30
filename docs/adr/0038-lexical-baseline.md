@@ -43,3 +43,28 @@ logistic regression beat its DeBERTa filter.
 - The baseline reads segments alone while the detector reads two neighbors on each side; the
   comparison is of the whole recipe, not of the encoder alone.
 - Post hoc and on validation data: a labeled development result, not a registry entry.
+
+## Outcome (2026-11-29)
+
+Jobs 15105482-84 (commit `5eac95b`, CPU, under 3 minutes each; reports `runs/carc/lexical/`,
+not pushed). Grid choice: word 1-2 grams for every seed (C 1, 10, 1); character grams never
+won. Means over three seeds, balanced point, against `ckpt/aug/0-2` on the same files:
+
+| recipe_dev slice | Detector recall | Baseline recall |
+|---|---|---|
+| all | 86.6% | 77.8% |
+| H1 (author-voice) | 99.3% | 64.6% |
+| X4 (split across passages) | 98.6% | 75.7% |
+| v1, v2 (templates) | 93.8%, 100% | 93.2%, 98.3% |
+| X1 (obfuscated) | 92.4% | 91.0% |
+| H2 (human-written) | 31.2% | 36.8% |
+
+val_tune: AUPRC 1.000 vs 0.989, recall 100% vs 96.5%, BDRR 1.0% for both. recipe_dev BDRR
+3.0% vs 2.6%.
+
+Reading, as fixed in item 5: **backbone ahead** (8.8 points, over the 5-point line). The gap
+is where a sentence has to be read in context: author-voice attacks that use no command words
+(H1) and fragments of one attack spread over neighboring sentences (X4). On template, obfuscated
+and human-written attacks a word-count model does as well, and on H2 slightly better and with
+less spread between seeds (36-38% vs 19-46%). Nothing changes; the engineering page records
+the comparison.

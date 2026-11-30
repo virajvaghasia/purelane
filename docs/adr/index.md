@@ -43,4 +43,4 @@ one of its open items; a new ADR replaces it.
 | [0035](0035-int8-onnx-withdrawn.md) | The int8 ONNX export is withdrawn; fp32 ONNX is the CPU format; parity gate at export | Accepted |
 | [0036](0036-joined-word-splitting.md) | Read joined words as words at inference (recipe canon-v2+swap+split), selection rule on validation | Accepted; not shipped (rule not met) |
 | [0037](0037-x1-translation-and-no-space.md) | X1 translation: injections and benign sentences in six languages, plus Korean without spaces | Accepted |
-| [0038](0038-lexical-baseline.md) | A TF-IDF + logistic regression baseline trained on the detector's data, reading rule fixed before the run | Accepted |
+| [0038](0038-lexical-baseline.md) | A TF-IDF + logistic regression baseline trained on the detector's data, reading rule fixed before the run | Accepted; detector ahead (rule met) |
