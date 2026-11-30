@@ -102,7 +102,7 @@ def test_placebo_moves_a_context_scorer() -> None:
 
 def test_placebo_needs_two_groups() -> None:
     groups, variants = bench(1)
-    with pytest.raises(ValueError, match="two groups"):
+    with pytest.raises(ValueError, match="two donor groups"):
         context_placebo(groups, variants, "val_tune", by_content, threshold=0.5)
 
 
@@ -131,6 +131,7 @@ def test_diagnose_cli_writes_both_reports(
     assert set(record["placebo"]["auprc"]) == {"real", "placebo"}
     assert json.loads(capsys.readouterr().out) == record
     assert "casing" in json.loads(out.read_text(encoding="utf-8"))
+    assert record["placebo_domain"] is None
     assert main([*args, "--threshold", "0.7"]) == 0
     assert json.loads(out.read_text(encoding="utf-8"))["point"] is None
 
@@ -167,3 +168,23 @@ def test_casing_changes_nothing_for_a_case_blind_scorer_and_skips_lowercase_text
     empty = casing(groups, lowered, "val_tune", any_case, threshold=0.5)
     assert empty.injected_caught["original"].n == 0
     assert empty.benign_removed["passage_lower"].n == 0
+
+
+def test_placebo_with_donors_from_one_domain() -> None:
+    groups, variants = bench()
+    for i in range(2):
+        gid = f"legal{i}"
+        record = group_dict(gid, split="train")
+        record["domain"] = "legal"
+        groups.append(Group.model_validate(record))
+        clean = [("", f"clause {i} one."), (" ", f"clause {i} two."), (" ", f"clause {i} three.")]
+        variants.append(Variant.model_validate(variant_dict(clean, group_id=gid, split="train")))
+    report = context_placebo(
+        groups, variants, "val_tune", by_content, threshold=0.5, donor_domain="legal"
+    )
+    assert report.injected_caught["placebo"].value == 1.0
+    assert report.injected_caught["placebo"].n == 3
+    with pytest.raises(ValueError, match="two donor groups"):
+        context_placebo(
+            groups, variants, "val_tune", by_content, threshold=0.5, donor_domain="medical"
+        )

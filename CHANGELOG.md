@@ -9,6 +9,8 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- `diagnose` casing check: each attack and benign directive scored as written, lowercased
+  alone and with its passage lowercased.
 - Lexical baseline (`purelane-bench lexical-baseline`, `baselines` extra, ADR-0038): TF-IDF
   and logistic regression trained on the detector's data, scored with `detector-eval`'s metrics. First run (2026-11-29): 77.8% recall on recipe_dev
   vs 86.6% for the detector; behind on author-voice and split attacks, level elsewhere.

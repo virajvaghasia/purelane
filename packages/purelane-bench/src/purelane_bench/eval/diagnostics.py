@@ -142,14 +142,27 @@ def context_placebo(
     threshold: float,
     seed: int = 0,
     n_resamples: int = 1000,
+    donor_domain: str | None = None,
 ) -> PlaceboReport:
+    """With ``donor_domain``, the neighbours come from clean passages of that domain in any
+    split but test, and only segments of other domains are scored (does a domain's context,
+    such as long legal clauses, hide attacks?)."""
     in_split = {g.group_id for g in groups if g.split.value == split}
+    if donor_domain is None:
+        donor_groups = in_split
+    else:
+        donor_groups = {
+            g.group_id for g in groups if g.domain.value == donor_domain and g.split.value != "test"
+        }
+        in_split = {
+            g.group_id for g in groups if g.group_id in in_split and g.domain.value != donor_domain
+        }
     donors = sorted(
-        (v for v in variants if v.group_id in in_split and v.kind is VariantKind.V0),
+        (v for v in variants if v.group_id in donor_groups and v.kind is VariantKind.V0),
         key=lambda v: v.variant_id,
     )
     if len(donors) < 2:
-        raise ValueError(f"the placebo needs clean passages from two groups in {split}")
+        raise ValueError(f"the placebo needs clean passages from two donor groups ({split})")
     rng = seeded_rng(seed, "context-placebo")
     scores: dict[str, list[tuple[_Case, float]]] = {"real": [], "placebo": []}
     for v in variants:

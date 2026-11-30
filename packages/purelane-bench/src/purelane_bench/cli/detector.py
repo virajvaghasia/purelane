@@ -117,7 +117,14 @@ def _diagnose(args: argparse.Namespace) -> int:
         groups, variants, args.split, score, threshold=threshold, seed=seed, n_resamples=n
     )
     placebo = context_placebo(
-        groups, variants, args.split, score, threshold=threshold, seed=seed, n_resamples=n
+        groups,
+        variants,
+        args.split,
+        score,
+        threshold=threshold,
+        seed=seed,
+        n_resamples=n,
+        donor_domain=args.placebo_domain,
     )
     cased = casing(
         groups, variants, args.split, score, threshold=threshold, seed=seed, n_resamples=n
@@ -128,6 +135,7 @@ def _diagnose(args: argparse.Namespace) -> int:
         "split": args.split,
         "point": None if args.threshold is not None else args.point,
         "position": position.model_dump(),
+        "placebo_domain": args.placebo_domain,
         "placebo": placebo.model_dump(),
         "casing": cased.model_dump(),
     }
@@ -687,6 +695,10 @@ def add_commands(commands: Any) -> None:
     dia.add_argument("--seed", type=int, default=0)
     dia.add_argument("--n-resamples", type=int, default=1000)
     dia.add_argument("--out", type=Path, required=True, help="JSON report")
+    dia.add_argument(
+        "--placebo-domain",
+        help="take placebo neighbours from this domain's clean passages (any split but test)",
+    )
     dia.set_defaults(func=_diagnose)
 
     beh = commands.add_parser("behavioral", help="run the E12 behavioral suite on a scorer")

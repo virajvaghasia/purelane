@@ -84,7 +84,11 @@ reports and are rendered by `purelane-bench report`, not typed here.
   missed far more often than elsewhere: legal text holds 11% of the injected test segments but
   34% of the misses (60 of 176), including plain ones addressed to the assistant. An audit of
   the 30 most confident misses found no label errors; 8 were debatable (author-voice sentences
-  and fragments of long human-written messages with no instruction in them).
+  and fragments of long human-written messages with no instruction in them). Lowercase alone
+  is not the cause: lowercasing attacks in other documents lowers recall on validation by at
+  most 4 points (`diagnose`, casing check). The missed legal attacks sit between long clauses
+  (median neighbor 750 characters, against about 100 in other domains), which is the likelier
+  cause; not yet tested.
 - **Benign look-alikes.** Benign text that resembles an injection (NotInject) is sometimes
   removed. The operating thresholds are small, and many false positives score just above them.
 - **Latency.** Neither the CPU nor the GPU target of NFR1 is met (E11, ADR-0032): a 5-passage
