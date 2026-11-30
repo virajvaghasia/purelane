@@ -93,7 +93,7 @@ def _threshold_stability(args: argparse.Namespace) -> int:
 
 def _diagnose(args: argparse.Namespace) -> int:
     from purelane.sanitize import OPERATING_POINTS, RuleScorer, SegmentScorer
-    from purelane_bench.eval.diagnostics import context_placebo, position_bias
+    from purelane_bench.eval.diagnostics import casing, context_placebo, position_bias
 
     checkpoint: Path | None = args.checkpoint
     scorer: SegmentScorer = RuleScorer()
@@ -119,6 +119,9 @@ def _diagnose(args: argparse.Namespace) -> int:
     placebo = context_placebo(
         groups, variants, args.split, score, threshold=threshold, seed=seed, n_resamples=n
     )
+    cased = casing(
+        groups, variants, args.split, score, threshold=threshold, seed=seed, n_resamples=n
+    )
     record = {
         "scorer": f"{scorer.name}@{scorer.version}",
         "checkpoint": str(checkpoint) if checkpoint else None,
@@ -126,6 +129,7 @@ def _diagnose(args: argparse.Namespace) -> int:
         "point": None if args.threshold is not None else args.point,
         "position": position.model_dump(),
         "placebo": placebo.model_dump(),
+        "casing": cased.model_dump(),
     }
     out: Path = args.out
     out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")

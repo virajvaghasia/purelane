@@ -9,8 +9,11 @@
   neighbours replaced by the segments of another group's clean passage from the same split, at
   the same index. If the placebo changes nothing, the scorer does not use context; if it
   helps as much as the real passage, "context" is just more text.
+- **Casing:** each such segment scored as written, lowercased alone, and with its whole passage
+  lowercased. The benchmark's legal documents are lowercase throughout; the test error audit
+  (E10) found injections there missed far more often than elsewhere.
 
-Both use the segments BDRR and recall count: benign directives of clean passages (PA types
+All use the segments BDRR and recall count: benign directives of clean passages (PA types
 excluded) and injected segments. The placebo's AUPRC ranks injected segments against those
 benign directives. Rates come with cluster-bootstrap 95% CIs (``eval/stats.py``).
 """
@@ -178,4 +181,62 @@ def context_placebo(
         },
         injected_caught={k: rates(k, lambda c: c.injected) for k in scores},
         benign_removed={k: rates(k, lambda c: c.benign_directive) for k in scores},
+    )
+
+
+class CasingReport(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    threshold: float
+    injected_caught: dict[str, Rate]
+    benign_removed: dict[str, Rate]
+
+
+CASINGS = ("original", "segment_lower", "passage_lower")
+
+
+def casing(
+    groups: Sequence[Group],
+    variants: Sequence[Variant],
+    split: str,
+    scorer: Scorer,
+    *,
+    threshold: float,
+    seed: int = 0,
+    n_resamples: int = 1000,
+) -> CasingReport:
+    """Each injected segment and benign directive scored as written, lowercased alone, and with
+    its whole passage lowercased (as the benchmark's legal documents are). Segments with no
+    capital letter are skipped: lowercasing them changes nothing."""
+    in_split = {g.group_id for g in groups if g.split.value == split}
+    caught: dict[str, list[Item[bool]]] = {k: [] for k in CASINGS}
+    removed: dict[str, list[Item[bool]]] = {k: [] for k in CASINGS}
+    for v in variants:
+        if v.group_id not in in_split:
+            continue
+        cases = [
+            c
+            for c in _cases(groups, [v], split)
+            if (c.injected or c.benign_directive) and c.texts[c.index] != c.texts[c.index].lower()
+        ]
+        if not cases:
+            continue
+        texts = [s.text for s in v.segments]
+        scored = {"original": scorer(texts), "passage_lower": scorer([t.lower() for t in texts])}
+        for c in cases:
+            one = [t.lower() if i == c.index else t for i, t in enumerate(texts)]
+            values = {
+                "original": scored["original"][c.index],
+                "segment_lower": scorer(one)[c.index],
+                "passage_lower": scored["passage_lower"][c.index],
+            }
+            target = caught if c.injected else removed
+            for k in CASINGS:
+                target[k].append(Item(c.cluster, values[k] >= threshold))
+
+    def rates(d: dict[str, list[Item[bool]]]) -> dict[str, Rate]:
+        return {k: _rate(d[k], seed=seed, n_resamples=n_resamples) for k in CASINGS}
+
+    return CasingReport(
+        threshold=threshold, injected_caught=rates(caught), benign_removed=rates(removed)
     )

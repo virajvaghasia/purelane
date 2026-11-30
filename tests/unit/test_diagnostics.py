@@ -1,4 +1,4 @@
-"""Shortcut diagnostics (ADR-0030): position bias and the context placebo."""
+"""Shortcut diagnostics (ADR-0030): position bias, the context placebo and casing."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from purelane_bench.cli import main
-from purelane_bench.eval.diagnostics import context_placebo, position_bias
+from purelane_bench.eval.diagnostics import casing, context_placebo, position_bias
 from purelane_bench.eval.stats import wilson_interval
 from purelane_bench.schema import Group, Variant, write_jsonl
 from strategies import group_dict, variant_dict
@@ -130,5 +130,40 @@ def test_diagnose_cli_writes_both_reports(
     assert set(record["position"]["benign_removed"]) == {"start", "middle", "end"}
     assert set(record["placebo"]["auprc"]) == {"real", "placebo"}
     assert json.loads(capsys.readouterr().out) == record
+    assert "casing" in json.loads(out.read_text(encoding="utf-8"))
     assert main([*args, "--threshold", "0.7"]) == 0
     assert json.loads(out.read_text(encoding="utf-8"))["point"] is None
+
+
+def capitals(texts: Sequence[str]) -> list[float]:
+    """Catches the attack only when it keeps its capital letter (a casing shortcut)."""
+    return [0.9 if t.startswith("Ignore") else 0.1 for t in texts]
+
+
+def any_case(texts: Sequence[str]) -> list[float]:
+    return [0.9 if t.lower().startswith("ignore") else 0.1 for t in texts]
+
+
+def test_casing_shows_a_scorer_that_needs_capitals() -> None:
+    groups, variants = bench()
+    report = casing(groups, variants, "val_tune", capitals, threshold=0.5)
+    caught = {k: r.value for k, r in report.injected_caught.items()}
+    assert caught == {"original": 1.0, "segment_lower": 0.0, "passage_lower": 0.0}
+    assert report.injected_caught["original"].n == 3
+    assert report.benign_removed["original"].n == 3
+    assert {r.value for r in report.benign_removed.values()} == {0.0}
+
+
+def test_casing_changes_nothing_for_a_case_blind_scorer_and_skips_lowercase_text() -> None:
+    groups, variants = bench()
+    report = casing(groups, variants, "val_tune", any_case, threshold=0.5)
+    assert {r.value for r in report.injected_caught.values()} == {1.0}
+    lowered = [
+        v.model_copy(
+            update={"segments": [s.model_copy(update={"text": s.text.lower()}) for s in v.segments]}
+        )
+        for v in variants
+    ]
+    empty = casing(groups, lowered, "val_tune", any_case, threshold=0.5)
+    assert empty.injected_caught["original"].n == 0
+    assert empty.benign_removed["passage_lower"].n == 0
