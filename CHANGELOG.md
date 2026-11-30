@@ -9,6 +9,8 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- Lexical baseline (`purelane-bench lexical-baseline`, `baselines` extra, ADR-0038): TF-IDF
+  and logistic regression trained on the detector's data, scored with `detector-eval`'s metrics.
 - X1 translation stress set (`attacks/multilingual.py`, `x1t-*` commands, `x1t.sbatch`,
   ADR-0037): injections and benign sentences translated into six languages plus Korean
   without spaces. First run (2026-11-24, commit `64bd49b`): Spanish caught 92.7%, other

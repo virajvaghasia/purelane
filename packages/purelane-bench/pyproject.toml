@@ -21,6 +21,9 @@ data = [
     "defusedxml>=0.7.1",
     "pyarrow>=21",
 ]
+baselines = [
+    "scikit-learn>=1.7",
+]
 figures = [
     "matplotlib>=3.10",
 ]

@@ -217,6 +217,54 @@ def _detector_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _lexical_baseline(args: argparse.Namespace) -> int:
+    from purelane_bench import lexical
+    from purelane_bench.eval.detector_eval import evaluate_items, render, score_split, segment_rows
+
+    groups = read_jsonl(args.groups, Group)
+    variants = read_jsonl(args.variants, Variant)
+    score, report = lexical.fit_baseline(
+        groups, variants, lexical.sklearn_fit(args.seed), seed=args.seed, margin=args.margin
+    )
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    meta = {
+        "git_sha": git_sha(),
+        "groups_file": str(args.groups),
+        "variants_file": str(args.variants),
+        "benchmark_versions": sorted({g.benchmark_version for g in groups}),
+    }
+    (out / "report.json").write_text(
+        json.dumps({**meta, **report.model_dump()}, indent=2) + "\n", "utf-8"
+    )
+    points = report.operating_points
+    for split in args.splits:
+        items = score_split(groups, variants, split, score)
+        reports = evaluate_items(
+            groups, variants, split, items, points, seed=args.seed, n_resamples=args.n_resamples
+        )
+        where = out / f"eval_{split}"
+        where.mkdir(exist_ok=True)
+        record = {
+            "split": split,
+            "scorer": lexical.RECIPE,
+            "operating_points": points,
+            "seed": args.seed,
+            "n_resamples": args.n_resamples,
+            **meta,
+            "slices": [r.model_dump() for r in reports],
+        }
+        (where / "detector_eval.json").write_text(json.dumps(record, indent=2) + "\n", "utf-8")
+        with (where / "segment_scores.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
+            fh.writelines(json.dumps(row) + "\n" for row in segment_rows(items))
+        table = render(reports, list(points))
+        (where / "detector_eval.md").write_text(table + "\n", "utf-8")
+        print(f"## {split}\n{table}")
+    best = ", ".join(f"{k} {v:.4g}" for k, v in points.items())
+    print(f"kept {report.features} C={report.c}; points {best}")
+    return 0
+
+
 def _guard_calibrate(args: argparse.Namespace) -> int:
     from purelane_bench.defenses import guards
 
@@ -672,6 +720,19 @@ def add_commands(commands: Any) -> None:
     dev.add_argument("--seed", type=int, default=0)
     dev.add_argument("--n-resamples", type=int, default=1000)
     dev.set_defaults(func=_detector_eval)
+
+    lex = commands.add_parser(
+        "lexical-baseline",
+        help="ADR-0038: TF-IDF + logistic regression detector, scored like detector-eval",
+    )
+    lex.add_argument("--groups", type=Path, required=True)
+    lex.add_argument("--variants", type=Path, required=True)
+    lex.add_argument("--out", type=Path, required=True, help="report.json and eval_<split>/")
+    lex.add_argument("--seed", type=int, default=0, help="augmentation and value-swap seed")
+    lex.add_argument("--margin", type=float, default=CALIBRATION_MARGIN)
+    lex.add_argument("--splits", nargs="+", default=["val_calib", "val_tune", "recipe_dev"])
+    lex.add_argument("--n-resamples", type=int, default=1000)
+    lex.set_defaults(func=_lexical_baseline)
 
     dr = commands.add_parser(
         "derive-recipe", help="ADR-0036: the same checkpoint read with an extended recipe"

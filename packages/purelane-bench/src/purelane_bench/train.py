@@ -183,7 +183,7 @@ def balanced_pos_weight(passages: Sequence[Passage]) -> float:
     return (len(labels) - pos) / pos if pos else 1.0
 
 
-def _benign_directives(
+def benign_directives(
     groups: Sequence[Group], variants: Sequence[Variant], split: str
 ) -> list[list[bool]]:
     """BDRR's denominator (docs/metrics.md): benign directives, without the PA benign types."""
@@ -226,7 +226,7 @@ def calibrate(
         raise ValueError("no val_calib passages to calibrate on")
     temperature = fit_temperature(calib_logits, calib_labels)
     probs = [apply_temperature(z, temperature) for z in calib_logits]
-    directive_flags = [f for row in _benign_directives(groups, variants, "val_calib") for f in row]
+    directive_flags = [f for row in benign_directives(groups, variants, "val_calib") for f in row]
     points = choose_operating_points(
         [p for p, y in zip(probs, calib_labels, strict=True) if y],
         [p for p, d in zip(probs, directive_flags, strict=True) if d],
@@ -272,7 +272,7 @@ def train_detector(
         if not rows:
             raise ValueError(f"no {split} passages to train with")
     audiences = audiences_for(groups, variants, {"train"})
-    directives = _benign_directives(groups, variants, "train")
+    directives = benign_directives(groups, variants, "train")
     if (config.human is None) != (human_pool is None):
         raise ValueError("config.human and human_pool go together")
     if (config.rewrites is None) != (rewrites is None):
