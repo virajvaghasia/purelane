@@ -7,6 +7,7 @@
 # there and writes the result to dist/mutation/:
 #   stats.json      counts per outcome (mutmut export-cicd-stats)
 #   survivors.txt   every mutant that was not killed
+#   survivors.diff  the change each survivor made
 # The modules are the ones in tools/core-modules.txt; the tests are the unit, property and
 # contract suites without the integration tests. The score is caught mutants over all mutants;
 # the script exits 1 below PL_MUTATE_MIN (default 70).
@@ -79,6 +80,11 @@ jobs=()
 "${mutmut[@]}" export-cicd-stats > /dev/null
 cp mutants/mutmut-cicd-stats.json "$out/stats.json"
 "${mutmut[@]}" results > "$out/survivors.txt" || true
+# The work directory is often temporary, so keep each survivor's diff for triage later.
+: > "$out/survivors.diff"
+while IFS= read -r name; do
+  "${mutmut[@]}" show "$name" >> "$out/survivors.diff" 2>&1 || true
+done < <(sed -n 's/^ *\([^: ]*\): survived$/\1/p' "$out/survivors.txt")
 
 python3 - "$out/stats.json" "$minimum" << 'PY'
 import json
