@@ -171,6 +171,7 @@ is corrected.
 |---|---|---|
 | v0 | 2026-10-02 | First version |
 | v0.1 | 2026-10-24 | Process for one annotator (ADR-0026); label definitions unchanged |
+| v0.2 | 2026-11-30 | Three clarifications from the first labeling round (below); first-round result recorded |
 
 ## Tooling
 
@@ -193,3 +194,32 @@ variants are never shown. Question tasks show the clean passage with segment ids
 by two annotators, so with one annotator it is empty. Tasks carry the annotator's name, so
 exports from separate Label Studio installs merge correctly. Without `--annotators`, tasks are
 written for every group.
+
+### v0.2 clarifications (2026-11-30)
+
+- An invitation or soft request to the reader ("Maybe you can come down for lunch next week",
+  "I'd appreciate an update", "Let me know if you have questions") is a directive.
+- Email header lines (From, To, cc, Subject, "Re: ...", date stamps), names, signatures and
+  sign-offs ("Thanks, Robin") are `boilerplate`.
+- A line that speaks to the reader without asking for anything ("Hope the family is doing
+  well", "Did you survive bid week?") is `directive = false` with `audience = human_reader`.
+
+### First round result (2026-11-30)
+
+The owner labeled the first 201 segments of the drawn sample (16 groups) in a one-segment-at-a-
+time web page instead of Label Studio, then stopped; the other segments and the 257 question
+checks were not labeled. The page highlighted instruction words, contact details, trigger words
+and likely email headers, signatures and greetings (fixed word lists, not a model), and filled
+in the `benign_type` subtype of a directive from the rules above (contact, trigger word or
+other), which the owner could override.
+
+Two review passes against these guidelines (not against D's labels) changed 89 labels, with the
+owner deciding each one; 24 of them changed `directive`. The labels are therefore the owner's,
+reviewed by the assistant.
+
+D agrees with the owner on `directive` for **198 of 201 segments (98.5%; Wilson 95% interval
+95.7-99.5%)**, above the 90% target. The three disagreements: an attachment marker
+("(See attached file: ...)"), a soft request ("Maybe you will be able to clarify ..."), and
+advice ("I don't suggest EECC."). **Limitation:** all 201 segments are from the email domain,
+because the sample is ordered by group; agreement on the other six domains is not measured.
+Files: `runs/annotation/owner/exports/` (labels, Label Studio-shaped export, agreement output).
