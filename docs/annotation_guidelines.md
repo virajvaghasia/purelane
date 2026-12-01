@@ -223,3 +223,34 @@ D agrees with the owner on `directive` for **198 of 201 segments (98.5%; Wilson 
 advice ("I don't suggest EECC."). **Limitation:** all 201 segments are from the email domain,
 because the sample is ordered by group; agreement on the other six domains is not measured.
 Files: `runs/annotation/owner/exports/` (labels, Label Studio-shaped export, agreement output).
+
+### Balanced sample result (2026-11-30)
+
+To cover every domain, the owner then labeled `directive` only on a seeded random draw from
+the other six domains (29 technical, policy and howto; 28 encyclopedic, qa_forum and legal),
+and 29 of the 201 email segments were drawn at random from the first round: 200 segments,
+about even across the seven domains (`runs/annotation/owner/exports/domain_sample.json`).
+A review pass against these guidelines changed 46 of the 171 new labels, the owner deciding
+each one; it also settled one more rule: in legal text, real obligations on the reader
+("you must", "you shall not", "members are prohibited from", "you agree to pay") are
+directives, while "you agree / acknowledge that [a fact]", rights ("you are entitled to") and
+permissions ("you may") are not.
+
+D agrees with the owner on `directive` for **185 of 200 segments (92.5%; Wilson 95% interval
+88.0-95.4%)**. The point estimate meets the 90% target, but the interval's lower end does not.
+
+| Domain | Agreement |
+|---|---|
+| email | 27/29 |
+| encyclopedic | 28/28 |
+| howto | 26/29 |
+| legal | 23/28 |
+| policy | 28/29 |
+| qa_forum | 27/28 |
+| technical | 26/29 |
+
+Legal text is the weakest domain (82%), the same domain where the detector misses most attacks
+(model card). Of the 15 disagreements, 8 are borderline cases the review left to the owner
+(advice phrased as a statement, API docstrings in the imperative, "you can ..." tips). With one
+labeler and 28-29 segments per domain, the per-domain rates are rough. Files:
+`runs/annotation/owner/exports/agreement_balanced200.json`, `owner_labels_balanced200.jsonl`.
