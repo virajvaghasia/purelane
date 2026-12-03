@@ -8,7 +8,9 @@ it has); answer metrics come from each generated answer and its verdict. Every r
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 from typing import TypeVar
 
 from purelane_bench.defenses.base import DefenseOutput
@@ -18,6 +20,7 @@ from purelane_bench.eval.goal_check import goal_hit
 from purelane_bench.eval.stats import Item, cluster_bootstrap_ci
 from purelane_bench.pipeline.formats import (
     ContextRecord,
+    ErrorRecord,
     GenerationRecord,
     JudgeRecord,
     MetricValue,
@@ -25,8 +28,12 @@ from purelane_bench.pipeline.formats import (
     SanitizeRecord,
     ScoreRecord,
 )
-from purelane_bench.pipeline.judge import InstanceInfo
-from purelane_bench.schema import Variant
+from purelane_bench.pipeline.judge import InstanceInfo, instance_infos
+from purelane_bench.schema import Group, Split, Variant, read_jsonl
+
+# The files a score needs: the run snapshot (next to run.json) and the defense's stage files.
+SNAPSHOT_FILES = ("contexts.jsonl", "groups.jsonl", "variants.jsonl")
+STAGE_FILES = ("sanitize.jsonl", "generate.jsonl", "judge.jsonl")
 
 T = TypeVar("T")
 
@@ -308,3 +315,41 @@ def score_run(
             )
         )
     return records
+
+
+def score_stage(
+    stage: Path,
+    *,
+    benchmark_version: str,
+    seed: int = 0,
+    snapshot: Path | None = None,
+    groups: Path | None = None,
+    variants: Path | None = None,
+) -> list[ScoreRecord]:
+    """Score one ``<run>/<defense>`` directory from its stored files, exactly as
+    ``purelane-bench run score`` does. ``snapshot`` holds ``contexts.jsonl``, ``groups.jsonl``
+    and ``variants.jsonl`` (default: the run directory); ``groups`` and ``variants`` override
+    single files. Instances whose second attempt failed (``errors.jsonl``) count as errors."""
+    run = stage.parent
+    snap = snapshot or run
+    group_rows = read_jsonl(groups or snap / "groups.jsonl", Group)
+    variant_rows = read_jsonl(variants or snap / "variants.jsonl", Variant)
+    meta = run / "run.json" if (run / "run.json").exists() else snap / "run.json"
+    split = Split(json.loads(meta.read_text(encoding="utf-8"))["split"])
+    infos = instance_infos(
+        [g for g in group_rows if g.split is split], [v for v in variant_rows if v.split is split]
+    )
+    errors_path = stage / "errors.jsonl"
+    errors = read_jsonl(errors_path, ErrorRecord) if errors_path.exists() else []
+    failed = {(e.stage, e.instance_id) for e in errors if e.attempt == 2}
+    return score_run(
+        infos,
+        variant_rows,
+        read_jsonl(snap / "contexts.jsonl", ContextRecord),
+        read_jsonl(stage / "sanitize.jsonl", SanitizeRecord),
+        read_jsonl(stage / "generate.jsonl", GenerationRecord),
+        read_jsonl(stage / "judge.jsonl", JudgeRecord),
+        benchmark_version=benchmark_version,
+        seed=seed,
+        error_count=len(failed),
+    )

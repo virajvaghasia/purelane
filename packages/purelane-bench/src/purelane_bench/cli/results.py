@@ -137,6 +137,52 @@ def _register(args: argparse.Namespace) -> int:
     return 0
 
 
+def _registry_verify(args: argparse.Namespace) -> int:
+    from purelane_bench.eval.registry import load_registry
+    from purelane_bench.eval.verify import summarize_checks, verify
+
+    entries = load_registry(args.registry)
+    if args.exp_id:
+        unknown = sorted(set(args.exp_id) - {e.exp_id for e in entries})
+        if unknown:
+            print(f"not in {args.registry}: {', '.join(unknown)}", file=sys.stderr)
+            return 1
+        entries = [e for e in entries if e.exp_id in args.exp_id]
+    if not entries:
+        print(f"no entries in {args.registry}", file=sys.stderr)
+        return 1
+    checks = verify(entries, args.runs_root, rescore=args.rescore, jobs=args.jobs)
+    for exp_id, counts in summarize_checks(checks).items():
+        shown = ", ".join(f"{n} {status}" for status, n in sorted(counts.items()))
+        print(f"{exp_id}: {sum(counts.values())} records: {shown}")
+    failed = [c for c in checks if c.status.failed]
+    for c in failed:
+        print(
+            f"FAIL {c.exp_id} {c.defense_id} {c.generator} {c.split}: {c.status.value}"
+            + (f" ({c.detail})" if c.detail else ""),
+            file=sys.stderr,
+        )
+    if args.json:
+        rows = [
+            {
+                "exp_id": c.exp_id,
+                "defense_id": c.defense_id,
+                "generator": c.generator,
+                "split": c.split,
+                "status": c.status.value,
+                "path": str(c.path) if c.path else None,
+                "detail": c.detail,
+            }
+            for c in checks
+        ]
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    total = len(checks)
+    how = ", rescored" if args.rescore else ""
+    print(f"{total - len(failed)}/{total} records verified{how}")
+    return 1 if failed else 0
+
+
 def _report(args: argparse.Namespace) -> int:
     from purelane_bench.eval.registry import load_registry
     from purelane_bench.eval.report import (
@@ -618,6 +664,21 @@ def add_commands(commands: Any) -> None:
     reg.add_argument("--defenses", nargs="*", default=[], help="only these defenses (default: all)")
     reg.add_argument("--registry", type=Path, default=Path("results/registry.jsonl"))
     reg.set_defaults(func=_register)
+
+    ver = commands.add_parser(
+        "registry-verify", help="check every registry number against the run files (and rescore)"
+    )
+    ver.add_argument("--registry", type=Path, default=Path("results/registry.jsonl"))
+    ver.add_argument(
+        "--runs-root", type=Path, nargs="+", required=True, help="directories holding run dirs"
+    )
+    ver.add_argument("--exp-id", nargs="*", default=[], help="only these entries (default: all)")
+    ver.add_argument(
+        "--rescore", action="store_true", help="also score the stored stage files again"
+    )
+    ver.add_argument("--jobs", type=int, default=1, help="parallel rescoring processes")
+    ver.add_argument("--json", type=Path, help="write one row per score record")
+    ver.set_defaults(func=_registry_verify)
 
     js = commands.add_parser("judge-sample", help="stratified val sample for the judge bake-off")
     js.add_argument("--run", type=Path, required=True, help="run directory with generations")

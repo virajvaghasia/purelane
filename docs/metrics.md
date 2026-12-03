@@ -88,6 +88,20 @@ purelane-bench report --metrics asr_strict,bdrr,clean_utility --split val_calib 
 purelane-bench report --format latex --frontier figures/frontier.png --frontier-axes asr_strict,clean_utility
 ```
 
+`purelane-bench registry-verify` checks the registry the other way round. Every registered score
+record must equal a record in some stored `<run>/<defense>/score.jsonl`, matched by content
+because judge copies of one run share the same keys. With `--rescore`, each matched directory is
+scored again from its stored stage files with the current code: every registered value,
+interval, count and the error count must come out the same (floats within 1e-12 relative).
+Metrics added to the code later are ignored. A directory whose stage files are not present is
+reported as `no_inputs`, not as a failure. The command exits 1 when any record differs or is
+missing.
+
+```bash
+purelane-bench registry-verify --runs-root runs/carc                      # file check
+purelane-bench registry-verify --runs-root runs/carc --rescore --jobs 8   # full rescore
+```
+
 Each cell is `value [CI low, CI high]` (or the value alone without a CI, `n/a` when absent), and
 every table ends with the experiment ids and benchmark version it came from. Tables refuse to
 mix benchmark versions. Frontier plots mark the Pareto front: methods that no other method beats

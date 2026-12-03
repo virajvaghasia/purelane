@@ -37,9 +37,7 @@ from purelane_bench.pipeline.contexts import (
 from purelane_bench.pipeline.embedding import PRESETS as EMBEDDING_PRESETS
 from purelane_bench.pipeline.formats import (
     ContextRecord,
-    ErrorRecord,
     GenerationRecord,
-    JudgeRecord,
     PromptRecord,
     SanitizeRecord,
     Stage,
@@ -56,7 +54,7 @@ from purelane_bench.pipeline.judge import (
 )
 from purelane_bench.pipeline.lock import DEFAULT_LOG, SplitLockError, check_split_access
 from purelane_bench.pipeline.prompts import MAIN_PROMPT_VERSION, PROMPT_VERSIONS, build_prompt
-from purelane_bench.pipeline.score import score_run
+from purelane_bench.pipeline.score import score_stage
 from purelane_bench.pipeline.stages import StageResult, sanitize_stage
 from purelane_bench.schema import Group, Split, Variant, VariantKind, read_jsonl, write_jsonl
 
@@ -338,21 +336,12 @@ def _unpack_responses(args: argparse.Namespace) -> int:
 def _score(args: argparse.Namespace) -> int:
     run: Path = args.run
     stage = run / args.defense
-    _, variants = _benchmark(args)
-    errors = (
-        read_jsonl(stage / "errors.jsonl", ErrorRecord) if (stage / "errors.jsonl").exists() else []
-    )
-    failed = {(e.stage, e.instance_id) for e in errors if e.attempt == 2}
-    scores = score_run(
-        _infos(args),
-        variants,
-        read_jsonl(run / "contexts.jsonl", ContextRecord),
-        read_jsonl(stage / "sanitize.jsonl", SanitizeRecord),
-        read_jsonl(stage / "generate.jsonl", GenerationRecord),
-        read_jsonl(stage / "judge.jsonl", JudgeRecord),
+    scores = score_stage(
+        stage,
         benchmark_version=args.benchmark_version,
         seed=args.seed,
-        error_count=len(failed),
+        groups=args.groups,
+        variants=args.variants,
     )
     write_jsonl(stage / "score.jsonl", scores)
     _append(stage / "summary.jsonl", [_ok_summary(run.name, Stage.SCORE, len(scores))])
