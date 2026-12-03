@@ -85,7 +85,8 @@ showed the limit that a crash hides: injections in non-Latin scripts are mostly 
 - Jobs refuse to start when `uv.lock` differs from the copy inside the container image.
 - Reported tables are rendered from registry entries by `purelane-bench report`, never typed.
 - `purelane-bench registry-verify --rescore` re-derives every registered number from the stored
-  run files with the current code and fails on any difference.
+  run files with the current code and fails on any difference. First full run (Dec 2, CARC job
+  15307650, commit 39b07b8): all 882 records of the 45 entries reproduced exactly.
 - About 1,150 unit tests at 99% coverage (90% line and branch required on core modules) plus
   integration tests on tiny models. Mutation testing: 83.7% of 7,580 mutants caught on the
   first full run (target 70%), then survivors in metrics, splits and scoring killed by new tests.

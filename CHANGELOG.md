@@ -9,6 +9,9 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- `purelane-bench registry-verify`: every registered score record must equal a stored
+  `score.jsonl` record; `--rescore` scores each run again from its stage files and compares
+  every value, interval and count. First full run (2026-12-02): 882 of 882 records reproduced.
 - `diagnose` casing check: each attack and benign directive scored as written, lowercased
   alone and with its passage lowercased.
 - Lexical baseline (`purelane-bench lexical-baseline`, `baselines` extra, ADR-0038): TF-IDF
