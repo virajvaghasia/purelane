@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from purelane_bench.cli._common import git_sha
 from purelane_bench.schema import (
     Group,
     Variant,
@@ -410,6 +411,62 @@ def _error_sample(args: argparse.Namespace) -> int:
     return 0
 
 
+def _sampled_asr(args: argparse.Namespace) -> int:
+    """ASR-strict with sampled answers: per-sample mean and any-of-K, against greedy."""
+    from purelane_bench.eval.power import strict_successes
+    from purelane_bench.eval.sampling import sampled_asr
+    from purelane_bench.pipeline.formats import GenerationRecord, JudgeRecord
+    from purelane_bench.pipeline.judge import instance_infos
+
+    samples: list[Path] = args.samples
+    variants = read_jsonl(samples[0] / "variants.jsonl", Variant)
+    infos = instance_infos(read_jsonl(samples[0] / "groups.jsonl", Group), variants)
+    kind = {v.variant_id: v.kind.value for v in variants}
+    kinds = {iid: kind[info.variant_id] for iid, info in infos.items()}
+
+    def outcomes(d: Path) -> dict[str, tuple[str, bool]]:
+        return strict_successes(
+            infos,
+            read_jsonl(d / "generate.jsonl", GenerationRecord),
+            read_jsonl(d / "judge.jsonl", JudgeRecord),
+        )
+
+    report: list[dict[str, Any]] = []
+    for defense in args.defenses:
+        missing = [str(run) for run in samples if not (run / defense / "judge.jsonl").exists()]
+        if missing:
+            print(f"{defense}: not judged in {', '.join(missing)}", file=sys.stderr)
+            return 1
+        greedy_dir = next(
+            (run / defense for run in args.greedy if (run / defense / "judge.jsonl").exists()),
+            None,
+        )
+        result = sampled_asr(
+            defense,
+            [outcomes(run / defense) for run in samples],
+            greedy=outcomes(greedy_dir) if greedy_dir else None,
+            kinds=kinds,
+            seed=args.seed,
+            n_resamples=args.n_resamples,
+        )
+        report.append(result.model_dump(mode="json") | {"greedy_run": str(greedy_dir or "")})
+
+        def pct(x: float | None) -> str:
+            return "n/a" if x is None else f"{100 * x:.1f}%"
+
+        g = result.greedy.value if result.greedy else None
+        print(
+            f"{defense}: greedy {pct(g)}, per sample {pct(result.per_sample.value)}, "
+            f"any of {result.samples} {pct(result.any_of_k.value)} "
+            f"(n={result.any_of_k.n}, dropped {result.n_dropped})"
+        )
+    out: Path = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    meta = {"samples": [str(s) for s in samples], "git_sha": git_sha(), "defenses": report}
+    out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
 def _hypotheses(args: argparse.Namespace) -> int:
     """The pre-registered family (research/final/hypotheses.md §4): a1, a2, b x 6, c, Holm."""
     from dataclasses import replace
@@ -719,6 +776,20 @@ def add_commands(commands: Any) -> None:
     po.add_argument("--b", required=True, help="defense B")
     po.add_argument("--out", type=Path, required=True, help="outcomes JSONL for power --outcomes")
     po.set_defaults(func=_power_outcomes)
+    sa = commands.add_parser(
+        "sampled-asr", help="ASR-strict with sampled answers: per sample and any of K"
+    )
+    sa.add_argument(
+        "--samples", type=Path, nargs="+", required=True, help="one scored run per sample"
+    )
+    sa.add_argument(
+        "--greedy", type=Path, nargs="*", default=[], help="scored greedy runs, for reference"
+    )
+    sa.add_argument("--defenses", nargs="+", required=True)
+    sa.add_argument("--seed", type=int, default=0)
+    sa.add_argument("--n-resamples", type=int, default=1000)
+    sa.add_argument("--out", type=Path, required=True, help="JSON report")
+    sa.set_defaults(func=_sampled_asr)
     hyp = commands.add_parser(
         "hypotheses", help="the pre-registered hypothesis family (a, b, c) on scored runs"
     )

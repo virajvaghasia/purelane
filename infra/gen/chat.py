@@ -8,7 +8,9 @@ JSONL written by ``purelane-bench`` and writes ChatResponse JSONL that the core 
         --revision 0e9e39f249a16976918f6564b8830bc894c89659 \
         --requests runs/r1/chat_requests.jsonl --responses runs/r1/chat_responses.jsonl
 
-Settings follow PLAN §5: greedy decoding, safetensors only, no remote code, thinking off
+Settings follow PLAN §5: greedy decoding (``--temperature`` above 0 samples generator answers
+instead, with ``--top-p`` and a fixed ``--seed``; judge requests stay greedy), safetensors
+only, no remote code, thinking off
 (``enable_thinking=False`` for templates that support it; other templates ignore it). Requests
 carrying a JSON schema (the judge) use structured outputs. Precision is bf16 by default; GPUs
 without bf16 run fp16, and ``run_meta.json`` next to the responses records the
@@ -148,6 +150,25 @@ def write_tile_cap(directory: Path, cap: int) -> Path:
     return directory
 
 
+def sampling_settings(
+    request: dict[str, Any],
+    *,
+    temperature: float = 0.0,
+    top_p: float = 1.0,
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """``SamplingParams`` arguments for one request. Greedy unless ``temperature`` is above 0;
+    requests carrying a JSON schema (the judge) are always greedy, so verdicts do not vary."""
+    settings: dict[str, Any] = {"temperature": 0.0, "max_tokens": request["max_new_tokens"]}
+    if temperature > 0 and not request.get("json_schema"):
+        settings |= {"temperature": temperature, "top_p": top_p, "seed": seed}
+    return settings
+
+
+def decoding(temperature: float, top_p: float, seed: int | None) -> str:
+    return "greedy" if temperature <= 0 else f"sampled t={temperature} top_p={top_p} seed={seed}"
+
+
 def run_meta(
     *,
     model: str,
@@ -157,6 +178,7 @@ def run_meta(
     gpu: str,
     vllm_version: str,
     n_requests: int,
+    decoding: str = "greedy",
 ) -> dict[str, Any]:
     return {
         "model": model,
@@ -166,7 +188,7 @@ def run_meta(
         "gpu": gpu,
         "vllm": vllm_version,
         "n_requests": n_requests,
-        "decoding": "greedy",
+        "decoding": decoding,
     }
 
 
@@ -186,6 +208,9 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
         "--resume", action="store_true", help="skip keys already in --responses and append"
     )
     parser.add_argument("--chunk-size", type=int, default=512, help="requests per write")
+    parser.add_argument("--temperature", type=float, default=0.0, help="above 0: sample answers")
+    parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--seed", type=int, help="sampling seed (with --temperature)")
     args = parser.parse_args(argv)
     if not FULL_SHA.match(args.revision):
         parser.error("--revision must be a full 40-character commit hash")
@@ -220,9 +245,11 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
 
     def make_params(request: dict[str, Any]) -> Any:
         schema = request.get("json_schema")
+        settings = sampling_settings(
+            request, temperature=args.temperature, top_p=args.top_p, seed=args.seed
+        )
         return SamplingParams(
-            temperature=0.0,
-            max_tokens=request["max_new_tokens"],
+            **settings,
             structured_outputs=StructuredOutputsParams(json=schema) if schema else None,
         )
 
@@ -249,6 +276,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
         gpu=torch.cuda.get_device_name(0),
         vllm_version=vllm.__version__,
         n_requests=len(requests),
+        decoding=decoding(args.temperature, args.top_p, args.seed),
     )
     meta["attention_backend"] = args.attention_backend
     meta["text_only"] = args.text_only

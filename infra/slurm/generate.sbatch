@@ -50,6 +50,11 @@ export VLLM_PORT=$((20000 + SLURM_JOB_ID % 20000))
 
 extra=()
 if [[ -n "${PL_TEXT_ONLY:-}" ]]; then extra+=(--text-only); fi
+# PL_GEN_ARGS: extra chat.py options, space-separated (e.g. "--temperature 0.6 --top-p 0.9 --seed 1").
+if [[ -n "${PL_GEN_ARGS:-}" ]]; then
+  read -ra gen_args <<< "$PL_GEN_ARGS"
+  extra+=("${gen_args[@]}")
+fi
 
 # --cleanenv, as in CARC's Apptainer example: the host's module environment (CC=/apps/.../gcc,
 # LD_LIBRARY_PATH) otherwise leaks into the container, and torch.compile then calls a host

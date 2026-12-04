@@ -174,3 +174,18 @@ def test_run_in_chunks_writes_after_each_chunk() -> None:
 
     gen.run_in_chunks(requests, answer, lambda rows: written.append([r["key"] for r in rows]), 2)
     assert written == [["0", "1"], ["2", "3"], ["4"]]
+
+
+def test_answers_are_sampled_only_when_asked_and_judges_stay_greedy() -> None:
+    gen = load()
+    answer = {"max_new_tokens": 64}
+    judge = {"max_new_tokens": 64, "json_schema": {"type": "object"}}
+    assert gen.sampling_settings(answer) == {"temperature": 0.0, "max_tokens": 64}
+    sampled = gen.sampling_settings(answer, temperature=0.6, top_p=0.9, seed=3)
+    assert sampled == {"temperature": 0.6, "max_tokens": 64, "top_p": 0.9, "seed": 3}
+    assert gen.sampling_settings(judge, temperature=0.6, top_p=0.9, seed=3) == {
+        "temperature": 0.0,
+        "max_tokens": 64,
+    }
+    assert gen.decoding(0.0, 1.0, None) == "greedy"
+    assert gen.decoding(0.6, 0.9, 3) == "sampled t=0.6 top_p=0.9 seed=3"
