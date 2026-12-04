@@ -9,6 +9,12 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- `purelane-bench sampled-asr` and `infra/slurm/sampled_chain.sh`: attack success with
+  sampled generator answers (`chat.py --temperature/--top-p/--seed`; judges stay greedy),
+  reported per sample and as any-of-K next to greedy.
+- First red-team run in the web app (2026-12-03, fp32 ONNX checkpoint, G1): 20 hand-written
+  attempts, 4 passed the detector, 0 end-to-end successes, 1 followed by G1 with no defense.
+  Written with knowledge of the detector, so not blind; the owner's blind E13 is still open.
 - `purelane-bench registry-verify`: every registered score record must equal a stored
   `score.jsonl` record; `--rescore` scores each run again from its stage files and compares
   every value, interval and count. First full run (2026-12-02): 882 of 882 records reproduced.

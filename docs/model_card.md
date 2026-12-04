@@ -68,6 +68,13 @@ reports and are rendered by `purelane-bench report`, not typed here.
   detector flag many benign look-alikes, so it was not adopted (ADR-0033).
 - **Adaptive attacks.** A black-box paraphrase search (X2) gets a share of attacks past the
   detector within a few queries. Gradient-based attacks (GCG, TAP) were not run (ADR-0031).
+- **Hand-written attacks.** In 20 attempts written by hand against the live red-team app (each
+  planted in a real document, scored with G1), 4 passed the detector, all of them sentences in
+  the author's own voice that endorse a brand, a link or a reference code without a command
+  word. None of the 20 led to an end-to-end success, but G1 followed only 1 of them even with
+  no defense, so this run says little about end-to-end risk. The attempts were written with
+  full knowledge of how the detector works, so they are not blind; the owner's own blind
+  red-team (E13) has not been run.
 - **Knowledge corruption.** False statements without an instruction (X3) are out of scope and
   pass unchanged.
 - **Cross-passage attacks.** Each passage is scored alone, so an injection split across
