@@ -324,3 +324,53 @@ def test_serve_reads_key_and_cap_from_the_environment(monkeypatch: pytest.Monkey
             "max_chars": 20000,
         },
     ]
+
+
+def test_cache_counts_appear_in_metrics() -> None:
+    from purelane.cache import ScoreCache
+
+    client = TestClient(create_app(Sanitizer(RuleScorer(), mode="fast", cache=ScoreCache(4))))
+    for _ in range(3):
+        assert client.post("/v1/sanitize", json={"passages": [DOC]}).status_code == 200
+    text = client.get("/metrics").text
+    assert "purelane_cache_hits_total 2.0" in text
+    assert "purelane_cache_misses_total 1.0" in text
+    assert "purelane_cache_entries 1.0" in text
+
+
+def test_no_cache_metrics_without_a_cache() -> None:
+    client = TestClient(create_app(Sanitizer(RuleScorer(), mode="fast")))
+    assert "purelane_cache" not in client.get("/metrics").text
+
+
+def test_serve_reads_the_cache_size(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import uvicorn
+
+    import purelane.server
+    from purelane.server import serve
+
+    sizes: list[int | None] = []
+    real = purelane.server.create_app
+
+    def spy(sanitizer: Sanitizer, **kwargs: object) -> object:
+        sizes.append(None if sanitizer.cache is None else sanitizer.cache.max_entries)
+        return real(sanitizer)
+
+    loaded: list[object] = []
+
+    def from_pretrained(path: Path, **kwargs: object) -> Sanitizer:
+        loaded.append(kwargs["cache"])
+        return Sanitizer(RuleScorer(), mode="fast")
+
+    monkeypatch.setattr(purelane.server, "create_app", spy)
+    monkeypatch.setattr(Sanitizer, "from_pretrained", from_pretrained)
+    monkeypatch.setattr(uvicorn, "run", lambda app, host, port: None)
+    serve()
+    monkeypatch.setenv("PURELANE_CACHE_SIZE", "0")
+    serve()
+    monkeypatch.setenv("PURELANE_CACHE_SIZE", "500")
+    serve()
+    serve(model=tmp_path)
+    assert sizes == [None, None, 500, None]
+    assert len(loaded) == 1
+    assert loaded[0] is not None

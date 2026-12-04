@@ -5,6 +5,9 @@ full mode p95 <= 150 ms on a GPU. :func:`measure` times each request after ``war
 untimed ones, reports nearest-rank percentiles, throughput in passages per second over the
 timed requests, and the process's peak resident memory. Requests are built from real passages
 by :func:`batches`, cycling through them in order, so a run is reproducible.
+
+With a score cache on the sanitizer, the cache is emptied after the warmup, so only repeats
+within the timed requests are served from it; the report then counts hits and misses.
 """
 
 from __future__ import annotations
@@ -33,6 +36,9 @@ class LatencyReport(BaseModel):
     peak_rss_mb: float
     model: str
     mode: str
+    cache_size: int | None = None
+    cache_hits: int | None = None
+    cache_misses: int | None = None
 
 
 def percentile(values: Sequence[float], p: float) -> float:
@@ -64,6 +70,9 @@ def measure(
 ) -> LatencyReport:
     for i in range(warmup):
         sanitizer.sanitize(list(requests[i % len(requests)]))
+    cache = sanitizer.cache
+    if cache is not None:
+        cache.clear()
     latencies: list[float] = []
     model = mode = ""
     for request in requests:
@@ -85,4 +94,7 @@ def measure(
         peak_rss_mb=_peak_rss_mb(),
         model=model,
         mode=mode,
+        cache_size=None if cache is None else cache.max_entries,
+        cache_hits=None if cache is None else cache.hits,
+        cache_misses=None if cache is None else cache.misses,
     )

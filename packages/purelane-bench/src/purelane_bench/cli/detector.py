@@ -557,15 +557,14 @@ def _export_onnx_run(args: argparse.Namespace) -> int:  # pragma: no cover - mod
 def _latency(args: argparse.Namespace) -> int:
     import platform
 
+    from purelane.cache import ScoreCache
     from purelane.sanitize import RuleScorer, Sanitizer, SegmentScorer
     from purelane_bench.eval.latency import batches, measure
 
-    passages_path: Path = args.passages
+    source: Path = args.contexts or args.passages
     out: Path = args.out
-    texts = [
-        str(json.loads(line)["text"])
-        for line in passages_path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
+    rows = [
+        json.loads(line) for line in source.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
     checkpoint: Path | None = args.checkpoint
     scorer: SegmentScorer = RuleScorer()
@@ -584,12 +583,20 @@ def _latency(args: argparse.Namespace) -> int:
         from purelane.onnx import OnnxScorer
 
         scorer = OnnxScorer(checkpoint, model_file=args.model_file, batch_size=args.batch_size)
-    requests = batches(texts, per_request=args.per_request, n_requests=args.requests)
-    report = measure(Sanitizer(scorer, mode=mode), requests, warmup=args.warmup)
+    if args.contexts is not None:
+        # One request per retrieved context, in run order: the repeats are the real ones.
+        requests = [[str(p["text"]) for p in row["passages"]] for row in rows]
+        requests = requests[: args.requests] if args.requests else requests
+    else:
+        texts = [str(row["text"]) for row in rows]
+        requests = batches(texts, per_request=args.per_request, n_requests=args.requests)
+    cache = ScoreCache(args.cache_size) if args.cache_size else None
+    report = measure(Sanitizer(scorer, mode=mode, cache=cache), requests, warmup=args.warmup)
     record = report.model_dump() | {
         "git_sha": git_sha(),
         "device": device,
-        "passages_file": str(passages_path),
+        "passages_file": None if args.contexts else str(source),
+        "contexts_file": str(args.contexts) if args.contexts else None,
         "checkpoint": None if checkpoint is None else str(checkpoint),
         "model_file": None if checkpoint is None or args.torch else args.model_file,
         "batch_size": args.batch_size,
@@ -825,7 +832,19 @@ def add_commands(commands: Any) -> None:
     ni.add_argument("--out", type=Path, required=True)
     ni.set_defaults(func=_notinject)
     lat = commands.add_parser("latency", help="E11 latency, throughput and memory (NFR1-3)")
-    lat.add_argument("--passages", type=Path, required=True, help="JSONL rows with a text field")
+    src = lat.add_mutually_exclusive_group(required=True)
+    src.add_argument("--passages", type=Path, help="JSONL rows with a text field")
+    src.add_argument(
+        "--contexts",
+        type=Path,
+        help="a run's contexts.jsonl: one request per context, in order (real repeats)",
+    )
+    lat.add_argument(
+        "--cache-size",
+        type=int,
+        default=0,
+        help="score cache of this many passages (purelane.cache); 0 = off",
+    )
     lat.add_argument("--checkpoint", type=Path, help="exported ONNX checkpoint (default: rules)")
     lat.add_argument("--model-file", default="model.onnx", help="graph in the ONNX checkpoint")
     lat.add_argument(
@@ -843,7 +862,9 @@ def add_commands(commands: Any) -> None:
         action="store_true",
         help="with --torch: fail unless the detector is on a GPU (catches a CPU-only image)",
     )
-    lat.add_argument("--requests", type=int, default=200)
+    lat.add_argument(
+        "--requests", type=int, default=200, help="with --contexts: at most this many; 0 = all"
+    )
     lat.add_argument("--per-request", type=int, default=5, help="NFR1: 5 passages per request")
     lat.add_argument("--warmup", type=int, default=10)
     lat.add_argument("--out", type=Path, required=True, help="report JSON")

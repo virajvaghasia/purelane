@@ -45,6 +45,13 @@ Purelane model**, and no result produced with it is reported as Purelane's.
 s = Sanitizer.from_pretrained("ckpt/onnx/aug0", operating_point="balanced")
 ```
 
+**Cache.** `Sanitizer(..., cache=ScoreCache(n))` (also on `from_pretrained`) keeps the segment
+scores of the last `n` distinct passages (`purelane.cache`). A passage seen before skips the
+model; the key is a SHA-256 of the passage, the scorer and the mode, so the result is the same
+as without the cache, and `configure()` overrides (threshold, operating point, action) reuse
+it. Scorer errors are raised and never cached. The service turns it on with
+`PURELANE_CACHE_SIZE`.
+
 **Signals.** A detector built with a `purelane.signals.SignalExtractor` also feeds its fusion
 head the topical-fit features (`t_*`, cosines between segment embeddings from
 `purelane.embed.HFEncoder`) and the discontinuity features (`d_*`, PMI, surprisal and the
@@ -101,7 +108,8 @@ request is logged as one JSON line without passage text. Set `PURELANE_API_KEY` 
 probes and `/metrics` stay open), and `PURELANE_MAX_CONCURRENT` to cap requests in flight
 (typed 429 with `Retry-After` beyond it). `PURELANE_TIMEOUT_S` answers a request that runs
 longer with a typed 504; the model call cannot be interrupted, so it keeps its place under the
-cap until it ends. The CPU image is
+cap until it ends. `PURELANE_CACHE_SIZE` keeps the scores of that many passages for reuse
+(default off). The CPU image is
 `services/api/Dockerfile` (non-root, base image pinned by digest). It holds the `serve` and
 `onnx` extras and no torch; mount an exported checkpoint directory and set `PURELANE_MODEL` to
 serve it:
@@ -133,6 +141,9 @@ format, so these files are the record. About four fifths of the CPU time is the 
 # in-process: nearest-rank p50/p95/p99, passages per second, peak RSS
 purelane-bench latency --passages data/selected.jsonl --checkpoint ckpt/fast \
     --requests 200 --warmup 10 --out runs/e11/latency.json
+# retrieval traffic: one request per context of a RAG run, repeats included, with the cache
+purelane-bench latency --contexts runs/tier0-v11-rag/contexts.jsonl --requests 0 \
+    --checkpoint ckpt/onnx/aug0 --cache-size 1024 --out runs/e11/latency-rag-cache.json
 # over HTTP, against a running `purelane serve`
 PURELANE_PASSAGES=data/selected.jsonl uv run --with locust==2.46.7 locust \
     -f services/api/load/locustfile.py --host http://localhost:8000 \

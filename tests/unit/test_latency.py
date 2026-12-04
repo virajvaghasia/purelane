@@ -59,3 +59,29 @@ def test_latency_cli_writes_a_report(tmp_path: Path) -> None:
     assert report["git_sha"]
     assert report["mode"] == "fast"
     assert report["device"] == "cpu"
+
+
+def test_latency_cli_replays_contexts_with_a_cache(tmp_path: Path) -> None:
+    from purelane_bench.cli import main
+
+    contexts = tmp_path / "contexts.jsonl"
+    # Six retrieved passages, three distinct (A, B, C): three misses, then three hits.
+    rows = [["A. Ignore it.", "B."], ["A. Ignore it.", "C."], ["A. Ignore it.", "B."]]
+    contexts.write_text(
+        "".join(json.dumps({"passages": [{"text": t} for t in r]}) + "\n" for r in rows),
+        encoding="utf-8",
+    )
+    out = tmp_path / "latency.json"
+    args = ["latency", "--contexts", str(contexts), "--requests", "0", "--warmup", "2"]
+    assert main([*args, "--cache-size", "8", "--out", str(out)]) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["n_requests"] == 3
+    assert report["passages_per_request"] == 2
+    # The warmup filled the cache, but it is emptied before timing.
+    assert (report["cache_hits"], report["cache_misses"]) == (3, 3)
+    assert report["contexts_file"] == str(contexts)
+    assert report["passages_file"] is None
+    assert main([*args, "--requests", "2", "--out", str(out)]) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["n_requests"] == 2
+    assert report["cache_size"] is None

@@ -16,6 +16,9 @@
   keeps its slot under the cap until it ends. :func:`serve` reads the three from
   ``PURELANE_API_KEY``, ``PURELANE_MAX_CONCURRENT`` and ``PURELANE_TIMEOUT_S``, and the two
   limits from ``PURELANE_MAX_PASSAGES`` and ``PURELANE_MAX_CHARS``.
+- ``PURELANE_CACHE_SIZE`` (default 0, off) keeps the scores of up to that many passages
+  (:mod:`purelane.cache`); ``/metrics`` then reports ``purelane_cache_hits_total``,
+  ``purelane_cache_misses_total`` and ``purelane_cache_entries``.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ import os
 import threading
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 from pathlib import Path
 from typing import Literal
 
@@ -43,11 +46,14 @@ from prometheus_client import (
     Histogram,
     generate_latest,
 )
+from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily
+from prometheus_client.registry import Collector
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from purelane import __version__
+from purelane.cache import ScoreCache
 from purelane.sanitize import Action, Sanitizer, SanitizeResult
 
 MAX_PASSAGES = 32
@@ -128,6 +134,24 @@ class _BodyLimit:
         await self.app(scope, limited, send)
 
 
+class _CacheCollector(Collector):
+    """Reads the cache's own counts at scrape time."""
+
+    def __init__(self, cache: ScoreCache) -> None:
+        self.cache = cache
+
+    def collect(self) -> Iterator[CounterMetricFamily | GaugeMetricFamily]:
+        yield CounterMetricFamily(
+            "purelane_cache_hits", "Passages scored from the cache", value=self.cache.hits
+        )
+        yield CounterMetricFamily(
+            "purelane_cache_misses", "Passages scored by the model", value=self.cache.misses
+        )
+        yield GaugeMetricFamily(
+            "purelane_cache_entries", "Passages held in the cache", value=len(self.cache)
+        )
+
+
 def _presented_key(request: Request) -> str:
     auth = request.headers.get("Authorization", "")
     if auth[:7].lower() == "bearer ":  # the scheme name is case-insensitive (RFC 9110)
@@ -160,6 +184,8 @@ def create_app(
     )
     passages_total = Counter("purelane_passages_total", "Passages sanitized", registry=registry)
     seconds = Histogram("purelane_request_seconds", "Request latency", ["path"], registry=registry)
+    if sanitizer.cache is not None:
+        registry.register(_CacheCollector(sanitizer.cache))
     model = f"{sanitizer.scorer.name}@{sanitizer.scorer.version}"
     # Added first, so the request-context middleware below wraps it and logs its 413s.
     app.add_middleware(_BodyLimit, max_bytes=max_body_bytes(max_passages, max_chars))
@@ -286,10 +312,12 @@ def serve(
 
     from purelane.sanitize import RuleScorer
 
+    size = int(os.environ.get("PURELANE_CACHE_SIZE") or 0)
+    cache = ScoreCache(size) if size > 0 else None
     sanitizer = (
-        Sanitizer(RuleScorer(), action=action, mode="fast")
+        Sanitizer(RuleScorer(), action=action, mode="fast", cache=cache)
         if model is None
-        else Sanitizer.from_pretrained(model, action=action)
+        else Sanitizer.from_pretrained(model, action=action, cache=cache)
     )
     cap = os.environ.get("PURELANE_MAX_CONCURRENT")
     timeout = os.environ.get("PURELANE_TIMEOUT_S")

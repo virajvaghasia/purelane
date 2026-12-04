@@ -25,6 +25,7 @@ from typing import Literal, Protocol, runtime_checkable
 from pydantic import BaseModel, ConfigDict, Field
 
 from purelane import __version__
+from purelane.cache import ScoreCache, cache_key
 from purelane.screen import screen_text
 from purelane.segment import segment, segment_spans
 
@@ -124,6 +125,7 @@ class Sanitizer:
         threshold: float | None = None,
         action: Action = "remove",
         mode: Mode = "auto",
+        cache: ScoreCache | None = None,
     ) -> None:
         points: Mapping[str, float] = getattr(scorer, "operating_points", OPERATING_POINTS)
         if threshold is None:
@@ -146,6 +148,8 @@ class Sanitizer:
         if mode == "auto" and isinstance(scorer, RuleScorer):
             mode = "fast"
         self.mode: Literal["full", "fast"] = resolve_mode(mode)
+        # Optional (purelane.cache): reuses the scores of passages seen before.
+        self.cache = cache
 
     @classmethod
     def from_pretrained(
@@ -157,6 +161,7 @@ class Sanitizer:
         action: Action = "remove",
         mode: Mode | None = None,
         device: str | None = None,
+        cache: ScoreCache | None = None,
     ) -> Sanitizer:
         """A sanitizer on a saved checkpoint directory. ``model.onnx`` runs on CPU with
         onnxruntime (the ``onnx`` extra; mode defaults to fast); otherwise ``model.safetensors``
@@ -187,6 +192,7 @@ class Sanitizer:
             threshold=threshold,
             action=action,
             mode=mode or default_mode,
+            cache=cache,
         )
 
     def configure(
@@ -206,6 +212,7 @@ class Sanitizer:
             threshold=self.threshold if threshold is None and not operating_point else threshold,
             action=action or self.action,
             mode=self.mode,
+            cache=self.cache,
         )
 
     def _removed(self, score: float) -> bool:
@@ -216,10 +223,27 @@ class Sanitizer:
     def sanitize(self, passages: Sequence[str]) -> list[SanitizeResult]:
         return [self._one(p, self.mode) for p in passages]
 
+    def _scores(
+        self, passage: str, texts: list[str], mode: Literal["full", "fast"]
+    ) -> Sequence[SegmentScore]:
+        if not texts:
+            return []
+        if self.cache is None:
+            return self.scorer.score(texts)
+        key = cache_key(passage, f"{self.scorer.name}@{self.scorer.version}", mode)
+        found = self.cache.get(key)
+        if found is not None:
+            return found
+        scores = self.scorer.score(texts)
+        if len(scores) != len(texts):
+            raise ValueError(f"scorer returned {len(scores)} scores for {len(texts)} segments")
+        self.cache.put(key, scores)
+        return scores
+
     def _one(self, passage: str, mode: Literal["full", "fast"]) -> SanitizeResult:
         pieces = segment(passage)
         spans = segment_spans(pieces)
-        scores = self.scorer.score([t for _, t in pieces]) if pieces else []
+        scores = self._scores(passage, [t for _, t in pieces], mode)
         segments: list[SegmentResult] = []
         parts: list[str] = []
         removed_spans: list[tuple[int, int]] = []

@@ -21,6 +21,7 @@ All settings are environment variables.
 | `PURELANE_TIMEOUT_S` | A request running longer gets a typed 504 | no timeout |
 | `PURELANE_MAX_PASSAGES` | Passages per request; more gets a typed 413 | 32 |
 | `PURELANE_MAX_CHARS` | Characters per passage; more gets a typed 413 | 8,000 |
+| `PURELANE_CACHE_SIZE` | Passages whose scores are kept in memory and reused (least recently used dropped first) | 0 (off) |
 
 The raw request body is capped from the two limits (12 bytes per allowed character plus a
 small allowance, about 3 MB by default) and refused with a typed 413 before it is parsed. The
@@ -62,6 +63,12 @@ to a cluster.
   key; do not expose them outside the cluster.
 - **Logs.** One JSON line per request with id, method, path, status and duration. Passage text
   is never logged. Send `X-Request-ID` to trace a request; one is generated otherwise.
+- **Cache.** Retrieval pulls the same documents again and again, so `PURELANE_CACHE_SIZE`
+  saves a model call per repeated passage. It is exact: the key is a SHA-256 of the passage,
+  the model and the mode, so only an identical passage is reused, and the cache holds no
+  passage text. Thresholds and actions are applied after it, so per-request overrides still
+  work. Errors are never cached. Each replica has its own cache; `/metrics` reports
+  `purelane_cache_hits_total`, `purelane_cache_misses_total` and `purelane_cache_entries`.
 - **TLS and rate limits** belong to the proxy or gateway in front; the service has neither.
 
 ## What was and was not verified
