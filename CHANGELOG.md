@@ -9,6 +9,12 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- Exact score cache (`purelane.cache.ScoreCache`, `PURELANE_CACHE_SIZE`, cache counts on
+  `/metrics`): repeated passages skip the model. On 540 replayed RAG requests (CPU) p50 fell
+  from 5.97 s to 1.40 s and p95 from 12.3 s to 6.1 s. `purelane-bench latency --contexts`
+  replays a run's contexts; `--cache-size` turns the cache on.
+- docs/engineering.md: what each option costs and buys (time, attack success, legitimate
+  instructions removed, clean utility).
 - `purelane-bench sampled-asr` and `infra/slurm/sampled_chain.sh`: attack success with
   sampled generator answers (`chat.py --temperature/--top-p/--seed`; judges stay greedy),
   reported per sample and as any-of-K next to greedy.

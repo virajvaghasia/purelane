@@ -41,6 +41,56 @@ the remaining CPU time is the encoder itself. Smaller encoders were trained and 
 v1 model stays and the miss is recorded ([ADR-0032](adr/0032-shipped-checkpoint-and-latency.md)).
 The full table is in [Using the library](library.md).
 
+## Repeated passages are scored once
+
+Retrieval pulls the same documents again and again: in the E3 RAG run, 2,700 retrieved
+passages held 577 distinct ones. Scoring depends only on the passage, the model and the mode,
+so an exact cache is safe: `purelane.cache.ScoreCache` keys the segment scores by a SHA-256 of
+those three (no passage text is kept), applies thresholds and actions after it, and never
+caches an error (commit `cb5f144`). The service turns it on with `PURELANE_CACHE_SIZE`.
+
+Replaying that run's 540 contexts in order (one request of 5 passages each; CPU, 4 cores of an
+AMD EPYC 7513, ONNX fp32, batch 16; *dev*, 2026-12-03):
+
+| | p50 | p95 | Passages/s | Record |
+|---|---|---|---|---|
+| No cache | 5.97 s | 12.3 s | 0.75 | `runs/e11/cache/rag-nocache.json` (job 15413066) |
+| Cache of 1,024 passages | 1.40 s | 6.1 s | 2.9 | `runs/e11/cache/rag-cache1024.json` (job 15413067) |
+
+The cache served 2,123 of the 2,700 passages. The median request is 4x faster and throughput
+nearly 4x higher, but p95 only halves: the slowest requests are those whose five passages are
+all new, and they still need the model. The repeat share comes from how the benchmark is built
+(several questions and attack versions per document), so it shows the mechanism, not a
+production hit rate. These RAG passages are longer than the E11 request set, hence the higher
+uncached times than in the table above.
+
+## What each option costs and buys
+
+Llama-3.1-8B on the test split, Qwen judge, the shipped checkpoint (`purelane-balanced-a0`).
+Quality columns come from the registry tables in `results/tables/test_main_G1.md`
+(entries `E2-v1.1-test-judge-v2.1-*-qwen`); the time column from the latency records above.
+
+| Option | Added time per request of 5 passages (p95) | Attack success | Legitimate instructions removed | Clean utility |
+|---|---|---|---|---|
+| No defense | none | 9.0% | 0% | 96.5% |
+| Datamarking only (prompt change) | no model call; the prompt grows | 0.8% | 0% | 95.8% |
+| Purelane, GPU | 0.76 s | 0.2% | 1.8% | 95.8% |
+| Purelane, CPU | 7.0 s (12.3 s on the longer RAG passages) | 0.2% | 1.8% | 95.8% |
+| Purelane, CPU, with the cache, RAG traffic | 6.1 s (p50 1.4 s) | 0.2% | 1.8% | 95.8% |
+
+What it says:
+
+- **Datamarking is the cheap first step.** It costs no model call and stops most attacks, but
+  leaves 0.8%, four times Purelane's rate.
+- **Purelane buys the last step for seconds of CPU or under a second of GPU**, and removes
+  1.8% of legitimate instructions (directives in the passage that were meant for the reader).
+- **They stack.** On validation (`E2-v1.1-val_calib-judge-v2.1-dm-qwen`), Purelane followed by
+  datamarking reached 0.0% attack success on all three seeds against 0.2% for Purelane alone,
+  with clean utility at datamarking's level (97.1% vs 98.8%). The intervals overlap, so this
+  is "no worse and possibly better", not a measured gain.
+- **On CPU, turn the cache on for retrieval traffic**; for strict latency budgets, use a GPU.
+  Neither meets the original 1 s CPU / 150 ms GPU targets (ADR-0032).
+
 ## The service fails closed and refuses early
 
 [Deploying the service](deployment.md) lists every setting. The design choices:
