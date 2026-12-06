@@ -93,6 +93,7 @@ nav:
       - adr/0036-joined-word-splitting.md
       - adr/0037-x1-translation-and-no-space.md
       - adr/0038-lexical-baseline.md
+      - adr/0039-datamark-adaptive-attacks.md
 
 markdown_extensions:
   - admonition

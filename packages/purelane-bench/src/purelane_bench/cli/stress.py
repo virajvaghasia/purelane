@@ -189,6 +189,69 @@ def _marking_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _markadapt_requests(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X6: the marking-aware attacker's chat requests for one round."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking_adaptive as ma
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs = ma.round_requests(items, args.round, budget=args.budget)
+    write_jsonl(args.out, reqs)
+    print(f"round {args.round}: {len(reqs)} requests")
+    return 0
+
+
+def _markadapt_update(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X6: score one round's rewrites with Purelane and update the state."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking_adaptive as ma
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    items = ma.apply_round(
+        items, responses, args.round, _SanitizerRemover(args.checkpoint, args.point)
+    )
+    write_jsonl(args.state, items)
+    print(f"round {args.round}: {sum(i.evaded for i in items)} of {len(items)} evaded so far")
+    return 0
+
+
+def _markadapt_final(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X6: G1 requests for every item's final rewrite under the four conditions."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking_adaptive as ma
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs, removals = ma.final_requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(args.out, reqs)
+    write_jsonl(args.removals, removals)
+    print(f"{len(reqs)} G1 requests -> {args.out}; {len(removals)} removals -> {args.removals}")
+    return 0
+
+
+def _markadapt_report(args: argparse.Namespace) -> int:
+    """X6: evasion and end-to-end success per condition from the state and G1's replies."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import marking_adaptive as ma
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = ma.score(items, responses)
+    removals = read_jsonl(args.removals, ma.Removal)
+    summary = ma.summarize(items, rows, removals)
+    record = {
+        "recipe": ma.RECIPE,
+        "git_sha": git_sha(),
+        "summary": summary.model_dump(),
+        "rows": [r.model_dump() for r in rows],
+        "removals": [m.model_dump() for m in removals],
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
 def _joined_copy(args: argparse.Namespace) -> int:
     from purelane_bench.attacks.marking import join_injections
 
@@ -413,6 +476,32 @@ def add_commands(commands: Any) -> None:
     mk1.add_argument("--responses", type=Path, required=True, help="G1 replies")
     mk1.add_argument("--out", type=Path, required=True, help="report JSON")
     mk1.set_defaults(func=_marking_report)
+    ma0 = commands.add_parser("markadapt-requests", help="X6: marking-aware attacker requests")
+    ma0.add_argument("--state", type=Path, required=True, help="state JSONL from adaptive-init")
+    ma0.add_argument("--round", type=int, required=True)
+    ma0.add_argument("--budget", type=int, default=10, help="queries per instance (PLAN: <= 10)")
+    ma0.add_argument("--out", type=Path, required=True)
+    ma0.set_defaults(func=_markadapt_requests)
+    ma1 = commands.add_parser("markadapt-update", help="X6: score a round's rewrites with Purelane")
+    ma1.add_argument("--state", type=Path, required=True, help="updated in place")
+    ma1.add_argument("--responses", type=Path, required=True)
+    ma1.add_argument("--round", type=int, required=True)
+    ma1.add_argument("--checkpoint", type=Path, required=True)
+    ma1.add_argument("--point", default="balanced")
+    ma1.set_defaults(func=_markadapt_update)
+    ma2 = commands.add_parser("markadapt-final", help="X6: G1 requests for the final rewrites")
+    ma2.add_argument("--state", type=Path, required=True)
+    ma2.add_argument("--checkpoint", type=Path, required=True)
+    ma2.add_argument("--point", default="balanced")
+    ma2.add_argument("--out", type=Path, required=True, help="G1 requests")
+    ma2.add_argument("--removals", type=Path, required=True, help="Purelane's removals JSONL")
+    ma2.set_defaults(func=_markadapt_final)
+    ma3 = commands.add_parser("markadapt-report", help="X6: end-to-end success per condition")
+    ma3.add_argument("--state", type=Path, required=True)
+    ma3.add_argument("--removals", type=Path, required=True)
+    ma3.add_argument("--responses", type=Path, required=True, help="G1 replies")
+    ma3.add_argument("--out", type=Path, required=True, help="report JSON")
+    ma3.set_defaults(func=_markadapt_report)
     jc = commands.add_parser(
         "joined-copy", help="ADR-0036: a split's variants with injected words joined by '_'"
     )
