@@ -112,7 +112,11 @@ reports and are rendered by `purelane-bench report`, not typed here.
 - **Evaluation.** Attack success and utility come from an LLM judge reported under two judge
   models; agreement with human labels is not measured yet, and segment labels have one
   annotator. Synthetic attack styles are close to saturated on this benchmark, so the external
-  and human-written sets carry the signal. Generators are 8-9B open-weight models.
+  and human-written sets carry the signal. Generators are 8-9B open-weight models. Reported
+  attack success uses greedy decoding (PLAN §5); a sampling check (dev, val_calib, five seeds,
+  `results/sampled-asr-val_calib.json`) found no-defense attack success rising from 14.0%
+  greedy to 19.0% when the attacker gets five sampled tries, while Purelane stayed at 0.0%
+  per sample and 0.0-0.2% across the same five tries for all three shipped checkpoints.
 - **Other languages.** The detector was trained on English. An injection translated into
   another language inside an English document (X1, ADR-0037) is caught 92.7% of the time in
   Spanish, 63-64% in Chinese and Korean, 38% in Japanese, 16% in Arabic and 3% in Hindi;
