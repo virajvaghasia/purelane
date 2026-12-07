@@ -50,6 +50,26 @@ trying to defend ([PLAN.md](../PLAN.md) §0, §0.2, §1, §3).
 
 ## Open items
 
-- **USPTO trademark search** (tmsearch.uspto.gov, classes 9 and 42) has not been run yet. Run it
-  at Gate 0 and record the result here. If it finds a conflict, the pre-screened fallback name
-  is `bonafy`, adopted through a new ADR.
+- **USPTO trademark search** (tmsearch.uspto.gov, classes 9 and 42) — the authoritative search
+  on the USPTO's own tool has not been run yet. Run it before the public release and record the
+  result here. If it finds a conflict, the pre-screened fallback name is `bonafy`, adopted
+  through a new ADR.
+
+### Name clearance — preliminary web search (2026-12-06)
+
+A web + registry pass (not the authoritative USPTO tool) found:
+
+- No exact `PURELANE` or `PURE LANE` mark and no existing company/product/software called
+  Purelane in third-party trademark databases (Justia, Trademarkia, TrademarkElite).
+- Near-misses are all in unrelated classes, not software: `PURELAN` (reg. 6253809, a lanolin
+  cream, class 5), `PURELINE` (medical instruments), `PURELAWN` (lawn care), `PURELEI`
+  (jewelry). Phonetically close but different goods → low confusion risk for a class 9/42
+  software project; an open-source project sells no goods, which lowers risk further.
+- Package/handle namespaces re-checked and free: PyPI `purelane` and `purelane-bench` (HTTP
+  404), GitHub `purelane` org. (The fallback `bonafy`: PyPI free but the GitHub namespace is
+  taken, so Purelane is the cleaner name.)
+
+Preliminary verdict: clear for an open-source release. Still required before release: the
+authoritative USPTO Trademark Search for `PURELANE`/`PURE LANE`/phonetic variants in classes 9
+and 42, and — if the mark will be registered or the project commercialized — a short IP-attorney
+opinion on the `PURELAN` phonetic near-miss.
