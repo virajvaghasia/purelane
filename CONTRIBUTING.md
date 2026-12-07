@@ -54,13 +54,23 @@ every commit, the PR title and the PR description again.
 
 ## Branches and pull requests
 
-- Branch names: `feat/…`, `fix/…`, `exp/…`, `docs/…`.
-- `main` is protected. PRs are squash-merged after green CI and one review (two for contract
-  files: the schema, `DefenseOutput`, stage formats, split rules, metrics).
-- Dependabot commits carry no sign-off, so CI skips the commit check on its PRs. Whoever
+Purelane uses **GitHub Flow**: `main` is always releasable, and work happens on short-lived
+branches that merge back through a pull request.
+
+- Branch names: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `exp/…`.
+- Open a PR for every non-trivial change and squash-merge it once the checks below pass. Keep
+  PRs small (about 400 changed lines) and link the work-package issue. A trivial docs/typo fix
+  may go straight to `main`.
+- **Checks before merge.** While the GitHub Actions workflow is off (ADR-0022, to save free
+  minutes), the gate is local: `just check` plus the CARC test job
+  (`infra/slurm/tests.sbatch`, unit + integration) green on the branch tip. When the repo goes
+  public, CI runs these on every PR and `main` becomes a protected branch (required status
+  checks, linear history, no force-push), so the gate is enforced, not just followed.
+- Contract changes (the schema, `DefenseOutput`, stage formats, split rules, metrics) need a
+  second approval including the owner after their freeze date (PLAN §18), and the ADR states
+  what must be re-run.
+- Dependabot commits carry no sign-off, so the commit check is skipped on its PRs. Whoever
   squash-merges one adds their own `Signed-off-by` line to the squash commit.
-- Keep PRs to about 400 changed lines. Link the work-package issue.
-- Reviews happen within 24 hours.
 
 ## Definition of done (PLAN §15)
 

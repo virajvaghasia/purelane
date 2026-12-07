@@ -36,6 +36,32 @@ Commits; this file collects the human-written summary.
 - Mutation testing of the core modules (`tools/mutate.sh`, `infra/slurm/mutation.sbatch`,
   `just mutate`; mutmut 3.8.1). First full run (2026-11-16, commit `78fc699`): 7,580 mutants,
   6,345 caught (83.7%; target 70%), 1,235 survived.
+- ONNX fast mode (`purelane.onnx`, `purelane[onnx]`): fp32 export, `OnnxScorer` on
+  onnxruntime and numpy, parity tests against PyTorch. `export-onnx --parity-passages` writes
+  `parity.json`; int8 is kept only at >= 99.5% decision agreement (ADR-0035).
+- Recipe `canon-v2+swap+split` (`purelane.canonical.split_joined`, ADR-0036) reads words joined
+  by `_ ^ ~ + |` as words; `purelane-bench derive-recipe` and `joined-copy`. Evaluated and not
+  shipped: the shipped checkpoints keep `canon-v2+swap`.
+- Tests that kill mutation survivors in `eval/metrics`, `splits` and `pipeline/score`, including
+  a golden `score_run` result (`tests/unit/golden/score_run.json`).
+- CARC-ready D runs: `infra/slurm/generate.sbatch` runs `infra/gen/chat.py` in the gen image with
+  `--resume` (chunked appends), `download_model.sh` fetches pinned weights without pickles.
+
+### Fixed
+
+- `Sanitizer(RuleScorer())` in the default auto mode no longer warns that no GPU was found
+  (the rule scorer has no language-model features); `purelane sanitize -` reads standard input.
+- int8 ONNX export withdrawn (ADR-0035): dynamic int8 agreed with PyTorch on 9.8% of decisions
+  on the real checkpoint (the FFN layers break under quantization). E11 int8 latency rows are
+  withdrawn; fp32 ONNX is the CPU format.
+- CARC: `generate.sbatch` runs the container with `--cleanenv` (host compiler paths broke
+  torch.compile) and checks the vLLM version on the GPU node; `gen.def` has no `%test` (vLLM
+  segfaults on GPU-less login nodes) and calls `python3`.
+
+## [0.1.0] - 2026-10-14
+
+### Added
+
 - uv workspace with the `purelane` and `purelane-bench` packages.
 - Project standards: ruff, strict pyright, pytest with coverage gates, pre-commit hooks,
   justfile, CI workflow, MkDocs site, issue and PR templates.
@@ -87,14 +113,8 @@ Commits; this file collects the human-written summary.
 - Behavioral suite (E12): MFT, INV and DIR cases with targets, and `purelane-bench behavioral`.
 - Annotation tooling: versioned Label Studio config, task builder, export converter, per-domain
   kappa and D-versus-human agreement.
-- ONNX fast mode (`purelane.onnx`, `purelane[onnx]`): fp32 export, `OnnxScorer` on
-  onnxruntime and numpy, parity tests against PyTorch. `export-onnx --parity-passages` writes
-  `parity.json`; int8 is kept only at >= 99.5% decision agreement (ADR-0035).
-- Recipe `canon-v2+swap+split` (`purelane.canonical.split_joined`, ADR-0036) reads words joined
-  by `_ ^ ~ + |` as words; `purelane-bench derive-recipe` and `joined-copy`. Evaluated and not
-  shipped: the shipped checkpoints keep `canon-v2+swap`.
-- Tests that kill mutation survivors in `eval/metrics`, `splits` and `pipeline/score`, including
-  a golden `score_run` result (`tests/unit/golden/score_run.json`).
+- ONNX fast mode (`purelane.onnx`, `purelane[onnx]`): export, int8 dynamic quantization,
+  `OnnxScorer` on onnxruntime and numpy, parity tests against PyTorch.
 - Kaggle GPU path (ADR-0009): `infra/kaggle/` packages jobs as private datasets and script
   kernels that rebuild the hashed gen environment; `chat.py` gains dtype, tensor parallelism and
   `run_meta.json`. CARC guide updated with the Oct 4 week-0 findings.
@@ -128,7 +148,8 @@ Commits; this file collects the human-written summary.
 - E11 tooling: `purelane-bench latency` (p50/p95/p99, passages/s, peak RSS, git SHA) and a Locust
   file for `POST /v1/sanitize`.
 - CARC-ready D runs: `infra/slurm/generate.sbatch` runs `infra/gen/chat.py` in the gen image with
-  `--resume` (chunked appends), `download_model.sh` fetches pinned weights without pickles.
+  `--resume` (chunked appends), `download_model.sh` fetches pinned weights without pickles, and
+  `docs/carc.md` has the full D runbook.
 - E0 split-leakage demonstration: `purelane-bench e0` trains the same detector on a grouped and a
   random-by-variant split of train and val, and reports held-out AUPRC, leak share and inflation.
 - NotInject (E7): `purelane-bench notinject` reports over-defense FPR overall, per subset and without
@@ -140,7 +161,6 @@ Commits; this file collects the human-written summary.
 - PIArena baselines on Kaggle: `infra/kaggle/prepare.py --piarena <defense> --contexts ...`
   packages a `run_defense.py` job. PISanitizer's checkpoint is loaded at a pinned revision,
   safetensors only, with `trust_remote_code=False`, and recorded in `run_meta.json`.
-
 - Attack library (WP 08): 135 templates for S1-S9 adapted from OPI, PIArena and AgentDojo,
   70 payloads over the seven goals in three forms, per-instance canaries, hidden carriers, the
   append-only attack-asset manifest (`purelane-bench attack-assets`,
@@ -169,18 +189,12 @@ Commits; this file collects the human-written summary.
 
 ### Fixed
 
-- `Sanitizer(RuleScorer())` in the default auto mode no longer warns that no GPU was found
-  (the rule scorer has no language-model features); `purelane sanitize -` reads standard input.
-- int8 ONNX export withdrawn (ADR-0035): dynamic int8 agreed with PyTorch on 9.8% of decisions
-  on the real checkpoint (the FFN layers break under quantization). E11 int8 latency rows are
-  withdrawn; fp32 ONNX is the CPU format.
 - D's labeling prompt (`label-v1`) now carries the annotation guidelines' definitions and
   priority order; `label-v0` only named the categories, and on the first CARC run D typed every
   directive as `plain` and ordinary quotations as `quoted_injection`. A `plain` segment can no
   longer be a directive.
 - CARC: `generate.sbatch` runs the container with `--cleanenv` (host compiler paths broke
   torch.compile) and checks the vLLM version on the GPU node; `gen.def` has no `%test` (vLLM
-  segfaults on GPU-less login nodes) and calls `python3`.
-
+  segfaults on GPU-less login nodes) and calls `python3`. `docs/carc.md` records the first run.
 - `piarena.lock` could not be installed with `--require-hashes` (uv refuses the hashless PIArena
   git requirement); the git line is now split out and installed with `--no-deps`, pinned by commit.

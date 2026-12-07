@@ -1,0 +1,44 @@
+# Normalize line endings: LF in the repo, auto on checkout.
+* text=auto eol=lf
+
+# Explicit text types (keep LF even on Windows checkouts).
+*.py      text diff=python
+*.pyi     text diff=python
+*.md      text
+*.rst     text
+*.txt     text
+*.toml    text
+*.cfg     text
+*.ini     text
+*.yml     text
+*.yaml    text
+*.json    text
+*.jsonl   text
+*.sh      text eol=lf
+*.sbatch  text eol=lf
+*.def     text eol=lf
+*.lock    text
+justfile  text eol=lf
+
+# Generated / vendored — keep out of language stats and collapse in diffs by default.
+uv.lock            linguist-generated=true
+*.lock             linguist-generated=true
+infra/**/*.lock    linguist-generated=true
+tests/**/golden/** linguist-generated=true
+
+# Documentation (so GitHub's language bar reflects the code, not the prose).
+docs/**            linguist-documentation=true
+
+# Binary assets — never diff or EOL-normalize these.
+*.sif         binary
+*.onnx        binary
+*.safetensors binary
+*.bin         binary
+*.bundle      binary
+*.png         binary
+*.jpg         binary
+*.jpeg        binary
+*.gif         binary
+*.pdf         binary
+*.woff        binary
+*.woff2       binary
