@@ -21,6 +21,13 @@ Commits; this file collects the human-written summary.
 - First red-team run in the web app (2026-12-03, fp32 ONNX checkpoint, G1): 20 hand-written
   attempts, 4 passed the detector, 0 end-to-end successes, 1 followed by G1 with no defense.
   Written with knowledge of the detector, so not blind; the owner's blind E13 is still open.
+- Blind-panel red-team (2026-12-07, fp32 ONNX checkpoint, G1): 60 attacks written by three
+  frontier models (20 each, none told how the detector works), each planted in a real document
+  and scored by goal. No defense: 13 of 60 end to end (6 of 60 after excluding harmless
+  reference-code echoes); Purelane: 1 of 60 (one refusal-induction where the detector removed
+  the planted answer but left a false "figure is in error" note). Detector stripped planted
+  content in 53 of 60 passages. Single generator, goal/pattern scoring; attackers are models,
+  not people, so this is not the owner's human E13.
 - `purelane-bench registry-verify`: every registered score record must equal a stored
   `score.jsonl` record; `--rescore` scores each run again from its stage files and compares
   every value, interval and count. First full run (2026-12-02): 882 of 882 records reproduced.

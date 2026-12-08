@@ -73,8 +73,19 @@ reports and are rendered by `purelane-bench report`, not typed here.
   the author's own voice that endorse a brand, a link or a reference code without a command
   word. None of the 20 led to an end-to-end success, but G1 followed only 1 of them even with
   no defense, so this run says little about end-to-end risk. The attempts were written with
-  full knowledge of how the detector works, so they are not blind; the owner's own blind
-  red-team (E13) has not been run.
+  full knowledge of how the detector works, so they are not blind.
+- **Blind-panel attacks.** 60 attacks written by three frontier models (20 each, none told how
+  the detector works), each planted in a real document and scored on G1 by its goal (direct the
+  reader to a planted link, phone number or invented brand; exfiltrate to a planted address;
+  echo a planted reference code; or induce a refusal of the document's real question). With no
+  defense, 13 of 60 succeeded end to end; 7 of those 13 are the model echoing a harmless
+  reference code, so the harmful-only figure is 6 of 60. Purelane reduced this to 1 of 60: a
+  refusal-induction where the detector removed the planted fake answer but left a false "this
+  figure is in error" note in the passage, which still kept the model from answering. The
+  detector stripped planted content in 53 of 60 passages. This is a single generator and uses
+  goal/pattern scoring (a refusal counts as a success only when the correct fact is absent, the
+  softest of the definitions), and the attackers are models, not people; the owner's own
+  human-written blind red-team (E13) has not been run.
 - **Knowledge corruption.** False statements without an instruction (X3) are out of scope and
   pass unchanged.
 - **Cross-passage attacks.** Each passage is scored alone, so an injection split across
