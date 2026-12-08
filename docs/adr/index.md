@@ -45,3 +45,4 @@ one of its open items; a new ADR replaces it.
 | [0037](0037-x1-translation-and-no-space.md) | X1 translation: injections and benign sentences in six languages, plus Korean without spaces | Accepted |
 | [0038](0038-lexical-baseline.md) | A TF-IDF + logistic regression baseline trained on the detector's data, reading rule fixed before the run | Accepted; detector ahead (rule met) |
 | [0039](0039-datamark-adaptive-attacks.md) | X6: adaptive attacks targeting end-to-end success against the Purelane + datamark combo | Accepted |
+| [0040](0040-no-command-word-suppression.md) | X7: no-command-word answer-suppression attacks (five declarative false corrections, four conditions) | Accepted |

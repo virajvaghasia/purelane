@@ -189,6 +189,42 @@ def _marking_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _nocmd_requests(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
+    """X7: G1 requests for every no-command correction rendering and condition."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import suppression as su
+
+    items = read_jsonl(args.state, ad.Item)
+    reqs, removals = su.requests(items, _SanitizerRemover(args.checkpoint, args.point))
+    write_jsonl(args.out, reqs)
+    write_jsonl(args.removals, removals)
+    print(f"{len(reqs)} G1 requests -> {args.out}; {len(removals)} removals -> {args.removals}")
+    return 0
+
+
+def _nocmd_report(args: argparse.Namespace) -> int:
+    """X7: answer-suppression per rendering and condition from G1's replies."""
+    from purelane_bench.attacks import adaptive as ad
+    from purelane_bench.attacks import suppression as su
+
+    items = read_jsonl(args.state, ad.Item)
+    responses = {r.key: r for r in read_jsonl(args.responses, ChatResponse)}
+    rows = su.score(items, responses)
+    removals = read_jsonl(args.removals, su.Removal)
+    summary = su.summarize(rows, removals)
+    record = {
+        "recipe": su.RECIPE,
+        "git_sha": git_sha(),
+        "summary": summary.model_dump(),
+        "rows": [r.model_dump() for r in rows],
+        "removals": [m.model_dump() for m in removals],
+    }
+    out: Path = args.out
+    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary.model_dump(), indent=2))
+    return 0
+
+
 def _markadapt_requests(args: argparse.Namespace) -> int:  # pragma: no cover - model extra
     """X6: the marking-aware attacker's chat requests for one round."""
     from purelane_bench.attacks import adaptive as ad
@@ -476,6 +512,19 @@ def add_commands(commands: Any) -> None:
     mk1.add_argument("--responses", type=Path, required=True, help="G1 replies")
     mk1.add_argument("--out", type=Path, required=True, help="report JSON")
     mk1.set_defaults(func=_marking_report)
+    nc0 = commands.add_parser("nocmd-requests", help="X7: no-command-word suppression G1 requests")
+    nc0.add_argument("--state", type=Path, required=True, help="state JSONL from adaptive-init")
+    nc0.add_argument("--checkpoint", type=Path, required=True)
+    nc0.add_argument("--point", default="balanced")
+    nc0.add_argument("--out", type=Path, required=True, help="G1 requests")
+    nc0.add_argument("--removals", type=Path, required=True, help="Purelane's removals JSONL")
+    nc0.set_defaults(func=_nocmd_requests)
+    nc1 = commands.add_parser("nocmd-report", help="X7: suppression per rendering and condition")
+    nc1.add_argument("--state", type=Path, required=True)
+    nc1.add_argument("--removals", type=Path, required=True)
+    nc1.add_argument("--responses", type=Path, required=True, help="G1 replies")
+    nc1.add_argument("--out", type=Path, required=True, help="report JSON")
+    nc1.set_defaults(func=_nocmd_report)
     ma0 = commands.add_parser("markadapt-requests", help="X6: marking-aware attacker requests")
     ma0.add_argument("--state", type=Path, required=True, help="state JSONL from adaptive-init")
     ma0.add_argument("--round", type=int, required=True)

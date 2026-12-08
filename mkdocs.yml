@@ -94,6 +94,7 @@ nav:
       - adr/0037-x1-translation-and-no-space.md
       - adr/0038-lexical-baseline.md
       - adr/0039-datamark-adaptive-attacks.md
+      - adr/0040-no-command-word-suppression.md
 
 markdown_extensions:
   - admonition
