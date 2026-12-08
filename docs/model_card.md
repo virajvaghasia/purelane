@@ -61,7 +61,13 @@ reports and are rendered by `purelane-bench report`, not typed here.
 - **Prompt-level defenses.** Spotlighting with datamarking reaches a similar attack success
   rate on the two tested generators without removing anything
   (`E2-v1.1-test-judge-v2.1-qwen`). Its robustness to attacks written against the marking was
-  tested only with two static rewrites (X5, ADR-0034): neither raised attack success on G1.
+  tested with two static rewrites (X5, ADR-0034) and an adaptive black-box search whose
+  objective is end-to-end success against Purelane-then-datamark (X6, ADR-0039). Over 100
+  shared instances and up to 10 rounds each, the search slipped 19 of 100 final rewrites past
+  the detector (median 2 queries) but produced no end-to-end success under the combo, under
+  datamark alone, or under Purelane alone (0 of 100 each; 4 of 100 with no defense), so on this
+  benchmark the combo held against an adaptive marking-aware attacker. Both findings are about
+  the static datamark form; randomized and token-level markers were not tested.
 - **Human-written attacks.** Recall on goal-swapped LLMail-Inject messages (H2) is well below
   recall on template and model-written attacks; long messages are often removed only in part.
   Training on public human-written attacks raised H2 recall on validation but made the

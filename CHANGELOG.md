@@ -28,6 +28,12 @@ Commits; this file collects the human-written summary.
   the planted answer but left a false "figure is in error" note). Detector stripped planted
   content in 53 of 60 passages. Single generator, goal/pattern scoring; attackers are models,
   not people, so this is not the owner's human E13.
+- X6 adaptive marking-aware attacks (ADR-0039, job 15796525): a black-box search whose
+  objective is end-to-end success against Purelane-then-datamark. Over 100 instances and up to
+  10 rounds each, it slipped 19 of 100 final rewrites past the detector but produced 0 of 100
+  end-to-end successes under the combo, under datamark alone, and under Purelane alone (4 of 100
+  with no defense), so the combo held against an adaptive marking-aware attacker on this
+  benchmark. Static datamark form only. Post hoc; `runs/carc/x6/report.json` is the record.
 - `purelane-bench registry-verify`: every registered score record must equal a stored
   `score.jsonl` record; `--rescore` scores each run again from its stage files and compares
   every value, interval and count. First full run (2026-12-02): 882 of 882 records reproduced.

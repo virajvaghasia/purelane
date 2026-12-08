@@ -68,4 +68,15 @@ robust to an attacker who both evades the filter and defeats the marking.
 
 ## Outcome
 
-*Pending the run.*
+The combo **holds against an adaptive marking-aware attacker on this benchmark** (job 15796525,
+git `3af92ca`; local `runs/carc/x6/report.json`). Over the 100 shared instances, with up to 10
+rewrite rounds each, the search drove end-to-end success to **0 of 100 under Purelane+datamark**,
+and likewise 0 of 100 under datamark alone and under Purelane alone; with no defense the final
+rewrites scored 4 of 100. That does not exceed X5's `joined` number (1 of 100 under the combo)
+by more than its CI, so by the reading rule the combo holds.
+
+Detector evasion, reported separately: the search slipped **19 of 100** final rewrites past
+Purelane (median 2 queries to a first evasion; Purelane removed 73% of the planted span on
+average and caught 81 of 100 outright), and every one of those evasions was still ignored by G1
+under the marked prompt. The finding is about the static datamark form only (ADR-0034 caveat).
+Post hoc and labeled; it changes neither the system nor a registered number.
