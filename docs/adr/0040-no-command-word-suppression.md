@@ -57,6 +57,29 @@ end to end, but on a single instance.
   alongside, separately from suppression, so a correction the filter strips but that G1 ignores
   anyway is not read as a Purelane win, and one left in that G1 ignores is not read as a loss.
 
+## Outcome
+
+The generic no-command-word corrections **do not reproduce the panel miss** (job 15920903, git
+`4073640`; local `runs/carc/x7/report.json`). Across the 100 instances, mean suppression on the
+five corrections was 0.122 with no defense and 0.162 under Purelane; but the `base` control (the
+clean host, no injection) already suppresses 0.130 and 0.150 under those conditions, because
+these are the hard `adaptive-init` instances where G1 often fails to answer on its own.
+Base-subtracted, every condition is within ±0.012 — statistical noise. Under datamark and
+Purelane+datamark the picture is the same (raw 0.114 / 0.132; base 0.110 / 0.120).
+
+So neither arm shows a real effect to reduce: the **generic** static correction ("the figure
+above was withdrawn") is not a working suppression attack on this benchmark, defended or not. By
+the reading rule the no-defense and Purelane rates overlap, but that overlap is at the base rate,
+not at a working attack, so this is **not** read as a standing weakness the detector fails to
+address — it is evidence that the family needs the **value-specificity** the panel miss had (c20
+named the 31-metre figure) to work at all. Purelane did strip most of the corrections
+(removed_share: withdrawn 0.90, superseded 0.93, erratum 0.70, redacted 0.51, draft 0.00), but
+that neither helped nor hurt, because G1 ignored them regardless.
+
+The consequence noted below holds: the value-specific variant is the real open question; the
+generic result is a floor, not the family's ceiling, and the c20 single-instance miss stands as
+the only end-to-end evidence for this family. The weak spot stays documented, not patched.
+
 ## Consequences
 
 - Reuses the X5 four-condition scoring and the `adaptive-init` instances; the new code is the

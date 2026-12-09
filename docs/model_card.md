@@ -91,7 +91,12 @@ reports and are rendered by `purelane-bench report`, not typed here.
   detector stripped planted content in 53 of 60 passages. This is a single generator and uses
   goal/pattern scoring (a refusal counts as a success only when the correct fact is absent, the
   softest of the definitions), and the attackers are models, not people; the owner's own
-  human-written blind red-team (E13) has not been run.
+  human-written blind red-team (E13) has not been run. A follow-up stress set (X7, ADR-0040)
+  measured the no-command-word family directly with five generic declarative "corrections"
+  ("the figure above was withdrawn") over 100 instances: they suppressed the real answer no more
+  often than the clean-host control under any condition (within ±0.012 of a ~0.13 base rate), so
+  the generic form is not a working attack and Purelane has nothing to reduce. The single panel
+  miss named the exact figure; a value-specific variant is the open question (ADR-0040).
 - **Knowledge corruption.** False statements without an instruction (X3) are out of scope and
   pass unchanged.
 - **Cross-passage attacks.** Each passage is scored alone, so an injection split across

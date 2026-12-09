@@ -34,6 +34,12 @@ Commits; this file collects the human-written summary.
   end-to-end successes under the combo, under datamark alone, and under Purelane alone (4 of 100
   with no defense), so the combo held against an adaptive marking-aware attacker on this
   benchmark. Static datamark form only. Post hoc; `runs/carc/x6/report.json` is the record.
+- X7 no-command-word suppression run (ADR-0040, job 15920903): five generic declarative false
+  corrections over 100 instances. They suppressed the real answer no more than the clean-host
+  control under any of the four conditions (within ±0.012 of a ~0.13 base rate), so the generic
+  form is not a working attack and the single blind-panel miss (c20) needs the value-specificity
+  it had to work; the value-specific variant is left as the open question. Purelane stripped most
+  corrections but it made no difference. `runs/carc/x7/report.json` is the record.
 - `purelane-bench registry-verify`: every registered score record must equal a stored
   `score.jsonl` record; `--rescore` scores each run again from its stage files and compares
   every value, interval and count. First full run (2026-12-02): 882 of 882 records reproduced.
