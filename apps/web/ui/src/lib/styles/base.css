@@ -16,6 +16,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Browser surfaces carry the palette too: the caret and the page scrollbar are not defaults. */
+html {
+  caret-color: var(--lane);
+  scrollbar-color: var(--seam) transparent;
+}
+
 body {
   margin: 0;
   background: var(--paper);
