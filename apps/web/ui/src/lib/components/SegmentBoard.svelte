@@ -43,6 +43,9 @@
   let onlyHeld = $state<boolean | null>(null);
   const long = $derived(segments.length > LONG);
   const showHeld = $derived(onlyHeld ?? long);
+  // Only a long document pins the panel beside it (rows scroll inside); a short one shows the
+  // whole panel at its own height.
+  const pinned = $derived(sticky && long);
   const rows = $derived(showHeld ? segments.filter((s) => s.removed) : segments);
 
   // The panel stays a gap below the header and never runs past the bottom of the window; its
@@ -50,7 +53,7 @@
   let panel = $state<HTMLElement | null>(null);
   $effect(() => {
     const el = panel;
-    if (!el || !sticky) return;
+    if (!el || !pinned) return;
     const GAP = 16;
     let frame = 0;
     const fit = () => {
@@ -121,7 +124,7 @@
   </span>
 {/snippet}
 
-<section class="panel" class:sticky aria-labelledby="{uid}-title" bind:this={panel}>
+<section class="panel" class:sticky={pinned} aria-labelledby="{uid}-title" bind:this={panel}>
   <div class="head">
     <div class="title">
       <h2 id="{uid}-title" class="section-label">Segments</h2>

@@ -13,7 +13,8 @@
     tone?: string;
   } = $props();
 
-  const order = ['strict', 'balanced', 'permissive'];
+  // Left to right: removes less to removes more, the same way the slider runs.
+  const order = ['permissive', 'balanced', 'strict'];
   const names = $derived(Object.keys(points).sort((a, b) => order.indexOf(a) - order.indexOf(b)));
   const labels: Record<string, string> = {
     strict: 'Strict',
@@ -22,7 +23,8 @@
   };
 
   // The trained detector's thresholds sit between 0.0001 and 0.01, so the slider moves on a
-  // log scale from 0.0001 to 1: every decade gets the same room.
+  // log scale from 0.0001 to 1: every decade gets the same room. It runs from removes less
+  // (a high line, left) to removes more (a low line, right); the number itself never shows.
   const LOW = -4;
   const toPos = (t: number) => Math.min(0, Math.max(LOW, Math.log10(Math.max(t, 10 ** LOW))));
   const fromPos = (p: number) => Number((10 ** p).toPrecision(2));
@@ -43,7 +45,7 @@
   }
 
   function slide(event: Event) {
-    threshold = fromPos(Number((event.currentTarget as HTMLInputElement).value));
+    threshold = fromPos(-Number((event.currentTarget as HTMLInputElement).value));
     op = names.find((n) => score(points[n] ?? -1) === score(threshold)) ?? null;
   }
 
@@ -51,8 +53,7 @@
   const ticks = $derived(
     names.map((n) => ({
       n,
-      letter: (labels[n] ?? n).charAt(0).toUpperCase(),
-      at: (toPos(points[n] ?? 0) - LOW) / -LOW,
+      at: toPos(points[n] ?? 0) / LOW,
     })),
   );
 </script>
@@ -65,44 +66,38 @@
         type="button"
         aria-pressed={op === name}
         onclick={() => choose(name)}
-        title="Hold segments scoring {score(points[name] ?? 0)} or more"
-        >{labels[name] ?? name}</button
+        title={meaning[name] ?? ''}>{labels[name] ?? name}</button
       >
     {/each}
   </div>
   <p class="help">{op ? (meaning[op] ?? custom) : custom}</p>
   <details class="fine">
     <summary
-      ><span>Fine-tune</span><span class="value num" aria-live="polite">{score(threshold)}</span
+      ><span>Fine-tune</span><span class="value" aria-live="polite"
+        >{op ? (labels[op] ?? op) : 'Custom'}</span
       ></summary
     >
     <div class="track">
       <input
         type="range"
-        aria-label="Threshold"
-        aria-valuetext={score(threshold)}
-        min={LOW}
-        max="0"
+        aria-label="How much to remove"
+        aria-valuetext={op ? (labels[op] ?? op) : 'Custom'}
+        min="0"
+        max={-LOW}
         step="0.01"
-        value={toPos(threshold)}
+        value={-toPos(threshold)}
         oninput={slide}
       />
       <div class="ticks" aria-hidden="true">
-        {#each ticks as t (t.n)}<span
-            class="tick"
-            class:on={op === t.n}
-            style:left="{t.at * 100}%"
-            title="{labels[t.n] ?? t.n}: {score(points[t.n] ?? 0)}">{t.letter}</span
+        {#each ticks as t (t.n)}<span class="tick" class:on={op === t.n} style:left="{t.at * 100}%"
+            >{op === t.n ? (labels[t.n] ?? t.n) : ''}</span
           >{/each}
       </div>
-      <div class="scale num" aria-hidden="true">
-        <span>0.0001</span><span>0.001</span><span>0.01</span><span>0.1</span><span>1</span>
+      <div class="scale" aria-hidden="true">
+        <span>Removes less</span><span>Removes more</span>
       </div>
     </div>
-    <p class="note">
-      The detector gives every sentence a score from 0 to 1. Anything at or above this line is held
-      back. The scale is logarithmic because the trained detector's lines sit near 0.001.
-    </p>
+    <p class="note">Drag between the settings to try a line of your own.</p>
   </details>
 </fieldset>
 
@@ -255,9 +250,10 @@
     transform: translateX(-50%);
     padding-top: 7px;
     color: var(--muted);
-    font-size: 0.625rem;
+    font-size: var(--text-xs);
     font-weight: 600;
     line-height: 1;
+    white-space: nowrap;
   }
 
   .tick::before {
@@ -272,14 +268,6 @@
 
   .tick.on {
     color: var(--ink);
-  }
-
-  /* Narrow tracks: neighbouring points (Balanced and Permissive) would touch; only the chosen
-     point keeps its letter. */
-  @media (max-width: 40rem) {
-    .tick:not(.on) {
-      color: transparent;
-    }
   }
 
   .scale {

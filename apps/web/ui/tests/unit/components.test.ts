@@ -130,37 +130,41 @@ describe('ThresholdControl', () => {
   it('sets the threshold from an operating point and clears the point on a custom value', async () => {
     const points = { strict: 0.3, balanced: 0.5, permissive: 0.8 };
     render(ThresholdControl, { points, op: 'balanced', threshold: 0.5 });
+    // Left to right: removes less to removes more.
+    const names = screen.getAllByRole('button').map((b) => b.textContent?.trim());
+    expect(names).toEqual(['Permissive', 'Balanced', 'Strict']);
     const strict = screen.getByRole('button', { name: 'Strict' });
     await fireEvent.click(strict);
     expect(strict.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText('0.30')).toBeTruthy();
-    // The slider moves on log10 of the threshold.
-    const slider = screen.getByRole('slider');
-    await fireEvent.input(slider, { target: { value: String(Math.log10(0.42)) } });
-    expect(screen.getByText('0.42')).toBeTruthy();
-    expect(slider.getAttribute('aria-valuetext')).toBe('0.42');
-    expect(screen.getByRole('button', { name: 'Strict' }).getAttribute('aria-pressed')).toBe(
-      'false',
-    );
-    await fireEvent.input(slider, { target: { value: String(Math.log10(0.8)) } });
+    // The slider runs on minus log10 of the threshold, so right holds more.
+    const slider = screen.getByRole('slider') as HTMLInputElement;
+    expect(Number(slider.value)).toBeCloseTo(-Math.log10(0.3), 5);
+    await fireEvent.input(slider, { target: { value: String(-Math.log10(0.42)) } });
+    expect(slider.getAttribute('aria-valuetext')).toBe('Custom');
+    expect(strict.getAttribute('aria-pressed')).toBe('false');
+    await fireEvent.input(slider, { target: { value: String(-Math.log10(0.8)) } });
     expect(screen.getByRole('button', { name: 'Permissive' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
   });
 
-  it('reaches the small thresholds of the trained detector', async () => {
+  it('reaches the small thresholds of the trained detector without showing them', async () => {
     const points = { strict: 0.00045, balanced: 0.0014 };
-    render(ThresholdControl, { points, op: 'balanced', threshold: 0.0014 });
+    const { container } = render(ThresholdControl, {
+      points,
+      op: 'balanced',
+      threshold: 0.0014,
+    });
     expect(screen.getByText('Sensitivity')).toBeTruthy();
     expect(screen.getByText(/The default: removes what reads as planted/)).toBeTruthy();
-    expect(screen.getByText('0.0014')).toBeTruthy();
-    const slider = screen.getByRole('slider');
-    expect(Number((slider as HTMLInputElement).value)).toBeCloseTo(Math.log10(0.0014), 5);
-    await fireEvent.input(slider, { target: { value: '-3.35' } });
+    expect(container.textContent).not.toMatch(/\d\.\d/);
+    const slider = screen.getByRole('slider') as HTMLInputElement;
+    expect(Number(slider.value)).toBeCloseTo(-Math.log10(0.0014), 5);
+    await fireEvent.input(slider, { target: { value: '3.35' } });
     expect(screen.getByRole('button', { name: 'Strict' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
-    await fireEvent.input(slider, { target: { value: '-2' } });
+    await fireEvent.input(slider, { target: { value: '2' } });
     expect(screen.getByText(/A custom line/)).toBeTruthy();
   });
 
