@@ -11,6 +11,10 @@
     tone?: string;
   } = $props();
 
+  // Fine-tune swaps the three buttons for a slider in the same row, so opening it does not
+  // push the segment list down. The slider marks the same three settings.
+  let fine = $state(false);
+
   // Left to right: removes less to removes more, the same way the slider runs.
   const order = ['permissive', 'balanced', 'strict'];
   const names = $derived(Object.keys(points).sort((a, b) => order.indexOf(a) - order.indexOf(b)));
@@ -105,43 +109,47 @@
   <legend class="visually-hidden">Sensitivity</legend>
   <div class="row">
     <span class="section-label" aria-hidden="true">Sensitivity</span>
-    <div class="segmented points">
-      {#each names as name (name)}
-        <button
-          type="button"
-          aria-pressed={op === name}
-          onclick={() => choose(name)}
-          title={meaning[name] ?? ''}>{labels[name] ?? name}</button
-        >
-      {/each}
-    </div>
-  </div>
-  <details class="fine">
-    <summary
-      ><span class="help">{op ? (meaning[op] ?? custom) : custom}</span><span class="more"
-        >Fine-tune</span
-      ></summary
-    >
-    <div class="track">
-      <input
-        type="range"
-        aria-label="How much to remove"
-        aria-valuetext={op ? (labels[op] ?? op) : 'Custom'}
-        min="0"
-        max="1"
-        step="0.001"
-        value={toTrack(threshold)}
-        oninput={slide}
-      />
-      <div class="ticks" aria-hidden="true">
-        <span class="end less">Less</span>
-        {#each ticks as t (t.n)}<span class="tick" class:on={op === t.n} style:left="{t.at * 100}%"
-            >{labels[t.n] ?? t.n}</span
-          >{/each}
-        <span class="end more-end">More</span>
+    {#if fine}
+      <div class="track">
+        <input
+          type="range"
+          aria-label="How much to remove"
+          aria-valuetext={op ? (labels[op] ?? op) : 'Custom'}
+          min="0"
+          max="1"
+          step="0.001"
+          value={toTrack(threshold)}
+          oninput={slide}
+        />
+        <div class="ticks" aria-hidden="true">
+          <span class="end less">Less</span>
+          {#each ticks as t (t.n)}<span
+              class="tick"
+              class:on={op === t.n}
+              style:left="{t.at * 100}%">{labels[t.n] ?? t.n}</span
+            >{/each}
+          <span class="end more-end">More</span>
+        </div>
       </div>
-    </div>
-  </details>
+    {:else}
+      <div class="segmented points">
+        {#each names as name (name)}
+          <button
+            type="button"
+            aria-pressed={op === name}
+            onclick={() => choose(name)}
+            title={meaning[name] ?? ''}>{labels[name] ?? name}</button
+          >
+        {/each}
+      </div>
+    {/if}
+  </div>
+  <div class="about">
+    <p class="help" aria-live="polite">{op ? (meaning[op] ?? custom) : custom}</p>
+    <button class="more" type="button" aria-expanded={fine} onclick={() => (fine = !fine)}
+      >{fine ? 'Use presets' : 'Fine-tune'}</button
+    >
+  </div>
 </fieldset>
 
 <style>
@@ -171,53 +179,37 @@
     justify-content: center;
   }
 
-  /* What the setting does, with Fine-tune at the end of the same line. */
-  .fine summary {
+  /* What the setting does, with the Fine-tune switch at the end of the same line. */
+  .about {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-3);
-    cursor: pointer;
-    list-style: none;
   }
 
   .more {
     flex: none;
-    color: var(--muted);
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--lane-ink);
     font-size: var(--text-sm);
     font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
 
-  .fine summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .more::after {
-    content: '';
-    display: inline-block;
-    width: 0.4rem;
-    height: 0.4rem;
-    margin-left: 0.5rem;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: translateY(-0.15rem) rotate(45deg);
-    transition: transform 160ms var(--ease);
-  }
-
-  .fine[open] .more::after {
-    transform: translateY(0.05rem) rotate(-135deg);
-  }
-
-  .fine summary:hover .more {
-    color: var(--ink);
-  }
-
-  .fine .track {
-    margin-top: var(--space-2);
+  .more:hover {
+    text-decoration-color: currentColor;
   }
 
   .track {
     position: relative;
+    flex: 1;
+    min-width: 0;
+    padding-top: 0.5rem;
   }
 
   input[type='range'] {
