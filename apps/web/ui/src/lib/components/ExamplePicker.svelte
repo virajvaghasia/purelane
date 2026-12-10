@@ -27,7 +27,6 @@
       aria-pressed={!editing && chosen === example.id}
       onclick={() => onpick(example)}
     >
-      <span class="dot" class:planted={example.has_attack} aria-hidden="true"></span>
       {example.title}
     </button>
   {/each}
@@ -74,22 +73,6 @@
     background: var(--ink);
     border-color: var(--ink);
     color: #fff;
-  }
-
-  /* Examples with something planted carry a red dot; clean ones a grey one. */
-  .dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--line-strong);
-  }
-
-  .dot.planted {
-    background: var(--removed);
-  }
-
-  .choice[aria-pressed='true'] .dot {
-    box-shadow: 0 0 0 1.5px #fff;
   }
 
   .own {
