@@ -211,7 +211,7 @@
     {/if}
 
     {#if editing}
-      <div class="body">
+      <div class="body editor">
         <label class="editing">
           <span class="visually-hidden">Document</span>
           <textarea
@@ -567,6 +567,35 @@
     }
 
     :global(html:not(.present)) .doc > .doc-head {
+      flex: none;
+    }
+
+    /* Pasting: the box fills the card and gives up height first, so the buttons under it
+       stay on screen in a short window. */
+    :global(html:not(.present)) .doc:has(.editor) {
+      align-self: stretch;
+    }
+
+    :global(html:not(.present)) .doc > .editor {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    :global(html:not(.present)) .editor .editing {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    :global(html:not(.present)) .editor textarea {
+      flex: 1 1 auto;
+      min-height: 6rem;
+      resize: none;
+    }
+
+    :global(html:not(.present)) .editor .actions {
       flex: none;
     }
 

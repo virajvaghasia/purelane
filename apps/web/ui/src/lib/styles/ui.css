@@ -91,14 +91,22 @@
     0 3px 8px rgb(10 80 57 / 0.28);
 }
 
-.btn:disabled,
-.btn.primary:disabled {
+.btn:disabled {
   background: var(--sunken);
   color: var(--faint);
   border-color: var(--line);
   box-shadow: none;
   transform: none;
   cursor: not-allowed;
+}
+
+/* The main action keeps its color while it waits, faded, so it still reads as the button
+   to press once there is text. */
+.btn.primary:disabled {
+  background: var(--lane);
+  color: #fff;
+  border-color: var(--lane-ink);
+  opacity: 0.45;
 }
 
 .select {
