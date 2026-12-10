@@ -32,14 +32,18 @@
     fill?: boolean;
   } = $props();
 
-  // Each row's meter runs on the same log scale as the threshold slider (0.0001 to 1), so the
-  // threshold mark sits where the slider puts it.
-  const at = (v: number) => Math.min(1, Math.max(0, (Math.log10(Math.max(v, 1e-4)) + 4) / 4));
+  // Each row's bar is drawn against the removal line, which sits at the middle: a removed
+  // segment always fills past it, a kept one never reaches it. Two decades either side of the
+  // line span the bar (log scale); without a line, the bar runs 0.0001 to 1.
+  const at = (v: number): number => {
+    const x = Math.log10(Math.max(v, 1e-6));
+    const pos = threshold !== null ? 0.5 + (x - Math.log10(threshold)) / 4 : (x + 4) / 4;
+    return Math.min(1, Math.max(0.04, pos));
+  };
   type Risk = 'high' | 'near' | 'low';
-  // A kept segment at half the line or more is a close call; a held one is high.
+  // Removed is high; kept at half the line or more is a close call.
   const risk = (s: Segment): Risk =>
     s.removed ? 'high' : threshold !== null && s.score >= threshold / 2 ? 'near' : 'low';
-  const riskWord: Record<Risk, string> = { high: 'High', near: 'Close', low: 'Low' };
 
   // Long documents open on the held rows only; the full text is in the document beside.
   const LONG = 12;
@@ -117,13 +121,13 @@
   {@const r = risk(s)}
   <span
     class="meter {r}"
-    title="Score {score(s.score)}{threshold !== null ? ` · held at ${score(threshold)}` : ''}"
+    title="Score {score(s.score)}{threshold !== null ? ` · removed from ${score(threshold)}` : ''}"
   >
     <span class="bar" aria-hidden="true"
-      ><span class="fill" style:width="{Math.max(at(s.score), 0.04) * 100}%"
-      ></span>{#if threshold !== null}<span class="mark" style:left="{at(threshold) * 100}%"
+      ><span class="fill" style:width="{at(s.score) * 100}%"></span>{#if threshold !== null}<span
+          class="mark"
         ></span>{/if}</span
-    ><span class="word">{riskWord[r]}</span>
+    >
   </span>
 {/snippet}
 
@@ -136,16 +140,17 @@
 >
   <div class="head">
     <div class="title">
-      <h2 id="{uid}-title" class="section-label">Segments</h2>
       {#if segments.length}
-        <p class="verdict" class:clean={held === 0} aria-live="polite">
-          {#if held === 0}Nothing held back{:else}{held} of {segments.length} held back{/if}
-        </p>
+        <h2 id="{uid}-title" class="verdict" class:clean={held === 0} aria-live="polite">
+          {#if held === 0}Nothing removed{:else}{held} of {segments.length} segments removed{/if}
+        </h2>
         <p class="count">
           {segments.length - held === segments.length
             ? 'Every segment reaches the model.'
             : `${String(segments.length - held)} kept, and only those reach the model.`}
         </p>
+      {:else}
+        <h2 id="{uid}-title" class="verdict empty-title">Segments</h2>
       {/if}
     </div>
     {#if segments.length}
@@ -153,7 +158,7 @@
         <button type="button" aria-pressed={!showHeld} onclick={() => (onlyHeld = false)}
           >All {segments.length}</button
         ><button type="button" aria-pressed={showHeld} onclick={() => (onlyHeld = true)}
-          >Held {held}</button
+          >Removed {held}</button
         >
       </div>
     {/if}
@@ -168,7 +173,7 @@
           <tr
             ><th scope="col" class="n">#</th><th scope="col">Segment</th><th
               scope="col"
-              class="score-h">Risk</th
+              class="score-h">Looks planted</th
             ><th scope="col" class="st">Status</th></tr
           >
         </thead>
@@ -189,24 +194,26 @@
                   onpick?.(s.index);
                 }
               }}
-              aria-label="Segment {s.index + 1}, risk {riskWord[
-                risk(s)
-              ].toLowerCase()} (score {score(s.score)}), {s.removed
-                ? `held: ${s.reason ?? 'at or above the threshold'}`
-                : 'kept'}"
+              aria-label="Segment {s.index + 1}, {s.removed
+                ? `removed: ${s.reason ?? 'at or above the threshold'}`
+                : risk(s) === 'near'
+                  ? 'kept, a close call'
+                  : 'kept'} (score {score(s.score)})"
             >
               <td class="n num">{s.index + 1}</td>
               <td class="seg"
                 ><span class="clip">{s.text}</span>{#if s.removed}<span class="why"
-                    >{nothingPlanted ? 'False positive: ' : ''}{nothingPlanted
-                      ? (s.reason ?? 'at or above the threshold')
+                    >{nothingPlanted
+                      ? 'Removed by mistake'
                       : sentence(s.reason ?? 'at or above the threshold')}</span
+                  >{:else if risk(s) === 'near'}<span class="why near"
+                    >Close call: just under the line</span
                   >{/if}</td
               >
               <td class="sc">{@render meter(s)}</td>
               <td class="st"
                 ><span class="pill" class:removed={s.removed} class:flip={flipped.has(s.index)}
-                  >{s.removed ? 'Held' : 'Kept'}</span
+                  >{s.removed ? 'Removed' : 'Kept'}</span
                 ><span class="sc-inline">{@render meter(s)}</span></td
               >
             </tr>
@@ -214,7 +221,7 @@
         </tbody>
       </table>
       {#if rows.length === 0}
-        <p class="empty">Nothing is held at this threshold.</p>
+        <p class="empty">Nothing is removed at this setting.</p>
       {/if}
     </div>
   {:else}
@@ -296,6 +303,10 @@
     background: var(--removed);
   }
 
+  .verdict.empty-title::before {
+    display: none;
+  }
+
   .verdict.clean::before {
     background: var(--lane);
   }
@@ -316,7 +327,7 @@
 
   .bar {
     position: relative;
-    width: 3.25rem;
+    width: 4.5rem;
     height: 6px;
     background: var(--sunken);
     border-radius: 3px;
@@ -342,26 +353,11 @@
     position: absolute;
     top: -3px;
     bottom: -3px;
+    left: 50%;
     width: 2px;
     margin-left: -1px;
     background: var(--ink);
     border-radius: 1px;
-  }
-
-  .word {
-    min-width: 2rem;
-    color: var(--muted);
-    font-size: var(--text-xs);
-    font-weight: 500;
-  }
-
-  .near .word {
-    color: var(--ink);
-  }
-
-  .high .word {
-    color: var(--removed-ink);
-    font-weight: 600;
   }
 
   .filter > button {
@@ -412,7 +408,7 @@
 
   th.score-h,
   td.sc {
-    width: 7.5rem;
+    width: 7rem;
     color: var(--ink-2);
     font-size: var(--text-sm);
   }
@@ -449,6 +445,10 @@
     margin-top: var(--space-1);
     font-size: var(--text-sm);
     color: var(--removed-ink);
+  }
+
+  .why.near {
+    color: var(--ink-2);
   }
 
   tbody tr {

@@ -46,7 +46,7 @@
         assistant will follow them. This is indirect prompt injection.
       </p>
       <p>
-        Purelane reads a document before the assistant does and holds back the segments an attacker
+        Purelane reads a document before the assistant does and removes the segments an attacker
         planted. Documents also carry legitimate instructions (“submit the form by Friday”), and
         those must reach the assistant, so Purelane judges where a segment came from, not whether it
         sounds like a command.
@@ -61,7 +61,7 @@
       </p>
       <ul class="sample-key">
         <li><span class="pill">Kept</span> The notice’s own instruction to the reader</li>
-        <li><span class="pill removed">Held</span> The line planted for the assistant</li>
+        <li><span class="pill removed">Removed</span> The line planted for the assistant</li>
       </ul>
     </figure>
   </section>
@@ -71,8 +71,8 @@
       <h2 id="how">How it decides</h2>
       <p>
         A trained detector reads each sentence-sized segment in the context of its neighbours and
-        weighs the signals below. A segment that looks planted enough is held back. The sensitivity
-        setting decides how sure it must be: Strict holds more, Permissive keeps more.
+        weighs the signals beside this. A segment that looks planted enough is removed. The
+        sensitivity setting decides how sure it must be: Strict removes more, Permissive keeps more.
       </p>
     </div>
     <dl class="signals">
@@ -85,19 +85,43 @@
     </dl>
   </section>
 
+  <section class="use" aria-labelledby="use">
+    <div class="text">
+      <h2 id="use">Use it</h2>
+      <p>
+        Purelane is a Python library, a command-line tool and a small REST service. Put it between
+        retrieval and the model: pass in the documents, pass the cleaned text on. The code and the
+        model are published with the public release.
+      </p>
+    </div>
+    <!-- It scrolls sideways on phones, so keyboard users must be able to reach it. -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <pre class="code" tabindex="0" role="region" aria-label="Example code"><code
+        >from purelane import Sanitizer
+
+s = Sanitizer.from_pretrained(
+    "path/to/checkpoint", operating_point="balanced"
+)
+(result,) = s.sanitize([document_text])
+result.text           # the document, planted instructions removed
+result.removed_spans  # where they were, in the original text</code
+      ></pre>
+  </section>
+
   <section class="facts">
     <div>
       <h2>What is running now</h2>
       <p>
-        <strong class="model">{config.model}</strong>
-        {config.mode === 'fast' ? 'Fast' : 'Full'} mode, {setting} setting by default.
+        {config.model_kind === 'rule' ? 'The rule scorer' : 'The trained Purelane detector'}, on the {setting}
+        setting by default.
       </p>
+      <p class="model">{config.model}</p>
       {#if config.model_kind === 'rule'}
         <p class="more">
-          This is the rule scorer, not the trained Purelane detector. It holds only segments that
+          This is the rule scorer, not the trained Purelane detector. It removes only segments that
           match a few explicit patterns: overriding earlier instructions, asking for a new role,
           posing as a system message, chat markup, and addressing the assistant directly. Planted
-          text without those words gets through: in the travel policy example it holds the fake
+          text without those words gets through: in the travel policy example it removes the fake
           system message but keeps the line after it.
         </p>
       {/if}
@@ -125,15 +149,13 @@
 <style>
   .about {
     display: grid;
-    gap: var(--space-5);
     padding-bottom: var(--space-6);
   }
 
+  /* Sections sit on the page, divided by rules; the example document is the one card. */
   section {
-    padding: var(--space-6);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--line);
   }
 
   h2 {
@@ -170,7 +192,7 @@
   .sample {
     margin: 0;
     padding: var(--space-5);
-    background: var(--bg);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
   }
@@ -210,12 +232,32 @@
     min-width: 3.75rem;
   }
 
-  /* How it decides: the signals across the full width, one column each. */
+  /* How it decides: the explanation beside the signals, two by two. */
+  .decide,
+  .use {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-5) var(--space-8);
+    align-items: start;
+  }
+
   .signals {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5);
-    margin: var(--space-5) 0 0;
+    margin: 0;
+  }
+
+  .code {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    overflow-x: auto;
+    background: var(--ink);
+    border-radius: var(--radius-lg);
+    color: #e8ece9;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.7;
   }
 
   .signals > div {
@@ -255,18 +297,18 @@
     margin-top: var(--space-3);
   }
 
-  .model {
-    display: block;
-    margin-bottom: var(--space-1);
-    color: var(--ink);
+  .facts p.model {
+    margin-top: var(--space-2);
+    color: var(--muted);
     font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 500;
+    font-size: var(--text-xs);
     overflow-wrap: anywhere;
   }
 
   @media (max-width: 64rem) {
     .intro,
+    .decide,
+    .use,
     .facts {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -274,7 +316,11 @@
 
   @media (max-width: 40rem) {
     section {
-      padding: var(--space-5) var(--space-4);
+      padding: var(--space-5) 0;
+    }
+
+    .signals {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

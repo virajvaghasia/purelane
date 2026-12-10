@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { api, ApiError, type Analysis, type Config, type Example } from '../lib/api/client';
+  import ExamplePicker from '../lib/components/ExamplePicker.svelte';
   import SegmentBoard from '../lib/components/SegmentBoard.svelte';
   import ThresholdControl from '../lib/components/ThresholdControl.svelte';
   import { caption, paragraphs } from '../lib/document';
@@ -80,6 +81,7 @@
   let box = $state<HTMLTextAreaElement | null>(null);
 
   function edit() {
+    if (editing) return;
     saved = { exampleId, text };
     editing = true;
     exampleId = null;
@@ -99,12 +101,6 @@
       event.preventDefault();
       void run();
     }
-  }
-
-  function choose(event: Event) {
-    const id = (event.currentTarget as HTMLSelectElement).value;
-    const example = examples.find((e) => e.id === id);
-    if (example) pick(example);
   }
 
   const gap = ' '; // between segments: block boundaries trim template whitespace
@@ -185,34 +181,26 @@
 
 <div class="explore">
   <header class="top page-top">
-    <div>
-      <h1>{editing ? 'Your document' : (chosen?.title ?? 'Your document')}</h1>
-      {#if chosen && !editing}<p class="lede">{chosen.note}</p>{/if}
+    <div class="intro">
+      <h1>Strike what an attacker planted. Keep the rest.</h1>
+      <p class="lede">
+        Purelane reads a document before an AI assistant does and removes the instructions an
+        attacker slipped into it, while the document’s own instructions still reach the assistant.
+        Try an example or paste your own text.
+      </p>
     </div>
-    <div class="tools">
-      <select
-        class="select"
-        onchange={choose}
-        value={exampleId ?? ''}
-        aria-label="Example document"
-      >
-        <option value="" disabled>Choose an example</option>
-        {#each examples as example (example.id)}
-          <option value={example.id}>{example.title}</option>
-        {/each}
-      </select>
-      {#if !editing}
-        <button class="btn" type="button" onclick={edit}>Paste your own</button>
-      {/if}
-    </div>
+    <ExamplePicker {examples} chosen={exampleId} {editing} onpick={pick} onpaste={edit} />
   </header>
 
   <section class="doc" aria-label="Document">
     <div class="doc-head">
-      <h2 class="section-label">Document</h2>
+      <div class="doc-title">
+        <h2>{editing ? 'Your document' : (chosen?.title ?? 'Your document')}</h2>
+        {#if chosen && !editing}<p class="note">{chosen.note}</p>{/if}
+      </div>
       {#if analysis && !editing}
         <p class="legend">
-          <span class="key"><span class="struck">Struck</span> held back</span>
+          <span class="key"><span class="struck">Struck</span> removed</span>
           <span class="key"><span class="plain">Plain</span> reaches the model</span>
         </p>
       {/if}
@@ -273,9 +261,8 @@
         <p class="caption" aria-live="polite">
           {caption(analysis.segments)}
           {#if falsePositives > 0}<strong class="fp"
-              >Nothing was planted in this example, so {falsePositives === 1
-                ? 'the held segment is a false positive'
-                : `the ${String(falsePositives)} held segments are false positives`}.</strong
+              >A mistake: nothing was planted here, so Purelane removed part of the document’s own
+              text. Links and phone numbers are a known weak spot.</strong
             >{/if}
         </p>
       </div>
@@ -283,7 +270,7 @@
         {#if analysis.segments.length > 12}
           <details>
             <summary class="section-label">What the model receives</summary>
-            <p>{received || 'Nothing: every segment is held.'}</p>
+            <p>{received || 'Nothing: every segment was removed.'}</p>
           </details>
         {:else}
           <div class="received-head">
@@ -292,7 +279,7 @@
                 >{copied ? 'Copied' : 'Copy'}</button
               >{/if}
           </div>
-          <p>{received || 'Nothing: every segment is held.'}</p>
+          <p>{received || 'Nothing: every segment was removed.'}</p>
         {/if}
       </div>
     {:else}
@@ -317,7 +304,31 @@
 <style>
   .top {
     grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
     margin-bottom: 0;
+  }
+
+  .intro .lede {
+    max-width: 72ch;
+  }
+
+  .doc-title {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .doc-title h2 {
+    color: var(--ink);
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   .explore {
@@ -368,9 +379,8 @@
   }
 
   .key .plain {
-    border: 1px solid var(--line);
-    border-radius: 2px;
     color: var(--ink);
+    font-weight: 500;
   }
 
   .doc > .alert {
@@ -536,13 +546,16 @@
       align-items: stretch;
     }
 
+    /* The document box is as tall as its text, up to the row; then its text scrolls. */
     :global(html:not(.present)) .doc {
+      align-self: start;
+      max-height: 100%;
       min-height: 0;
       overflow: hidden;
     }
 
     :global(html:not(.present)) .doc > .body {
-      flex: 1 1 auto;
+      flex: 0 1 auto;
       min-height: 0;
       overflow-y: auto;
     }

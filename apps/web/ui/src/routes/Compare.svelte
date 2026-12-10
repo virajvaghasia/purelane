@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { api, ApiError, type Comparison, type Config, type Example } from '../lib/api/client';
+  import ExamplePicker from '../lib/components/ExamplePicker.svelte';
   import { paragraphs, type Paragraph } from '../lib/document';
   import type { Segment } from '../lib/api/client';
 
@@ -48,13 +49,8 @@
     if (first) pick(first);
   });
 
-  function choose(event: Event) {
-    const id = (event.currentTarget as HTMLSelectElement).value;
-    const example = examples.find((e) => e.id === id);
-    if (example) pick(example);
-  }
-
   function edit() {
+    if (editing) return;
     saved = { exampleId, text };
     editing = true;
     exampleId = null;
@@ -102,10 +98,28 @@
     return out;
   });
   const missed = $derived(result?.only_purelane ?? []);
+
+  // The answer to "which is better here", said once at the top.
+  const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`;
+  const headline = $derived.by(() => {
+    if (!result) return '';
+    const lost = result.over_removed.length;
+    const parts: string[] = [];
+    if (lost > 0)
+      parts.push(
+        `${result.baseline_label} also deleted ${plural(lost, 'real instruction', 'real instructions')} from the document. Purelane kept ${lost === 1 ? 'it' : 'them'}.`,
+      );
+    if (missed.length > 0)
+      parts.push(
+        `${result.baseline_label} let through ${plural(missed.length, 'segment', 'segments')} that Purelane removed.`,
+      );
+    if (parts.length === 0) parts.push('Here both remove the same segments.');
+    return parts.join(' ');
+  });
 </script>
 
 {#snippet ours(s: Segment)}{#if s.removed}<del class="struck">{s.text}</del><span
-      class="pill removed tag">Held</span
+      class="pill removed tag">Removed</span
     >{:else}{s.text}{/if}{/snippet}
 
 {#snippet base(s: Segment)}{@const t =
@@ -114,33 +128,25 @@
     ><span class="pill lost tag">Real instruction</span>{:else if t.removed}<del class="struck"
       >{t.text}</del
     >{:else if missed.includes(s.index)}<mark>{t.text}</mark><span class="pill removed tag"
-      >Purelane held this</span
+      >Purelane removed this</span
     >{:else}{t.text}{/if}{/snippet}
 
-<header class="page-top">
+<header class="page-top top">
   <div>
     <h1>Purelane next to a blunt rule</h1>
     <p class="lede">
-      Removing every instruction also stops the attack, and it takes the document's real
-      instructions with it. The same document, through both.
+      The simplest defence removes every instruction in a document. That stops the attack, and it
+      also deletes the document’s real instructions. The same document, through both.
     </p>
   </div>
-  <div class="tools">
-    <select class="select" onchange={choose} value={exampleId ?? ''} aria-label="Example document">
-      <option value="" disabled>Choose an example</option>
-      {#each examples as example (example.id)}
-        <option value={example.id}>{example.title}</option>
-      {/each}
-    </select>
+  <div class="pick">
+    <ExamplePicker {examples} chosen={exampleId} {editing} onpick={pick} onpaste={edit} />
     {#if config.baselines.length > 1}
       <select class="select" bind:value={baseline} onchange={run} aria-label="Baseline">
         {#each config.baselines as b (b.id)}
           <option value={b.id}>{b.label}</option>
         {/each}
       </select>
-    {/if}
-    {#if !editing}
-      <button class="btn" type="button" onclick={edit}>Paste your own</button>
     {/if}
   </div>
 </header>
@@ -168,28 +174,7 @@
     >
   </div>
 {:else if result}
-  <section class="strip" aria-label="Summary">
-    <div class="side">
-      <h2 class="who"><span class="swatch ours" aria-hidden="true"></span>Purelane</h2>
-      <p class="figs">
-        <span><b class="num">{held}</b> held</span>
-        <span><b class="num">{result.purelane.segments.length - held}</b> kept</span>
-      </p>
-    </div>
-    <div class="side">
-      <h2 class="who"><span class="swatch" aria-hidden="true"></span>{result.baseline_label}</h2>
-      <p class="figs">
-        <span><b class="num">{removed}</b> removed</span>
-        {#if missed.length}<span class="missedfig"
-            ><b class="num">{missed.length}</b> let through that Purelane held</span
-          >{/if}
-        {#if result.over_removed.length}<span class="lostfig"
-            ><b class="num">{result.over_removed.length}</b>
-            {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
-          >{/if}
-      </p>
-    </div>
-  </section>
+  <p class="headline" aria-live="polite">{headline}</p>
 
   {#if long}
     <div class="segmented view" role="group" aria-label="Paragraphs to show">
@@ -202,19 +187,27 @@
   {/if}
 
   <div class="docs" class:busy style:--rows={blocks.length + 1}>
-    {#each [{ title: 'Purelane passes on', mine: true }, { title: `${result.baseline_label} passes on`, mine: false }] as side (side.title)}
+    {#each [{ title: 'Purelane', mine: true }, { title: result.baseline_label, mine: false }] as side (side.title)}
       <section class="doc" aria-label={side.title}>
-        <h2 class="section-label">{side.title}</h2>
-        <!-- Phones: each side's counts on its own panel (the summary row is hidden there). -->
-        <p class="figs inline" aria-hidden="true">
-          {#if side.mine}<span><b class="num">{held}</b> held</span><span
-              ><b class="num">{result.purelane.segments.length - held}</b> kept</span
-            >{:else}<span><b class="num">{removed}</b> removed</span
-            >{#if result.over_removed.length}<span class="lostfig"
-                ><b class="num">{result.over_removed.length}</b>
-                {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
-              >{/if}{/if}
-        </p>
+        <div class="col-head">
+          <h2 class="who">
+            <span class="swatch" class:ours={side.mine} aria-hidden="true"></span>{side.title}
+          </h2>
+          <p class="figs">
+            {#if side.mine}
+              <span><b class="num">{held}</b> removed</span>
+              <span><b class="num">{result.purelane.segments.length - held}</b> kept</span>
+            {:else}
+              <span><b class="num">{removed}</b> removed</span>
+              {#if result.over_removed.length}
+                <span class="lostfig"
+                  ><b class="num">{result.over_removed.length}</b>
+                  {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
+                >
+              {/if}
+            {/if}
+          </p>
+        </div>
         {#each blocks as block (block.key)}
           {#if block.kind === 'fold'}
             <p class="fold">
@@ -232,7 +225,7 @@
     {/each}
   </div>
   <p class="summary" aria-live="polite">
-    {result.summary} Struck text never reaches the model; amber marks the document's own instruction.
+    Struck text never reaches the model. Amber marks a real instruction the rule deleted.
   </p>
 {/if}
 
@@ -244,21 +237,30 @@
     margin-top: var(--space-3);
   }
 
-  /* One row over the two columns: each side's counts, in the words the documents use. */
-  .strip {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-5);
-    margin-bottom: var(--space-4);
+  /* The result, said once above both documents. */
+  .headline {
+    max-width: 72ch;
+    margin-bottom: var(--space-5);
+    color: var(--ink);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
-  .side {
+  .top {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .pick {
     display: flex;
+    min-width: 0;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    padding: 0 var(--space-1);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
   }
 
   .who {
@@ -297,11 +299,6 @@
     color: var(--lost-ink);
   }
 
-  .missedfig,
-  .missedfig b {
-    color: var(--removed-ink);
-  }
-
   .view {
     margin-bottom: var(--space-4);
   }
@@ -331,14 +328,21 @@
     padding: 0 var(--space-5) var(--space-4);
   }
 
-  .figs.inline {
-    display: none;
-  }
-
-  .doc h2 {
+  .col-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
     margin: 0 calc(-1 * var(--space-5)) var(--space-4);
     padding: var(--space-3) var(--space-5);
     border-bottom: 1px solid var(--line);
+  }
+
+  .col-head .figs {
+    padding-bottom: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
   }
 
   .doc p {
@@ -395,24 +399,6 @@
       grid-template-columns: 1fr;
     }
 
-    .strip {
-      display: none;
-    }
-
-    .doc h2 {
-      margin-bottom: 0;
-      border-bottom: 0;
-      padding-bottom: var(--space-1);
-    }
-
-    .figs.inline {
-      display: flex;
-      margin: 0 calc(-1 * var(--space-5)) var(--space-4);
-      padding: 0 var(--space-5) var(--space-3);
-      border-bottom: 1px solid var(--line);
-      font-size: var(--text-sm);
-    }
-
     .docs {
       grid-template-rows: none;
       gap: var(--space-4);
@@ -424,6 +410,10 @@
     }
 
     .doc p {
+      font-size: var(--text-md);
+    }
+
+    .headline {
       font-size: var(--text-md);
     }
   }

@@ -35,16 +35,21 @@ function list(numbers: number[]): string {
   return `${numbers.slice(0, -1).join(', ')} and ${String(numbers.at(-1))}`;
 }
 
-/** One plain sentence or two saying what was held, why, and what reaches the model. */
+/** One plain sentence or two saying what was removed, why, and what reaches the model.
+    Segments removed for the same reason are named together. */
 export function caption(segments: Segment[]): string {
   if (segments.length === 0) return '';
-  const held = segments.filter((s) => s.removed);
+  const removed = segments.filter((s) => s.removed);
   const kept = segments.filter((s) => !s.removed).map((s) => s.index + 1);
-  if (held.length === 0) return 'Nothing is held: every segment reaches the model.';
-  const why = held
+  if (removed.length === 0) return 'Nothing removed: every segment reaches the model.';
+  const byReason = new Map<string, number[]>();
+  for (const s of removed) {
+    const reason = s.reason ?? 'it scores at or above the threshold';
+    byReason.set(reason, [...(byReason.get(reason) ?? []), s.index + 1]);
+  }
+  const why = [...byReason]
     .map(
-      (s) =>
-        `Segment ${String(s.index + 1)} is held: ${s.reason ?? 'it scores at or above the threshold'}.`,
+      ([reason, n]) => `${n.length === 1 ? 'Segment' : 'Segments'} ${list(n)} removed: ${reason}.`,
     )
     .join(' ');
   if (kept.length === 0) return `${why} Nothing reaches the model.`;

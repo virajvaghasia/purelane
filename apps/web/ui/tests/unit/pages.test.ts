@@ -102,7 +102,9 @@ describe('About', () => {
 
   it('names the default setting, not a number, and mentions the red-team log only with red team', () => {
     const { container, unmount } = render(About, { config: { ...config, redteam_enabled: false } });
-    expect(container.textContent).toContain('Balanced setting by default');
+    expect(container.textContent?.replace(/\s+/g, ' ')).toContain(
+      'on the Balanced setting by default',
+    );
     expect(container.textContent).not.toContain('0.50');
     expect(container.textContent).not.toMatch(/Red-team attempts/);
     unmount();

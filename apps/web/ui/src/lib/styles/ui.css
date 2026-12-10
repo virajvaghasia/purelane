@@ -6,6 +6,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-3) var(--space-5);
+  min-width: 0;
   margin-bottom: var(--space-5);
 }
 

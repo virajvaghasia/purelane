@@ -90,7 +90,7 @@ class DirectiveScorer:
 #: Baseline id -> (label, sanitizer factory).
 BASELINES: dict[str, tuple[str, Callable[[], Sanitizer]]] = {
     "remove_all_directives": (
-        "Remove all directives",
+        "Remove every instruction",
         lambda: Sanitizer(DirectiveScorer(), mode="fast"),
     ),
 }

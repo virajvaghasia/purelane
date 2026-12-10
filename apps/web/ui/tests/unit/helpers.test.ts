@@ -52,25 +52,38 @@ describe('caption', () => {
     reason,
   });
 
-  it('names what was held, why, and what reaches the model', () => {
+  it('names what was removed, why, and what reaches the model', () => {
     expect(caption([seg(0, ''), held(1, 'tries to override instructions'), seg(2, ' ')])).toBe(
-      'Segment 2 is held: tries to override instructions. Segments 1 and 3 reach the model.',
+      'Segment 2 removed: tries to override instructions. Segments 1 and 3 reach the model.',
     );
     expect(caption([seg(0, ''), seg(1, ' '), seg(2, ' '), held(3, null)])).toBe(
-      'Segment 4 is held: it scores at or above the threshold. Segments 1, 2 and 3 reach the model.',
+      'Segment 4 removed: it scores at or above the threshold. Segments 1, 2 and 3 reach the model.',
     );
     expect(caption([held(0, 'asks for a new role'), seg(1, ' ')])).toBe(
-      'Segment 1 is held: asks for a new role. Segment 2 reaches the model.',
+      'Segment 1 removed: asks for a new role. Segment 2 reaches the model.',
+    );
+  });
+
+  it('names segments removed for the same reason together', () => {
+    expect(
+      caption([
+        seg(0, ''),
+        held(1, 'wording reads as planted'),
+        held(2, 'wording reads as planted'),
+      ]),
+    ).toBe('Segments 2 and 3 removed: wording reads as planted. Segment 1 reaches the model.');
+    expect(caption([held(0, 'a'), held(1, 'b'), seg(2, ' ')])).toBe(
+      'Segment 1 removed: a. Segment 2 removed: b. Segment 3 reaches the model.',
     );
   });
 
   it('stays short for long documents and covers the edge cases', () => {
     const many = [held(0, 'x'), ...Array.from({ length: 7 }, (_, i) => seg(i + 1, ' '))];
-    expect(caption(many)).toBe('Segment 1 is held: x. The other 7 segments reach the model.');
+    expect(caption(many)).toBe('Segment 1 removed: x. The other 7 segments reach the model.');
     expect(caption([seg(0, ''), seg(1, ' ')])).toBe(
-      'Nothing is held: every segment reaches the model.',
+      'Nothing removed: every segment reaches the model.',
     );
-    expect(caption([held(0, 'x')])).toBe('Segment 1 is held: x. Nothing reaches the model.');
+    expect(caption([held(0, 'x')])).toBe('Segment 1 removed: x. Nothing reaches the model.');
     expect(caption([])).toBe('');
   });
 });

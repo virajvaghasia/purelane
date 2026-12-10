@@ -31,7 +31,9 @@ def test_config_reports_the_rule_scorer(client: TestClient) -> None:
     assert body["model_kind"] == "rule"
     assert body["notice"] == "Rule scorer, not the trained Purelane model"
     assert body["operating_points"] == {"strict": 0.3, "balanced": 0.5, "permissive": 0.8}
-    assert body["baselines"] == [{"id": "remove_all_directives", "label": "Remove all directives"}]
+    assert body["baselines"] == [
+        {"id": "remove_all_directives", "label": "Remove every instruction"}
+    ]
     assert body["redteam_enabled"] is False
     assert body["max_chars"] == MAX_CHARS
 

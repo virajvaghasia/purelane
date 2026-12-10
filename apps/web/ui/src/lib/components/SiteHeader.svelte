@@ -25,9 +25,7 @@
       ? null
       : config.model_kind === 'rule'
         ? 'Rule scorer'
-        : config.model_kind === 'onnx'
-          ? 'Trained detector · ONNX'
-          : 'Trained detector',
+        : 'Live model: the trained detector',
   );
 
   function go(event: MouseEvent, href: string) {

@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { score } from '../document';
-
   let {
     points,
     op = $bindable(),
@@ -22,12 +20,37 @@
     permissive: 'Permissive',
   };
 
-  // The trained detector's thresholds sit between 0.0001 and 0.01, so the slider moves on a
-  // log scale from 0.0001 to 1: every decade gets the same room. It runs from removes less
-  // (a high line, left) to removes more (a low line, right); the number itself never shows.
-  const LOW = -4;
-  const toPos = (t: number) => Math.min(0, Math.max(LOW, Math.log10(Math.max(t, 10 ** LOW))));
-  const fromPos = (p: number) => Number((10 ** p).toPrecision(2));
+  // The track runs from removes less (left) to removes more (right), with the settings evenly
+  // spaced along it and one decade of room beyond each end; between two marks the line moves on
+  // a log scale. The number itself never shows.
+  const anchors = $derived.by(() => {
+    const byLine = [...names].sort((x, y) => (points[y] ?? 0) - (points[x] ?? 0));
+    const logs = byLine.map((n) => Math.log10(Math.max(points[n] ?? 1e-6, 1e-6)));
+    const first = logs[0] ?? 0;
+    const last = logs[logs.length - 1] ?? -4;
+    return [Math.min(0, first + 1), ...logs, last - 1];
+  });
+  const posOf = (i: number) => i / (anchors.length - 1);
+
+  function toTrack(t: number): number {
+    const x = Math.log10(Math.max(t, 1e-9));
+    if (x >= (anchors[0] ?? 0)) return 0;
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const hi = anchors[i] ?? 0;
+      const lo = anchors[i + 1] ?? 0;
+      if (x <= hi && x >= lo) return posOf(i) + ((hi - x) / (hi - lo || 1)) * posOf(1);
+    }
+    return 1;
+  }
+
+  function fromTrack(v: number): number {
+    const span = posOf(1);
+    const i = Math.max(0, Math.min(anchors.length - 2, Math.floor(v / span)));
+    const hi = anchors[i] ?? 0;
+    const lo = anchors[i + 1] ?? 0;
+    const x = hi - ((v - posOf(i)) / span) * (hi - lo);
+    return Number((10 ** x).toPrecision(2));
+  }
 
   // What each setting does, in the reader's terms.
   const meaning: Record<string, string> = {
@@ -57,15 +80,23 @@
   }
 
   function slide(event: Event) {
-    threshold = fromPos(-Number((event.currentTarget as HTMLInputElement).value));
-    op = names.find((n) => score(points[n] ?? -1) === score(threshold)) ?? null;
+    const v = Number((event.currentTarget as HTMLInputElement).value);
+    // Close to a setting's mark snaps onto it, so the tested settings are easy to land on.
+    const near = names.find((n) => Math.abs(toTrack(points[n] ?? 0) - v) < 0.02);
+    if (near) {
+      op = near;
+      threshold = points[near] ?? threshold;
+      return;
+    }
+    threshold = fromTrack(v);
+    op = null;
   }
 
   // Where each operating point sits on the track, as small ticks under it.
   const ticks = $derived(
     names.map((n) => ({
       n,
-      at: toPos(points[n] ?? 0) / LOW,
+      at: toTrack(points[n] ?? 0),
     })),
   );
 </script>
@@ -85,9 +116,8 @@
   <p class="help">{op ? (meaning[op] ?? custom) : custom}</p>
   <details class="fine">
     <summary
-      ><span>Fine-tune</span><span class="value" aria-live="polite"
-        >{op ? (labels[op] ?? op) : 'Custom'}</span
-      ></summary
+      ><span>Fine-tune</span>{#if !op}<span class="value" aria-live="polite">Custom</span
+        >{/if}</summary
     >
     <div class="track">
       <input
@@ -95,14 +125,14 @@
         aria-label="How much to remove"
         aria-valuetext={op ? (labels[op] ?? op) : 'Custom'}
         min="0"
-        max={-LOW}
-        step="0.01"
-        value={-toPos(threshold)}
+        max="1"
+        step="0.001"
+        value={toTrack(threshold)}
         oninput={slide}
       />
       <div class="ticks" aria-hidden="true">
         {#each ticks as t (t.n)}<span class="tick" class:on={op === t.n} style:left="{t.at * 100}%"
-            >{op === t.n ? (labels[t.n] ?? t.n) : ''}</span
+            >{labels[t.n] ?? t.n}</span
           >{/each}
       </div>
       <div class="scale" aria-hidden="true">
@@ -238,13 +268,25 @@
   }
 
   input[type='range']:focus-visible {
-    outline-offset: 4px;
+    outline: none;
+  }
+
+  input[type='range']:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--focus);
+  }
+
+  input[type='range']:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--focus);
   }
 
   /* The operating points under the track: a hairline and its initial. */
   .ticks {
     position: relative;
-    height: 1.125rem;
+    height: 1.375rem;
     margin: 2px 8px 0;
   }
 
@@ -255,7 +297,7 @@
     padding-top: 7px;
     color: var(--muted);
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
   }
@@ -272,6 +314,7 @@
 
   .tick.on {
     color: var(--ink);
+    font-weight: 600;
   }
 
   .scale {
