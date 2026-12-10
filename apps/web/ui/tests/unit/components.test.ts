@@ -165,7 +165,13 @@ describe('ThresholdControl', () => {
       'true',
     );
     await fireEvent.input(slider, { target: { value: '2' } });
-    expect(screen.getByText(/A custom line/)).toBeTruthy();
+    expect(
+      screen.getByText('Removes less than Balanced: more planted text can get through.'),
+    ).toBeTruthy();
+    await fireEvent.input(slider, { target: { value: '3' } });
+    expect(screen.getByText('Between Balanced and Strict.')).toBeTruthy();
+    await fireEvent.input(slider, { target: { value: '3.8' } });
+    expect(screen.getByText(/Removes more than Strict/)).toBeTruthy();
   });
 
   it('labels unknown operating points by name', () => {

@@ -306,6 +306,7 @@
     onpick={show}
     nothingPlanted={falsePositives > 0}
     threshold={analysis && !editing ? analysis.threshold : null}
+    fill
   >
     {#snippet controls()}
       <ThresholdControl points={config.operating_points} bind:op bind:threshold />
@@ -524,6 +525,41 @@
     margin-right: auto;
     color: var(--muted);
     font-size: var(--text-sm);
+  }
+
+  /* A computer screen: the page is exactly one window tall. The document and the segments
+     panel each scroll inside their own box; the page itself does not. */
+  @media (min-width: 64.0625rem) and (min-height: 40.0625rem) {
+    :global(html:not(.present)) .explore {
+      height: calc(100dvh - var(--header-h) - var(--space-6) - var(--space-6) - 1px);
+      grid-template-rows: auto minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    :global(html:not(.present)) .doc {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    :global(html:not(.present)) .doc > .body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    :global(html:not(.present)) .doc > .received {
+      flex: none;
+      max-height: 40%;
+      overflow-y: auto;
+    }
+
+    :global(html:not(.present)) .doc > .doc-head {
+      flex: none;
+    }
+
+    :global(html:not(.present) main:has(.explore)) {
+      padding-bottom: var(--space-6);
+    }
   }
 
   @media (max-width: 64rem) {

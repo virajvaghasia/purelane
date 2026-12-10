@@ -37,7 +37,19 @@
     permissive:
       'Removes only the clearest plants. Use it when losing a real instruction costs more.',
   };
-  const custom = 'A custom line. Pick a setting above to go back to a tested one.';
+  // Between or beyond the settings: say where the slider sits in the same words.
+  const custom = $derived.by(() => {
+    const byLine = [...names].sort((x, y) => (points[y] ?? 0) - (points[x] ?? 0));
+    const name = (n: string | undefined) => (n ? (labels[n] ?? n) : '');
+    const loosest = byLine[0];
+    const strictest = byLine[byLine.length - 1];
+    if (loosest && threshold > (points[loosest] ?? 0))
+      return `Removes less than ${name(loosest)}: more planted text can get through.`;
+    if (strictest && threshold < (points[strictest] ?? 0))
+      return `Removes more than ${name(strictest)}: more of the document’s own instructions go too.`;
+    const after = byLine.findIndex((n) => (points[n] ?? 0) < threshold);
+    return `Between ${name(byLine[after - 1])} and ${name(byLine[after])}.`;
+  });
 
   function choose(name: string) {
     op = name;
@@ -97,7 +109,6 @@
         <span>Removes less</span><span>Removes more</span>
       </div>
     </div>
-    <p class="note">Drag between the settings to try a line of your own.</p>
   </details>
 </fieldset>
 
@@ -179,13 +190,6 @@
 
   .fine .track {
     margin-top: var(--space-3);
-  }
-
-  .note {
-    margin-top: var(--space-3);
-    color: var(--muted);
-    font-size: var(--text-xs);
-    line-height: 1.5;
   }
 
   .track {

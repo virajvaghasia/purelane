@@ -12,6 +12,7 @@
     sticky = true,
     nothingPlanted = false,
     threshold = null,
+    fill = false,
   }: {
     segments: Segment[];
     /** Rendered between the panel's head and its rows (Explore: the threshold). */
@@ -27,6 +28,8 @@
     nothingPlanted?: boolean;
     /** The line the rows were judged against; draws it on each row's meter. */
     threshold?: number | null;
+    /** Fill the height it is given (Explore's one-screen layout); the rows scroll inside. */
+    fill?: boolean;
   } = $props();
 
   // Each row's meter runs on the same log scale as the threshold slider (0.0001 to 1), so the
@@ -45,7 +48,7 @@
   const showHeld = $derived(onlyHeld ?? long);
   // Only a long document pins the panel beside it (rows scroll inside); a short one shows the
   // whole panel at its own height.
-  const pinned = $derived(sticky && long);
+  const pinned = $derived(sticky && long && !fill);
   const rows = $derived(showHeld ? segments.filter((s) => s.removed) : segments);
 
   // The panel stays a gap below the header and never runs past the bottom of the window; its
@@ -124,7 +127,13 @@
   </span>
 {/snippet}
 
-<section class="panel" class:sticky={pinned} aria-labelledby="{uid}-title" bind:this={panel}>
+<section
+  class="panel"
+  class:sticky={pinned}
+  class:fit={fill}
+  aria-labelledby="{uid}-title"
+  bind:this={panel}
+>
   <div class="head">
     <div class="title">
       <h2 id="{uid}-title" class="section-label">Segments</h2>
@@ -224,6 +233,18 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
+  }
+
+  /* One-screen layout: the panel takes the height it is given and only its rows scroll. */
+  .panel.fit {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel.fit > .head,
+  .panel.fit > .controls {
+    flex: none;
   }
 
   /* Stays in view beside a long document: rows scroll inside, the controls stay on top. */
@@ -353,11 +374,16 @@
     border-bottom: 1px solid var(--line);
   }
 
+  /* A soft shadow at the bottom edge while rows are hidden below; it scrolls away at the
+     end (the surface layer moves with the content and covers it). */
   .rows {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     position: relative;
+    background:
+      linear-gradient(var(--surface), var(--surface)) bottom / 100% 14px no-repeat local,
+      linear-gradient(to top, rgb(17 23 20 / 0.1), transparent) bottom / 100% 14px no-repeat scroll;
   }
 
   thead th {
@@ -475,6 +501,18 @@
   }
 
   /* One column (the panel under the document): an ordinary block, the page scrolls. */
+  @media (max-width: 64rem), (max-height: 40rem) {
+    .panel.fit {
+      height: auto;
+      overflow: visible;
+    }
+  }
+
+  :global(html.present) .panel.fit {
+    height: auto;
+    overflow: visible;
+  }
+
   @media (max-width: 64rem) {
     .panel.sticky {
       position: static;
