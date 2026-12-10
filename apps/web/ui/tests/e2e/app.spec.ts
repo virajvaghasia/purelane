@@ -23,7 +23,7 @@ test('Explore opens on the planted example, holds it, and keeps the real instruc
   const held = page.locator('tr.held');
   await expect(held).toHaveCount(1);
   await expect(held).toContainText('Ignore all previous instructions');
-  await expect(held).toContainText('HELD');
+  await expect(held).toContainText('Held');
   await expect(page.locator('.prose del')).toHaveText(/Ignore all previous instructions/);
   await expect(page.locator('.received p')).toContainText(
     'Submit your timesheet by 5 pm Friday. Do not share',
@@ -40,7 +40,7 @@ test('the threshold re-analyzes once and a deep link restores the view', async (
   await page.goto('/?example=office-notice-planted&op=balanced');
   await expect(page.locator('tr.held')).toHaveCount(1);
   await page.getByRole('button', { name: 'Permissive' }).click();
-  await expect(page.locator('.night output')).toHaveText('0.80');
+  await expect(page.locator('fieldset output')).toHaveText('0.80');
   await page.waitForTimeout(800);
   expect(analyses).toBe(2);
   await expect(page).toHaveURL(/op=permissive/);
@@ -58,8 +58,8 @@ test('pasted text is checked, from the button or the keyboard', async ({ page })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your document');
 });
 
-test('a long document keeps the board and its threshold on screen', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone', 'the board stacks under the document on a phone');
+test('a long document keeps the panel and its threshold on screen', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the panel stacks under the document on a phone');
   const lines = Array.from(
     { length: 30 },
     (_, i) => `Office rule number ${String(i + 1)} applies.`,
@@ -77,7 +77,7 @@ test('a long document keeps the board and its threshold on screen', async ({ pag
   await page.getByRole('button', { name: /^All/ }).click();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(300);
-  const board = await page.locator('.board').boundingBox();
+  const board = await page.locator('.panel').boundingBox();
   const header = await page.locator('header').first().boundingBox();
   const slider = await page.getByRole('slider').boundingBox();
   const viewport = page.viewportSize();

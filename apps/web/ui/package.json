@@ -19,8 +19,8 @@
     "licenses": "license-checker-rseidelsohn --production --excludePrivatePackages --onlyAllow \"$(grep -v '^#' ../../../tools/npm-license-allowlist.txt | grep -v '^$' | paste -sd ';' -)\" --summary"
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible-next": "5.3.0",
-    "@fontsource/martian-mono": "5.3.0"
+    "@fontsource/geist-mono": "5.3.1",
+    "@fontsource/geist-sans": "5.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

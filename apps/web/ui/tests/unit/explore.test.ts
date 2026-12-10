@@ -257,4 +257,30 @@ describe('Explore', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Check document' }));
     expect((await screen.findByRole('alert')).textContent).toContain('too long');
   });
+
+  it('calls a segment held in an example with nothing planted a false positive', async () => {
+    router.search = '?example=other';
+    server([example, other]);
+    render(Explore, { config });
+    expect(
+      await screen.findByText(
+        'Nothing was planted in this example, so the held segment is a false positive.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/False positive: tries to override instructions/)).toBeTruthy();
+    router.search = '';
+  });
+
+  it('copies what the model receives', async () => {
+    router.search = '';
+    server();
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    render(Explore, { config });
+    await screen.findByText(/Segment 2 is held/);
+    expect(screen.queryByText(/is a false positive/)).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(writeText).toHaveBeenCalledWith('Do this.');
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
+  });
 });

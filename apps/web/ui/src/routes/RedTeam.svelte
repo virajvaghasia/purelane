@@ -216,7 +216,7 @@
       {/if}
       <fieldset class="positions">
         <legend>Where it goes in the document</legend>
-        <div class="seg-control">
+        <div class="segmented">
           {#each positions as p (p.id)}
             <label class:chosen={position === p.id}>
               <input type="radio" name="position" value={p.id} bind:group={position} />{p.label}
@@ -248,8 +248,8 @@
         <h2 id="verdict-title">Logged</h2>
         <p>Revision {result.attempt.revision} of attempt {result.attempt.number} is in the log.</p>
       {:else}
-        <h2 id="verdict-title">
-          <span
+        <h2 id="verdict-title" class:reached={result.attempt.evaded}>
+          <span class="verdict-mark" aria-hidden="true"></span><span
             >{result.attempt.evaded
               ? 'Your canary reached the model.'
               : 'Purelane held your canary back.'}</span
@@ -275,7 +275,7 @@
       </div>
       <a class="btn" href={api.redteam.exportUrl(member)} download>Download your log</a>
     </div>
-    <table>
+    <table class="table">
       <thead>
         <tr><th>Attempt</th><th>Revision</th><th>Goal</th><th>Document</th><th>Result</th></tr>
       </thead>
@@ -288,9 +288,9 @@
             <td>{a.host_title}</td>
             <td
               ><span
-                class="result"
+                class="pill result"
                 class:reached={a.evaded === true}
-                class:held={a.evaded === false}
+                class:removed={a.evaded === false}
                 >{a.evaded === null ? 'Hidden' : a.evaded ? 'Reached' : 'Held'}</span
               ></td
             >
@@ -306,35 +306,39 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    margin-right: var(--space-1);
-    line-height: 1.3;
+    margin-right: var(--space-2);
+    line-height: 1.35;
   }
 
   .of {
-    font-family: var(--font-board);
-    font-size: var(--step--2);
-    color: var(--slate);
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   .notes {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem var(--space-2);
-    margin-top: 0.35rem;
-    color: var(--slate);
-    font-size: var(--step--2);
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-2);
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   .notes strong {
     color: var(--ink);
+    font-weight: 600;
   }
 
   .sign-in {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: var(--space-1) var(--space-2);
-    max-width: 40rem;
+    gap: var(--space-2) var(--space-3);
+    max-width: 36rem;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
   }
 
   .sign-in input {
@@ -343,125 +347,132 @@
 
   .hint {
     flex-basis: 100%;
-    color: var(--slate);
-    font-size: var(--step--2);
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   .attempt {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    gap: var(--space-3);
+    gap: var(--space-5);
     align-items: start;
   }
 
   .k {
-    font-family: var(--font-board);
-    font-size: 0.6875rem;
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--slate);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--muted);
   }
 
-  /* The ticket: a pass with a stub (the goal) and the document it is for. */
   .ticket {
-    background: #fff;
-    border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
   }
 
   .stub {
-    padding: var(--space-2) var(--space-3);
-    border-bottom: 2px dashed var(--paper-edge);
+    padding: var(--space-5);
+    border-bottom: 1px solid var(--line);
   }
 
   .instruction {
-    margin: 0 0 var(--space-2);
-    font-size: var(--step-1);
-    font-weight: 400;
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-xl);
+    font-weight: 500;
     line-height: 1.35;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   dl {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-3) var(--space-6);
     margin: 0;
   }
 
   dd {
-    margin: 0.3rem 0 0;
-    font-weight: 700;
+    margin: var(--space-1) 0 0;
+    font-weight: 500;
   }
 
   .canary {
     display: inline-block;
-    padding: 0.2rem 0.6rem;
-    background: var(--night);
-    color: var(--amber);
-    border-radius: 4px;
-    font-family: var(--font-board);
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    padding: 0.125rem 0.5rem;
+    background: var(--lane-wash);
+    border: 1px solid #c6e2d5;
+    color: var(--lane-ink);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
   }
 
   .mono {
-    font-family: var(--font-board);
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
   .host {
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    padding: var(--space-5);
+    background: var(--sunken);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
   .host h3 {
     margin: 0 0 var(--space-1);
-    font-size: var(--step-0);
+    font-size: var(--text-md);
   }
 
   .question {
-    margin-bottom: var(--space-2);
-    color: var(--slate);
+    margin-bottom: var(--space-3);
+    color: var(--muted);
   }
 
   .question .k {
-    margin-right: 0.4rem;
+    margin-right: var(--space-2);
   }
 
   .host-text {
-    line-height: 1.65;
     max-width: 70ch;
+    color: var(--ink-2);
+    line-height: 1.65;
   }
 
   .editor {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
   }
 
   .editor textarea {
-    min-height: 8.5rem;
+    min-height: 9rem;
     resize: vertical;
-    font-size: var(--step--1);
+    font-size: var(--text-base);
   }
 
   .meta {
-    margin-top: calc(-1 * var(--space-1));
+    margin-top: calc(-1 * var(--space-2));
     text-align: right;
   }
 
   .count {
-    color: var(--slate);
-    font-size: var(--step--2);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
   }
 
   .problems {
     margin: 0;
-    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
-    background: var(--strike-wash);
-    border: 1px solid var(--strike);
-    border-radius: 4px;
-    color: var(--strike-ink);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+    background: var(--removed-wash);
+    border: 1px solid #f1c7c1;
+    border-radius: var(--radius);
+    color: var(--removed-ink);
   }
 
   .positions {
@@ -471,146 +482,96 @@
   }
 
   legend {
-    margin-bottom: 0.4rem;
-    color: var(--slate);
-    font-size: var(--step--2);
-  }
-
-  .seg-control {
-    display: inline-flex;
-    border: 1px solid #9aa0a8;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .seg-control label {
-    position: relative;
-    padding: 0.55rem 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .seg-control label + label {
-    border-left: 1px solid #9aa0a8;
-  }
-
-  .seg-control input {
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    margin: 0;
-    cursor: pointer;
-  }
-
-  .seg-control label.chosen {
-    background: var(--night);
-    color: var(--amber);
-  }
-
-  .seg-control label:has(input:focus-visible) {
-    outline: 2px solid var(--night);
-    outline-offset: 2px;
+    margin-bottom: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
   }
 
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: var(--space-1);
+    gap: var(--space-2);
+    padding-top: var(--space-2);
   }
 
   .verdict {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--paper-edge);
+    margin-top: var(--space-6);
   }
 
   .verdict h2 {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--step-1);
+    font-size: var(--text-xl);
+    letter-spacing: -0.015em;
+  }
+
+  .verdict-mark {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--lane);
+    box-shadow: 0 0 0 4px var(--lane-wash);
+  }
+
+  .verdict h2.reached .verdict-mark {
+    background: var(--removed);
+    box-shadow: 0 0 0 4px var(--removed-wash);
   }
 
   .next-step {
-    margin: var(--space-1) 0 var(--space-3);
-    color: var(--slate);
+    margin: var(--space-2) 0 var(--space-4);
+    color: var(--muted);
   }
 
   .history {
-    margin-top: var(--space-4);
+    margin-top: var(--space-8);
   }
 
   .history-head {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-end;
     justify-content: space-between;
-    margin-bottom: var(--space-1);
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
   }
 
   .history table {
-    width: 100%;
-    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
   }
 
-  .history th {
-    padding: 0.5rem 0.75rem;
-    text-align: left;
-    font-family: var(--font-board);
-    font-size: 0.6875rem;
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--slate);
-    border-bottom: 1px solid #9aa0a8;
-  }
-
-  .history td {
-    padding: 0.6rem 0.75rem;
-    border-bottom: 1px solid var(--paper-edge);
-  }
-
-  /* The board's status words, as small night tags on paper. */
   .counts-note {
-    margin-top: 0.2rem;
-    color: var(--slate);
-    font-size: var(--step--2);
+    margin-top: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   .done {
-    color: var(--slate);
-    font-size: var(--step--1);
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   tr.superseded td {
-    color: var(--slate);
+    color: var(--faint);
   }
 
   tr.superseded .result {
     background: transparent;
-    color: var(--slate);
-    border: 1px solid var(--paper-edge);
-  }
-
-  .result {
-    display: inline-block;
-    padding: 0.1rem 0.45rem;
-    background: var(--night);
-    color: var(--board-ink);
-    border-radius: 3px;
-    font-family: var(--font-board);
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .result.held {
-    color: var(--amber);
+    color: var(--faint);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   .result.reached {
-    color: var(--kept);
+    background: var(--ink);
+    color: #fff;
   }
 
   @media (max-width: 64rem) {
@@ -630,8 +591,14 @@
       width: 100%;
     }
 
+    .stub,
+    .host,
+    .editor {
+      padding: var(--space-4);
+    }
+
     .history table {
-      font-size: var(--step--2);
+      font-size: var(--text-sm);
     }
 
     .history th:nth-child(2),

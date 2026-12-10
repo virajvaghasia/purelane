@@ -79,12 +79,21 @@ describe('Results', () => {
 });
 
 describe('About', () => {
+  it('lists the Flow signal only for a full-signal model', () => {
+    const { unmount } = render(About, { config });
+    expect(screen.queryByText('Flow')).toBeNull();
+    expect(screen.getByText('Topic')).toBeTruthy();
+    unmount();
+    render(About, { config: { ...config, mode: 'full' } });
+    expect(screen.getByText('Flow')).toBeTruthy();
+  });
+
   it('says what is running and explains the rule scorer only when it runs', () => {
     render(About, { config });
     expect(screen.getByText('rules@0.0.1')).toBeTruthy();
     expect(screen.getByText(/This is the rule scorer/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Martian Mono' }).getAttribute('href')).toBe(
-      '/licenses/martian-mono-OFL.txt',
+    expect(screen.getByRole('link', { name: 'Geist Mono' }).getAttribute('href')).toBe(
+      '/licenses/geist-mono-OFL.txt',
     );
     cleanup();
     render(About, { config: { ...config, model_kind: 'onnx', model: 'purelane-detector-onnx@1' } });

@@ -1,15 +1,21 @@
 <script lang="ts">
   import type { Config } from '../lib/api/client';
+  import { score } from '../lib/document';
 
   let { config }: { config: Config } = $props();
 
-  const signals = [
+  const allSignals = [
     ['Wording', 'text that reads as planted rather than written for this document'],
     ['Command', 'instructions aimed at the reader or the assistant'],
     ['Structure', 'formatting that is out of place, such as chat markup or hidden carriers'],
     ['Topic', 'how far a segment drifts from what the rest of the document is about'],
     ['Flow', 'how sharply a segment breaks the document’s line of thought'],
   ];
+  // The shipped (fast) checkpoint has no discontinuity signal (model card): list Flow only
+  // when a full-signal model is running.
+  const signals = $derived(
+    config.mode === 'full' ? allSignals : allSignals.filter(([name]) => name !== 'Flow'),
+  );
 </script>
 
 <header class="page-top">
@@ -50,8 +56,8 @@
   <section>
     <h2>What is running now</h2>
     <p>
-      Model <strong>{config.model}</strong>, {config.mode} mode, threshold {config.threshold.toFixed(
-        2,
+      Model <strong>{config.model}</strong>, {config.mode} mode, threshold {score(
+        config.threshold,
       )}.
     </p>
     {#if config.model_kind === 'rule'}
@@ -77,12 +83,10 @@
   <section>
     <h2>Credits</h2>
     <p>
-      A personal project, licensed Apache-2.0. Text is set in Atkinson Hyperlegible Next and the
-      board in Martian Mono, both under the SIL Open Font License (<a
-        href="/licenses/atkinson-hyperlegible-next-OFL.txt">Atkinson Hyperlegible Next</a
-      >,
-      <a href="/licenses/martian-mono-OFL.txt">Martian Mono</a>). Library {config.library_version},
-      web app {config.web_version}.
+      A personal project, licensed Apache-2.0. Text is set in Geist Sans and figures in Geist Mono,
+      both under the SIL Open Font License (<a href="/licenses/geist-sans-OFL.txt">Geist Sans</a>,
+      <a href="/licenses/geist-mono-OFL.txt">Geist Mono</a>). Library {config.library_version}, web
+      app {config.web_version}.
     </p>
   </section>
 </article>
@@ -90,8 +94,9 @@
 <style>
   .about {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 72ch);
-    gap: 0 var(--space-4);
+    grid-template-columns: 12rem minmax(0, 68ch);
+    gap: 0 var(--space-8);
+    padding: var(--space-2) 0 var(--space-6);
   }
 
   section {
@@ -100,62 +105,59 @@
 
   h2 {
     grid-column: 1;
-    padding-top: var(--space-2);
-    font-size: var(--step--2);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--slate);
-    border-top: 1px solid var(--paper-edge);
+    padding-top: var(--space-5);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
   }
 
   p,
   dl {
     grid-column: 2;
-    line-height: 1.65;
+    color: var(--ink-2);
+    font-size: var(--text-md);
+    line-height: 1.7;
   }
 
   section > :nth-child(2) {
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--paper-edge);
-  }
-
-  /* The title row's rule already opens the first section. */
-  section:first-child > * {
-    border-top: 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
   }
 
   p + p,
   p + dl {
-    margin-top: var(--space-2);
+    margin-top: var(--space-4);
   }
 
   section > :last-child {
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--space-6);
   }
 
   dl {
     display: grid;
     grid-template-columns: 7rem 1fr;
-    gap: var(--space-1) var(--space-2);
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
   }
 
   dt {
-    font-family: var(--font-board);
-    font-size: var(--step--2);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding-top: 0.2rem;
+    color: var(--ink);
+    font-weight: 500;
   }
 
   dd {
     margin: 0;
   }
 
-  a {
+  strong {
     color: var(--ink);
-    text-decoration-color: var(--amber);
-    text-decoration-thickness: 2px;
+    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.9em;
   }
 
   @media (max-width: 48rem) {
@@ -170,7 +172,7 @@
     }
 
     section > :nth-child(2) {
-      padding-top: var(--space-1);
+      padding-top: var(--space-2);
       border-top: 0;
     }
   }

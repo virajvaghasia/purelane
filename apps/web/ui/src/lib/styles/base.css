@@ -6,38 +6,36 @@
 
 html {
   font-size: 100%;
-}
-
-html.present {
-  font-size: 125%;
-}
-
-html {
   -webkit-text-size-adjust: 100%;
+  caret-color: var(--lane);
+  scrollbar-color: var(--line-strong) transparent;
 }
 
-/* Browser surfaces carry the palette too: the caret and the page scrollbar are not defaults. */
-html {
-  caret-color: var(--lane);
-  scrollbar-color: var(--seam) transparent;
+/* Present mode: larger type for a projector; phones keep their size so the nav still fits. */
+@media (min-width: 52rem) {
+  html.present {
+    font-size: 125%;
+  }
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: var(--step--1);
+  font-size: var(--text-base);
   line-height: 1.5;
-  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'ss01', 'cv11';
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -45,8 +43,29 @@ p {
 }
 
 a {
-  color: var(--lane);
-  text-underline-offset: 0.18em;
+  color: var(--lane-ink);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+kbd {
+  padding: 0 0.3em;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
 }
 
 button,
@@ -58,18 +77,24 @@ textarea {
 }
 
 ::selection {
-  background: var(--amber);
-  color: var(--night);
+  background: #cfe7dc;
+  color: var(--ink);
 }
 
 ::placeholder {
-  color: var(--slate);
+  color: var(--faint);
   opacity: 1;
 }
 
 :focus-visible {
-  outline: 2px solid var(--lane);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.mono,
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .visually-hidden {

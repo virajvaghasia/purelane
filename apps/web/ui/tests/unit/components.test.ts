@@ -59,8 +59,8 @@ describe('SegmentBoard', () => {
     expect(screen.getByText('2 kept')).toBeTruthy();
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows).toHaveLength(3);
-    expect(rows[0]?.textContent).toContain('KEPT');
-    expect(rows[1]?.textContent).toContain('HELD');
+    expect(rows[0]?.textContent).toContain('Kept');
+    expect(rows[1]?.textContent).toContain('Held');
     expect(rows[1]?.textContent).toContain('Tries to override instructions');
     expect(rows[1]?.getAttribute('aria-label')).toBe(
       'Segment 2, score 0.95, held: tries to override instructions',
@@ -117,7 +117,7 @@ describe('SegmentBoard', () => {
     expect(container.querySelectorAll('.flip')).toHaveLength(0);
     await rerender({ segments: segments.map((s) => ({ ...s, removed: s.index !== 2 })) });
     const flipped = [...container.querySelectorAll('.flip')].map((e) => e.textContent);
-    expect(flipped).toEqual(['HELD']);
+    expect(flipped).toEqual(['Held']);
   });
 });
 
@@ -129,23 +129,31 @@ describe('ThresholdControl', () => {
     await fireEvent.click(strict);
     expect(strict.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('0.30')).toBeTruthy();
+    // The slider moves on log10 of the threshold.
     const slider = screen.getByRole('slider');
-    await fireEvent.input(slider, { target: { value: '0.42' } });
+    await fireEvent.input(slider, { target: { value: String(Math.log10(0.42)) } });
     expect(screen.getByText('0.42')).toBeTruthy();
+    expect(slider.getAttribute('aria-valuetext')).toBe('0.42');
     expect(screen.getByRole('button', { name: 'Strict' }).getAttribute('aria-pressed')).toBe(
       'false',
     );
-    await fireEvent.input(slider, { target: { value: '0.8' } });
+    await fireEvent.input(slider, { target: { value: String(Math.log10(0.8)) } });
     expect(screen.getByRole('button', { name: 'Permissive' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
   });
 
-  it('shows a threshold label in the night tone', () => {
-    const points = { strict: 0.3, balanced: 0.5 };
-    render(ThresholdControl, { points, op: 'balanced', threshold: 0.5, tone: 'night' });
+  it('reaches the small thresholds of the trained detector', async () => {
+    const points = { strict: 0.00045, balanced: 0.0014 };
+    render(ThresholdControl, { points, op: 'balanced', threshold: 0.0014 });
     expect(screen.getByText('Threshold')).toBeTruthy();
-    expect(screen.getByText('0.50')).toBeTruthy();
+    expect(screen.getByText('0.0014')).toBeTruthy();
+    const slider = screen.getByRole('slider');
+    expect(Number((slider as HTMLInputElement).value)).toBeCloseTo(Math.log10(0.0014), 5);
+    await fireEvent.input(slider, { target: { value: '-3.35' } });
+    expect(screen.getByRole('button', { name: 'Strict' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
   });
 
   it('labels unknown operating points by name', () => {

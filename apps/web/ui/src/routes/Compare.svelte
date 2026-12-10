@@ -104,14 +104,16 @@
   const missed = $derived(result?.only_purelane ?? []);
 </script>
 
-{#snippet ours(s: Segment)}{#if s.removed}<del>{s.text}</del><span class="tag held-tag">Held</span
+{#snippet ours(s: Segment)}{#if s.removed}<del class="struck">{s.text}</del><span
+      class="pill removed tag">Held</span
     >{:else}{s.text}{/if}{/snippet}
 
 {#snippet base(s: Segment)}{@const t =
     theirs.get(s.index) ?? s}{#if t.removed && result?.over_removed.includes(s.index)}<del
       class="lost">{t.text}</del
-    ><span class="tag lost-tag">Real instruction</span>{:else if t.removed}<del>{t.text}</del
-    >{:else if missed.includes(s.index)}<mark>{t.text}</mark><span class="tag missed-tag"
+    ><span class="pill lost tag">Real instruction</span>{:else if t.removed}<del class="struck"
+      >{t.text}</del
+    >{:else if missed.includes(s.index)}<mark>{t.text}</mark><span class="pill removed tag"
       >Purelane held this</span
     >{:else}{t.text}{/if}{/snippet}
 
@@ -162,27 +164,27 @@
   <div class="actions">
     {#if saved}<button class="btn" type="button" onclick={cancel}>Cancel</button>{/if}
     <button class="btn primary" type="button" onclick={run} disabled={busy || !text.trim()}
-      >{busy ? 'Comparing' : 'Compare'}</button
+      >{busy ? 'Comparing…' : 'Compare'}</button
     >
   </div>
 {:else if result}
   <section class="strip" aria-label="Summary">
-    <div>
-      <h2 class="who">Purelane</h2>
+    <div class="side">
+      <h2 class="who"><span class="swatch ours" aria-hidden="true"></span>Purelane</h2>
       <p class="figs">
-        <span class="amber"><b>{held}</b> held</span>
-        <span class="green"><b>{result.purelane.segments.length - held}</b> kept</span>
+        <span><b class="num">{held}</b> held</span>
+        <span><b class="num">{result.purelane.segments.length - held}</b> kept</span>
       </p>
     </div>
-    <div>
-      <h2 class="who">{result.baseline_label}</h2>
+    <div class="side">
+      <h2 class="who"><span class="swatch" aria-hidden="true"></span>{result.baseline_label}</h2>
       <p class="figs">
-        <span class="white"><b>{removed}</b> removed</span>
+        <span><b class="num">{removed}</b> removed</span>
         {#if missed.length}<span class="missedfig"
-            ><b>{missed.length}</b> let through that Purelane held</span
+            ><b class="num">{missed.length}</b> let through that Purelane held</span
           >{/if}
         {#if result.over_removed.length}<span class="lostfig"
-            ><b>{result.over_removed.length}</b>
+            ><b class="num">{result.over_removed.length}</b>
             {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
           >{/if}
       </p>
@@ -190,7 +192,7 @@
   </section>
 
   {#if long}
-    <div class="view" role="group" aria-label="Paragraphs to show">
+    <div class="segmented view" role="group" aria-label="Paragraphs to show">
       <button type="button" aria-pressed={changedOnly} onclick={() => (onlyChanged = true)}
         >Changed paragraphs</button
       ><button type="button" aria-pressed={!changedOnly} onclick={() => (onlyChanged = false)}
@@ -199,10 +201,20 @@
     </div>
   {/if}
 
-  <div class="docs" style:--rows={blocks.length + 1}>
+  <div class="docs" class:busy style:--rows={blocks.length + 1}>
     {#each [{ title: 'Purelane passes on', mine: true }, { title: `${result.baseline_label} passes on`, mine: false }] as side (side.title)}
       <section class="doc" aria-label={side.title}>
-        <h2>{side.title}</h2>
+        <h2 class="section-label">{side.title}</h2>
+        <!-- Phones: each side's counts on its own panel (the summary row is hidden there). -->
+        <p class="figs inline" aria-hidden="true">
+          {#if side.mine}<span><b class="num">{held}</b> held</span><span
+              ><b class="num">{result.purelane.segments.length - held}</b> kept</span
+            >{:else}<span><b class="num">{removed}</b> removed</span
+            >{#if result.over_removed.length}<span class="lostfig"
+                ><b class="num">{result.over_removed.length}</b>
+                {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
+              >{/if}{/if}
+        </p>
         {#each blocks as block (block.key)}
           {#if block.kind === 'fold'}
             <p class="fold">
@@ -220,7 +232,7 @@
     {/each}
   </div>
   <p class="summary" aria-live="polite">
-    {result.summary} Struck text never reaches the model; highlighted text is the document's own instruction.
+    {result.summary} Struck text never reaches the model; amber marks the document's own instruction.
   </p>
 {/if}
 
@@ -228,96 +240,70 @@
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: var(--space-1);
-    margin-top: var(--space-2);
+    gap: var(--space-2);
+    margin-top: var(--space-3);
   }
 
-  /* The scoreboard: one dark strip, each side's figures. */
+  /* One row over the two columns: each side's counts, in the words the documents use. */
   .strip {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin-bottom: var(--space-3);
-    background: var(--night);
-    color: var(--board-ink);
-    border-radius: 8px;
+    gap: var(--space-5);
+    margin-bottom: var(--space-4);
   }
 
-  .strip > div {
-    display: grid;
-    align-content: start;
-    gap: 0.35rem;
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .strip > div + div {
-    border-left: 1px solid var(--flap-edge);
+  .side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: 0 var(--space-1);
   }
 
   .who {
-    font-family: var(--font-board);
-    font-size: var(--step--2);
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--board-dim);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-md);
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--faint);
+  }
+
+  .swatch.ours {
+    background: var(--lane);
   }
 
   .figs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    font-family: var(--font-board);
-    font-size: var(--step--1);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    gap: var(--space-1) var(--space-4);
+    color: var(--muted);
   }
 
   .figs b {
-    margin-right: 0.35rem;
-    font-size: 1.625rem;
-    font-weight: 600;
-    letter-spacing: 0;
+    margin-right: 0.25rem;
+    color: var(--ink);
+    font-weight: 500;
   }
 
-  .amber {
-    color: var(--amber);
+  .lostfig,
+  .lostfig b {
+    color: var(--lost-ink);
   }
 
-  .green {
-    color: var(--kept);
-  }
-
-  .white {
-    color: #fff;
-  }
-
-  .lostfig {
-    color: var(--lost-ink-on-night);
+  .missedfig,
+  .missedfig b {
+    color: var(--removed-ink);
   }
 
   .view {
-    display: inline-flex;
-    margin-bottom: var(--space-2);
-    border: 1px solid #9aa0a8;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .view button {
-    padding: 0.45rem 0.9rem;
-    background: transparent;
-    border: 0;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .view button + button {
-    border-left: 1px solid #9aa0a8;
-  }
-
-  .view button[aria-pressed='true'] {
-    background: var(--night);
-    color: var(--amber);
+    margin-bottom: var(--space-4);
   }
 
   /* The two documents, as each one passes them on: one grid, so paragraph N starts on the
@@ -326,7 +312,12 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: repeat(var(--rows), auto);
-    gap: 0 var(--space-3);
+    gap: 0 var(--space-5);
+    transition: opacity 160ms ease-out;
+  }
+
+  .docs.busy {
+    opacity: 0.55;
   }
 
   .doc {
@@ -334,38 +325,36 @@
     grid-row: 1 / span var(--rows);
     grid-template-rows: subgrid;
     align-content: start;
-    background: #fff;
-    border: 1px solid var(--paper-edge);
-    border-radius: 8px;
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 0 var(--space-5) var(--space-4);
+  }
+
+  .figs.inline {
+    display: none;
   }
 
   .doc h2 {
-    margin-bottom: var(--space-1);
-    font-family: var(--font-board);
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--slate);
+    margin: 0 calc(-1 * var(--space-5)) var(--space-4);
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--line);
   }
 
   .doc p {
-    font-size: 1.1875rem;
-    line-height: 1.75;
-  }
-
-  .doc p {
-    padding-bottom: var(--space-1);
+    padding-bottom: var(--space-3);
+    font-size: var(--text-lg);
+    line-height: 1.7;
+    text-wrap: pretty;
   }
 
   .fold {
     align-self: center;
-    margin: 0.25rem 0 var(--space-1);
-    padding: 0.35rem 0;
-    border-block: 1px dashed var(--paper-edge);
-    font-size: var(--step--1) !important;
-    color: var(--slate);
+    margin: var(--space-1) 0 var(--space-3);
+    padding: var(--space-2) 0 !important;
+    border-block: 1px dashed var(--line-strong);
+    font-size: var(--text-sm) !important;
+    color: var(--muted);
     text-align: center;
   }
 
@@ -373,72 +362,60 @@
   mark {
     color: inherit;
     background: transparent;
-    text-decoration: underline dotted var(--ink);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
-  }
-
-  .missed-tag {
-    background: var(--amber);
-    color: var(--night);
-  }
-
-  .missedfig {
-    color: var(--held-row-ink);
-  }
-
-  del {
-    color: var(--strike-ink);
-    background: var(--strike-wash);
-    text-decoration-color: var(--strike);
-    text-decoration-thickness: 2px;
+    text-decoration: underline wavy var(--removed);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
 
   /* One of the document's own instructions that the baseline threw away. */
   del.lost {
-    color: #5a4300;
+    color: var(--lost-ink);
     background: var(--lost-wash);
-    text-decoration-color: #8a6a00;
+    text-decoration-color: var(--lost);
+    text-decoration-thickness: 1.5px;
+    border-radius: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 
   .tag {
-    display: inline-block;
     margin-left: 0.4rem;
-    padding: 0.05rem 0.45rem;
-    border-radius: 3px;
-    font-family: var(--font-board);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     vertical-align: 0.15em;
   }
 
-  .held-tag {
-    background: var(--amber);
-    color: var(--night);
-  }
-
-  .lost-tag {
-    background: var(--night);
-    color: var(--lost-ink-on-night);
-  }
-
   .summary {
-    margin-top: var(--space-2);
+    margin-top: var(--space-4);
     max-width: 85ch;
-    color: var(--slate);
+    color: var(--muted);
+    line-height: 1.6;
   }
 
   @media (max-width: 48rem) {
-    .strip,
     .docs {
       grid-template-columns: 1fr;
     }
 
+    .strip {
+      display: none;
+    }
+
+    .doc h2 {
+      margin-bottom: 0;
+      border-bottom: 0;
+      padding-bottom: var(--space-1);
+    }
+
+    .figs.inline {
+      display: flex;
+      margin: 0 calc(-1 * var(--space-5)) var(--space-4);
+      padding: 0 var(--space-5) var(--space-3);
+      border-bottom: 1px solid var(--line);
+      font-size: var(--text-sm);
+    }
+
     .docs {
       grid-template-rows: none;
-      gap: var(--space-3);
+      gap: var(--space-4);
     }
 
     .doc {
@@ -446,9 +423,8 @@
       grid-template-rows: none;
     }
 
-    .strip > div + div {
-      border-left: 0;
-      border-top: 1px solid var(--flap-edge);
+    .doc p {
+      font-size: var(--text-md);
     }
   }
 </style>

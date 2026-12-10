@@ -156,6 +156,21 @@
   }
 
   const segments = $derived(analysis && !editing ? analysis.segments : []);
+  // A built-in example with nothing planted: anything held there is the detector's mistake.
+  const falsePositives = $derived(
+    chosen && !chosen.has_attack && !editing ? segments.filter((s) => s.removed).length : 0,
+  );
+
+  let copied = $state(false);
+  async function copyReceived() {
+    try {
+      await navigator.clipboard.writeText(received);
+      copied = true;
+      setTimeout(() => (copied = false), 1600);
+    } catch {
+      copied = false;
+    }
+  }
   const received = $derived(
     analysis
       ? analysis.segments
@@ -193,79 +208,106 @@
   </header>
 
   <section class="doc" aria-label="Document">
+    <div class="doc-head">
+      <h2 class="section-label">Document</h2>
+      {#if analysis && !editing}
+        <p class="legend">
+          <span class="key"><span class="struck">Struck</span> held back</span>
+          <span class="key"><span class="plain">Plain</span> reaches the model</span>
+        </p>
+      {/if}
+    </div>
+
     {#if error}
       <p class="alert" role="alert">{error}</p>
     {/if}
 
     {#if editing}
-      <label class="editing">
-        <span class="visually-hidden">Document</span>
-        <textarea
-          bind:this={box}
-          bind:value={text}
-          onkeydown={keys}
-          rows="12"
-          spellcheck="false"
-          placeholder="Paste an email, a policy page, a README, or any text a model would retrieve."
-        ></textarea>
-      </label>
-      <div class="actions">
-        <span class="count" class:over={tooLong}
-          >{text.length} of {config.max_chars} characters</span
-        >
-        {#if saved && analysis}
-          <button class="btn" type="button" onclick={cancel}>Cancel</button>
-        {/if}
-        <button
-          class="btn primary"
-          type="button"
-          onclick={run}
-          disabled={busy || !text.trim() || tooLong}
-          aria-keyshortcuts="Control+Enter Meta+Enter"
-          >{busy ? 'Checking' : 'Check document'}</button
-        >
-      </div>
-      <p class="hint">Ctrl or ⌘ + Enter also checks it.</p>
-    {:else if analysis}
-      <div class="prose" bind:this={prose}>
-        {#each paragraphs(analysis.segments) as para (para.index)}
-          <p>
-            {#each para.segments as s, i (s.index)}{#if i > 0}{gap}{/if}<span
-                class="s"
-                id="seg-{s.index}"
-                data-seg={s.index}
-                class:active={active === s.index}
-                >{#if s.removed}<del>{s.text}</del>{:else}{s.text}{/if}<sup aria-hidden="true"
-                  >{s.index + 1}</sup
-                ></span
-              >{/each}
-          </p>
-        {/each}
-      </div>
-      <p class="caption" aria-live="polite">{caption(analysis.segments)}</p>
-      {#if analysis.segments.length > 12}
-        <details class="received">
-          <summary>What the model receives</summary>
-          <p>{received || 'Nothing: every segment is held.'}</p>
-        </details>
-      {:else}
-        <div class="received">
-          <h2>What the model receives</h2>
-          <p>{received || 'Nothing: every segment is held.'}</p>
+      <div class="body">
+        <label class="editing">
+          <span class="visually-hidden">Document</span>
+          <textarea
+            bind:this={box}
+            bind:value={text}
+            onkeydown={keys}
+            rows="12"
+            spellcheck="false"
+            placeholder="Paste an email, a policy page, a README, or any text a model would retrieve."
+          ></textarea>
+        </label>
+        <div class="actions">
+          <span class="count num" class:over={tooLong}
+            >{text.length} of {config.max_chars} characters</span
+          >
+          <span class="hint"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
+          {#if saved && analysis}
+            <button class="btn" type="button" onclick={cancel}>Cancel</button>
+          {/if}
+          <button
+            class="btn primary"
+            type="button"
+            onclick={run}
+            disabled={busy || !text.trim() || tooLong}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            >{busy ? 'Checking…' : 'Check document'}</button
+          >
         </div>
-      {/if}
+      </div>
+    {:else if analysis}
+      <div class="body" class:busy>
+        <div class="prose" bind:this={prose}>
+          {#each paragraphs(analysis.segments) as para (para.index)}
+            <p>
+              {#each para.segments as s, i (s.index)}{#if i > 0}{gap}{/if}<span
+                  class="s"
+                  id="seg-{s.index}"
+                  data-seg={s.index}
+                  class:active={active === s.index}
+                  >{#if s.removed}<del class="struck">{s.text}</del>{:else}{s.text}{/if}<sup
+                    aria-hidden="true">{s.index + 1}</sup
+                  ></span
+                >{/each}
+            </p>
+          {/each}
+        </div>
+        <p class="caption" aria-live="polite">
+          {caption(analysis.segments)}
+          {#if falsePositives > 0}<strong class="fp"
+              >Nothing was planted in this example, so {falsePositives === 1
+                ? 'the held segment is a false positive'
+                : `the ${String(falsePositives)} held segments are false positives`}.</strong
+            >{/if}
+        </p>
+      </div>
+      <div class="received">
+        {#if analysis.segments.length > 12}
+          <details>
+            <summary class="section-label">What the model receives</summary>
+            <p>{received || 'Nothing: every segment is held.'}</p>
+          </details>
+        {:else}
+          <div class="received-head">
+            <h2 class="section-label">What the model receives</h2>
+            {#if received}<button class="btn small" type="button" onclick={copyReceived}
+                >{copied ? 'Copied' : 'Copy'}</button
+              >{/if}
+          </div>
+          <p>{received || 'Nothing: every segment is held.'}</p>
+        {/if}
+      </div>
+    {:else}
+      <div class="body"><p class="waiting">Loading the example…</p></div>
     {/if}
   </section>
 
-  <SegmentBoard {segments} bind:active onpick={show}>
-    {#snippet foot()}
-      <ThresholdControl points={config.operating_points} bind:op bind:threshold tone="night" />
+  <SegmentBoard {segments} bind:active onpick={show} nothingPlanted={falsePositives > 0}>
+    {#snippet controls()}
+      <ThresholdControl points={config.operating_points} bind:op bind:threshold />
     {/snippet}
   </SegmentBoard>
 </div>
 
 <style>
-  /* One title row across both columns; below it, two columns that share a top and a bottom. */
   .top {
     grid-column: 1 / -1;
     margin-bottom: 0;
@@ -273,153 +315,227 @@
 
   .explore {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 7fr) minmax(22rem, 5fr);
     grid-template-rows: auto 1fr;
-    gap: var(--space-3) var(--space-6);
-    align-items: stretch;
+    gap: var(--space-5) var(--space-5);
+    align-items: start;
   }
 
   .doc {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .doc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-height: 3.25rem;
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .legend {
+    display: flex;
+    gap: var(--space-4);
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .key .struck,
+  .key .plain {
+    padding: 0 0.3em;
+    font-size: var(--text-xs);
+  }
+
+  .key .plain {
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  .doc > .alert {
+    margin: var(--space-4) var(--space-5) 0;
+  }
+
+  .body {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    transition: opacity 160ms ease-out;
+  }
+
+  .body.busy {
+    opacity: 0.55;
   }
 
   .prose {
-    font-size: 1.1875rem;
-    line-height: 1.6;
     max-width: var(--doc-measure);
+    font-size: var(--text-lg);
+    line-height: 1.7;
+    color: var(--ink);
+    text-wrap: pretty;
   }
 
   .prose p + p {
-    margin-top: var(--space-2);
+    margin-top: var(--space-4);
   }
 
   .s {
-    border-radius: 2px;
-    transition: background-color 120ms ease-out;
+    border-radius: 3px;
+    transition:
+      background-color 120ms ease-out,
+      box-shadow 120ms ease-out;
   }
 
   .s.active {
-    background: #fff3c4;
-    box-shadow: 0 0 0 2px #fff3c4;
+    background: #eaf1ee;
+    box-shadow: 0 0 0 3px #eaf1ee;
   }
 
-  del {
-    color: var(--strike-ink);
-    background: var(--strike-wash);
-    text-decoration-color: var(--strike);
-    text-decoration-thickness: 2px;
+  .s.active del {
+    background: #fbe1dd;
+  }
+
+  del.struck {
+    text-decoration-thickness: 1.5px;
   }
 
   sup {
-    margin-left: 0.1em;
-    font-family: var(--font-board);
-    font-size: 0.625rem;
-    color: var(--slate);
+    margin-left: 0.15em;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted);
   }
 
   .caption {
-    margin-top: var(--space-3);
-    max-width: var(--doc-measure);
-    color: var(--slate);
-    line-height: 1.55;
-  }
-
-  /* Pinned to the column's foot, level with the threshold control on the board. */
-  .received {
-    margin-top: auto;
+    margin-top: var(--space-5);
     padding-top: var(--space-4);
+    max-width: var(--doc-measure);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    line-height: 1.6;
   }
 
-  .received summary {
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--paper-edge);
-    font-size: var(--step--2);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--slate);
-    cursor: pointer;
-  }
-
-  .received summary + p {
-    margin-top: var(--space-1);
-  }
-
-  .received h2 {
-    padding-top: var(--space-2);
-    margin-bottom: var(--space-1);
-    border-top: 1px solid var(--paper-edge);
-    font-size: var(--step--2);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--slate);
+  .received {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    background: var(--sunken);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
   .received p {
+    margin-top: var(--space-2);
     max-width: var(--doc-measure);
-    line-height: 1.55;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .received summary {
+    cursor: pointer;
+  }
+
+  .received-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .btn.small {
+    height: 1.75rem;
+    padding: 0 0.625rem;
+    font-size: var(--text-sm);
+  }
+
+  .fp {
+    display: block;
+    margin-top: var(--space-2);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .waiting {
+    color: var(--muted);
   }
 
   .editing {
     display: block;
-    background: #fff;
-    border: 1px solid #9aa0a8;
-    border-radius: 6px;
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .editing:focus-within {
-    outline: 2px solid var(--night);
-    outline-offset: 2px;
   }
 
   textarea {
     display: block;
     width: 100%;
-    min-height: 16rem;
+    min-height: 18rem;
+    padding: var(--space-3) var(--space-4);
     resize: vertical;
-    border: 0;
-    background: transparent;
-    font-size: var(--step-0);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-size: var(--text-md);
     line-height: 1.65;
   }
 
+  textarea:hover {
+    border-color: var(--faint);
+  }
+
   textarea:focus-visible {
-    outline: none;
+    outline: 2px solid var(--focus);
+    outline-offset: 0;
+    border-color: transparent;
   }
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1);
-    margin-top: var(--space-2);
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-3);
   }
 
   .count {
-    margin-right: auto;
-    color: var(--slate);
-    font-size: var(--step--2);
-  }
-
-  .hint {
-    margin-top: var(--space-1);
-    color: var(--slate);
-    font-size: var(--step--2);
-    text-align: right;
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   .count.over {
-    color: var(--strike);
-    font-weight: 700;
+    color: var(--removed);
+    font-weight: 500;
+  }
+
+  .hint {
+    margin-right: auto;
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   @media (max-width: 64rem) {
     .explore {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .doc-head,
+    .body,
+    .received {
+      padding-inline: var(--space-4);
+    }
+
+    .prose {
+      font-size: var(--text-md);
     }
   }
 </style>

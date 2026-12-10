@@ -36,8 +36,7 @@
     <div class="failed" role="alert">
       <p class="failed-msg">{failed}</p>
       <p class="failed-hint">
-        The demo server didn't answer. It may still be starting up — wait a moment, then try
-        again.
+        The demo server didn't answer. It may still be starting up — wait a moment, then try again.
       </p>
       <button class="btn" type="button" onclick={load}>Try again</button>
     </div>
@@ -60,45 +59,61 @@
 
 <style>
   main {
-    max-width: 90rem;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: var(--space-4) var(--space-4) var(--space-6);
+    padding: var(--space-6) var(--space-6) var(--space-8);
   }
 
   @media (max-width: 52rem) {
     main {
-      padding: var(--space-3) var(--space-2) var(--space-4);
+      padding: var(--space-5) var(--space-4) var(--space-6);
     }
   }
 
   .failed {
-    max-width: var(--doc-measure);
+    max-width: 36rem;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-2);
-    padding: var(--space-3);
-    background: var(--strike-wash);
-    border: 1px solid var(--strike);
-    border-radius: 4px;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
   }
 
   .failed-msg {
-    font-weight: 700;
-    color: var(--strike-ink);
+    font-weight: 600;
+    color: var(--removed-ink);
   }
 
   .failed-hint {
-    color: var(--slate);
+    color: var(--muted);
+    line-height: 1.6;
   }
 
   /* A quiet placeholder while /api/config loads: a cold host can take a few seconds. */
   .loading {
-    padding: var(--space-6) 0;
-    color: var(--slate);
-    font-family: var(--font-board);
-    font-size: var(--step--2);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-8) 0;
+    color: var(--muted);
+  }
+
+  .loading::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--line-strong);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 800ms linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>

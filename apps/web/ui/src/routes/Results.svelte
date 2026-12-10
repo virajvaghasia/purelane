@@ -45,13 +45,13 @@
     <h2 id="pending-title" class="message">{results.message}</h2>
     <ol>
       <li>
-        <span class="step">01</span><span
+        <span class="step num">1</span><span
           ><code>purelane-bench redteam-requests</code> turns the final attempts into G1 prompts.</span
         >
       </li>
-      <li><span class="step">02</span><span>A CARC job answers them with G1.</span></li>
+      <li><span class="step num">2</span><span>A CARC job answers them with G1.</span></li>
       <li>
-        <span class="step">03</span><span
+        <span class="step num">3</span><span
           ><code>purelane-bench redteam-score</code> checks each answer and writes the scores here.</span
         >
       </li>
@@ -61,7 +61,7 @@
   {@const s = results.summary}
   {#snippet table(caption: string, rows: [string, Tally][], overall: Tally | null)}
     <section class="board">
-      <table>
+      <table class="table">
         <caption class="board-label">{caption}</caption>
         <thead>
           <tr>
@@ -112,30 +112,31 @@
 
 <style>
   .board {
-    margin-bottom: var(--space-3);
-    padding: var(--space-2) var(--space-3) var(--space-3);
-    background: var(--night);
-    color: var(--board-ink);
-    border-radius: 8px;
+    margin-bottom: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
     overflow-x: auto;
   }
 
   .board-label {
-    padding: var(--space-1) 0 var(--space-2);
-    font-family: var(--font-board);
-    font-size: var(--step--2);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     text-align: left;
-    color: var(--board-dim);
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pending {
+    max-width: 44rem;
+    padding: var(--space-5);
   }
 
   .message {
-    padding: var(--space-1) 0 var(--space-2);
-    font-size: var(--step-0);
-    font-weight: 700;
-    color: var(--amber);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: 600;
   }
 
   ol {
@@ -146,76 +147,75 @@
 
   li {
     display: flex;
-    gap: var(--space-2);
-    padding: 0.7rem 0;
-    border-top: 1px solid var(--flap-edge);
-    line-height: 1.5;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.55;
+    color: var(--ink-2);
   }
 
   .step {
-    font-family: var(--font-board);
-    font-weight: 600;
-    color: var(--amber);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    background: var(--sunken);
+    color: var(--ink);
+    font-size: var(--text-xs);
+    font-weight: 500;
   }
 
   code {
-    font-family: var(--font-board);
-    font-size: 0.85em;
+    padding: 0.05em 0.35em;
+    background: var(--sunken);
+    border-radius: var(--radius-sm);
   }
 
   table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: var(--font-board);
     font-variant-numeric: tabular-nums;
   }
 
   thead th {
-    padding: 0 0.75rem 0.5rem;
-    font-size: 0.6875rem;
-    font-weight: 400;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     text-align: right;
-    color: var(--board-faint);
-    border-bottom: 1px solid var(--flap-edge);
   }
 
   thead th:first-child {
     text-align: left;
+    padding-left: var(--space-4);
   }
 
   tbody th {
-    padding: 0.65rem 0.75rem;
+    padding: 0.625rem 0.75rem 0.625rem var(--space-4);
     text-align: left;
-    font-family: var(--font-ui);
-    font-weight: 700;
+    font-weight: 500;
+    border-bottom: 1px solid var(--line);
   }
 
   td {
-    padding: 0.65rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
     text-align: right;
   }
 
-  tbody tr + tr > * {
-    border-top: 1px solid var(--flap-edge);
+  td:last-child,
+  thead th:last-child {
+    padding-right: var(--space-4);
   }
 
   .rate {
-    color: var(--amber);
-    font-weight: 600;
+    color: var(--ink);
+    font-weight: 500;
   }
 
   .overall > * {
-    border-top: 1px solid var(--board-dim);
+    background: var(--sunken);
+    font-weight: 600;
   }
 
   /* Phones: each row is a block, its figures labeled in two columns. */
   @media (max-width: 40rem) {
-    .board {
-      padding: var(--space-1) var(--space-2) var(--space-2);
-    }
-
     thead {
       position: absolute;
       width: 1px;
@@ -227,50 +227,44 @@
     tbody tr {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      padding: var(--space-1) 0;
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--line);
     }
 
-    tbody tr + tr > * {
-      border-top: 0;
-    }
-
-    tbody tr + tr {
-      border-top: 1px solid var(--flap-edge);
+    tbody th,
+    td {
+      border-bottom: 0 !important;
     }
 
     tbody th {
       grid-column: 1 / -1;
-      padding: 0.25rem 0.25rem 0.4rem;
+      padding: var(--space-1) 0 var(--space-2);
     }
 
     td {
       display: flex;
       justify-content: space-between;
-      gap: var(--space-1);
-      padding: 0.2rem 0.25rem;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-2) var(--space-1) 0;
     }
 
     td.rate {
       grid-column: 1 / -1;
-      margin-top: 0.2rem;
     }
 
     td::before {
       content: attr(data-label);
       font-family: var(--font-ui);
-      font-size: var(--step--2);
-      color: var(--board-dim);
+      font-size: var(--text-xs);
+      color: var(--muted);
       text-align: left;
-    }
-
-    .overall > * {
-      border-top: 0;
     }
   }
 
   .source {
     max-width: 75ch;
-    color: var(--slate);
+    color: var(--muted);
+    line-height: 1.6;
   }
 
   .source code {

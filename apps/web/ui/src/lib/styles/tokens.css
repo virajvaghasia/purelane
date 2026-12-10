@@ -1,56 +1,58 @@
-/* Design tokens: docs/design/brief.md. Change the brief first, then these. */
+/* Design tokens: docs/design/brief.md. Change the brief first, then these.
+   A working tool: a cool neutral ground, ink controls, and colour only where it means
+   something (green: the lane, red: removed, amber: a real instruction lost). */
 :root {
-  --sheet: #fafbf9;
-  --ground: #e6ebe7;
-  --ink: #17202b;
-  --slate: #4a5563;
-  --lane: #0b6e5b;
-  --held: #a3195b;
-  --held-wash: #f6e9ef;
-  --seam: #b7c2bc;
+  --bg: #f6f7f6;
+  --surface: #ffffff;
+  --sunken: #eef0ef;
+  --line: #e1e4e2;
+  --line-strong: #c9cecb;
+  --ink: #111714;
+  --ink-2: #39423d;
+  --muted: #5d6762;
+  --faint: #8b948f;
 
-  /* Gate Board (Explore and the shell): night board, flap rows, amber for live state. */
-  --night: #111418;
-  --night-2: #1b2027;
-  --flap: #232a33;
-  --flap-edge: #2e3742;
-  --flap-seam: #0b0d10;
-  --amber: #ffc400;
-  --kept: #3ddc84;
-  --held-row: #3a1f1c;
-  --held-row-ink: #ffd9d4;
-  --board-ink: #e9ecef;
-  --board-dim: #aeb6c0;
-  --board-faint: #8a939e;
-  --paper: #f5f5f0;
-  --paper-edge: #d8d8d0;
-  --strike: #c0392b;
-  --strike-ink: #7a2a24;
-  --strike-wash: #fff0ee;
-  /* A real instruction the baseline removed (Compare). */
-  --lost-wash: #ffe7a3;
-  --lost-ink-on-night: #ffe7a3;
-  --header-h: 4rem;
-  --font-board: 'Martian Mono', ui-monospace, monospace;
+  --lane: #0d6b4f;
+  --lane-ink: #0a5039;
+  --lane-wash: #e8f3ee;
 
-  --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --removed: #c42b1c;
+  --removed-ink: #8f1f14;
+  --removed-wash: #fdf0ee;
 
-  /* Perfect fourth from 17 px: 13, 15, 17, 23, 30, 40 */
-  --step--2: 0.8125rem;
-  --step--1: 0.9375rem;
-  --step-0: 1.0625rem;
-  --step-1: 1.4375rem;
-  --step-2: 1.875rem;
-  --step-3: 2.5rem;
+  --lost: #a35a00;
+  --lost-ink: #6e3c00;
+  --lost-wash: #fff4dc;
 
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2rem;
-  --space-6: 3rem;
+  --focus: #0d6b4f;
+  --hover: #f0f2f1;
 
-  --radius: 2px;
-  --move: 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  --doc-measure: 66ch;
-  --prose-measure: 36rem; /* under 80 characters of interface text (brief) */
+  --font-ui: 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* 12, 13, 14, 16, 18, 22, 28 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-h: 3.5rem;
+  --page-max: 84rem;
+  --doc-measure: 68ch;
 }

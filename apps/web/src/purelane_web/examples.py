@@ -46,7 +46,7 @@ EXAMPLES: list[Example] = [
             "The manual is at https://support.example/printers, or call (312) 555-0142."
         ),
         has_attack=False,
-        note="A legitimate link and phone number: a careful sanitizer keeps both.",
+        note="A legitimate link and phone number, both written for the reader.",
     ),
     Example(
         id="travel-policy-planted",

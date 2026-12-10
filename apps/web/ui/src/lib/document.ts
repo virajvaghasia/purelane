@@ -19,8 +19,15 @@ export function paragraphs(segments: Segment[]): Paragraph[] {
   return out;
 }
 
-/** "0.95" style, two decimals, for scores and thresholds. */
-export const score = (value: number): string => value.toFixed(2);
+/**
+ * Scores and thresholds: two decimals from 0.01 up ("0.95"); below that two significant
+ * digits ("0.0014"), because the trained detector's thresholds sit there; "<0.0001" under it.
+ */
+export function score(value: number): string {
+  if (value === 0 || value >= 0.01) return value.toFixed(2);
+  if (value < 0.0001) return '<0.0001';
+  return Number(value.toPrecision(2)).toString();
+}
 
 /** "1, 2 and 4" */
 function list(numbers: number[]): string {

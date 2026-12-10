@@ -38,6 +38,12 @@ describe('numbers', () => {
     expect(score(0.954)).toBe('0.95');
     expect(score(0)).toBe('0.00');
   });
+
+  it('keeps two significant digits below 0.01, and floors at 0.0001', () => {
+    expect(score(0.0014473)).toBe('0.0014');
+    expect(score(0.00016)).toBe('0.00016');
+    expect(score(0.00004)).toBe('<0.0001');
+  });
 });
 
 describe('caption', () => {
