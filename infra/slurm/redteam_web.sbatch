@@ -5,6 +5,7 @@
 #   cp -r <local apps/web/src/purelane_web/dist> ~/purelane/apps/web/src/purelane_web/  # UI build
 #   sbatch --account="$PL_ACCOUNT" --export=ALL,PL_CHECKPOINT=$HOME/pl/ckpt/onnx/aug0-parity,\
 #     PL_RT_DATA=$HOME/pl/runs/e13 infra/slurm/redteam_web.sbatch
+# PL_REDTEAM=0 serves the app as visitors would see it: Explore, Compare and About, no red team.
 #SBATCH --job-name=pl-redteam-web
 #SBATCH --partition=main
 #SBATCH --ntasks=1
@@ -25,15 +26,21 @@ if [[ ! -f "$SLURM_SUBMIT_DIR/apps/web/src/purelane_web/dist/index.html" ]]; the
   exit 1
 fi
 port="${PL_PORT:-8765}"
+redteam=(--redteam)
+page=/redteam
+if [[ "${PL_REDTEAM:-1}" == 0 ]]; then
+  redteam=()
+  page=/
+fi
 image="$PL_IMAGES/${PL_CORE_IMAGE:-core.sif}"
 check_core_image "$image"
 mkdir -p "$PL_RT_DATA"
 echo "On your laptop: ssh -N -L ${port}:127.0.0.1:${port} -J discovery $(hostname)"
-echo "Then open http://127.0.0.1:${port}/redteam"
+echo "Then open http://127.0.0.1:${port}${page}"
 apptainer exec --cleanenv "${core_bind[@]}" \
   --bind "$SLURM_SUBMIT_DIR/apps/web/src:/opt/purelane-web:ro" \
   --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 --env ORT_DISABLE_TELEMETRY=1 \
   --env "OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}" --env PYTHONPATH=/opt/purelane-web \
   --env "PURELANE_WEB_CHECKPOINT=$PL_CHECKPOINT" --env PURELANE_WEB_SCORER=onnx \
   --env "PURELANE_WEB_DATA=$PL_RT_DATA" \
-  "$image" python -m purelane_web.cli serve --redteam --host 127.0.0.1 --port "$port"
+  "$image" python -m purelane_web.cli serve "${redteam[@]}" --host 127.0.0.1 --port "$port"
