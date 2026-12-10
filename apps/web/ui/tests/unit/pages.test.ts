@@ -99,6 +99,16 @@ describe('About', () => {
     render(About, { config: { ...config, model_kind: 'onnx', model: 'purelane-detector-onnx@1' } });
     expect(screen.queryByText(/This is the rule scorer/)).toBeNull();
   });
+
+  it('names the default setting, not a number, and mentions the red-team log only with red team', () => {
+    const { container, unmount } = render(About, { config: { ...config, redteam_enabled: false } });
+    expect(container.textContent).toContain('Balanced setting by default');
+    expect(container.textContent).not.toContain('0.50');
+    expect(container.textContent).not.toMatch(/Red-team attempts/);
+    unmount();
+    render(About, { config: { ...config, redteam_enabled: true } });
+    expect(screen.getByText(/Red-team attempts are written to a log/)).toBeTruthy();
+  });
 });
 
 describe('App', () => {
