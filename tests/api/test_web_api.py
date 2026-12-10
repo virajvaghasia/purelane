@@ -94,6 +94,19 @@ def test_frontend_files_and_spa_fallback(tmp_path: Path) -> None:
     assert client.get("/api/config").json()["model_kind"] == "rule"
 
 
+def test_page_is_revalidated_and_hashed_assets_are_kept(tmp_path: Path) -> None:
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>app</html>", encoding="utf-8")
+    (dist / "assets" / "app-1a2b.js").write_text("console.log(1)", encoding="utf-8")
+    (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    client = TestClient(build_app(WebConfig(), static_dir=dist))
+    assert client.get("/").headers["cache-control"] == "no-cache"
+    assert client.get("/compare").headers["cache-control"] == "no-cache"
+    assert client.get("/favicon.svg").headers["cache-control"] == "no-cache"
+    assert "immutable" in client.get("/assets/app-1a2b.js").headers["cache-control"]
+
+
 def test_public_routes_never_import_the_benchmark(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(sys.modules):
         if name == "purelane_bench" or name.startswith("purelane_bench."):

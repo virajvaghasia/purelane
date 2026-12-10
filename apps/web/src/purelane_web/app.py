@@ -59,7 +59,14 @@ def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> Fas
                 raise HTTPException(status_code=404, detail="not found")
             candidate = (root / path).resolve()
             if path and candidate.is_relative_to(root) and candidate.is_file():
-                return FileResponse(candidate)
-            return FileResponse(root / "index.html")
+                if path.startswith("assets/"):
+                    # Hashed file names: a new build gets new names, so these never go stale.
+                    return FileResponse(
+                        candidate, headers={"Cache-Control": "public, max-age=31536000, immutable"}
+                    )
+                return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
+            # The page names the current build's assets: always revalidate it, or a browser
+            # keeps an old page whose style and script files no longer exist (unstyled text).
+            return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
