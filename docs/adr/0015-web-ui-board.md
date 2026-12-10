@@ -1,6 +1,6 @@
 # ADR-0015: The web app's look is a departures board
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0041](0041-web-ui-playground.md) (2026-12-08)
 - **Date:** 2026-10-08
 - **Supersedes:** item 5 of [ADR-0013](0013-web-ui.md) (the "lanes" look); the rest of 0013 stands
 

@@ -18,7 +18,7 @@
 > | §8 | Operating points fitted at 0.6 × their cap; the value-swap recipe ships | [0017](adr/0017-calibration-margin.md), [0019](adr/0019-value-swap.md) |
 > | §8, §9, §11 | `strict` is the headline operating point and the default; hypothesis (c) is tested at `strict` | [0021](adr/0021-strict-headline-point.md) |
 > | §12 | Checks run on CARC and in pre-commit hooks while the Actions workflow is off | [0022](adr/0022-checks-off-github-actions.md) |
-> | §13 | A custom web app for the demo and the red-team study | [0013](adr/0013-web-ui.md), [0015](adr/0015-web-ui-board.md) |
+> | §13 | A custom web app for the demo and the red-team study | [0013](adr/0013-web-ui.md), [0015](adr/0015-web-ui-board.md), [0041](adr/0041-web-ui-playground.md) |
 > | §14 | CARC is the only compute platform; no Kaggle or Colab fallback | [0014](adr/0014-carc-only-compute.md), [0022](adr/0022-checks-off-github-actions.md) |
 > | §0, §0.1, §9, §10, §12.7, §15, §18, §20 | A solo personal project: no fixed milestones, one owner for every role, one human labeler; split-integrity rules kept; history scrubbed before the public release | [0026](adr/0026-solo-personal-project.md) |
 > | §8, §9, §11 | `balanced` is the headline operating point and the default; all hypotheses are tested at `balanced` (supersedes 0021) | [0028](adr/0028-balanced-headline-point.md) |

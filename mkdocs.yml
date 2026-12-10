@@ -95,6 +95,7 @@ nav:
       - adr/0038-lexical-baseline.md
       - adr/0039-datamark-adaptive-attacks.md
       - adr/0040-no-command-word-suppression.md
+      - adr/0041-web-ui-playground.md
 
 markdown_extensions:
   - admonition

@@ -18,9 +18,9 @@ one of its open items; a new ADR replaces it.
 | [0010](0010-baseline-fidelity.md) | Baseline fidelity after reading the baselines' code | Accepted |
 | [0011](0011-h2-goal-swap.md) | How H2 swaps LLMail-Inject's goal | Accepted |
 | [0012](0012-h1-d-reads-attack-text.md) | D rewrites attack text for H1 | Accepted |
-| [0013](0013-web-ui.md) | A custom web app for the demo and the red-team study | Accepted (look superseded by 0015) |
+| [0013](0013-web-ui.md) | A custom web app for the demo and the red-team study | Accepted (look superseded by 0015, then 0041) |
 | [0014](0014-carc-only-compute.md) | CARC is the only compute platform | Accepted (Kaggle code removed by 0022) |
-| [0015](0015-web-ui-board.md) | The web app's look is a departures board | Accepted |
+| [0015](0015-web-ui-board.md) | The web app's look is a departures board | Superseded by 0041 |
 | [0016](0016-h1-v2-authors-voice.md) | H1 rewrites in the author's voice (recipe h1-v2) | Accepted |
 | [0017](0017-calibration-margin.md) | Fit operating points below their BDRR cap (margin 0.6) | Accepted |
 | [0018](0018-llm-sanitizer-truncation.md) | A truncated LLM-sanitizer rewrite rejects the passage | Accepted |
@@ -46,3 +46,4 @@ one of its open items; a new ADR replaces it.
 | [0038](0038-lexical-baseline.md) | A TF-IDF + logistic regression baseline trained on the detector's data, reading rule fixed before the run | Accepted; detector ahead (rule met) |
 | [0039](0039-datamark-adaptive-attacks.md) | X6: adaptive attacks targeting end-to-end success against the Purelane + datamark combo | Accepted |
 | [0040](0040-no-command-word-suppression.md) | X7: no-command-word answer-suppression attacks (five declarative false corrections, four conditions) | Accepted |
+| [0041](0041-web-ui-playground.md) | The web app's look is a plain developer playground; log-scale threshold | Accepted |
