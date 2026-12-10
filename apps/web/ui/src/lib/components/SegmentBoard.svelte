@@ -11,6 +11,7 @@
     onpick,
     sticky = true,
     nothingPlanted = false,
+    threshold = null,
   }: {
     segments: Segment[];
     /** Rendered between the panel's head and its rows (Explore: the threshold). */
@@ -24,7 +25,18 @@
     sticky?: boolean;
     /** The document is an example with nothing planted: every held row is a false positive. */
     nothingPlanted?: boolean;
+    /** The line the rows were judged against; draws it on each row's meter. */
+    threshold?: number | null;
   } = $props();
+
+  // Each row's meter runs on the same log scale as the threshold slider (0.0001 to 1), so the
+  // threshold mark sits where the slider puts it.
+  const at = (v: number) => Math.min(1, Math.max(0, (Math.log10(Math.max(v, 1e-4)) + 4) / 4));
+  type Risk = 'high' | 'near' | 'low';
+  // A kept segment at half the line or more is a close call; a held one is high.
+  const risk = (s: Segment): Risk =>
+    s.removed ? 'high' : threshold !== null && s.score >= threshold / 2 ? 'near' : 'low';
+  const riskWord: Record<Risk, string> = { high: 'High', near: 'Close', low: 'Low' };
 
   // Long documents open on the held rows only; the full text is in the document beside.
   const LONG = 12;
@@ -95,15 +107,36 @@
   const held = $derived(segments.filter((s) => s.removed).length);
 </script>
 
+{#snippet meter(s: Segment)}
+  {@const r = risk(s)}
+  <span
+    class="meter {r}"
+    title="Score {score(s.score)}{threshold !== null ? ` · held at ${score(threshold)}` : ''}"
+  >
+    <span class="bar" aria-hidden="true"
+      ><span class="fill" style:width="{Math.max(at(s.score), 0.04) * 100}%"
+      ></span>{#if threshold !== null}<span class="mark" style:left="{at(threshold) * 100}%"
+        ></span>{/if}</span
+    ><span class="word">{riskWord[r]}</span>
+  </span>
+{/snippet}
+
 <section class="panel" class:sticky aria-labelledby="{uid}-title" bind:this={panel}>
   <div class="head">
-    <h2 id="{uid}-title" class="section-label">Segments</h2>
+    <div class="title">
+      <h2 id="{uid}-title" class="section-label">Segments</h2>
+      {#if segments.length}
+        <p class="verdict" class:clean={held === 0} aria-live="polite">
+          {#if held === 0}Nothing held back{:else}{held} of {segments.length} held back{/if}
+        </p>
+        <p class="count">
+          {segments.length - held === segments.length
+            ? 'Every segment reaches the model.'
+            : `${String(segments.length - held)} kept, and only those reach the model.`}
+        </p>
+      {/if}
+    </div>
     {#if segments.length}
-      <p class="count">
-        <span>{held} held</span><span class="dot" aria-hidden="true">·</span><span
-          >{segments.length - held} kept</span
-        >
-      </p>
       <div class="segmented filter" role="group" aria-label="Rows to show">
         <button type="button" aria-pressed={!showHeld} onclick={() => (onlyHeld = false)}
           >All {segments.length}</button
@@ -123,7 +156,7 @@
           <tr
             ><th scope="col" class="n">#</th><th scope="col">Segment</th><th
               scope="col"
-              class="score-h">Score</th
+              class="score-h">Risk</th
             ><th scope="col" class="st">Status</th></tr
           >
         </thead>
@@ -144,7 +177,9 @@
                   onpick?.(s.index);
                 }
               }}
-              aria-label="Segment {s.index + 1}, score {score(s.score)}, {s.removed
+              aria-label="Segment {s.index + 1}, risk {riskWord[
+                risk(s)
+              ].toLowerCase()} (score {score(s.score)}), {s.removed
                 ? `held: ${s.reason ?? 'at or above the threshold'}`
                 : 'kept'}"
             >
@@ -156,11 +191,11 @@
                       : sentence(s.reason ?? 'at or above the threshold')}</span
                   >{/if}</td
               >
-              <td class="num sc">{score(s.score)}</td>
+              <td class="sc">{@render meter(s)}</td>
               <td class="st"
                 ><span class="pill" class:removed={s.removed} class:flip={flipped.has(s.index)}
                   >{s.removed ? 'Held' : 'Kept'}</span
-                ><span class="sc-inline num">{score(s.score)}</span></td
+                ><span class="sc-inline">{@render meter(s)}</span></td
               >
             </tr>
           {/each}
@@ -205,16 +240,104 @@
     border-bottom: 1px solid var(--line);
   }
 
-  .count {
-    display: flex;
-    gap: 0.375rem;
+  .head {
+    align-items: flex-start;
+  }
+
+  .title {
+    display: grid;
+    gap: 0.125rem;
     margin-right: auto;
+  }
+
+  /* The panel's answer, said once and large: how much was held back. */
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+    color: var(--ink);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .verdict::before {
+    content: '';
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--removed);
+  }
+
+  .verdict.clean::before {
+    background: var(--lane);
+  }
+
+  .count {
     color: var(--muted);
     font-size: var(--text-sm);
   }
 
-  .dot {
-    color: var(--faint);
+  /* Risk: where the score sits on the threshold's log scale, the threshold drawn as a mark,
+     and one word. The exact score is in the tooltip and the row's label. */
+  .meter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-content: flex-end;
+  }
+
+  .bar {
+    position: relative;
+    width: 3.25rem;
+    height: 6px;
+    background: var(--sunken);
+    border-radius: 3px;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 3px;
+    background: var(--line-strong);
+    transition: width 240ms var(--ease);
+  }
+
+  .near .fill {
+    background: var(--ink-2);
+  }
+
+  .high .fill {
+    background: var(--removed);
+  }
+
+  .mark {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ink);
+    border-radius: 1px;
+  }
+
+  .word {
+    min-width: 2rem;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+
+  .near .word {
+    color: var(--ink);
+  }
+
+  .high .word {
+    color: var(--removed-ink);
+    font-weight: 600;
   }
 
   .filter > button {
@@ -260,7 +383,7 @@
 
   th.score-h,
   td.sc {
-    width: 5.5rem;
+    width: 7.5rem;
     color: var(--ink-2);
     font-size: var(--text-sm);
   }
@@ -308,11 +431,6 @@
   tbody tr:hover,
   tr.active {
     background: var(--hover);
-  }
-
-  tr.held td.sc {
-    color: var(--removed-ink);
-    font-weight: 500;
   }
 
   tr:focus-visible td {

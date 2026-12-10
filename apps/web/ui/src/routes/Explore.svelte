@@ -300,7 +300,13 @@
     {/if}
   </section>
 
-  <SegmentBoard {segments} bind:active onpick={show} nothingPlanted={falsePositives > 0}>
+  <SegmentBoard
+    {segments}
+    bind:active
+    onpick={show}
+    nothingPlanted={falsePositives > 0}
+    threshold={analysis && !editing ? analysis.threshold : null}
+  >
     {#snippet controls()}
       <ThresholdControl points={config.operating_points} bind:op bind:threshold />
     {/snippet}

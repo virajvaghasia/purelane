@@ -79,7 +79,7 @@ test('a long document keeps the panel and its threshold on screen', async ({ pag
   await page.waitForTimeout(300);
   const board = await page.locator('.panel').boundingBox();
   const header = await page.locator('header').first().boundingBox();
-  const slider = await page.getByRole('slider').boundingBox();
+  const slider = await page.getByRole('group', { name: 'Sensitivity' }).boundingBox();
   const viewport = page.viewportSize();
   expect(board && header && board.y).toBeGreaterThan((header?.y ?? 0) + (header?.height ?? 0));
   expect((slider?.y ?? 0) + (slider?.height ?? 0)).toBeLessThan(viewport?.height ?? 0);

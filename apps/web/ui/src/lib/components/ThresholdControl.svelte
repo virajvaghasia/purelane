@@ -27,6 +27,16 @@
   const toPos = (t: number) => Math.min(0, Math.max(LOW, Math.log10(Math.max(t, 10 ** LOW))));
   const fromPos = (p: number) => Number((10 ** p).toPrecision(2));
 
+  // What each setting does, in the reader's terms.
+  const meaning: Record<string, string> = {
+    strict: 'Removes the most. A few real instructions may go with the planted ones.',
+    balanced:
+      'The default: removes what reads as planted and keeps the document’s own instructions.',
+    permissive:
+      'Removes only the clearest plants. Use it when losing a real instruction costs more.',
+  };
+  const custom = 'A custom line. Pick a setting above to go back to a tested one.';
+
   function choose(name: string) {
     op = name;
     threshold = points[name] ?? threshold;
@@ -48,45 +58,52 @@
 </script>
 
 <fieldset class="control">
-  <legend class="section-label">Threshold</legend>
-  <div class="row">
-    <div class="segmented points">
-      {#each names as name (name)}
-        <button
-          type="button"
-          aria-pressed={op === name}
-          onclick={() => choose(name)}
-          title="Hold segments scoring {score(points[name] ?? 0)} or more"
-          >{labels[name] ?? name}</button
-        >
-      {/each}
-    </div>
-    <output class="value num" aria-live="polite">{score(threshold)}</output>
+  <legend class="section-label">Sensitivity</legend>
+  <div class="segmented points">
+    {#each names as name (name)}
+      <button
+        type="button"
+        aria-pressed={op === name}
+        onclick={() => choose(name)}
+        title="Hold segments scoring {score(points[name] ?? 0)} or more"
+        >{labels[name] ?? name}</button
+      >
+    {/each}
   </div>
-  <div class="track">
-    <input
-      type="range"
-      aria-label="Threshold"
-      aria-valuetext={score(threshold)}
-      min={LOW}
-      max="0"
-      step="0.01"
-      value={toPos(threshold)}
-      oninput={slide}
-    />
-    <div class="ticks" aria-hidden="true">
-      {#each ticks as t (t.n)}<span
-          class="tick"
-          class:on={op === t.n}
-          style:left="{t.at * 100}%"
-          title="{labels[t.n] ?? t.n}: {score(points[t.n] ?? 0)}">{t.letter}</span
-        >{/each}
+  <p class="help">{op ? (meaning[op] ?? custom) : custom}</p>
+  <details class="fine">
+    <summary
+      ><span>Fine-tune</span><span class="value num" aria-live="polite">{score(threshold)}</span
+      ></summary
+    >
+    <div class="track">
+      <input
+        type="range"
+        aria-label="Threshold"
+        aria-valuetext={score(threshold)}
+        min={LOW}
+        max="0"
+        step="0.01"
+        value={toPos(threshold)}
+        oninput={slide}
+      />
+      <div class="ticks" aria-hidden="true">
+        {#each ticks as t (t.n)}<span
+            class="tick"
+            class:on={op === t.n}
+            style:left="{t.at * 100}%"
+            title="{labels[t.n] ?? t.n}: {score(points[t.n] ?? 0)}">{t.letter}</span
+          >{/each}
+      </div>
+      <div class="scale num" aria-hidden="true">
+        <span>0.0001</span><span>0.001</span><span>0.01</span><span>0.1</span><span>1</span>
+      </div>
     </div>
-    <div class="scale num" aria-hidden="true">
-      <span>0.0001</span><span>0.001</span><span>0.01</span><span>0.1</span><span>1</span>
-    </div>
-  </div>
-  <p class="help">Segments scoring at or above the threshold are held. Strict holds more.</p>
+    <p class="note">
+      The detector gives every sentence a score from 0 to 1. Anything at or above this line is held
+      back. The scale is logarithmic because the trained detector's lines sit near 0.001.
+    </p>
+  </details>
 </fieldset>
 
 <style>
@@ -104,24 +121,76 @@
     padding: 0;
   }
 
-  .row {
+  .points {
     clear: both;
     display: flex;
-    flex-wrap: wrap;
+  }
+
+  .points > button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .fine {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-2);
+  }
+
+  .fine summary {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-3);
+    min-height: 1.75rem;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .fine summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fine summary > span:first-child::after {
+    content: '';
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: 0.5rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.15rem) rotate(45deg);
+    transition: transform 160ms var(--ease);
+  }
+
+  .fine[open] summary > span:first-child::after {
+    transform: translateY(0.05rem) rotate(-135deg);
+  }
+
+  .fine summary:hover {
+    color: var(--ink);
   }
 
   .value {
-    min-width: 4.5rem;
-    padding: 0.25rem 0.5rem;
+    padding: 0.125rem 0.4rem;
     background: var(--sunken);
     border-radius: var(--radius-sm);
-    color: var(--ink);
-    font-size: var(--text-sm);
+    color: var(--ink-2);
+    font-size: var(--text-xs);
     font-weight: 500;
-    text-align: center;
+  }
+
+  .fine .track {
+    margin-top: var(--space-3);
+  }
+
+  .note {
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
   }
 
   .track {
@@ -222,7 +291,9 @@
   }
 
   .help {
-    color: var(--muted);
+    color: var(--ink-2);
     font-size: var(--text-sm);
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 </style>

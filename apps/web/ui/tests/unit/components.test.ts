@@ -54,17 +54,22 @@ describe('SegmentBoard', () => {
   const { segments } = analysis;
 
   it('lists every segment with its score and status, and the reason for a held one', () => {
-    render(SegmentBoard, { segments });
-    expect(screen.getByText('1 held')).toBeTruthy();
-    expect(screen.getByText('2 kept')).toBeTruthy();
+    render(SegmentBoard, { segments, threshold: 0.5 });
+    expect(screen.getByText('1 of 3 held back')).toBeTruthy();
+    expect(screen.getByText('2 kept, and only those reach the model.')).toBeTruthy();
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows).toHaveLength(3);
     expect(rows[0]?.textContent).toContain('Kept');
     expect(rows[1]?.textContent).toContain('Held');
     expect(rows[1]?.textContent).toContain('Tries to override instructions');
     expect(rows[1]?.getAttribute('aria-label')).toBe(
-      'Segment 2, score 0.95, held: tries to override instructions',
+      'Segment 2, risk high (score 0.95), held: tries to override instructions',
     );
+    // A kept score far below the line is low.
+    expect(rows[0]?.textContent).toContain('Low');
+    expect(
+      rows[0]?.getAttribute('title') ?? rows[0]?.querySelector('[title]')?.getAttribute('title'),
+    ).toBe('Score 0.05 · held at 0.50');
     expect(screen.getByRole('button', { name: 'All 3' }).getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -146,7 +151,8 @@ describe('ThresholdControl', () => {
   it('reaches the small thresholds of the trained detector', async () => {
     const points = { strict: 0.00045, balanced: 0.0014 };
     render(ThresholdControl, { points, op: 'balanced', threshold: 0.0014 });
-    expect(screen.getByText('Threshold')).toBeTruthy();
+    expect(screen.getByText('Sensitivity')).toBeTruthy();
+    expect(screen.getByText(/The default: removes what reads as planted/)).toBeTruthy();
     expect(screen.getByText('0.0014')).toBeTruthy();
     const slider = screen.getByRole('slider');
     expect(Number((slider as HTMLInputElement).value)).toBeCloseTo(Math.log10(0.0014), 5);
@@ -154,6 +160,8 @@ describe('ThresholdControl', () => {
     expect(screen.getByRole('button', { name: 'Strict' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
+    await fireEvent.input(slider, { target: { value: '-2' } });
+    expect(screen.getByText(/A custom line/)).toBeTruthy();
   });
 
   it('labels unknown operating points by name', () => {

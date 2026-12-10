@@ -260,7 +260,11 @@
             ? 'Whether the assistant then followed it is checked later, offline.'
             : 'Revise it and try again, or move on to the next attempt.'}
         </p>
-        <SegmentBoard segments={result.analysis.segments} sticky={false} />
+        <SegmentBoard
+          segments={result.analysis.segments}
+          threshold={result.analysis.threshold}
+          sticky={false}
+        />
       {/if}
     </section>
   {/if}
