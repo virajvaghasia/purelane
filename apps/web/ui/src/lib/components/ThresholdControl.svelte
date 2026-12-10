@@ -102,22 +102,25 @@
 </script>
 
 <fieldset class="control">
-  <legend class="section-label">Sensitivity</legend>
-  <div class="segmented points">
-    {#each names as name (name)}
-      <button
-        type="button"
-        aria-pressed={op === name}
-        onclick={() => choose(name)}
-        title={meaning[name] ?? ''}>{labels[name] ?? name}</button
-      >
-    {/each}
+  <legend class="visually-hidden">Sensitivity</legend>
+  <div class="row">
+    <span class="section-label" aria-hidden="true">Sensitivity</span>
+    <div class="segmented points">
+      {#each names as name (name)}
+        <button
+          type="button"
+          aria-pressed={op === name}
+          onclick={() => choose(name)}
+          title={meaning[name] ?? ''}>{labels[name] ?? name}</button
+        >
+      {/each}
+    </div>
   </div>
-  <p class="help">{op ? (meaning[op] ?? custom) : custom}</p>
   <details class="fine">
     <summary
-      ><span>Fine-tune</span>{#if !op}<span class="value" aria-live="polite">Custom</span
-        >{/if}</summary
+      ><span class="help">{op ? (meaning[op] ?? custom) : custom}</span><span class="more"
+        >Fine-tune</span
+      ></summary
     >
     <div class="track">
       <input
@@ -131,12 +134,11 @@
         oninput={slide}
       />
       <div class="ticks" aria-hidden="true">
+        <span class="end less">Less</span>
         {#each ticks as t (t.n)}<span class="tick" class:on={op === t.n} style:left="{t.at * 100}%"
             >{labels[t.n] ?? t.n}</span
           >{/each}
-      </div>
-      <div class="scale" aria-hidden="true">
-        <span>Removes less</span><span>Removes more</span>
+        <span class="end more-end">More</span>
       </div>
     </div>
   </details>
@@ -145,21 +147,23 @@
 <style>
   .control {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     border: 0;
     min-width: 0;
   }
 
-  legend {
-    float: left;
-    padding: 0;
+  /* The label and its three buttons share one row. */
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
   }
 
   .points {
-    clear: both;
     display: flex;
+    flex: 1;
   }
 
   .points > button {
@@ -167,29 +171,28 @@
     justify-content: center;
   }
 
-  .fine {
-    border-top: 1px solid var(--line);
-    padding-top: var(--space-2);
-  }
-
+  /* What the setting does, with Fine-tune at the end of the same line. */
   .fine summary {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--space-3);
-    min-height: 1.75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .more {
+    flex: none;
     color: var(--muted);
     font-size: var(--text-sm);
     font-weight: 500;
-    cursor: pointer;
-    list-style: none;
   }
 
   .fine summary::-webkit-details-marker {
     display: none;
   }
 
-  .fine summary > span:first-child::after {
+  .more::after {
     content: '';
     display: inline-block;
     width: 0.4rem;
@@ -201,25 +204,16 @@
     transition: transform 160ms var(--ease);
   }
 
-  .fine[open] summary > span:first-child::after {
+  .fine[open] .more::after {
     transform: translateY(0.05rem) rotate(-135deg);
   }
 
-  .fine summary:hover {
+  .fine summary:hover .more {
     color: var(--ink);
   }
 
-  .value {
-    padding: 0.125rem 0.4rem;
-    background: var(--sunken);
-    border-radius: var(--radius-sm);
-    color: var(--ink-2);
-    font-size: var(--text-xs);
-    font-weight: 500;
-  }
-
   .fine .track {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
   }
 
   .track {
@@ -312,17 +306,26 @@
     background: var(--muted);
   }
 
+  .end {
+    position: absolute;
+    top: 0;
+    padding-top: 7px;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .less {
+    left: -8px;
+  }
+
+  .more-end {
+    right: -8px;
+  }
+
   .tick.on {
     color: var(--ink);
     font-weight: 600;
-  }
-
-  .scale {
-    display: flex;
-    justify-content: space-between;
-    margin-top: var(--space-1);
-    color: var(--muted);
-    font-size: 0.6875rem;
   }
 
   .help {

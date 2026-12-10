@@ -184,9 +184,8 @@
     <div class="intro">
       <h1>Strike what an attacker planted. Keep the rest.</h1>
       <p class="lede">
-        Purelane reads a document before an AI assistant does and removes the instructions an
-        attacker slipped into it, while the document’s own instructions still reach the assistant.
-        Try an example or paste your own text.
+        Purelane removes instructions an attacker planted in a document before an AI assistant reads
+        it, and keeps the document’s own.
       </p>
     </div>
     <ExamplePicker {examples} chosen={exampleId} {editing} onpick={pick} onpaste={edit} />
@@ -310,12 +309,13 @@
     grid-column: 1 / -1;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin-bottom: 0;
   }
 
   .intro .lede {
-    max-width: 72ch;
+    max-width: 96ch;
+    margin-top: var(--space-1);
   }
 
   .doc-title {

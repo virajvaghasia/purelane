@@ -150,7 +150,6 @@ describe('ThresholdControl', () => {
     expect(Number(slider.value)).toBeCloseTo(0.75, 5);
     await fireEvent.input(slider, { target: { value: '0.62' } });
     expect(slider.getAttribute('aria-valuetext')).toBe('Custom');
-    expect(screen.getByText('Custom')).toBeTruthy();
     expect(strict.getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByText('Between Balanced and Strict.')).toBeTruthy();
     // Near a mark snaps onto that setting.
@@ -158,7 +157,7 @@ describe('ThresholdControl', () => {
     expect(screen.getByRole('button', { name: 'Permissive' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
-    expect(screen.queryByText('Custom')).toBeNull();
+    expect(slider.getAttribute('aria-valuetext')).toBe('Permissive');
   });
 
   it('reaches the small thresholds of the trained detector without showing them', async () => {
@@ -168,7 +167,7 @@ describe('ThresholdControl', () => {
       op: 'balanced',
       threshold: 0.0014,
     });
-    expect(screen.getByText('Sensitivity')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Sensitivity' })).toBeTruthy();
     expect(screen.getByText(/The default: removes what reads as planted/)).toBeTruthy();
     expect(container.textContent).not.toMatch(/\d\.\d/);
     const slider = screen.getByRole('slider') as HTMLInputElement;
