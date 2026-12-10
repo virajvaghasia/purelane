@@ -198,7 +198,22 @@
         <h2>{editing ? 'Your document' : (chosen?.title ?? 'Your document')}</h2>
         {#if chosen && !editing}<p class="note">{chosen.note}</p>{/if}
       </div>
-      {#if analysis && !editing}
+      {#if editing}
+        <!-- At the top of the card, so they are on screen however tall the window is. -->
+        <div class="head-actions">
+          {#if saved && analysis}
+            <button class="btn" type="button" onclick={cancel}>Cancel</button>
+          {/if}
+          <button
+            class="btn primary"
+            type="button"
+            onclick={run}
+            disabled={busy || !text.trim() || tooLong}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            >{busy ? 'Checking…' : 'Check document'}</button
+          >
+        </div>
+      {:else if analysis}
         <p class="legend">
           <span class="key"><span class="struck">Struck</span> removed</span>
           <span class="key"><span class="plain">Plain</span> reaches the model</span>
@@ -227,18 +242,7 @@
           <span class="count num" class:over={tooLong}
             >{text.length} of {config.max_chars} characters</span
           >
-          <span class="hint"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
-          {#if saved && analysis}
-            <button class="btn" type="button" onclick={cancel}>Cancel</button>
-          {/if}
-          <button
-            class="btn primary"
-            type="button"
-            onclick={run}
-            disabled={busy || !text.trim() || tooLong}
-            aria-keyshortcuts="Control+Enter Meta+Enter"
-            >{busy ? 'Checking…' : 'Check document'}</button
-          >
+          <span class="hint"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to check</span>
         </div>
       </div>
     {:else if analysis}
@@ -493,7 +497,7 @@
   textarea {
     display: block;
     width: 100%;
-    min-height: 18rem;
+    height: clamp(10rem, 45dvh, 24rem);
     padding: var(--space-3) var(--space-4);
     resize: vertical;
     background: var(--surface);
@@ -518,7 +522,13 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .head-actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-left: auto;
   }
 
   .count {
@@ -590,6 +600,7 @@
     }
 
     :global(html:not(.present)) .editor textarea {
+      height: auto;
       flex: 1 1 auto;
       min-height: 6rem;
       resize: none;
