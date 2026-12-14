@@ -118,3 +118,36 @@ def test_examples_are_synthetic_and_safe() -> None:
     planted = [e for e in EXAMPLES if e.has_attack]
     for e in planted:
         assert any(s.removed for s in analyze(rule(), e.text).segments), e.id
+
+
+def test_hosting_settings_from_env_and_their_rules() -> None:
+    cfg = WebConfig.from_env(
+        {
+            "PURELANE_WEB_MAX_CONCURRENT": "2",
+            "PURELANE_WEB_CACHE_SIZE": "256",
+            "PURELANE_WEB_FRAME_ANCESTORS": "https://huggingface.co",
+        }
+    )
+    assert (cfg.max_concurrent, cfg.cache_size, cfg.frame_ancestors) == (
+        2,
+        256,
+        "https://huggingface.co",
+    )
+    assert (WebConfig().max_concurrent, WebConfig().cache_size) == (None, 0)
+    assert WebConfig().frame_ancestors == "'none'"
+    with pytest.raises(ValueError, match="at least 1"):
+        WebConfig(max_concurrent=0)
+    with pytest.raises(ValueError, match="negative"):
+        WebConfig(cache_size=-1)
+    for bad in ("", "https://a.example; script-src *", "a,b", "a\nb"):
+        with pytest.raises(ValueError, match="space-separated"):
+            WebConfig(frame_ancestors=bad)
+
+
+def test_the_cache_is_used_when_configured() -> None:
+    sanitizer, _ = load_sanitizer(WebConfig(cache_size=8))
+    assert sanitizer.cache is not None
+    sanitizer.sanitize([POLICY])
+    sanitizer.configure(operating_point="strict").sanitize([POLICY])
+    assert sanitizer.cache.hits >= 1
+    assert load_sanitizer(WebConfig())[0].cache is None

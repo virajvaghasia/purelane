@@ -1,9 +1,12 @@
 """The public JSON API under ``/api`` (ADR-0013). Errors share the service's shapes: a typed 413
-above :data:`purelane.server.MAX_CHARS` and a typed 422 for invalid input."""
+above :data:`purelane.server.MAX_CHARS`, a typed 422 for invalid input, and a typed 429
+``busy`` when the configured number of checks is already running."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import threading
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 
 from fastapi import APIRouter
 from fastapi.exceptions import RequestValidationError
@@ -11,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from purelane import Sanitizer, __version__
 from purelane.sanitize import DEFAULT_OPERATING_POINT, OPERATING_POINTS
-from purelane.server import MAX_CHARS, PayloadTooLarge
+from purelane.server import MAX_CHARS, PayloadTooLarge, TypedError
 from purelane_web import __version__ as web_version
 from purelane_web.analysis import BASELINES, Analysis, Comparison, analyze, compare
 from purelane_web.config import WebConfig
@@ -69,6 +72,24 @@ def public_router(
     sanitizer: Sanitizer, info: ModelInfo, config: WebConfig, *, redteam_enabled: bool
 ) -> APIRouter:
     router = APIRouter(prefix="/api")
+    cap = config.max_concurrent
+    gate = threading.BoundedSemaphore(cap) if cap else None
+
+    @contextmanager
+    def slot() -> Generator[None]:
+        # Never queue: on a shared CPU a queue only makes every visitor wait longer.
+        if gate is None:
+            yield
+            return
+        if not gate.acquire(blocking=False):
+            raise TypedError(
+                429, "busy", "the demo is busy; try again in a moment", {"Retry-After": "2"}
+            )
+        try:
+            yield
+        finally:
+            gate.release()
+
     points: Mapping[str, float] = getattr(sanitizer.scorer, "operating_points", OPERATING_POINTS)
 
     @router.get("/config")
@@ -95,13 +116,16 @@ def public_router(
 
     @router.post("/analyze")
     def post_analyze(body: AnalyzeRequest) -> Analysis:
-        return analyze(_configured(sanitizer, body), body.text)
+        configured = _configured(sanitizer, body)
+        with slot():
+            return analyze(configured, body.text)
 
     @router.post("/compare")
     def post_compare(body: CompareRequest) -> Comparison:
         configured = _configured(sanitizer, body)
         if body.baseline not in BASELINES:
             raise _invalid("baseline", f"unknown baseline; use one of {sorted(BASELINES)}")
-        return compare(body.text, configured, body.baseline)
+        with slot():
+            return compare(body.text, configured, body.baseline)
 
     return router

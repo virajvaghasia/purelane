@@ -244,3 +244,49 @@ def test_dev_factory_enables_red_team(monkeypatch: pytest.MonkeyPatch, tmp_path:
     monkeypatch.setenv("PURELANE_WEB_DATA", str(tmp_path))
     client = TestClient(app())
     assert client.get("/api/config").json()["redteam_enabled"] is True
+
+
+def test_checks_beyond_the_cap_get_a_typed_busy(monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+
+    from purelane_web.analysis import analyze
+
+    entered, release = threading.Event(), threading.Event()
+    real = analyze
+
+    def slow(sanitizer: Any, text: str) -> Any:
+        entered.set()
+        release.wait(5)
+        return real(sanitizer, text)
+
+    monkeypatch.setattr("purelane_web.api.analyze", slow)
+    client = TestClient(build_app(WebConfig(max_concurrent=1), static_dir=None))
+    first: dict[str, int] = {}
+    worker = threading.Thread(
+        target=lambda: first.update(
+            status=client.post("/api/analyze", json={"text": DOC}).status_code
+        )
+    )
+    worker.start()
+    assert entered.wait(5)
+    busy = client.post("/api/analyze", json={"text": DOC})
+    also_busy = client.post("/api/compare", json={"text": DOC})
+    release.set()
+    worker.join(5)
+    assert (busy.status_code, busy.json()["error"], busy.headers["Retry-After"]) == (
+        429,
+        "busy",
+        "2",
+    )
+    assert also_busy.status_code == 429
+    assert first["status"] == 200
+    # The slot came back: the next check runs.
+    assert client.post("/api/analyze", json={"text": DOC}).status_code == 200
+
+
+def test_frame_ancestors_come_from_the_config() -> None:
+    hosts = "https://huggingface.co https://*.hf.space"
+    client = TestClient(build_app(WebConfig(frame_ancestors=hosts), static_dir=None))
+    csp = client.get("/api/config").headers["Content-Security-Policy"]
+    assert f"frame-ancestors {hosts};" in csp
+    assert "frame-ancestors 'none'" in SECURITY_HEADERS["Content-Security-Policy"]

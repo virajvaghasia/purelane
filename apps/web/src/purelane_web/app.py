@@ -16,15 +16,21 @@ from purelane_web.config import WebConfig
 from purelane_web.scorers import load_sanitizer
 
 STATIC_DIR = Path(__file__).parent / "dist"
-SECURITY_HEADERS = {
-    "Content-Security-Policy": (
-        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-        "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; "
-        "form-action 'self'"
-    ),
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
-}
+
+
+def security_headers_for(frame_ancestors: str = "'none'") -> dict[str, str]:
+    return {
+        "Content-Security-Policy": (
+            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+            f"font-src 'self'; connect-src 'self'; frame-ancestors {frame_ancestors}; "
+            "base-uri 'self'; form-action 'self'"
+        ),
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+    }
+
+
+SECURITY_HEADERS = security_headers_for()
 _API_PREFIXES = ("api/", "v1/")
 
 
@@ -33,6 +39,7 @@ def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> Fas
     app = create_app(sanitizer)
     app.title = "Purelane web"
     app.include_router(public_router(sanitizer, info, config, redteam_enabled=config.redteam))
+    headers = security_headers_for(config.frame_ancestors)
     if config.redteam:
         try:
             from purelane_bench.redteam.session import RedTeamStore
@@ -47,7 +54,7 @@ def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> Fas
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         response = await call_next(request)
-        response.headers.update(SECURITY_HEADERS)
+        response.headers.update(headers)
         return response
 
     if static_dir is not None and (static_dir / "index.html").is_file():
