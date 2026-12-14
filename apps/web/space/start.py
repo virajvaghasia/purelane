@@ -1,0 +1,52 @@
+"""Start the Purelane demo Space: download one pinned model revision, check it, serve the app.
+
+Settings (Space variables and secrets):
+- ``PURELANE_MODEL_REPO``: the model repo id (required).
+- ``PURELANE_MODEL_REVISION``: the full 40-character commit of that repo (required; a branch
+  name is refused, so a push to the model repo never changes the live demo by itself).
+- ``HF_TOKEN``: a read token, while the model repo is private.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+NEEDED = ("model.onnx", "head.onnx", "detector.json", "embedder.json", "parity.json")
+MODEL_DIR = Path.home() / "model"
+
+
+def main() -> int:
+    repo = os.environ.get("PURELANE_MODEL_REPO", "")
+    revision = os.environ.get("PURELANE_MODEL_REVISION", "")
+    if not repo or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        print(
+            "start: set PURELANE_MODEL_REPO and a 40-character PURELANE_MODEL_REVISION",
+            file=sys.stderr,
+        )
+        return 2
+    from huggingface_hub import snapshot_download  # pyright: ignore[reportUnknownVariableType]
+
+    path = Path(snapshot_download(repo, revision=revision, local_dir=MODEL_DIR))
+    missing = [name for name in NEEDED if not (path / name).is_file()]
+    if missing or any(path.glob("*int8*")):
+        # ADR-0035: fp32 only; an int8 file here means the wrong export was uploaded.
+        print(
+            f"start: bad checkpoint in {repo}@{revision}: missing {missing} or int8 present",
+            file=sys.stderr,
+        )
+        return 2
+    env = dict(
+        os.environ, PURELANE_WEB_CHECKPOINT=str(path), HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1"
+    )
+    env.pop("HF_TOKEN", None)  # the app never needs it
+    port = os.environ.get("PORT", "7860")
+    # A Space must listen on every interface; the app allows it only with PURELANE_WEB_PUBLIC.
+    argv = ["purelane-web", "serve", "--host", "0.0.0.0", "--port", port]  # noqa: S104
+    os.execvpe(argv[0], argv, env)  # noqa: S606  # fixed argv, no shell
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
