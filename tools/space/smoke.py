@@ -7,6 +7,7 @@ red-team routes, that the frame and security headers are right, that oversize in
 the typed 413, and that every built-in example gets the expected decisions. Use
 ``--record FILE`` on a reference deployment (e.g. CARC) to write those decisions, then
 ``--expect FILE`` on the new host: the same checkpoint must make the same decisions.
+``--reference`` checks a loopback copy (not the public build).
 ``--burst N`` sends N checks at once; each one must succeed or get the typed 429 ``busy``.
 For a private Space, pass a read token in ``HF_TOKEN``. Exit status 1 when a check fails.
 """
@@ -25,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any, cast
 
 TIMEOUT_S = 120.0
+SPACE_FRAME_ANCESTORS = "https://huggingface.co https://*.hf.space"
 
 
 class Client:
@@ -96,7 +98,10 @@ def run(args: argparse.Namespace) -> int:
         return 1
     cfg = cast("dict[str, Any]", cfg)
     rep.check(cfg["model_kind"] == "onnx" and cfg["notice"] is None, "trained model", cfg["model"])
-    rep.check(cfg["public"] is True and cfg["redteam_enabled"] is False, "public build")
+    if args.reference:
+        rep.check(cfg["redteam_enabled"] is False, "red team off")
+    else:
+        rep.check(cfg["public"] is True and cfg["redteam_enabled"] is False, "public build")
     status, _ = c.json("POST", "/api/redteam/start", {})
     rep.check(status in (404, 405), "no red-team routes", f"HTTP {status}")
 
@@ -125,6 +130,9 @@ def run(args: argparse.Namespace) -> int:
         got[ex["id"]] = decisions(a)
         if ex["has_attack"]:
             rep.check(bool(got[ex["id"]]), f"  {ex['id']}: attack removed")
+        elif got[ex["id"]]:
+            # Not a failure (a false alarm is the model's, not the deployment's), but visible.
+            print(f"WARN    {ex['id']}: clean example, segments {got[ex['id']]} removed")
         if expected:
             rep.check(
                 expected.get(ex["id"]) == got[ex["id"]],
@@ -167,11 +175,15 @@ def main() -> int:
     p.add_argument("--expect", help="compare the decisions with this recorded file")
     p.add_argument("--burst", type=int, default=0, help="send N checks at once")
     p.add_argument(
-        "--frame-ancestors",
-        default="https://huggingface.co https://*.hf.space",
-        help="expected CSP frame-ancestors value",
+        "--reference",
+        action="store_true",
+        help="a loopback reference copy: not the public build, frames refused",
     )
-    return run(p.parse_args())
+    p.add_argument("--frame-ancestors", help="expected CSP frame-ancestors value")
+    args = p.parse_args()
+    if args.frame_ancestors is None:
+        args.frame_ancestors = "'none'" if args.reference else SPACE_FRAME_ANCESTORS
+    return run(args)
 
 
 if __name__ == "__main__":
