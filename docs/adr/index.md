@@ -48,3 +48,4 @@ one of its open items; a new ADR replaces it.
 | [0040](0040-no-command-word-suppression.md) | X7: no-command-word answer-suppression attacks (five declarative false corrections, four conditions) | Accepted |
 | [0041](0041-web-ui-playground.md) | The web app's look is a plain developer playground; log-scale threshold | Accepted |
 | [0042](0042-x8-document-formats.md) | X8: injections in logs, issues, CSV, changelogs, READMEs and resumes; shipped vs line-split segmenter, reading rule fixed before the run | Accepted; logs and CSV unsupported, line splitter not adopted |
+| [0043](0043-record-aware-segmentation.md) | Logs and delimited tables are segmented line by line in the sanitizer (80% record lines); ship rule fixed before the run | Accepted |

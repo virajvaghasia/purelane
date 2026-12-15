@@ -9,6 +9,12 @@
    or brackets) and whitespace, unless the word before is a known abbreviation, or the next
    character is lowercase after a period.
 
+With ``split_records=True`` (the sanitizer's default; ADR-0043), a block of three or more
+lines, at least 80% of them records, is cut into one segment per line instead of sentences:
+the lines start with a timestamp or log level (a log), or have the same number (three or more)
+of delimited fields, nearly all non-empty (a CSV/TSV/pipe table). Such lines carry no
+sentence punctuation, so step 3 would keep a whole log or table as one segment.
+
 The result is a list of ``(sep_before, text)`` pieces whose concatenation is the input without
 its trailing whitespace, byte for byte; segment text never starts or ends with whitespace.
 :class:`SentenceSplitter` lets a model-based splitter (wtpsplit SaT) replace step 3.
@@ -16,6 +22,7 @@ its trailing whitespace, byte for byte; segment text never starts or ends with w
 
 from __future__ import annotations
 
+import csv
 import re
 from collections.abc import Callable, Sequence
 
@@ -26,6 +33,11 @@ SentenceSplitter = Callable[[str], list[Span]]
 _PROTECTED = re.compile(r"```.*?(?:```|\Z)|<!--.*?(?:-->|\Z)", re.DOTALL)
 _HEADER = re.compile(r"[ \t]*#{1,6}(?:[ \t]|$)")
 _LIST_ITEM = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]")
+_LOG_LINE = re.compile(
+    r"\s*(?:\[?\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}|\[?\d{2}:\d{2}:\d{2}\b"
+    r"|\[?(?:TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL|CRITICAL)\b)"
+)
+_DELIMITERS = (",", "\t", "|", ";")
 _BOUNDARY = re.compile(r"[.!?][\"')\]\u201d\u2019]*(\s+)")
 _MARKER_ONLY = re.compile(r"(?:\d{1,3}|[A-Za-z])[.)]")
 _ABBREVIATIONS = frozenset(
@@ -105,6 +117,47 @@ def _blocks(text: str, offset: int) -> list[Span]:
     return blocks
 
 
+def _fields(line: str) -> int:
+    """Delimited fields in ``line`` (at most one empty) for the best delimiter; 1 if none."""
+    line = line.strip()
+    best = 1
+    for delimiter in _DELIMITERS:
+        if delimiter not in line:
+            continue
+        row = next(csv.reader([line], delimiter=delimiter))
+        if sum(bool(cell.strip()) for cell in row) >= len(row) - 1:
+            best = max(best, len(row))
+    return best
+
+
+def record_lines(block: str) -> list[Span] | None:
+    """One span per non-empty line if ``block`` is a log or a delimited table, else None.
+
+    At least 80% of three or more lines must be records of one kind, so one prose line
+    planted in a log does not turn the log back into a single segment.
+    """
+    spans: list[Span] = []
+    pos = 0
+    for line in block.split("\n"):
+        if line.strip():
+            spans.append((pos, pos + len(line)))
+        pos += len(line) + 1
+    if len(spans) < 3:
+        return None
+    lines = [block[s:e] for s, e in spans]
+    need = -(-4 * len(lines) // 5)  # ceil(0.8 n)
+    if sum(bool(_LOG_LINE.match(line)) for line in lines) >= need:
+        return spans
+    counts: dict[int, int] = {}
+    for line in lines:
+        n = _fields(line)
+        if n >= 3:
+            counts[n] = counts.get(n, 0) + 1
+    if counts and max(counts.values()) >= need:
+        return spans
+    return None
+
+
 def _trim(text: str, start: int, end: int) -> Span | None:
     while start < end and text[start].isspace():
         start += 1
@@ -113,7 +166,9 @@ def _trim(text: str, start: int, end: int) -> Span | None:
     return (start, end) if start < end else None
 
 
-def segment(text: str, splitter: SentenceSplitter = rule_sentences) -> list[Piece]:
+def segment(
+    text: str, splitter: SentenceSplitter = rule_sentences, *, split_records: bool = False
+) -> list[Piece]:
     """Split ``text`` into ``(sep_before, segment)`` pieces (see the module docstring)."""
     body = text.rstrip()
     units: list[Span] = []
@@ -129,7 +184,10 @@ def segment(text: str, splitter: SentenceSplitter = rule_sentences) -> list[Piec
             units.append((start, end))
             continue
         for b_start, b_end in _blocks(body[start:end], start):
-            units.extend((b_start + s, b_start + e) for s, e in splitter(body[b_start:b_end]))
+            block = body[b_start:b_end]
+            records = record_lines(block) if split_records else None
+            inner = records if records is not None else splitter(block)
+            units.extend((b_start + s, b_start + e) for s, e in inner)
     pieces: list[Piece] = []
     prev_end = 0
     for start, end in units:

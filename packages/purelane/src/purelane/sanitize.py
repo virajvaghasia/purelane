@@ -126,6 +126,7 @@ class Sanitizer:
         action: Action = "remove",
         mode: Mode = "auto",
         cache: ScoreCache | None = None,
+        split_records: bool = True,
     ) -> None:
         points: Mapping[str, float] = getattr(scorer, "operating_points", OPERATING_POINTS)
         if threshold is None:
@@ -150,6 +151,8 @@ class Sanitizer:
         self.mode: Literal["full", "fast"] = resolve_mode(mode)
         # Optional (purelane.cache): reuses the scores of passages seen before.
         self.cache = cache
+        # ADR-0043: logs and delimited tables are scored line by line.
+        self.split_records = split_records
 
     @classmethod
     def from_pretrained(
@@ -162,6 +165,7 @@ class Sanitizer:
         mode: Mode | None = None,
         device: str | None = None,
         cache: ScoreCache | None = None,
+        split_records: bool = True,
     ) -> Sanitizer:
         """A sanitizer on a saved checkpoint directory. ``model.onnx`` runs on CPU with
         onnxruntime (the ``onnx`` extra; mode defaults to fast); otherwise ``model.safetensors``
@@ -193,6 +197,7 @@ class Sanitizer:
             action=action,
             mode=mode or default_mode,
             cache=cache,
+            split_records=split_records,
         )
 
     def configure(
@@ -213,6 +218,7 @@ class Sanitizer:
             action=action or self.action,
             mode=self.mode,
             cache=self.cache,
+            split_records=self.split_records,
         )
 
     def _removed(self, score: float) -> bool:
@@ -230,7 +236,8 @@ class Sanitizer:
             return []
         if self.cache is None:
             return self.scorer.score(texts)
-        key = cache_key(passage, f"{self.scorer.name}@{self.scorer.version}", mode)
+        layout = f"{mode}+records" if self.split_records else mode
+        key = cache_key(passage, f"{self.scorer.name}@{self.scorer.version}", layout)
         found = self.cache.get(key)
         if found is not None:
             return found
@@ -241,7 +248,7 @@ class Sanitizer:
         return scores
 
     def _one(self, passage: str, mode: Literal["full", "fast"]) -> SanitizeResult:
-        pieces = segment(passage)
+        pieces = segment(passage, split_records=self.split_records)
         spans = segment_spans(pieces)
         scores = self._scores(passage, [t for _, t in pieces], mode)
         segments: list[SegmentResult] = []

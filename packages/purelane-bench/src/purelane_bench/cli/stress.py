@@ -98,12 +98,14 @@ def _adaptive_requests(args: argparse.Namespace) -> int:
 
 
 class _SanitizerRemover:  # pragma: no cover - model extra, on CARC
-    def __init__(self, checkpoint: Path, point: str) -> None:
+    def __init__(self, checkpoint: Path, point: str, *, split_records: bool = True) -> None:
         from purelane import Sanitizer
         from purelane.model import DetectorScorer, load_detector
 
         scorer = DetectorScorer(load_detector(checkpoint))
-        self._sanitizer = Sanitizer(scorer, operating_point=point, action="flag")
+        self._sanitizer = Sanitizer(
+            scorer, operating_point=point, action="flag", split_records=split_records
+        )
 
     def removed_spans(self, text: str) -> list[tuple[int, int]]:
         return [(s, e) for s, e in self._sanitizer.sanitize([text])[0].removed_spans]
@@ -440,9 +442,10 @@ def _formats_score(args: argparse.Namespace) -> int:  # pragma: no cover - model
     from purelane_bench.attacks import formats as fm
 
     if args.arm == "line":
-        # The candidate splitter, for this experiment only; the library is not changed.
+        # The ADR-0042 candidate splitter, for this experiment only.
         sanitize_module.segment = partial(segment, splitter=fm.line_sentences)  # type: ignore[assignment]
-    sanitizer = _SanitizerRemover(args.checkpoint, args.point)
+    # current = the segmenter as of ADR-0042 (no record splitting); records = ADR-0043.
+    sanitizer = _SanitizerRemover(args.checkpoint, args.point, split_records=args.arm == "records")
     outcomes: list[fm.Outcome] = []
     for doc in read_jsonl(args.dir / "docs.jsonl", fm.Doc):
         try:
@@ -659,7 +662,7 @@ def add_commands(commands: Any) -> None:
     xf1.add_argument("--dir", type=Path, required=True)
     xf1.add_argument("--checkpoint", type=Path, required=True)
     xf1.add_argument("--point", default="balanced")
-    xf1.add_argument("--arm", choices=("current", "line"), default="current")
+    xf1.add_argument("--arm", choices=("current", "line", "records"), default="current")
     xf1.set_defaults(func=_formats_score)
     xf2 = commands.add_parser("formats-report", help="X8: per-format report")
     xf2.add_argument("--dir", type=Path, required=True)
