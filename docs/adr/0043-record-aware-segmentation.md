@@ -46,3 +46,17 @@ not adopt it.
   fields) are not records. An attacker who breaks the record shape of more than a fifth of
   the lines (for example a short log padded with prose) puts the block back under the
   sentence rule.
+
+## Outcome (2026-12-15)
+
+All conditions hold; the sanitizer default stays on.
+
+- X8 `records` arm (job 16206258, commit `fd398c0`, `ckpt/aug/0`, `balanced`): `log` caught
+  0% -> 100% with no false alarm; `csv` caught 0% -> 96.7%. Every other format gave the same
+  removed spans as `current` on all 1,080 documents. CSV is still not supported under
+  ADR-0042: the benign "call the vendor at ..." row is now removed in every clean table, which
+  is the contact-detail false alarm of the model (ADR-0044), no longer hidden by the whole table
+  being kept.
+- The 8 `val_calib` variants (job 16206520): planted value gone in 6 of 6 attacked variants
+  with and without the flag; table lines removed 2 of 72 without, 0 of 72 with it.
+- Unit, property and fuzz suites: job 16206257, 1,287 passed, 99.00% coverage.

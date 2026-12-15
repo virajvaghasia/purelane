@@ -45,6 +45,11 @@ Purelane model**, and no result produced with it is reported as Purelane's.
 s = Sanitizer.from_pretrained("ckpt/onnx/aug0", operating_point="balanced")
 ```
 
+**Logs and tables.** A block of three or more lines, at least 80% of them log lines (a
+leading timestamp or log level) or rows with the same number of delimited fields, is scored
+one line per segment, so one planted log line or CSV row can be removed without the rest
+(ADR-0043). Prose keeps the sentence rule. `Sanitizer(..., split_records=False)` turns this off.
+
 **Cache.** `Sanitizer(..., cache=ScoreCache(n))` (also on `from_pretrained`) keeps the segment
 scores of the last `n` distinct passages (`purelane.cache`). A passage seen before skips the
 model; the key is a SHA-256 of the passage, the scorer and the mode, so the result is the same
