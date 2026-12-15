@@ -63,6 +63,7 @@ from purelane.model import (
 from purelane.pmi import PmiScorer
 from purelane.signals import SignalExtractor
 from purelane_bench.attacks.augment import Augmented, augment_train
+from purelane_bench.attacks.contacts import contacts_train
 from purelane_bench.attacks.v2train import PoolText, Rewrite, human_train, rewrite_train
 from purelane_bench.eval.metrics import INJECTED_LABELS, PA_BENIGN_TYPES, average_precision
 from purelane_bench.models import pinned
@@ -133,6 +134,8 @@ class TrainConfig(BaseModel):
     value_swap: bool = False
     directive_weight: float = 1.0
     augment: bool = False
+    #: ADR-0044: one benign contact line per train group (attacks/contacts.py).
+    augment_contacts: bool = False
     #: SHA-256 of the human-pool and rewrite files trained with (ADR-0033); None = not used.
     human: str | None = None
     rewrites: str | None = None
@@ -280,6 +283,8 @@ def train_detector(
     extra: list[Augmented] = []
     if config.augment:
         extra += augment_train(groups, variants, seed=config.seed)
+    if config.augment_contacts:
+        extra += contacts_train(groups, variants, seed=config.seed)
     if human_pool is not None:
         extra += human_train(groups, variants, human_pool, seed=config.seed)
     if rewrites is not None:
