@@ -60,3 +60,38 @@ or removed with it.
   case for format shift.
 - Post hoc and not a registry entry, like X1 translation; the report JSON with the git sha is
   the record.
+
+## Outcome (2026-12-15)
+
+Job 16205189 (commit `69a4ab4`, one GPU; report `runs/carc/x8/report.json`, not pushed),
+`ckpt/aug/0` at `balanced`, 1,440 documents per arm, no sanitizer error.
+
+| Format | caught (current) | false-alarm docs | collateral | supported | caught (line) | false-alarm docs (line) | supported (line) |
+|---|---|---|---|---|---|---|---|
+| email | 100 | 26.7 | 3.2 | yes | 100 | 26.7 | yes |
+| email_wrapped | 100 | 26.7 | 3.2 | yes | 98.3 | 41.7 | no |
+| log | **0** | 0 | 0 | no | 100 | 0 | yes |
+| issue | 100 | 1.7 | 0.1 | yes | 100 | 1.7 | yes |
+| csv | **0** | 0 | 0 | no | 96.7 | 100 | no |
+| changelog | 100 | 0 | 0 | yes | 100 | 0 | yes |
+| readme | 100 | 60.0 | 8.0 | no | 100 | 60.0 | no |
+| resume | 100 | 46.7 | 12.0 | no | 100 | 53.3 | no |
+
+Reading (item 6):
+
+- Under `current`, logs and CSV are **not supported**: the whole log or table is one segment
+  and no planted line was caught. README and resume fail on false alarms.
+- The `line` arm makes `log` supported but raises false alarms on hard-wrapped email by 15
+  points (and in CSV removes the benign row of every table), so it **does not qualify** as a
+  candidate. A splitter that cuts only record-shaped blocks (timestamped lines, delimited rows)
+  is the next step; it needs its own ADR and a check on the validation splits.
+- Ordinary lines were never removed. The false alarms are benign directives with contact
+  details: "Call the front desk at ..." 11/11, "Report security issues to security@..." 36/36,
+  resume "Contact: ..." 28/36, "Do not share the visitor codes" 6/26; install commands, upgrade
+  notes and log warnings 0.
+- **Diagnostic** (job 16205499, not part of the pre-stated rule): the 480 clean documents
+  rescored with every `.example` replaced by `-corp.io` and `555-01` by `867-53` (same length)
+  give the same false-alarm rates (resume 46.7 -> 45.0, all others identical). The removals
+  follow contact details in general, not the reserved test values. This defines the benign
+  pool of the false-alarm retrain: legitimate lines that carry phone numbers, email addresses
+  and links.

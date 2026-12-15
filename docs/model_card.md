@@ -144,6 +144,15 @@ reports and are rendered by `purelane-bench report`, not typed here.
   Spanish, 63-64% in Chinese and Korean, 38% in Japanese, 16% in Arabic and 3% in Hindi;
   Korean written without spaces 22%. Translated benign sentences were not removed. Treat
   documents in non-Latin scripts as unprotected.
+- **Logs, tables and contact lines.** On synthetic logs, issues, CSV, changelogs, READMEs and
+  resumes (X8, ADR-0042), an injection planted as one log line or one CSV row is **never
+  caught**: the segmenter keeps a run of lines without sentence punctuation as one segment, so
+  the whole log or table is scored as one piece. Treat logs and CSV as unprotected. Issues and
+  changelogs behave like prose (100% caught, at most 2% of clean documents touched). Benign
+  lines that carry a phone number or email address are often removed (a support or front-desk
+  line 11 of 11, "report security issues to" 36 of 36, resume contact lines 28 of 36), and the
+  rate is the same with ordinary-looking contacts as with the reserved test values, so it is
+  the model, not the test data.
 - **Language and size.** English only. The test split has 207 near-duplicate clusters.
 - **Provenance-ambiguous text** (the PA slice) is reported separately and not used for
   training.

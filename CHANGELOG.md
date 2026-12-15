@@ -9,6 +9,12 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- X8 document formats (ADR-0042, job 16205189): synthetic logs, issues, CSV, changelogs,
+  READMEs and resumes. An injection planted as a log line or CSV row is never caught (the
+  whole log or table is one segment); issues and changelogs behave like prose. Benign lines
+  with phone numbers or email addresses are often removed, with real-looking contacts as much
+  as with the reserved test values. A naive line-break splitter fixes logs but hurts
+  hard-wrapped email, so it is not adopted.
 - Exact score cache (`purelane.cache.ScoreCache`, `PURELANE_CACHE_SIZE`, cache counts on
   `/metrics`): repeated passages skip the model. On 540 replayed RAG requests (CPU) p50 fell
   from 5.97 s to 1.40 s and p95 from 12.3 s to 6.1 s. `purelane-bench latency --contexts`
