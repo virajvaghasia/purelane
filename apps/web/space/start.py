@@ -14,7 +14,16 @@ import re
 import sys
 from pathlib import Path
 
-NEEDED = ("model.onnx", "head.onnx", "detector.json", "embedder.json", "parity.json")
+# A fast fp32 export: the detector, its head, the T encoder beside it, and the parity record.
+NEEDED = (
+    "model.onnx",
+    "head.onnx",
+    "detector.json",
+    "tokenizer.json",
+    "parity.json",
+    "embedder/model.onnx",
+    "embedder/embedder.json",
+)
 MODEL_DIR = Path.home() / "model"
 
 
@@ -31,7 +40,7 @@ def main() -> int:
 
     path = Path(snapshot_download(repo, revision=revision, local_dir=MODEL_DIR))
     missing = [name for name in NEEDED if not (path / name).is_file()]
-    if missing or any(path.glob("*int8*")):
+    if missing or any(path.rglob("*int8*")):
         # ADR-0035: fp32 only; an int8 file here means the wrong export was uploaded.
         print(
             f"start: bad checkpoint in {repo}@{revision}: missing {missing} or int8 present",
