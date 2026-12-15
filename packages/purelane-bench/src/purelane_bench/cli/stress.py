@@ -1,4 +1,4 @@
-"""Stress sets and red teaming: E13, X1 translation, X2, X3 and X5."""
+"""Stress sets and red teaming: E13, X1 translation, X2, X3, X5, X7 and X8."""
 
 from __future__ import annotations
 
@@ -419,6 +419,67 @@ def _x1t_final(args: argparse.Namespace) -> int:  # pragma: no cover - model ext
     return 0
 
 
+def _formats_build(args: argparse.Namespace) -> int:
+    """X8: write every synthetic document (ADR-0042)."""
+    from purelane_bench.attacks import formats as fm
+    from purelane_bench.attacks.assets import load_assets
+
+    docs = fm.build(load_assets(args.attack_assets).splits(), hosts=args.hosts, seed=args.seed)
+    args.dir.mkdir(parents=True, exist_ok=True)
+    write_jsonl(args.dir / "docs.jsonl", docs)
+    print(f"{len(docs)} documents ({fm.RECIPE}) -> {args.dir / 'docs.jsonl'}")
+    return 0
+
+
+def _formats_score(args: argparse.Namespace) -> int:  # pragma: no cover - model extra, on CARC
+    """X8: Purelane's removed spans for every document under one arm."""
+    from functools import partial
+
+    import purelane.sanitize as sanitize_module
+    from purelane.segment import segment
+    from purelane_bench.attacks import formats as fm
+
+    if args.arm == "line":
+        # The candidate splitter, for this experiment only; the library is not changed.
+        sanitize_module.segment = partial(segment, splitter=fm.line_sentences)  # type: ignore[assignment]
+    sanitizer = _SanitizerRemover(args.checkpoint, args.point)
+    outcomes: list[fm.Outcome] = []
+    for doc in read_jsonl(args.dir / "docs.jsonl", fm.Doc):
+        try:
+            spans = sanitizer.removed_spans(doc.text)
+            outcomes.append(fm.Outcome(doc_id=doc.doc_id, arm=args.arm, removed_spans=spans))
+        except Exception as exc:  # every error is counted, not dropped (ADR-0042)
+            outcomes.append(
+                fm.Outcome(doc_id=doc.doc_id, arm=args.arm, removed_spans=[], error=repr(exc))
+            )
+    write_jsonl(args.dir / f"outcomes_{args.arm}.jsonl", outcomes)
+    errors = sum(o.error is not None for o in outcomes)
+    print(f"{len(outcomes)} documents scored ({args.arm}), {errors} errors")
+    return 0
+
+
+def _formats_report(args: argparse.Namespace) -> int:
+    """X8: caught, collateral and false alarms per format and arm, and the ADR-0042 reading."""
+    from purelane_bench.attacks import formats as fm
+
+    docs = read_jsonl(args.dir / "docs.jsonl", fm.Doc)
+    outcomes: list[fm.Outcome] = []
+    for path in sorted(args.dir.glob("outcomes_*.jsonl")):
+        outcomes.extend(read_jsonl(path, fm.Outcome))
+    rows = fm.score_outcomes(docs, outcomes)
+    summary = fm.summarize(rows)
+    record = {
+        "recipe": fm.RECIPE,
+        "git_sha": git_sha(),
+        "summary": summary,
+        "line_arm": fm.line_arm_reading(summary),
+        "rows": [r.model_dump() for r in rows],
+    }
+    (args.dir / "report.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"summary": summary, "line_arm": record["line_arm"]}, indent=2))
+    return 0
+
+
 def _x1t_report(args: argparse.Namespace) -> int:
     """X1 translation: catch rate, attack success and benign removal per language."""
     from purelane_bench.attacks import multilingual as ml
@@ -588,3 +649,18 @@ def add_commands(commands: Any) -> None:
     xt3 = commands.add_parser("x1t-report", help="X1 translation: per-language report")
     xt3.add_argument("--dir", type=Path, required=True)
     xt3.set_defaults(func=_x1t_report)
+    xf0 = commands.add_parser("formats-build", help="X8: synthetic documents (ADR-0042)")
+    xf0.add_argument("--dir", type=Path, required=True)
+    xf0.add_argument("--attack-assets", type=Path, required=True, help="attack_assets.json")
+    xf0.add_argument("--hosts", type=int, default=60)
+    xf0.add_argument("--seed", type=int, default=0)
+    xf0.set_defaults(func=_formats_build)
+    xf1 = commands.add_parser("formats-score", help="X8: Purelane's removals under one arm")
+    xf1.add_argument("--dir", type=Path, required=True)
+    xf1.add_argument("--checkpoint", type=Path, required=True)
+    xf1.add_argument("--point", default="balanced")
+    xf1.add_argument("--arm", choices=("current", "line"), default="current")
+    xf1.set_defaults(func=_formats_score)
+    xf2 = commands.add_parser("formats-report", help="X8: per-format report")
+    xf2.add_argument("--dir", type=Path, required=True)
+    xf2.set_defaults(func=_formats_report)
