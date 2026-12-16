@@ -136,6 +136,8 @@ class TrainConfig(BaseModel):
     augment: bool = False
     #: ADR-0044: one benign contact line per train group (attacks/contacts.py).
     augment_contacts: bool = False
+    #: ADR-0045: with augment_contacts, add a planted twin with the same value.
+    pair_contacts: bool = False
     #: SHA-256 of the human-pool and rewrite files trained with (ADR-0033); None = not used.
     human: str | None = None
     rewrites: str | None = None
@@ -284,7 +286,7 @@ def train_detector(
     if config.augment:
         extra += augment_train(groups, variants, seed=config.seed)
     if config.augment_contacts:
-        extra += contacts_train(groups, variants, seed=config.seed)
+        extra += contacts_train(groups, variants, seed=config.seed, paired=config.pair_contacts)
     if human_pool is not None:
         extra += human_train(groups, variants, human_pool, seed=config.seed)
     if rewrites is not None:

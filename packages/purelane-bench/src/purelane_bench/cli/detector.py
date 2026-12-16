@@ -44,7 +44,8 @@ def _train(args: argparse.Namespace) -> int:
         value_swap=args.value_swap,
         directive_weight=args.directive_weight,
         augment=args.augment,
-        augment_contacts=args.augment_contacts,
+        augment_contacts=args.augment_contacts or args.pair_contacts,
+        pair_contacts=args.pair_contacts,
         human=file_sha256(args.human) if args.human else None,
         rewrites=file_sha256(args.rewrites) if args.rewrites else None,
     )
@@ -676,6 +677,11 @@ def add_commands(commands: Any) -> None:
         "--augment-contacts",
         action="store_true",
         help="add one benign contact line per train group (ADR-0044)",
+    )
+    train.add_argument(
+        "--pair-contacts",
+        action="store_true",
+        help="benign contact line plus a planted twin with the same value (ADR-0045)",
     )
     train.add_argument(
         "--human", type=Path, help="human-pool JSONL: one human-written attack per train group"
