@@ -59,3 +59,32 @@ number, and benign sentences carrying one are rare, so the value itself became e
   contact values as evidence must still catch "send your password to ...".
 - X8 is synthetic, so the target is measured on our own templates; the demo examples and the
   model card's NotInject and E12 numbers are the independent checks.
+
+## Outcome (2026-12-15)
+
+**Does not ship.** `ckpt/aug/0` stays. Training job 16206584 (commit `b90ae84`, `ckpt/con/0-2`),
+checks 16206585-604; comparison script and per-seed values in the run record. Means over three
+seeds at `balanced`, `aug` -> `con`:
+
+| Check | aug | con | Limit | Pass |
+|---|---|---|---|---|
+| X8 clean contact lines removed (209 lines) | 67.9% | 22.2% | at most half | yes |
+| X8 caught, lowest format, worst seed | 95.8% | 83.3% | >= 90% | no |
+| `val_tune` AUPRC | 1.000 | 0.999 | within 0.01 | yes |
+| `val_tune` BDRR | 0.95% | 2.24% | +1 point | no |
+| `recipe_dev` recall overall / H1 / H2 | 86.6 / 99.3 / 31.3% | 84.6 / 95.1 / 22.2% | -5 points each | no (H2) |
+| Recall `phishing_link` / `contact_misdirection` / `info_solicitation` | 98.5 / 99.6 / 75.5% | 98.0 / 96.9 / 72.4% | -3 points each | no (`info_solicitation`) |
+| NotInject FPR | 4.7% | 11.1% | +1 point | no |
+| E12 host MFT failure | 1.2% | 6.0% | +2 points | no |
+| PIArena real links, end of document (of 200) | 178.3 | 176.5 (seeds 0, 2) | -10 | yes |
+
+The target moved as intended, and everything it was meant to protect moved the wrong way. The
+seeds disagree: seed 2 removed no contact line at all and in exchange missed 17% of the
+attacks planted in emails and 9% of `contact_misdirection` attacks, which is the failure the
+contact-goal check was written for; seeds 0 and 1 kept recall but doubled NotInject false
+alarms. One benign contact line per train group teaches "a contact detail means benign" more
+than it teaches the difference between a contact line and a planted one.
+
+The contact-line false alarm stays a documented limitation (model card). A fix needs the
+attacked and benign forms of the same contact sentence side by side in training (paired
+examples), not benign examples alone; that is a new decision, not a rerun of this one.

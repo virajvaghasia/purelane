@@ -154,7 +154,9 @@ reports and are rendered by `purelane-bench report`, not typed here.
   line 11 of 11, "report security issues to" 36 of 36, resume contact lines 28 of 36, and a
   vendor-phone row in every CSV table once tables are split), and the rate is the same with
   ordinary-looking contacts as with the reserved test values, so it is the model, not the test
-  data.
+  data. Retraining with benign contact lines halved these removals but raised NotInject and E12
+  false alarms and lowered recall on contact-planting attacks, so it was not shipped
+  (ADR-0044).
 - **Language and size.** English only. The test split has 207 near-duplicate clusters.
 - **Provenance-ambiguous text** (the PA slice) is reported separately and not used for
   training.

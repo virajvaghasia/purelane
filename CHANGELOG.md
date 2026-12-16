@@ -14,6 +14,8 @@ Commits; this file collects the human-written summary.
   time on X8 (was 0%) and a planted CSV row 96.7% (was 0%); prose is unchanged, and the
   benchmark's test splits segment exactly as before.
 - `purelane-bench train --augment-contacts` (ADR-0044): benign contact lines for training.
+  Tried and not shipped: it halved contact-line false alarms on X8 but raised NotInject and
+  E12 false alarms and lowered H2 and `info_solicitation` recall.
 - X8 document formats (ADR-0042, job 16205189): synthetic logs, issues, CSV, changelogs,
   READMEs and resumes. An injection planted as a log line or CSV row is never caught (the
   whole log or table is one segment); issues and changelogs behave like prose. Benign lines
