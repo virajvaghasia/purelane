@@ -42,3 +42,8 @@ apps/web/ui/node_modules/
 apps/web/ui/coverage/
 apps/web/ui/test-results/
 apps/web/ui/playwright-report/
+
+# Private demo VM: written on the VM only (infra/vm/set-secrets.sh, tools/vm/deploy.sh)
+infra/vm/secrets.env
+infra/vm/auth.env
+infra/vm/host.env

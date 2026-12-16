@@ -1,0 +1,13 @@
+# HTTPS for {$PURELANE_HOST} (an <ip>.sslip.io name, so no domain is needed) and one
+# password for every page: the demo is private until the release.
+{$PURELANE_HOST} {
+	basic_auth {
+		{$DEMO_USER} {$DEMO_HASH}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	reverse_proxy demo:7860
+}

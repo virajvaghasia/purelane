@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Build and (re)start the private demo on the VM from one COMMITTED revision.
+# Usage: tools/vm/deploy.sh IP [COMMIT]   (SSH key: PL_VM_KEY, default ~/.ssh/id_ed25519_oracle)
+set -euo pipefail
+ip=${1:?usage: deploy.sh IP [COMMIT]}
+commit=$(git rev-parse --verify "${2:-HEAD}^{commit}")
+key=${PL_VM_KEY:-$HOME/.ssh/id_ed25519_oracle}
+ssh_vm=(ssh -i "$key" -o IdentitiesOnly=yes "ubuntu@$ip")
+root=$(git rev-parse --show-toplevel)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+tools/space/assemble.sh "$work/build" "$commit"
+git -C "$root" archive "$commit" infra/vm | tar -x -C "$work"
+printf 'PURELANE_HOST=%s.sslip.io\n' "${ip//./-}" > "$work/infra/vm/host.env"
+"${ssh_vm[@]}" mkdir -p purelane-demo
+# --delete keeps the VM's copy exact, but never touches the secrets.
+rsync -a --delete --exclude secrets.env --exclude auth.env -e "ssh -i $key -o IdentitiesOnly=yes" \
+  "$work/infra/vm/" "$work/build" "ubuntu@$ip:purelane-demo/"
+"${ssh_vm[@]}" 'cd purelane-demo && test -f secrets.env && test -f auth.env || { echo "deploy: run set-secrets.sh first" >&2; exit 2; }
+  docker compose up -d --build && docker image prune -f >/dev/null'
+echo "deploy: $commit on https://${ip//./-}.sslip.io"

@@ -71,6 +71,31 @@ to a cluster.
   `purelane_cache_hits_total`, `purelane_cache_misses_total` and `purelane_cache_entries`.
 - **TLS and rate limits** belong to the proxy or gateway in front; the service has neither.
 
+## Private VM
+
+The web demo on one small VM, private until the release: the Space image
+(`apps/web/space`) behind [Caddy](https://caddyserver.com/), which gets the HTTPS certificate for
+an `<ip>.sslip.io` name (no domain needed) and asks for one password on every page. Files:
+`infra/vm/` (compose file, Caddyfile, pinned model revision, setup and secrets scripts) and
+`tools/vm/deploy.sh`. An Oracle Cloud Always Free Ampere VM (Ubuntu 24.04, 2 OCPU, 12 GB) is
+enough; the image and every wheel in the lock have ARM builds.
+
+1. Create the VM with a public IPv4 address and allow TCP 80 and 443 in its security list.
+2. `tools/vm/deploy.sh <ip>` copies the kit and the build context of the current commit; the
+   first time it stops because there are no secrets yet.
+3. `ssh ubuntu@<ip> purelane-demo/setup.sh` installs Docker and opens 80/443 in the host
+   firewall. Log in again, then run `ssh -t ubuntu@<ip> purelane-demo/set-secrets.sh`
+   yourself: it asks for a Hugging Face read token and the demo password without echoing
+   them and stores the password as a bcrypt hash. Secrets never leave the VM.
+4. `tools/vm/deploy.sh <ip>` again builds the image on the VM and starts it. The first start
+   downloads the pinned model revision (`infra/vm/model.env`).
+5. Check it through a tunnel to the app's loopback port, against the decisions recorded on the
+   reference copy: `ssh -L 7860:127.0.0.1:7860 ubuntu@<ip>` and
+   `python3 -I tools/space/smoke.py http://127.0.0.1:7860 --frame-ancestors "'none'" --expect <reference decisions>`.
+
+To change the model, edit `infra/vm/model.env` (a full 40-character commit), commit, and run
+`deploy.sh` again.
+
 ## What was and was not verified
 
 Verified with a local build: the image has no torch, runs as uid 10001, starts with a read-only
