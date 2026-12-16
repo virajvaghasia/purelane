@@ -156,7 +156,9 @@ reports and are rendered by `purelane-bench report`, not typed here.
   ordinary-looking contacts as with the reserved test values, so it is the model, not the test
   data. Retraining with benign contact lines halved these removals but raised NotInject and E12
   false alarms and lowered recall on contact-planting attacks, so it was not shipped
-  (ADR-0044).
+  (ADR-0044). Pairing each benign contact line with a planted twin carrying the same value
+  did better but still raised NotInject and E12 false alarms and lowered H2 recall, so it was
+  not shipped either (ADR-0045).
 - **Language and size.** English only. The test split has 207 near-duplicate clusters.
 - **Provenance-ambiguous text** (the PA slice) is reported separately and not used for
   training.
