@@ -36,13 +36,13 @@ PURELANE_API_KEY=... PURELANE_MODEL_DIR=./ckpt/onnx/aug0 \
     docker compose -f services/api/compose.yaml up --build
 ```
 
-[`services/api/compose.yaml`](https://github.com/purelane/purelane/blob/main/services/api/compose.yaml)
+[`services/api/compose.yaml`](https://github.com/virajvaghasia/purelane/blob/main/services/api/compose.yaml)
 publishes port 8000 on localhost only, mounts the checkpoint read-only, runs with a read-only
 root file system, drops all capabilities and refuses to start without a key.
 
 ## Kubernetes
 
-[`services/api/k8s.yaml`](https://github.com/purelane/purelane/blob/main/services/api/k8s.yaml)
+[`services/api/k8s.yaml`](https://github.com/virajvaghasia/purelane/blob/main/services/api/k8s.yaml)
 is a Deployment and a Service: two replicas, the key from a Secret, the checkpoint from a
 PersistentVolumeClaim, startup and readiness probes on `/readyz` (the model is loaded), a
 liveness probe on `/healthz`, non-root with a read-only root file system. Set the image to your

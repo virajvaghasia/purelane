@@ -144,6 +144,6 @@ Two of our own pipeline components read text that could steer them:
 
 ### Policy
 
-- Responsible disclosure: [`SECURITY.md`](https://github.com/purelane/purelane/blob/main/SECURITY.md).
+- Responsible disclosure: [`SECURITY.md`](https://github.com/virajvaghasia/purelane/blob/main/SECURITY.md).
 - Exceptions to the model-loading rules need an ADR.
 - CodeQL is enabled at the public release.

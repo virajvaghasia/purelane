@@ -45,23 +45,19 @@ Commit history is the machine-readable record.
 8. **Packages (if publishing to PyPI):** build and `twine check`, verify on TestPyPI in a clean
    venv, then upload. A PyPI version can never be reused, so confirm the number first.
 
-## Deployment rehearsal
+## Demo check
 
-Before anything goes public, the demo runs privately on its real host and must pass the smoke
-test against a reference copy of the same checkpoint:
+Before anything goes public, the demo runs privately on its host (ADR-0046, `docs/deployment.md`
+"Private VM") and must pass the smoke test against a reference copy of the same checkpoint:
 
-1. Upload the fp32 ONNX export (with its `parity.json`) to a **private** model repo, and note
-   the commit.
+1. Upload the fp32 ONNX export (with its `parity.json`) to the **private** model repo and pin
+   its full commit in `infra/vm/model.env`.
 2. Run a reference copy where the checkpoint was made (CARC) and record its decisions:
    `python3 -I tools/space/smoke.py <url> --record reference.json`.
-3. `tools/space/assemble.sh <dir> <release commit>`, push `<dir>` to a **private** Space, and
-   set `PURELANE_MODEL_REPO`, `PURELANE_MODEL_REVISION` (the full commit) and the `HF_TOKEN`
-   secret.
-4. `HF_TOKEN=<read token> python3 -I tools/space/smoke.py https://<space>.hf.space
-   --expect reference.json --burst 6` passes; open every screen by hand once.
-
-At release, the public Space and model repo start from fresh repositories built from the
-release commit, so no rehearsal history goes public.
+3. Deploy with `tools/vm/deploy.sh <ip> <release commit>`.
+4. Through an SSH tunnel to the app's port, `python3 -I tools/space/smoke.py
+   http://127.0.0.1:7860 --frame-ancestors "'none'" --expect reference.json --burst 6` passes;
+   open every screen by hand once.
 
 ## Public-release gate
 

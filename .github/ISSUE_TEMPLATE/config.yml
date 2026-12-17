@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/purelane/purelane/blob/main/SECURITY.md
+    url: https://github.com/virajvaghasia/purelane/blob/main/SECURITY.md
     about: Report vulnerabilities privately as described in SECURITY.md, not as an issue.

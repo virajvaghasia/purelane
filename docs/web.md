@@ -47,21 +47,24 @@ just web-shots           # screenshots of the key states into docs/design/screen
 Without a checkpoint every page says the rule scorer is running, and red-team attempts are
 practice: the study's tools leave them out.
 
-## The demo Space
+## The demo
 
-The public demo is a Hugging Face Space built from `apps/web/space/` (Dockerfile, start
-script, Space card). `tools/space/assemble.sh OUT_DIR [COMMIT]` copies one commit's library,
-web app and lock into a build context; no benchmark or attack code goes in. The image builds
-the frontend itself, runs as a non-root user and sets a cap of two checks at once, a score
-cache, and frame access for `huggingface.co`. It does not contain the model: at start,
-`start.py` downloads the model repo at the full commit named in `PURELANE_MODEL_REVISION`
-(a branch name is refused) and refuses an export without `parity.json` or with an int8 file
-(ADR-0035).
+The demo image is built from `apps/web/space/` (Dockerfile, start script, card).
+`tools/space/assemble.sh OUT_DIR [COMMIT]` copies one commit's library, web app and lock into a
+build context; no benchmark or attack code goes in. The image builds the frontend itself, runs
+as a non-root user and sets a cap of two checks at once and a score cache. It does not contain
+the model: at start, `start.py` downloads the model repo at the full commit named in
+`PURELANE_MODEL_REVISION` (a branch name is refused) and refuses an export without
+`parity.json` or with an int8 file (ADR-0035).
+
+The demo runs privately on one VM behind Caddy, with HTTPS and a password on every page
+(ADR-0046; steps in [deployment](deployment.md#private-vm)). The model repo is private, so the
+VM holds a read token.
 
 `tools/space/smoke.py URL` checks a running copy: page and headers, health, the trained model,
 no red-team routes, the typed 413, and every example. `--record FILE` on a reference copy and
 `--expect FILE` on a new host compare the decisions; `--burst N` checks the busy limit. For a
-private Space, put a read token in `HF_TOKEN`.
+private model or host, put a read token in `HF_TOKEN`.
 
 ## Running the red-team study (E13)
 

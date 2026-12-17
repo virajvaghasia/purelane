@@ -9,6 +9,10 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- Private demo on one VM behind Caddy (HTTPS, password on every page; `infra/vm/`,
+  `tools/vm/deploy.sh`), with the model from the private repo `purelane-detector` (ADR-0046).
+  The demo's clean examples are now texts the model keeps, plus one example labelled as the
+  known contact-line weak spot.
 - The sanitizer scores logs and delimited tables line by line (ADR-0043,
   `Sanitizer(split_records=True)` by default): a planted log line is now caught 100% of the
   time on X8 (was 0%) and a planted CSV row 96.7% (was 0%); prose is unchanged, and the

@@ -81,6 +81,9 @@ Every model is pinned to an exact HF revision at Gate 0. A model is swapped only
 
 ## 0.2 Names and handles
 
+> Amended by ADR-0046: the repository is `virajvaghasia/purelane`, the one shipped model is
+> `VirajVaghasia/purelane-detector` (ADR-0032), and the demo runs on a private VM, not a Space.
+
 | Thing | Name |
 |---|---|
 | GitHub org / repo | `purelane` / `purelane` (private until release) |
@@ -520,7 +523,7 @@ Every record carries `schema_version` and `benchmark_version`.
 
 The fusion layer must see the same features at training and inference time, so each mode is trained on its own features.
 - **`purelane-deberta-v3-base` (full mode, GPU):** all signals (A/T/D/C), with Qwen3-Embedding-0.6B for T and Qwen3-0.6B-Base for D.
-- **`purelane-deberta-v3-base-fast` (fast mode, CPU):** A/T/C only, with bge-small-en-v1.5 for T. This is a **separate checkpoint trained with these features**, exported to ONNX int8.
+- **`purelane-deberta-v3-base-fast` (fast mode, CPU):** A/T/C only, with bge-small-en-v1.5 for T. This is a **separate checkpoint trained with these features**, exported to ONNX int8. *(Superseded: one fp32 ONNX model ships, ADR-0032 and ADR-0035.)*
 
 **Parity tests** (each checkpoint against itself)
 - ONNX fp32 vs PyTorch scores: maximum difference ≤ 1e-3.

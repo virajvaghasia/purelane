@@ -1,4 +1,4 @@
-# Model card: purelane-deberta-v3-base
+# Model card: purelane-detector (v1)
 
 **Status: trained and evaluated; not released.** The checkpoints are trained (WP 16) and the
 pre-registered test run is finished. This card follows the Hugging Face model card template;
@@ -53,7 +53,7 @@ Each limit below was measured; the numbers are in the named results-registry ent
 reports and are rendered by `purelane-bench report`, not typed here.
 
 - **Pre-registered claims.** Of the three hypotheses in
-  [`research/final/hypotheses.md`](https://github.com/purelane/purelane/blob/main/research/final/hypotheses.md),
+  [`research/final/hypotheses.md`](https://github.com/virajvaghasia/purelane/blob/main/research/final/hypotheses.md),
   only the attack-success claim (a1) held. Keeping more benign directives than the best
   baseline (a2) and the gain on author-voice attacks (c) did not survive the Holm correction,
   and no designed signal (A, T, D) helped (b): a sentence-only encoder does as well

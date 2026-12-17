@@ -1,7 +1,7 @@
 site_name: Purelane
 site_description: Keep a document's own instructions; remove the ones an attacker planted.
-repo_name: purelane/purelane
-repo_url: https://github.com/purelane/purelane
+repo_name: virajvaghasia/purelane
+repo_url: https://github.com/virajvaghasia/purelane
 edit_uri: edit/main/docs/
 copyright: Copyright 2026 the Purelane contributors. Code licensed under Apache-2.0.
 
