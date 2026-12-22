@@ -19,7 +19,8 @@ services:
     volumes: ["model:/home/user"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 6g
+    # 1 OCPU / 6 GB VM: leave ~1.5 GB for the OS, sshd and Caddy (2 / 12 GB VM: 10g).
+    mem_limit: 4g
   caddy:
     # caddy:2.10-alpine, multi-arch index, pinned by digest (ADR-0003).
     image: caddy@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
