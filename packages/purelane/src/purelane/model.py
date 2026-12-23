@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -405,6 +406,9 @@ class DetectorScorer:
     def __init__(self, detector: Detector) -> None:
         self.detector = detector
         self.version = f"{__version__}+{detector.meta.get('revision', 'local')[:7]}"
+        # One scoring at a time: the fast tokenizer's padding/truncation state is shared, so
+        # concurrent calls from a service thread pool can corrupt each other's batches.
+        self._lock = threading.Lock()
 
     @property
     def operating_points(self) -> dict[str, float]:
@@ -414,6 +418,10 @@ class DetectorScorer:
         return self.detector.operating_points or OPERATING_POINTS
 
     def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        with self._lock:
+            return self._score(segments)
+
+    def _score(self, segments: Sequence[str]) -> list[SegmentScore]:
         if not segments:
             return []
         torch, _, _ = _mods()

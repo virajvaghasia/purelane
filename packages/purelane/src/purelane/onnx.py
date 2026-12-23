@@ -22,6 +22,7 @@ from __future__ import annotations
 import importlib
 import json
 import os
+import threading
 import warnings
 from collections.abc import Sequence
 from pathlib import Path
@@ -308,6 +309,11 @@ class OnnxScorer:
         # short windows stop paying for long ones (needs head.onnx; same scores up to float
         # rounding, since padding is masked).
         self.batch_size = batch_size
+        # One scoring at a time: the fast tokenizer keeps its padding and truncation settings
+        # in shared state, so concurrent calls (a service thread pool) can get each other's
+        # settings and fail with ragged arrays. ONNX Runtime already uses every core per run,
+        # so serializing costs no throughput.
+        self._lock = threading.Lock()
         self._session = cpu_session(directory / model_file)
         head = directory / HEAD_FILE
         self._head = cpu_session(head) if head.is_file() else None
@@ -375,6 +381,10 @@ class OnnxScorer:
         return z, pooled
 
     def score(self, segments: Sequence[str]) -> list[SegmentScore]:
+        with self._lock:
+            return self._score(segments)
+
+    def _score(self, segments: Sequence[str]) -> list[SegmentScore]:
         if not segments:
             return []
         np: Any = importlib.import_module("numpy")

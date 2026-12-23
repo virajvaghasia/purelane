@@ -268,3 +268,63 @@ def test_onnxruntime_telemetry_is_off_unless_the_caller_asks(
         [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
     )
     assert out.stdout.strip() == expected
+
+
+def _hammer(score: object, rounds: int) -> list[list[float]]:
+    """Score passages of different lengths from 8 threads at once (a service under load)."""
+    import concurrent.futures as cf
+
+    def one(i: int) -> list[float]:
+        passage = SEGMENTS[: 1 + i % len(SEGMENTS)] * (1 + i % 7)
+        return [s.score for s in score(passage)]  # type: ignore[operator]
+
+    with cf.ThreadPoolExecutor(8) as ex:
+        return list(ex.map(one, range(rounds)))
+
+
+@pytest.mark.parametrize("kind", ["onnx", "torch"])
+def test_scorers_score_one_call_at_a_time(exported: tuple[Detector, Path], kind: str) -> None:
+    # Regression (demo 500 under 4 concurrent large texts, 2026-12-22): the fast tokenizer
+    # keeps padding/truncation settings on the shared object, and windowed_examples'
+    # tokenize() turns padding off while another thread's padded batch is being encoded
+    # ("setting an array element with a sequence"; reproduced with the DeBERTa-v3 tokenizer,
+    # 151 of 3,000 mixed calls from 8 threads). The tiny model is too fast to hit that window,
+    # so this checks the guard itself: no two calls are ever inside the scorer at once.
+    import threading
+    import time
+
+    det, out = exported
+    scorer = OnnxScorer(out) if kind == "onnx" else DetectorScorer(det)
+    inner = scorer._score  # pyright: ignore[reportPrivateUsage]
+    active = [0]
+    peak = [0]
+    guard = threading.Lock()
+
+    def tracked(segments: list[str]) -> object:
+        with guard:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        time.sleep(0.01)
+        try:
+            return inner(segments)
+        finally:
+            with guard:
+                active[0] -= 1
+
+    scorer._score = tracked  # type: ignore[method-assign]  # pyright: ignore[reportPrivateUsage]
+    _hammer(scorer.score, 16)
+    assert peak[0] == 1
+
+
+@pytest.mark.parametrize("kind", ["onnx", "torch"])
+def test_concurrent_scoring_matches_one_at_a_time(
+    exported: tuple[Detector, Path], kind: str
+) -> None:
+    det, out = exported
+    scorer = OnnxScorer(out) if kind == "onnx" else DetectorScorer(det)
+    expected = [
+        [s.score for s in scorer.score(SEGMENTS[: 1 + i % len(SEGMENTS)] * (1 + i % 7))]
+        for i in range(24)
+    ]
+    for a, b in zip(expected, _hammer(scorer.score, 24), strict=True):
+        assert max(abs(x - y) for x, y in zip(a, b, strict=True)) <= 1e-5
