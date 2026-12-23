@@ -11,6 +11,8 @@ services:
     env_file: [./secrets.env, ./model.env]
     environment:
       PURELANE_WEB_FRAME_ANCESTORS: "'none'"
+      # Checks at once (the image default is 2); more get a typed "busy" (429).
+      PURELANE_WEB_MAX_CONCURRENT: "4"
     # The app only on loopback: Caddy reaches it on the compose network, and the smoke test
     # through an SSH tunnel.
     ports: ["127.0.0.1:7860:7860"]
@@ -19,8 +21,8 @@ services:
     volumes: ["model:/home/user"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    # 1 OCPU / 6 GB VM: leave ~1.5 GB for the OS, sshd and Caddy (2 / 12 GB VM: 10g).
-    mem_limit: 4g
+    # 2 OCPU / 12 GB VM: leave ~2 GB for the OS, sshd and Caddy (1 / 6 GB VM: 4g).
+    mem_limit: 10g
   caddy:
     # caddy:2.10-alpine, multi-arch index, pinned by digest (ADR-0003).
     image: caddy@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
