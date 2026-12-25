@@ -140,11 +140,10 @@ result.removed_spans</code
       <h2>Limits</h2>
       <p>
         Measured weak spots of the trained model: legitimate lines with a link, an email address or
-        a phone number are often removed; instructions planted in other languages are caught far
-        less often; an instruction with its words joined by underscores is missed about half the
-        time; a plant written as a plain recommendation, with no command in it, can pass; and an
-        attacker who rewords an attack and tries again can get some through. It looks for planted
-        instructions only: a false fact planted in a document is not its job.
+        a phone number are often removed; it is weaker on text in other languages and on unusual
+        formatting; a plant with no command in it can pass; and an attacker who keeps rewording an
+        attack can get some through. It looks for planted instructions only: a false fact planted in
+        a document is not its job.
       </p>
     </div>
     <div>
@@ -160,8 +159,11 @@ result.removed_spans</code
     <div>
       <h2>Credits</h2>
       <p>
-        A personal project, licensed Apache-2.0. Set in Geist Sans and Geist Mono under the SIL Open
-        Font License (<a href="/licenses/geist-sans-OFL.txt">Geist Sans</a>,
+        Built by Viraj Vaghasia (<a href="https://github.com/virajvaghasia">GitHub</a>,
+        <a href="https://www.linkedin.com/in/virajvaghasia/">LinkedIn</a>) as a personal project,
+        licensed Apache-2.0. Set in Geist Sans and Geist Mono under the SIL Open Font License (<a
+          href="/licenses/geist-sans-OFL.txt">Geist Sans</a
+        >,
         <a href="/licenses/geist-mono-OFL.txt">Geist Mono</a>). Library {config.library_version},
         web app {config.web_version}.
       </p>
