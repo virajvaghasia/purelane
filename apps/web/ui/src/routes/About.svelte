@@ -129,8 +129,10 @@ result.removed_spans  # where they were, in the original text</code
     <div>
       <h2>Privacy</h2>
       <p>
-        Documents you check are scored and then discarded: they are not stored or sent anywhere
-        else.{#if config.redteam_enabled}
+        Documents you check are scored in memory and then discarded: they are not stored, logged or
+        sent anywhere else. To answer a repeated passage at once, the server keeps a one-way
+        fingerprint of it with its scores, in memory only. To share the demo fairly, it counts each
+        visitor's checks for one minute.{#if config.redteam_enabled}
           Red-team attempts are written to a log, because the study needs them.{/if}
       </p>
     </div>

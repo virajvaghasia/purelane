@@ -38,9 +38,12 @@ just web-shots           # screenshots of the key states into docs/design/screen
 | `PURELANE_WEB_SCORER` | `rule` (default without a checkpoint) or `onnx` |
 | `PURELANE_WEB_CHECKPOINT` | the ONNX checkpoint directory (fast mode) |
 | `PURELANE_WEB_REDTEAM=1` | the red-team routes (`--redteam` does the same) |
-| `PURELANE_WEB_PUBLIC=1` | the public build: red team off, other hosts allowed |
+| `PURELANE_WEB_PUBLIC=1` | the public build: red team off, other hosts allowed; `/v1/sanitize`, `/metrics` and the API docs answer 404 |
 | `PURELANE_WEB_DATA` | where red-team logs go (default `runs/web`) |
 | `PURELANE_WEB_MAX_CONCURRENT` | at most this many checks at once; the rest get a typed 429 `busy` (default: no cap) |
+| `PURELANE_WEB_RATE_LIMIT` | checks one visitor may start per minute; past it a typed 429 `rate_limited` with `Retry-After` (default: no limit) |
+| `PURELANE_WEB_TRUST_PROXY=1` | the visitor is the last `X-Forwarded-For` address; set only behind a proxy that writes it (Caddy does) |
+| `PURELANE_WEB_MAX_CHARS` | the longest document one check takes, at most the service's 8,000 (default 8,000) |
 | `PURELANE_WEB_CACHE_SIZE` | keep the scores of this many passages, so repeated examples answer at once (default 0, off) |
 | `PURELANE_WEB_FRAME_ANCESTORS` | who may show the app in a frame (CSP `frame-ancestors`; default `'none'`) |
 

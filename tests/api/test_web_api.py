@@ -290,3 +290,74 @@ def test_frame_ancestors_come_from_the_config() -> None:
     csp = client.get("/api/config").headers["Content-Security-Policy"]
     assert f"frame-ancestors {hosts};" in csp
     assert "frame-ancestors 'none'" in SECURITY_HEADERS["Content-Security-Policy"]
+
+
+def test_public_build_closes_what_the_frontend_does_not_use(tmp_path: Path) -> None:
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<html>app</html>", encoding="utf-8")
+    public = TestClient(build_app(WebConfig(public=True), static_dir=dist))
+    for path in ("/v1/sanitize", "/v1/sanitize/", "/v1/%73anitize"):
+        assert public.post(path, json={"passages": [DOC]}).status_code == 404, path
+    # No spelling reaches the service: it would answer 200 with "results".
+    r = public.post("//v1/sanitize", json={"passages": [DOC]})
+    assert r.status_code != 200
+    assert "results" not in r.text
+    for path in ("/metrics", "/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"):
+        r = public.get(path)
+        assert r.status_code == 404, path
+        assert "app" not in r.text, path  # not the page either
+    assert public.get("/healthz").json() == {"status": "ok"}
+    assert public.get("/readyz").status_code == 200
+    assert public.get("/").text == "<html>app</html>"
+    assert public.post("/api/analyze", json={"text": DOC}).status_code == 200
+    # The local (non-public) build keeps the service and its docs.
+    local = TestClient(build_app(WebConfig(), static_dir=dist))
+    assert local.post("/v1/sanitize", json={"passages": [DOC]}).status_code == 200
+    assert local.get("/openapi.json").status_code == 200
+    assert local.get("/metrics").status_code == 200
+
+
+def test_configured_character_cap() -> None:
+    client = TestClient(build_app(WebConfig(max_chars=100), static_dir=None))
+    assert client.get("/api/config").json()["max_chars"] == 100
+    assert client.post("/api/analyze", json={"text": "x" * 100}).status_code == 200
+    for path in ("/api/analyze", "/api/compare"):
+        r = client.post(path, json={"text": "x" * 101})
+        assert (r.status_code, r.json()["error"]) == (413, "payload_too_large"), path
+        assert "at most 100 characters" in r.json()["detail"]
+
+
+def test_rate_limit_per_visitor() -> None:
+    client = TestClient(build_app(WebConfig(rate_limit=3), static_dir=None))
+    assert [client.post("/api/analyze", json={"text": DOC}).status_code for _ in range(2)] == [
+        200,
+        200,
+    ]
+    assert client.post("/api/compare", json={"text": DOC}).status_code == 200  # same budget
+    r = client.post("/api/analyze", json={"text": DOC})
+    assert (r.status_code, r.json()["error"]) == (429, "rate_limited")
+    assert 1 <= int(r.headers["Retry-After"]) <= 60
+    assert "at most 3 checks a minute" in r.json()["detail"]
+    # Invalid requests are refused before they count; other routes are not limited.
+    assert client.post("/api/analyze", json={"text": DOC, "threshold": 5}).status_code == 422
+    assert client.get("/api/config").status_code == 200
+    # Without a trusted proxy, X-Forwarded-For is ignored: a client cannot name a new visitor.
+    r = client.post("/api/analyze", json={"text": DOC}, headers={"X-Forwarded-For": "192.0.2.9"})
+    assert r.status_code == 429
+
+
+def test_rate_limit_behind_a_trusted_proxy() -> None:
+    client = TestClient(build_app(WebConfig(rate_limit=1, trust_proxy=True), static_dir=None))
+
+    def post(xff: str) -> int:
+        return client.post(
+            "/api/analyze", json={"text": DOC}, headers={"X-Forwarded-For": xff}
+        ).status_code
+
+    assert post("192.0.2.1") == 200
+    assert post("192.0.2.1") == 429
+    assert post("192.0.2.2") == 200  # another visitor
+    # The proxy appends the real address last; whatever the client wrote before it is ignored.
+    assert post("198.51.100.7, 192.0.2.1") == 429
+    assert post("192.0.2.1, 192.0.2.3") == 200

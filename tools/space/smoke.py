@@ -146,7 +146,14 @@ def run(args: argparse.Namespace) -> int:
         )
 
     status, body = c.json("POST", "/v1/sanitize", {"passages": ["Lunch is at noon."]})
-    rep.check(status == 200 and "results" in (body or {}), "/v1/sanitize", f"HTTP {status}")
+    if cfg.get("public"):
+        # The public build serves only what the frontend uses (apps/web app.py PUBLIC_CLOSED).
+        rep.check(status == 404, "/v1/sanitize closed (public build)", f"HTTP {status}")
+        for path in ("/metrics", "/docs", "/redoc", "/openapi.json"):
+            status, _ = c.json("GET", path)
+            rep.check(status == 404, f"{path} closed (public build)", f"HTTP {status}")
+    else:
+        rep.check(status == 200 and "results" in (body or {}), "/v1/sanitize", f"HTTP {status}")
 
     if args.burst:
         text = (examples or [{"text": "Lunch is at noon."}])[0]["text"] + f"\n\n{time.time()}"
@@ -157,7 +164,9 @@ def run(args: argparse.Namespace) -> int:
         with ThreadPoolExecutor(args.burst) as pool:
             results = list(pool.map(one, range(args.burst)))
         codes = [s for s, _ in results]
-        busy_ok = all(s == 200 or (s == 429 and error_code(b) == "busy") for s, b in results)
+        busy_ok = all(
+            s == 200 or (s == 429 and error_code(b) in ("busy", "rate_limited")) for s, b in results
+        )
         rep.check(busy_ok and 200 in codes, f"burst of {args.burst}", f"codes {sorted(codes)}")
 
     if args.record:

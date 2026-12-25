@@ -1,6 +1,7 @@
 """The public JSON API under ``/api`` (ADR-0013). Errors share the service's shapes: a typed 413
-above :data:`purelane.server.MAX_CHARS`, a typed 422 for invalid input, and a typed 429
-``busy`` when the configured number of checks is already running."""
+above the configured character cap (at most :data:`purelane.server.MAX_CHARS`), a typed 422 for
+invalid input, a typed 429 ``rate_limited`` when one visitor starts too many checks in a
+minute, and a typed 429 ``busy`` when the configured number of checks is already running."""
 
 from __future__ import annotations
 
@@ -8,17 +9,18 @@ import threading
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 
 from purelane import Sanitizer, __version__
 from purelane.sanitize import DEFAULT_OPERATING_POINT, OPERATING_POINTS
-from purelane.server import MAX_CHARS, PayloadTooLarge, TypedError
+from purelane.server import PayloadTooLarge, TypedError
 from purelane_web import __version__ as web_version
 from purelane_web.analysis import BASELINES, Analysis, Comparison, analyze, compare
 from purelane_web.config import WebConfig
 from purelane_web.examples import EXAMPLES, Example
+from purelane_web.ratelimit import RateLimiter
 from purelane_web.scorers import ModelInfo
 
 
@@ -59,9 +61,19 @@ def _invalid(field: str, message: str) -> RequestValidationError:
     return RequestValidationError([{"loc": ["body", field], "msg": message, "type": "value_error"}])
 
 
-def _configured(sanitizer: Sanitizer, body: AnalyzeRequest) -> Sanitizer:
-    if len(body.text) > MAX_CHARS:
-        raise PayloadTooLarge(f"at most {MAX_CHARS} characters per passage")
+def visitor(request: Request, *, trust_proxy: bool) -> str:
+    """Who is asking: the last X-Forwarded-For address when a trusted proxy writes it (a
+    client can put anything in front of that address, but not after it), else the peer."""
+    if trust_proxy:
+        last = request.headers.get("x-forwarded-for", "").rsplit(",", 1)[-1].strip()
+        if last:
+            return last
+    return request.client.host if request.client else "unknown"
+
+
+def _configured(sanitizer: Sanitizer, body: AnalyzeRequest, max_chars: int) -> Sanitizer:
+    if len(body.text) > max_chars:
+        raise PayloadTooLarge(f"at most {max_chars} characters per passage")
     try:
         return sanitizer.configure(operating_point=body.operating_point, threshold=body.threshold)
     except ValueError as exc:
@@ -74,6 +86,19 @@ def public_router(
     router = APIRouter(prefix="/api")
     cap = config.max_concurrent
     gate = threading.BoundedSemaphore(cap) if cap else None
+    limiter = RateLimiter(config.rate_limit) if config.rate_limit else None
+
+    def count(request: Request) -> None:
+        if limiter is None:
+            return
+        wait = limiter.take(visitor(request, trust_proxy=config.trust_proxy))
+        if wait is not None:
+            raise TypedError(
+                429,
+                "rate_limited",
+                f"at most {limiter.per_minute} checks a minute; try again in {wait} s",
+                {"Retry-After": str(wait)},
+            )
 
     @contextmanager
     def slot() -> Generator[None]:
@@ -107,7 +132,7 @@ def public_router(
             baselines=[Baseline(id=k, label=v[0]) for k, v in BASELINES.items()],
             redteam_enabled=redteam_enabled,
             public=config.public,
-            max_chars=MAX_CHARS,
+            max_chars=config.max_chars,
         )
 
     @router.get("/examples")
@@ -115,16 +140,18 @@ def public_router(
         return EXAMPLES
 
     @router.post("/analyze")
-    def post_analyze(body: AnalyzeRequest) -> Analysis:
-        configured = _configured(sanitizer, body)
+    def post_analyze(body: AnalyzeRequest, request: Request) -> Analysis:
+        configured = _configured(sanitizer, body, config.max_chars)
+        count(request)
         with slot():
             return analyze(configured, body.text)
 
     @router.post("/compare")
-    def post_compare(body: CompareRequest) -> Comparison:
-        configured = _configured(sanitizer, body)
+    def post_compare(body: CompareRequest, request: Request) -> Comparison:
+        configured = _configured(sanitizer, body, config.max_chars)
         if body.baseline not in BASELINES:
             raise _invalid("baseline", f"unknown baseline; use one of {sorted(BASELINES)}")
+        count(request)
         with slot():
             return compare(body.text, configured, body.baseline)
 

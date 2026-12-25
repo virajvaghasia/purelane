@@ -38,6 +38,23 @@ describe('api client', () => {
     });
     vi.stubGlobal(
       'fetch',
+      respond(429, {
+        error: 'rate_limited',
+        detail: 'at most 20 checks a minute; try again in 12 s',
+      }),
+    );
+    await expect(api.analyze({ text: 'x' })).rejects.toMatchObject({
+      status: 429,
+      code: 'rate_limited',
+      message: 'Too many checks in a row: at most 20 checks a minute; try again in 12 s.',
+    });
+    vi.stubGlobal('fetch', respond(429, { error: 'busy', detail: 'x' }));
+    await expect(api.analyze({ text: 'x' })).rejects.toMatchObject({
+      code: 'busy',
+      message: 'The demo is busy checking other documents. Try again in a moment.',
+    });
+    vi.stubGlobal(
+      'fetch',
       vi.fn(async () => new Response('oops', { status: 500 })),
     );
     await expect(api.config()).rejects.toMatchObject({

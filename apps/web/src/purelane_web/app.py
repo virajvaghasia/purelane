@@ -1,6 +1,10 @@
 """The web app: the Purelane service (``purelane.server.create_app``) plus the ``/api`` routes and
 the built frontend. Unknown non-API paths serve ``index.html`` so the frontend's own routes
-work on reload; files are only ever served from inside the static directory."""
+work on reload; files are only ever served from inside the static directory.
+
+The public build (``PURELANE_WEB_PUBLIC``) serves only what the frontend uses: the service's
+batch endpoint ``/v1/sanitize`` (no demo limits), ``/metrics`` and the generated API docs are
+closed with a 404; ``/healthz`` and ``/readyz`` stay for the container's checks."""
 
 from __future__ import annotations
 
@@ -8,7 +12,7 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from purelane.server import create_app
 from purelane_web.api import public_router
@@ -32,6 +36,10 @@ def security_headers_for(frame_ancestors: str = "'none'") -> dict[str, str]:
 
 SECURITY_HEADERS = security_headers_for()
 _API_PREFIXES = ("api/", "v1/")
+# Closed in the public build (paths without the leading slash).
+PUBLIC_CLOSED = frozenset(
+    {"v1/sanitize", "metrics", "openapi.json", "docs", "docs/oauth2-redirect", "redoc"}
+)
 
 
 def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> FastAPI:
@@ -53,7 +61,11 @@ def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> Fas
     async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        response = await call_next(request)
+        if config.public and request.url.path.strip("/") in PUBLIC_CLOSED:
+            # A 404 for every method, before any route (or the frontend's fallback) sees it.
+            response: Response = JSONResponse(status_code=404, content={"detail": "Not Found"})
+        else:
+            response = await call_next(request)
         response.headers.update(headers)
         return response
 

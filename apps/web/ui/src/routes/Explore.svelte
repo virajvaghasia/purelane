@@ -242,6 +242,7 @@
             >{text.length} of {config.max_chars} characters</span
           >
           <span class="hint"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to check</span>
+          <span class="private">Your text is checked in memory and not saved.</span>
         </div>
       </div>
     {:else if analysis}
@@ -543,6 +544,11 @@
 
   .hint {
     margin-right: auto;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .private {
     color: var(--muted);
     font-size: var(--text-sm);
   }

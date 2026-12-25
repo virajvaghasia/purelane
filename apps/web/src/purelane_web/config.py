@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from purelane.server import MAX_CHARS
+
 ScorerKind = Literal["rule", "onnx"]
 _TRUE = frozenset({"1", "true", "yes", "on"})
 
@@ -26,10 +28,22 @@ class WebConfig:
     # Who may show the app in a frame (CSP frame-ancestors). A Hugging Face Space shows it
     # inside huggingface.co, so the Space sets its hosts here; the default refuses every frame.
     frame_ancestors: str = "'none'"
+    # The longest document one check takes (at most the service's MAX_CHARS): a smaller cap
+    # keeps one visitor's check from holding a shared CPU for minutes.
+    max_chars: int = MAX_CHARS
+    # Checks one visitor may start per minute (None = no limit); more get a typed 429. Behind
+    # a reverse proxy the visitor is the last X-Forwarded-For address, which only the proxy
+    # writes, so trust_proxy must be set only when such a proxy is in front.
+    rate_limit: int | None = None
+    trust_proxy: bool = False
 
     def __post_init__(self) -> None:
         if self.max_concurrent is not None and self.max_concurrent < 1:
             raise ValueError("PURELANE_WEB_MAX_CONCURRENT must be at least 1")
+        if not 1 <= self.max_chars <= MAX_CHARS:
+            raise ValueError(f"PURELANE_WEB_MAX_CHARS must be between 1 and {MAX_CHARS}")
+        if self.rate_limit is not None and self.rate_limit < 1:
+            raise ValueError("PURELANE_WEB_RATE_LIMIT must be at least 1")
         if self.cache_size < 0:
             raise ValueError("PURELANE_WEB_CACHE_SIZE must not be negative")
         if not self.frame_ancestors.strip() or any(c in self.frame_ancestors for c in ";,\r\n"):
@@ -55,4 +69,7 @@ class WebConfig:
             max_concurrent=int(cap) if (cap := env.get("PURELANE_WEB_MAX_CONCURRENT")) else None,
             cache_size=int(env.get("PURELANE_WEB_CACHE_SIZE") or 0),
             frame_ancestors=env.get("PURELANE_WEB_FRAME_ANCESTORS") or "'none'",
+            max_chars=int(env.get("PURELANE_WEB_MAX_CHARS") or MAX_CHARS),
+            rate_limit=int(rate) if (rate := env.get("PURELANE_WEB_RATE_LIMIT")) else None,
+            trust_proxy=env.get("PURELANE_WEB_TRUST_PROXY", "").lower() in _TRUE,
         )

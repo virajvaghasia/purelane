@@ -39,6 +39,9 @@ function describe(status: number, body: ErrorBody | null): string {
     const first = body.detail[0] as { msg?: string } | undefined;
     if (first?.msg) return first.msg;
   }
+  if (body?.error === 'rate_limited' && typeof body.detail === 'string') {
+    return `Too many checks in a row: ${body.detail}.`;
+  }
   if (body?.error === 'busy') {
     return 'The demo is busy checking other documents. Try again in a moment.';
   }

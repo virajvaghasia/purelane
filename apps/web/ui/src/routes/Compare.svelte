@@ -168,6 +168,7 @@
       placeholder="Paste a document that mixes real instructions with a planted one."></textarea>
   </label>
   <div class="actions">
+    <span class="private">Your text is checked in memory and not saved.</span>
     {#if saved}<button class="btn" type="button" onclick={cancel}>Cancel</button>{/if}
     <button class="btn primary" type="button" onclick={run} disabled={busy || !text.trim()}
       >{busy ? 'Comparing…' : 'Compare'}</button
@@ -232,9 +233,17 @@
 <style>
   .actions {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: var(--space-2);
     margin-top: var(--space-3);
+  }
+
+  .private {
+    margin-right: auto;
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   /* The result, said once above both documents. */
