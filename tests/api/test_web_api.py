@@ -361,3 +361,13 @@ def test_rate_limit_behind_a_trusted_proxy() -> None:
     # The proxy appends the real address last; whatever the client wrote before it is ignored.
     assert post("198.51.100.7, 192.0.2.1") == 429
     assert post("192.0.2.1, 192.0.2.3") == 200
+
+
+def test_model_name_shown_to_visitors() -> None:
+    named = TestClient(
+        build_app(WebConfig(model_name="purelane-detector@f163903"), static_dir=None)
+    )
+    assert named.get("/api/config").json()["model"] == "purelane-detector@f163903"
+    plain = TestClient(build_app(WebConfig(), static_dir=None))
+    assert plain.get("/api/config").json()["model"].startswith("rules@")
+    assert WebConfig.from_env({"PURELANE_WEB_MODEL_NAME": "m@1"}).model_name == "m@1"

@@ -7,6 +7,15 @@ function current(): Route {
   return (routes as readonly string[]).includes(path) ? (path as Route) : '/';
 }
 
+/** Show `/` in the address bar when the page shown is Explore for an unknown or unavailable
+ * path, so the address always names the page on screen (the query string is kept). */
+export function showHomeInAddress(): void {
+  if (window.location.pathname !== '/') {
+    window.history.replaceState({}, '', `/${window.location.search}`);
+    router.route = '/';
+  }
+}
+
 export const router = $state({ route: current(), search: window.location.search });
 
 export function navigate(to: string): void {

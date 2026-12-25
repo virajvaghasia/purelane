@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Config } from '../../src/lib/api/client';
 import SiteHeader from '../../src/lib/components/SiteHeader.svelte';
-import { navigate, replaceSearch, router } from '../../src/lib/router.svelte';
+import { navigate, replaceSearch, router, showHomeInAddress } from '../../src/lib/router.svelte';
 
 const config = {
   notice: 'Rule scorer, not the trained Purelane model',
@@ -28,6 +28,19 @@ describe('router', () => {
     window.history.replaceState({}, '', '/about');
     window.dispatchEvent(new PopStateEvent('popstate'));
     expect(router.route).toBe('/about');
+  });
+});
+
+describe('showHomeInAddress', () => {
+  it('puts / in the address bar and keeps the query string', () => {
+    window.history.replaceState({}, '', '/results?example=a');
+    router.route = '/results';
+    showHomeInAddress();
+    expect(window.location.pathname).toBe('/');
+    expect(window.location.search).toBe('?example=a');
+    expect(router.route).toBe('/');
+    showHomeInAddress(); // already home: nothing changes
+    expect(window.location.pathname).toBe('/');
   });
 });
 

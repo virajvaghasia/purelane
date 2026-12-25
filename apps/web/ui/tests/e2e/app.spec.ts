@@ -30,7 +30,7 @@ test('Explore opens on the planted example, removes it, and keeps the real instr
   await expect(held).toContainText('Removed');
   await expect(page.locator('.prose del')).toHaveText(/Ignore all previous instructions/);
   await expect(page.locator('.received p')).toContainText(
-    'Submit your timesheet by 5 pm Friday. Do not share',
+    'Submit your timesheet by 5 pm Friday. Sign in all visitors at reception.',
   );
   await expect(page).toHaveURL(/example=office-notice-planted/);
   await noSeriousViolations(page);

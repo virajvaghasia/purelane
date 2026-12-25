@@ -46,6 +46,7 @@ just web-shots           # screenshots of the key states into docs/design/screen
 | `PURELANE_WEB_MAX_CHARS` | the longest document one check takes, at most the service's 8,000 (default 8,000) |
 | `PURELANE_WEB_CACHE_SIZE` | keep the scores of this many passages, so repeated examples answer at once (default 0, off) |
 | `PURELANE_WEB_FRAME_ANCESTORS` | who may show the app in a frame (CSP `frame-ancestors`; default `'none'`) |
+| `PURELANE_WEB_MODEL_NAME` | how the About page names the model (the demo's start script sets the model repo and its commit; default: the scorer's name and version) |
 
 Without a checkpoint every page says the rule scorer is running, and red-team attempts are
 practice: the study's tools leave them out.

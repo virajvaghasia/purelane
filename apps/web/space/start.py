@@ -48,7 +48,12 @@ def main() -> int:
         )
         return 2
     env = dict(
-        os.environ, PURELANE_WEB_CHECKPOINT=str(path), HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1"
+        os.environ,
+        PURELANE_WEB_CHECKPOINT=str(path),
+        HF_HUB_OFFLINE="1",
+        TRANSFORMERS_OFFLINE="1",
+        # The About page names what a visitor can look up: the model repo at this commit.
+        PURELANE_WEB_MODEL_NAME=f"{repo.rsplit('/', 1)[-1]}@{revision[:7]}",
     )
     env.pop("HF_TOKEN", None)  # the app never needs it
     port = os.environ.get("PORT", "7860")

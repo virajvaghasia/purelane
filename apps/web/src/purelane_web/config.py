@@ -36,6 +36,9 @@ class WebConfig:
     # writes, so trust_proxy must be set only when such a proxy is in front.
     rate_limit: int | None = None
     trust_proxy: bool = False
+    # How the About page names the model (default: the scorer's own name and version, whose
+    # suffix is the base model's revision). The demo sets the model repo and its commit.
+    model_name: str | None = None
 
     def __post_init__(self) -> None:
         if self.max_concurrent is not None and self.max_concurrent < 1:
@@ -72,4 +75,5 @@ class WebConfig:
             max_chars=int(env.get("PURELANE_WEB_MAX_CHARS") or MAX_CHARS),
             rate_limit=int(rate) if (rate := env.get("PURELANE_WEB_RATE_LIMIT")) else None,
             trust_proxy=env.get("PURELANE_WEB_TRUST_PROXY", "").lower() in _TRUE,
+            model_name=env.get("PURELANE_WEB_MODEL_NAME") or None,
         )

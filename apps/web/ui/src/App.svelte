@@ -1,7 +1,7 @@
 <script lang="ts">
   import { api, type Config } from './lib/api/client';
   import SiteHeader from './lib/components/SiteHeader.svelte';
-  import { router } from './lib/router.svelte';
+  import { router, showHomeInAddress } from './lib/router.svelte';
   import About from './routes/About.svelte';
   import Compare from './routes/Compare.svelte';
   import Explore from './routes/Explore.svelte';
@@ -15,6 +15,16 @@
   $effect(() => {
     const present = new URLSearchParams(router.search).get('present') === '1';
     document.documentElement.classList.toggle('present', present);
+  });
+
+  // A page this build does not have (an unknown path, or the red-team pages without red-team
+  // mode) shows Explore; the address bar says so too.
+  $effect(() => {
+    if (!config) return;
+    const hidden =
+      (router.route === '/redteam' || router.route === '/results') && !config.redteam_enabled;
+    const known = window.location.pathname.replace(/\/+$/, '') === router.route;
+    if (hidden || (router.route === '/' && !known)) showHomeInAddress();
   });
 
   // The demo may be served from a small host that cold-starts, so the first request can be

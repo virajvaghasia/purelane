@@ -91,7 +91,7 @@
       <p>
         Purelane is a Python library, a command-line tool and a small REST service. Put it between
         retrieval and the model: pass in the documents, pass the cleaned text on. The code and the
-        model are published with the public release.
+        model are not public yet; they will be published with the first release.
       </p>
     </div>
     <!-- It scrolls sideways on phones, so keyboard users must be able to reach it. -->

@@ -36,7 +36,7 @@ def load_sanitizer(config: WebConfig) -> tuple[Sanitizer, ModelInfo]:
         sanitizer = Sanitizer(OnnxScorer(config.checkpoint), mode="fast", cache=cache)
         notice = None
     info = ModelInfo(
-        model=f"{sanitizer.scorer.name}@{sanitizer.scorer.version}",
+        model=config.model_name or f"{sanitizer.scorer.name}@{sanitizer.scorer.version}",
         kind=config.scorer,
         mode=sanitizer.mode,
         notice=notice,
