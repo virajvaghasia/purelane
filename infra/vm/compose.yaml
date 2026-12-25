@@ -13,6 +13,13 @@ services:
       PURELANE_WEB_FRAME_ANCESTORS: "'none'"
       # Checks at once (the image default is 2); more get a typed "busy" (429).
       PURELANE_WEB_MAX_CONCURRENT: "4"
+      # Checks one visitor may start a minute (typed 429 "rate_limited" past it). The visitor
+      # is the address Caddy puts last in X-Forwarded-For; only Caddy reaches the app.
+      PURELANE_WEB_RATE_LIMIT: "20"
+      PURELANE_WEB_TRUST_PROXY: "1"
+      # The longest document one check takes: 4,000 characters (about two pages) keep one
+      # check under ~15 s on this VM; the library's own cap is 8,000.
+      PURELANE_WEB_MAX_CHARS: "4000"
     # The app only on loopback: Caddy reaches it on the compose network, and the smoke test
     # through an SSH tunnel.
     ports: ["127.0.0.1:7860:7860"]

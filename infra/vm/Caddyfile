@@ -1,13 +1,29 @@
 # HTTPS for {$PURELANE_HOST} (an <ip>.sslip.io name, so no domain is needed) and one
 # password for every page: the demo is private until the release.
-{$PURELANE_HOST} {
-	basic_auth {
-		{$DEMO_USER} {$DEMO_HASH}
-	}
+(security_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Robots-Tag "noindex, nofollow"
+		X-Content-Type-Options "nosniff"
 		-Server
 	}
+}
+
+{$PURELANE_HOST} {
+	import security_headers
+	# One check is at most a few hundred KB of JSON; a larger body is refused with a 413
+	# before it reaches the app.
+	request_body {
+		max_size 256KB
+	}
+	basic_auth {
+		{$DEMO_USER} {$DEMO_HASH}
+	}
 	reverse_proxy demo:7860
+	# Error responses (the 401 password prompt, a 413) are written here, not by the handlers
+	# above, so they need the headers again.
+	handle_errors {
+		import security_headers
+		respond "{err.status_code} {err.status_text}"
+	}
 }
