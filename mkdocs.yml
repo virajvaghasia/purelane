@@ -96,6 +96,12 @@ nav:
       - adr/0039-datamark-adaptive-attacks.md
       - adr/0040-no-command-word-suppression.md
       - adr/0041-web-ui-playground.md
+      - adr/0042-x8-document-formats.md
+      - adr/0043-record-aware-segmentation.md
+      - adr/0044-benign-contact-lines.md
+      - adr/0045-paired-contact-lines.md
+      - adr/0046-release-names-and-demo-host.md
+      - adr/0047-public-demo.md
 
 markdown_extensions:
   - admonition

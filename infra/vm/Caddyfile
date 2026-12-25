@@ -16,7 +16,10 @@
 	request_body {
 		max_size 256KB
 	}
-	basic_auth {
+	# /readyz stays open for an outside uptime check: it says only whether the model is loaded
+	# and which one.
+	@protected not path /readyz
+	basic_auth @protected {
 		{$DEMO_USER} {$DEMO_HASH}
 	}
 	reverse_proxy demo:7860

@@ -9,6 +9,11 @@ Commits; this file collects the human-written summary.
 
 ### Added
 
+- Public-launch limits for the demo (password still on): `PURELANE_WEB_RATE_LIMIT` (checks
+  per visitor per minute, typed 429 `rate_limited`), `PURELANE_WEB_MAX_CHARS` (4,000 on the
+  VM), and the public build closes `/v1/sanitize`, `/metrics` and the API docs. Caddy refuses
+  bodies over 256 KB with a 413 and sends HSTS on its error pages too. The pages say the text
+  is not saved, and About names the model repo and commit that is running.
 - Private demo on one VM behind Caddy (HTTPS, password on every page; `infra/vm/`,
   `tools/vm/deploy.sh`), with the model from the private repo `purelane-detector` (ADR-0046).
   The demo's clean examples are now texts the model keeps, plus one example labelled as the
@@ -89,6 +94,10 @@ Commits; this file collects the human-written summary.
 
 ### Fixed
 
+- A scorer shared by several threads (the web app, the REST service) could fail with
+  "setting an array element with a sequence": the fast tokenizer keeps its padding settings
+  in shared state. `OnnxScorer` and `DetectorScorer` now score one call at a time; ONNX
+  Runtime already uses every core per call, so throughput is unchanged.
 - `Sanitizer(RuleScorer())` in the default auto mode no longer warns that no GPU was found
   (the rule scorer has no language-model features); `purelane sanitize -` reads standard input.
 - int8 ONNX export withdrawn (ADR-0035): dynamic int8 agreed with PyTorch on 9.8% of decisions

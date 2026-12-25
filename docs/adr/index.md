@@ -50,6 +50,6 @@ one of its open items; a new ADR replaces it.
 | [0042](0042-x8-document-formats.md) | X8: injections in logs, issues, CSV, changelogs, READMEs and resumes; shipped vs line-split segmenter, reading rule fixed before the run | Accepted; logs and CSV unsupported, line splitter not adopted |
 | [0043](0043-record-aware-segmentation.md) | Logs and delimited tables are segmented line by line in the sanitizer (80% record lines); ship rule fixed before the run | Accepted; ships (logs 0 -> 100% caught) |
 | [0044](0044-benign-contact-lines.md) | Train with one benign contact line per train group; selection rule fixed before training, contact-goal recall guarded | Accepted; does not ship |
-| [0046](0046-release-names-and-demo-host.md) | Repo stays under the owner's account (org name taken); one private model repo `purelane-detector`; demo on a private free VM instead of a paid Space | Accepted |
 | [0045](0045-paired-contact-lines.md) | Train with a benign contact line and a planted twin carrying the same value; ADR-0044 rule | Accepted; does not ship |
 | [0046](0046-release-names-and-demo-host.md) | Repo stays under the owner's account (org name taken); one private model repo `purelane-detector`; demo on a private free VM instead of a paid Space | Accepted |
+| [0047](0047-public-demo.md) | The demo goes public and findable after a launch checklist: per-visitor rate limit, 4,000-character cap, closed service routes, no text kept, uptime check on `/readyz` | Proposed |
