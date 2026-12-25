@@ -18,5 +18,9 @@ printf 'PURELANE_HOST=%s.sslip.io\n' "${ip//./-}" > "$work/infra/vm/host.env"
 rsync -a --delete --exclude secrets.env --exclude auth.env -e "ssh -i $key -o IdentitiesOnly=yes" \
   "$work/infra/vm/" "$work/build" "ubuntu@$ip:purelane-demo/"
 "${ssh_vm[@]}" 'cd purelane-demo && test -f secrets.env && test -f auth.env || { echo "deploy: run set-secrets.sh first" >&2; exit 2; }
-  docker compose up -d --build && docker image prune -f >/dev/null'
+  docker compose up -d --build && docker image prune -f >/dev/null
+  # Caddy mounts the Caddyfile as one file, and rsync replaces the file: a running Caddy keeps
+  # the old one, so restart it when they differ.
+  docker compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile \
+    || docker compose restart caddy'
 echo "deploy: $commit on https://${ip//./-}.sslip.io"
