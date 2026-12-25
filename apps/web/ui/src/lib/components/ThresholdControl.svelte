@@ -147,7 +147,7 @@
   <div class="about">
     <p class="help" aria-live="polite">{op ? (meaning[op] ?? custom) : custom}</p>
     <button class="more" type="button" aria-expanded={fine} onclick={() => (fine = !fine)}
-      >{fine ? 'Use presets' : 'Fine-tune'}</button
+      >{fine ? 'Use presets' : 'Set your own cut-off'}</button
     >
   </div>
 </fieldset>

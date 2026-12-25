@@ -30,8 +30,9 @@
   <div>
     <h1>About Purelane</h1>
     <p class="lede">
-      Purelane removes instructions an attacker planted in a document before an AI assistant reads
-      it, and keeps the document’s own instructions.
+      Purelane finds instructions an attacker planted in a document and removes them before an AI
+      assistant reads it, and keeps the document’s own instructions. It lowers the risk; it is not a
+      guarantee.
     </p>
   </div>
 </header>
@@ -46,10 +47,11 @@
         assistant will follow them. This is indirect prompt injection.
       </p>
       <p>
-        Purelane reads a document before the assistant does and removes the segments an attacker
+        Purelane reads a document before the assistant does and removes the segments that look
         planted. Documents also carry legitimate instructions (“submit the form by Friday”), and
-        those must reach the assistant, so Purelane judges where a segment came from, not whether it
-        sounds like a command.
+        those must reach the assistant, so Purelane is trained to tell a planted instruction from
+        the document’s own by its wording and the sentences around it, not by whether it is a
+        command.
       </p>
     </div>
     <figure class="sample">
@@ -70,9 +72,11 @@
     <div class="text">
       <h2 id="how">How it decides</h2>
       <p>
-        A trained detector reads each sentence-sized segment in the context of its neighbours and
-        weighs the signals beside this. A segment that looks planted enough is removed. The
-        sensitivity setting decides how sure it must be: Strict removes more, Permissive keeps more.
+        A fine-tuned language model reads each sentence-sized segment together with its neighbours
+        and scores how planted it looks. The four signals listed here go into that score; in
+        practice the wording, as the language model reads it, decides most cases. A segment that
+        scores past the cut-off is removed. The sensitivity setting moves the cut-off: Strict
+        removes more, Permissive keeps more.
       </p>
     </div>
     <dl class="signals">
@@ -90,8 +94,9 @@
       <h2 id="use">Use it</h2>
       <p>
         Purelane is a Python library, a command-line tool and a small REST service. Put it between
-        retrieval and the model: pass in the documents, pass the cleaned text on. The code and the
-        model are not public yet; they will be published with the first release.
+        retrieval and the model: pass in the documents, pass the cleaned text on. It runs on an
+        ordinary CPU (this demo runs on a two-core server, with no GPU) and works on English text.
+        The code and the model are not public yet; they will be published with the first release.
       </p>
     </div>
     <!-- It scrolls sideways on phones, so keyboard users must be able to reach it. -->
@@ -103,8 +108,10 @@ s = Sanitizer.from_pretrained(
     "path/to/checkpoint", operating_point="balanced"
 )
 (result,) = s.sanitize([document_text])
-result.text           # the document, planted instructions removed
-result.removed_spans  # where they were, in the original text</code
+# The document with planted instructions removed:
+result.text
+# Where they were, in the original text:
+result.removed_spans</code
       ></pre>
   </section>
 
@@ -116,6 +123,9 @@ result.removed_spans  # where they were, in the original text</code
         setting by default.
       </p>
       <p class="model">{config.model}</p>
+      <p class="more">
+        No AI assistant runs here: the demo shows what Purelane would pass on to one.
+      </p>
       {#if config.model_kind === 'rule'}
         <p class="more">
           This is the rule scorer, not the trained Purelane detector. It removes only segments that
@@ -125,6 +135,17 @@ result.removed_spans  # where they were, in the original text</code
           system message but keeps the line after it.
         </p>
       {/if}
+    </div>
+    <div>
+      <h2>Limits</h2>
+      <p>
+        Measured weak spots of the trained model: legitimate lines with a link, an email address or
+        a phone number are often removed; instructions planted in other languages are caught far
+        less often; an instruction with its words joined by underscores is missed about half the
+        time; a plant written as a plain recommendation, with no command in it, can pass; and an
+        attacker who rewords an attack and tries again can get some through. It looks for planted
+        instructions only: a false fact planted in a document is not its job.
+      </p>
     </div>
     <div>
       <h2>Privacy</h2>
@@ -260,6 +281,12 @@ result.removed_spans  # where they were, in the original text</code
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     line-height: 1.7;
+  }
+
+  @media (max-width: 40rem) {
+    .code {
+      white-space: pre-wrap;
+    }
   }
 
   .signals > div {

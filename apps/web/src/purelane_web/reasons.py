@@ -4,7 +4,7 @@ from __future__ import annotations
 
 # Detector attribution groups (purelane.model) and rule-scorer reasons (purelane.screen).
 REASONS: dict[str, str] = {
-    "encoder": "wording reads as planted",
+    "encoder": "the model reads it as planted",
     "command": "commands the reader or assistant",
     "structure": "formatting out of place",
     "topical": "off the document's topic",

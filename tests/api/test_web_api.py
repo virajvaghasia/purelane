@@ -368,6 +368,11 @@ def test_model_name_shown_to_visitors() -> None:
         build_app(WebConfig(model_name="purelane-detector@f163903"), static_dir=None)
     )
     assert named.get("/api/config").json()["model"] == "purelane-detector@f163903"
+    assert named.get("/readyz").json() == {
+        "status": "ready",
+        "model": "purelane-detector@f163903",
+        "mode": "fast",
+    }
     plain = TestClient(build_app(WebConfig(), static_dir=None))
     assert plain.get("/api/config").json()["model"].startswith("rules@")
     assert WebConfig.from_env({"PURELANE_WEB_MODEL_NAME": "m@1"}).model_name == "m@1"

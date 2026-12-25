@@ -361,6 +361,8 @@ export interface components {
             public: boolean;
             /** Max Chars */
             max_chars: number;
+            /** Rate Limit */
+            rate_limit: number | null;
         };
         /** Example */
         Example: {

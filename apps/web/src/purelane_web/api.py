@@ -55,6 +55,7 @@ class ConfigOut(BaseModel):
     redteam_enabled: bool
     public: bool
     max_chars: int
+    rate_limit: int | None
 
 
 def _invalid(field: str, message: str) -> RequestValidationError:
@@ -133,6 +134,7 @@ def public_router(
             redteam_enabled=redteam_enabled,
             public=config.public,
             max_chars=config.max_chars,
+            rate_limit=config.rate_limit,
         )
 
     @router.get("/examples")

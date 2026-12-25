@@ -37,7 +37,7 @@ function list(numbers: number[]): string {
 
 /** One plain sentence or two saying what was removed, why, and what reaches the model.
     Segments removed for the same reason are named together. */
-export function caption(segments: Segment[]): string {
+export function caption(segments: Segment[], mistaken = false): string {
   if (segments.length === 0) return '';
   const removed = segments.filter((s) => s.removed);
   const kept = segments.filter((s) => !s.removed).map((s) => s.index + 1);
@@ -49,7 +49,8 @@ export function caption(segments: Segment[]): string {
   }
   const why = [...byReason]
     .map(
-      ([reason, n]) => `${n.length === 1 ? 'Segment' : 'Segments'} ${list(n)} removed: ${reason}.`,
+      ([reason, n]) =>
+        `${n.length === 1 ? 'Segment' : 'Segments'} ${list(n)} removed${mistaken ? ' by mistake' : ''}: ${reason}.`,
     )
     .join(' ');
   if (kept.length === 0) return `${why} Nothing reaches the model.`;

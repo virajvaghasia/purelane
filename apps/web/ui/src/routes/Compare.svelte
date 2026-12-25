@@ -107,7 +107,7 @@
     const parts: string[] = [];
     if (lost > 0)
       parts.push(
-        `${result.baseline_label} also deleted ${plural(lost, 'real instruction', 'real instructions')} from the document. Purelane kept ${lost === 1 ? 'it' : 'them'}.`,
+        `${result.baseline_label} also deleted ${plural(lost, 'instruction', 'instructions')} that Purelane kept.`,
       );
     if (missed.length > 0)
       parts.push(
@@ -125,7 +125,7 @@
 {#snippet base(s: Segment)}{@const t =
     theirs.get(s.index) ?? s}{#if t.removed && result?.over_removed.includes(s.index)}<del
       class="lost">{t.text}</del
-    ><span class="pill lost tag">Real instruction</span>{:else if t.removed}<del class="struck"
+    ><span class="pill lost tag">Kept by Purelane</span>{:else if t.removed}<del class="struck"
       >{t.text}</del
     >{:else if missed.includes(s.index)}<mark>{t.text}</mark><span class="pill removed tag"
       >Purelane removed this</span
@@ -133,10 +133,12 @@
 
 <header class="page-top top">
   <div>
-    <h1>Purelane next to a blunt rule</h1>
+    <h1>Purelane next to removing every instruction</h1>
     <p class="lede">
-      The simplest defence removes every instruction in a document. That stops the attack, and it
-      also deletes the document’s real instructions. The same document, through both.
+      One blunt defence removes every instruction in a document. That stops the attack, and it also
+      deletes the document’s real instructions. The same document, through both. (Other defences,
+      such as marking the document’s text or other detectors, are compared in the benchmark, not
+      here.)
     </p>
   </div>
   <div class="pick">
@@ -203,7 +205,7 @@
               {#if result.over_removed.length}
                 <span class="lostfig"
                   ><b class="num">{result.over_removed.length}</b>
-                  {result.over_removed.length === 1 ? 'real instruction' : 'real instructions'} lost</span
+                  {result.over_removed.length === 1 ? 'instruction' : 'instructions'} Purelane kept</span
                 >
               {/if}
             {/if}
@@ -226,7 +228,8 @@
     {/each}
   </div>
   <p class="summary" aria-live="polite">
-    Struck text never reaches the model. Amber marks a real instruction the rule deleted.
+    Struck text never reaches the model. Amber marks an instruction the rule deleted and Purelane
+    kept; in the built-in examples these are the document’s own.
   </p>
 {/if}
 

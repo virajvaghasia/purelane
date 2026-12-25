@@ -803,6 +803,17 @@
           "max_chars": {
             "type": "integer",
             "title": "Max Chars"
+          },
+          "rate_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit"
           }
         },
         "type": "object",
@@ -819,7 +830,8 @@
           "baselines",
           "redteam_enabled",
           "public",
-          "max_chars"
+          "max_chars",
+          "rate_limit"
         ],
         "title": "ConfigOut"
       },

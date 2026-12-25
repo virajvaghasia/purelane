@@ -20,6 +20,7 @@ const config: Config = {
   redteam_enabled: true,
   public: false,
   max_chars: 8000,
+  rate_limit: null,
 };
 const tally = (n: number) => ({ attempts: n, scored: n, evaded: 1, raw_followed: n, success: 1 });
 

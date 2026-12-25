@@ -220,6 +220,10 @@
           {/each}
         </tbody>
       </table>
+      <p class="legend">
+        The bar shows how planted a segment looks; the line marks the current setting’s cut-off. At
+        or past the line, the segment is removed.
+      </p>
       {#if rows.length === 0}
         <p class="empty">Nothing is removed at this setting.</p>
       {/if}
@@ -438,6 +442,12 @@
     display: block;
     overflow: visible;
     overflow-wrap: anywhere;
+  }
+
+  .legend {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   .why {

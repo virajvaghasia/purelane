@@ -96,7 +96,7 @@ test('Compare marks what the blunt rule over-removes', async ({ page }) => {
   await page.goto('/compare');
   const theirs = page.getByRole('region', { name: 'Remove every instruction' });
   await expect(theirs.locator('del.lost')).toHaveCount(2);
-  await expect(theirs.getByText('Real instruction').first()).toBeVisible();
+  await expect(theirs.getByText('Kept by Purelane').first()).toBeVisible();
   await expect(
     page.getByRole('region', { name: 'Purelane', exact: true }).locator('del'),
   ).toHaveCount(1);

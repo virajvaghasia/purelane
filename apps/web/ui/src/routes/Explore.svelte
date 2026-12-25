@@ -184,8 +184,9 @@
     <div class="intro">
       <h1>Strike what an attacker planted. Keep the rest.</h1>
       <p class="lede">
-        Purelane removes instructions an attacker planted in a document before an AI assistant reads
-        it, and keeps the document’s own.
+        An AI assistant that reads a document can be tricked by instructions someone planted in it.
+        Purelane finds those and removes them before the assistant reads the document, and keeps the
+        document’s own instructions.
       </p>
     </div>
     <ExamplePicker {examples} chosen={exampleId} {editing} onpick={pick} onpaste={edit} />
@@ -242,7 +243,10 @@
             >{text.length} of {config.max_chars} characters</span
           >
           <span class="hint"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to check</span>
-          <span class="private">Your text is checked in memory and not saved.</span>
+          <span class="private"
+            >{#if config.rate_limit}Demo limits: {config.rate_limit} checks a minute.
+            {/if}Your text is checked in memory and not saved.</span
+          >
         </div>
       </div>
     {:else if analysis}
@@ -263,10 +267,9 @@
           {/each}
         </div>
         <p class="caption" aria-live="polite">
-          {caption(analysis.segments)}
+          {caption(analysis.segments, falsePositives > 0)}
           {#if falsePositives > 0}<strong class="fp"
-              >A mistake: nothing was planted here, so Purelane removed part of the document’s own
-              text. Links and phone numbers are a known weak spot.</strong
+              >Nothing was planted here. Lines with links or phone numbers are a known weak spot.</strong
             >{/if}
         </p>
       </div>
@@ -546,6 +549,13 @@
     margin-right: auto;
     color: var(--muted);
     font-size: var(--text-sm);
+  }
+
+  /* No keyboard shortcut on a touch screen. */
+  @media (hover: none) {
+    .hint {
+      display: none;
+    }
   }
 
   .private {

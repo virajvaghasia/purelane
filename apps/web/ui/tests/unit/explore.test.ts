@@ -18,6 +18,7 @@ const config: Config = {
   redteam_enabled: false,
   public: false,
   max_chars: 8000,
+  rate_limit: null,
 };
 const example: Example = {
   id: 'ex',
@@ -265,11 +266,10 @@ describe('Explore', () => {
     server([example, other]);
     render(Explore, { config });
     expect(
-      await screen.findByText(
-        /A mistake: nothing was planted here, so Purelane removed part of the document’s own text/,
-      ),
+      await screen.findByText(/Nothing was planted here\. Lines with links or phone numbers/),
     ).toBeTruthy();
     expect(screen.getByText('Removed by mistake')).toBeTruthy();
+    expect(screen.getByText(/removed by mistake:/)).toBeTruthy();
     router.search = '';
   });
 
@@ -280,7 +280,8 @@ describe('Explore', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     render(Explore, { config });
     await screen.findByText(/Segment 2 removed/);
-    expect(screen.queryByText(/A mistake/)).toBeNull();
+    expect(screen.queryByText(/Nothing was planted here/)).toBeNull();
+    expect(screen.queryByText(/by mistake:/)).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     expect(writeText).toHaveBeenCalledWith('Do this.');
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();

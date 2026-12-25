@@ -135,7 +135,7 @@ describe('SegmentBoard', () => {
 });
 
 describe('ThresholdControl', () => {
-  it('picks a setting from the buttons, and Fine-tune swaps them for the slider', async () => {
+  it('picks a setting from the buttons, and Set your own cut-off swaps them for the slider', async () => {
     const points = { strict: 0.3, balanced: 0.5, permissive: 0.8 };
     render(ThresholdControl, { points, op: 'balanced', threshold: 0.5 });
     // Left to right: removes less to removes more.
@@ -148,7 +148,7 @@ describe('ThresholdControl', () => {
     await fireEvent.click(strict);
     expect(strict.getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByRole('slider')).toBeNull();
-    const toggle = screen.getByRole('button', { name: 'Fine-tune' });
+    const toggle = screen.getByRole('button', { name: 'Set your own cut-off' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     await fireEvent.click(toggle);
     // The slider takes the buttons' place, in the same row.
@@ -178,7 +178,7 @@ describe('ThresholdControl', () => {
     });
     expect(screen.getByRole('group', { name: 'Sensitivity' })).toBeTruthy();
     expect(screen.getByText(/The default: removes what reads as planted/)).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Fine-tune' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Set your own cut-off' }));
     expect(container.textContent).not.toMatch(/\d\.\d/);
     const slider = screen.getByRole('slider') as HTMLInputElement;
     expect(Number(slider.value)).toBeCloseTo(1 / 3, 5);

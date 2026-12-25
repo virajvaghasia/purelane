@@ -46,6 +46,14 @@ def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> Fas
     sanitizer, info = load_sanitizer(config)
     app = create_app(sanitizer)
     app.title = "Purelane web"
+    # /readyz names the model the way the pages do (ModelInfo.model): the service's own
+    # label ends in the base model's revision, which reads like a commit that does not exist.
+    app.router.routes = [r for r in app.router.routes if getattr(r, "path", None) != "/readyz"]
+
+    @app.get("/readyz")
+    def readyz() -> dict[str, str]:
+        return {"status": "ready", "model": info.model, "mode": sanitizer.mode}
+
     app.include_router(public_router(sanitizer, info, config, redteam_enabled=config.redteam))
     headers = security_headers_for(config.frame_ancestors)
     if config.redteam:

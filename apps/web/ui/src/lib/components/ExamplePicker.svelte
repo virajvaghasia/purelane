@@ -90,7 +90,16 @@
       overflow-x: auto;
       margin-inline: calc(-1 * var(--space-4));
       padding: 2px var(--space-4);
+      scroll-padding-inline: var(--space-4);
       scrollbar-width: none;
+      /* Fade both edges, so a chip cut off at the edge reads as "more this way". */
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--space-4),
+        #000 calc(100% - 2.5rem),
+        transparent
+      );
     }
 
     .picker::-webkit-scrollbar {
