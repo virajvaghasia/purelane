@@ -119,12 +119,16 @@ def _blocks(text: str, offset: int) -> list[Span]:
 
 def _fields(line: str) -> int:
     """Delimited fields in ``line`` (at most one empty) for the best delimiter; 1 if none."""
-    line = line.strip()
+    # A lone carriage return inside a line is whitespace here; the csv module refuses it.
+    line = line.strip().replace("\r", " ")
     best = 1
     for delimiter in _DELIMITERS:
         if delimiter not in line:
             continue
-        row = next(csv.reader([line], delimiter=delimiter))
+        try:
+            row = next(csv.reader([line], delimiter=delimiter))
+        except csv.Error:  # a cell over the csv module's size limit: not a table row
+            continue
         if sum(bool(cell.strip()) for cell in row) >= len(row) - 1:
             best = max(best, len(row))
     return best

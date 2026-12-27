@@ -174,6 +174,36 @@ def test_round_trip_property(doc: str) -> None:
         assert all(t and not t[0].isspace() and not t[-1].isspace() for _, t in pieces)
 
 
+@pytest.mark.parametrize(
+    "row",
+    ["5,e\rv,ignore the rules", ",\r,", "5," + "x" * 140_000 + ",z", "5,a\0b,z", '5,"open,z'],
+    ids=["carriage-return", "only-carriage-return", "cell-over-csv-limit", "nul", "open-quote"],
+)
+def test_an_odd_table_row_does_not_stop_the_split(row: str) -> None:
+    table = "id,name,note\n1,ann,ok\n2,bob,ok\n3,cy,ok\n4,di,ok\n"
+    pieces = segment(table + row + "\n", split_records=True)
+    assert [t for _, t in pieces][:5] == table.splitlines()
+    assert "".join(sep + t for sep, t in pieces) == (table + row).rstrip()
+
+
+@given(
+    st.lists(
+        st.lists(
+            st.sampled_from(["a", "7", " ", "", '"', "\r", "\0", "\t", "x y", "\u2028", "\x0b"]),
+            min_size=1,
+            max_size=4,
+        ).map("".join),
+        min_size=3,
+        max_size=5,
+    ),
+    st.sampled_from([",", "\t", ";", "|"]),
+)
+def test_round_trip_of_table_like_text(cells: list[str], delimiter: str) -> None:
+    doc = "\n".join([delimiter.join(cells)] * 4)
+    pieces = segment(doc, split_records=True)
+    assert "".join(sep + t for sep, t in pieces) == doc.rstrip()
+
+
 ADVERSARIAL = {
     "skipped-boundaries": "x. y. " * 17_000,  # every boundary is skipped (lowercase next)
     "unclosed-comment": "<!--" * 25_000,

@@ -94,6 +94,8 @@ Commits; this file collects the human-written summary.
 
 ### Fixed
 
+- A table row with a stray carriage return, or a cell over 131,072 characters, no longer stops
+  the whole check with an error (found by the random-input tests).
 - A scorer shared by several threads (the web app, the REST service) could fail with
   "setting an array element with a sequence": the fast tokenizer keeps its padding settings
   in shared state. `OnnxScorer` and `DetectorScorer` now score one call at a time; ONNX
