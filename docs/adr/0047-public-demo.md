@@ -1,6 +1,6 @@
 # ADR-0047: A public demo, launched with the code
 
-- **Status:** Proposed (2026-12-25)
+- **Status:** Accepted (2026-12-27)
 - **Date:** 2026-12-25
 - **Amends:** ADR-0046 item 3 (the demo stays private; a public demo is a later decision)
   and the timing in ADR-0046 items 1-2 (the code goes public on the same day as the demo)
