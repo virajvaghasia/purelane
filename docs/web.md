@@ -61,8 +61,7 @@ the model: at start, `start.py` downloads the model repo at the full commit name
 `PURELANE_MODEL_REVISION` (a branch name is refused) and refuses an export without
 `parity.json` or with an int8 file (ADR-0035).
 
-The demo runs privately on one VM behind Caddy, with HTTPS and a password on every page
-(ADR-0046; steps in [deployment](deployment.md#private-vm)). The model repo is private, so the
+The public demo runs on one VM behind Caddy with HTTPS (ADR-0046, ADR-0047; steps in [deployment](deployment.md#demo-vm)). The model repo is private, so the
 VM holds a read token.
 
 `tools/space/smoke.py URL` checks a running copy: page and headers, health, the trained model,

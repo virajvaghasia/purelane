@@ -9,10 +9,12 @@ Settings (Space variables and secrets):
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 # A fast fp32 export: the detector, its head, the T encoder beside it, and the parity record.
 NEEDED = (
@@ -36,9 +38,8 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
-    from huggingface_hub import snapshot_download  # pyright: ignore[reportUnknownVariableType]
-
-    path = Path(snapshot_download(repo, revision=revision, local_dir=MODEL_DIR))
+    hub: Any = importlib.import_module("huggingface_hub")
+    path = Path(hub.snapshot_download(repo, revision=revision, local_dir=MODEL_DIR))
     missing = [name for name in NEEDED if not (path / name).is_file()]
     if missing or any(path.rglob("*int8*")):
         # ADR-0035: fp32 only; an int8 file here means the wrong export was uploaded.
