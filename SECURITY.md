@@ -47,4 +47,5 @@ names that advisory alone, so any other finding still fails CI.
 
 | Advisory | Package | Why it does not affect Purelane | Review |
 |---|---|---|---|
-| PYSEC-2026-3740 / GHSA-8mgp-746c-j5xp / CVE-2026-81726 | nltk <= 3.10.3 (latest; no fix) | Path traversal in nltk's model-artifact loaders (TransitionParser, AveragedPerceptron, PerceptronTagger, maxent parameters) that bypasses nltk's own path sandbox. nltk is only a transitive dependency of `llama-index-core` in the optional `purelane[llamaindex]` extra; Purelane never calls those loaders or loads nltk artifacts from caller-controlled paths. | When nltk ships a fix (Dependabot), or 2026-11-15 |
+| PYSEC-2026-4403 to -4406 | orjson <= 3.13.0 (latest; no fix) | Memory-safety and hash-collision bugs in `orjson.loads`/`dumps`. orjson comes only with `langsmith`, a dependency of `langchain-core` in the optional `purelane[langchain]` extra; Purelane never calls it, and it is not in the service or demo image. | When orjson ships a fix (Dependabot), or 2027-02-28 |
+| CVE-2026-137940 | pillow <= 13.0.0 (latest; no fix) | Crash in `ImageMath` integer division on a crafted image. pillow comes only with matplotlib (figures) and `llama-index-core`; Purelane opens no images and never uses `ImageMath`, and it is not in the service or demo image. | When pillow ships a fix (Dependabot), or 2027-02-28 |

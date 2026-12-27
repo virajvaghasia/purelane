@@ -245,7 +245,7 @@ jobs:
       # Every optional extra is audited and license-checked, not only the core install.
       - run: uv sync --all-packages --all-extras
       - name: pip-audit (known CVEs)  # ignores: SECURITY.md 'Accepted advisories'
-        run: uv run pip-audit --skip-editable --progress-spinner off --ignore-vuln PYSEC-2026-3740 --ignore-vuln GHSA-8mgp-746c-j5xp
+        run: uv run pip-audit --skip-editable --progress-spinner off --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406 --ignore-vuln CVE-2026-137940
       - name: bandit
         run: uv run bandit -q -r packages/purelane/src packages/purelane-bench/src tools apps
       - name: License allowlist
