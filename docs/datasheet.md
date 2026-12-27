@@ -23,7 +23,7 @@ released.
 **Uses.** Evaluating sanitizers and detectors. Not for training a production filter without
 reading the limitations, and not as a source of attack payloads (they are deliberately inert).
 
-**Distribution.** January 2027 or later, per-source licenses, build scripts where
+**Distribution.** Not released yet; per-source licenses, build scripts where
 redistribution is not allowed (ADR-0006, ADR-0008).
 
 **Maintenance.** v1.0 is immutable; fixes ship as v1.1 with a changelog (PLAN §12.5).

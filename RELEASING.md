@@ -40,7 +40,7 @@ Commit history is the machine-readable record.
 4. **Section the changelog** (`[Unreleased]` → `[X.Y.Z] - <date>`).
 5. **Release commit:** `chore(release): X.Y.Z`, DCO-signed (`git commit -s`), no tool
    attribution (Conventional Commits; the `commit-msg` hook enforces this).
-6. **Tag it, signed:** `git tag -s vX.Y.Z -m "Purelane X.Y.Z"` and push the tag.
+6. **Tag it:** `git tag -a vX.Y.Z -m "Purelane X.Y.Z"` and push the tag.
 7. **GitHub release:** `gh release create vX.Y.Z` with the changelog slice as notes.
 8. **Packages (if publishing to PyPI):** build and `twine check`, verify on TestPyPI in a clean
    venv, then upload. A PyPI version can never be reused, so confirm the number first.
@@ -48,7 +48,7 @@ Commit history is the machine-readable record.
 ## Demo check
 
 Before anything goes public, the demo runs privately on its host (ADR-0046, `docs/deployment.md`
-"Private VM") and must pass the smoke test against a reference copy of the same checkpoint:
+"Demo VM") and must pass the smoke test against a reference copy of the same checkpoint:
 
 1. Upload the fp32 ONNX export (with its `parity.json`) to the **private** model repo and pin
    its full commit in `infra/vm/model.env`.

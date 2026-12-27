@@ -102,6 +102,7 @@ nav:
       - adr/0045-paired-contact-lines.md
       - adr/0046-release-names-and-demo-host.md
       - adr/0047-public-demo.md
+      - adr/0048-first-public-version.md
 
 markdown_extensions:
   - admonition

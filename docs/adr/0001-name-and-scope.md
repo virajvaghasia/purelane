@@ -69,6 +69,13 @@ A web + registry pass (not the authoritative USPTO tool) found:
   404), GitHub `purelane` org. (The fallback `bonafy`: PyPI free but the GitHub namespace is
   taken, so Purelane is the cleaner name.)
 
+Update 2026-12-27: a second web search again found no `PURELANE` mark and no software of that
+name. Two unrelated uses exist: the GitHub org `purelane` (a consumer product, registered
+2026-12-15, ADR-0046) and an online shop at purelane.co.
+
+USPTO Trademark Search, run by the owner on 2026-12-27: the wordmark `purelane` returns no
+results in any class (0 live, 0 dead).
+
 Preliminary verdict: clear for an open-source release. Still required before release: the
 authoritative USPTO Trademark Search for `PURELANE`/`PURE LANE`/phonetic variants in classes 9
 and 42, and — if the mark will be registered or the project commercialized — a short IP-attorney

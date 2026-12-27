@@ -8,10 +8,9 @@ Purelane is pre-alpha. Only the latest commit on `main` receives fixes until `v1
 
 Please report vulnerabilities privately; do not open a public issue or pull request.
 
-- **While the repository is private** (until the public release), contact the maintainer (the
-  repository owner) directly through a private channel.
-- **After the public release**, use GitHub's *Report a vulnerability* button on the repository's
-  Security tab (private vulnerability reporting).
+Use GitHub's *Report a vulnerability* button on the repository's Security tab (private
+vulnerability reporting). The live demo is in scope too; please do not load-test it, it is one
+small server.
 
 Include what you found, how to reproduce it, and the impact you expect. We aim to acknowledge a
 report within 3 working days and to agree a disclosure date with you; credit is given unless

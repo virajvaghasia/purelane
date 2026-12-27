@@ -1,6 +1,6 @@
 [project]
 name = "purelane"
-version = "0.0.1"
+version = "0.1.0"
 description = "Removes instructions an attacker planted in retrieved documents while keeping the document's own legitimate instructions."
 readme = "README.md"
 requires-python = ">=3.11"

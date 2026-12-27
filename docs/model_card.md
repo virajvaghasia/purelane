@@ -1,6 +1,6 @@
 # Model card: purelane-detector (v1)
 
-**Status: trained and evaluated; not released.** The checkpoints are trained (WP 16) and the
+**Status: trained and evaluated; weights not published yet.** The checkpoints are trained (WP 16) and the
 pre-registered test run is finished. This card follows the Hugging Face model card template;
 sections marked *pending* are filled only from results-registry entries (PLAN §9 traceability
 rule), never by hand.

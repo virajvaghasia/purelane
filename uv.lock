@@ -3346,7 +3346,7 @@ wheels = [
 
 [[package]]
 name = "purelane"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "packages/purelane" }
 dependencies = [
     { name = "pydantic" },
@@ -3409,7 +3409,7 @@ provides-extras = ["serve", "model", "onnx", "langchain", "llamaindex"]
 
 [[package]]
 name = "purelane-bench"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "packages/purelane-bench" }
 dependencies = [
     { name = "purelane" },
@@ -3441,7 +3441,7 @@ provides-extras = ["data", "baselines", "figures"]
 
 [[package]]
 name = "purelane-web"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "apps/web" }
 dependencies = [
     { name = "purelane", extra = ["serve"] },

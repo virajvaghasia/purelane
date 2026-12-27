@@ -58,8 +58,8 @@ def main() -> int:
     env.pop("HF_TOKEN", None)  # the app never needs it
     port = os.environ.get("PORT", "7860")
     # A Space must listen on every interface; the app allows it only with PURELANE_WEB_PUBLIC.
-    argv = ["purelane-web", "serve", "--host", "0.0.0.0", "--port", port]  # noqa: S104
-    os.execvpe(argv[0], argv, env)  # noqa: S606  # fixed argv, no shell
+    argv = ["purelane-web", "serve", "--host", "0.0.0.0", "--port", port]  # noqa: S104  # nosec B104
+    os.execvpe(argv[0], argv, env)  # noqa: S606  # nosec B606
 
 
 if __name__ == "__main__":

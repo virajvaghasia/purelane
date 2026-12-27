@@ -709,7 +709,7 @@ results = s.sanitize(passages)     # FR1: kept text, removed spans, scores, sign
   - push the model to HF with its model card, and sync the Space
   - deploy docs to GitHub Pages
   - create a GitHub Release with a changelog generated from Conventional Commits
-- **Versioning:** SemVer. `v0.1.0` at M1, `v0.5.0` at M2, `v1.0.0` at the public release.
+- **Versioning:** SemVer. the first public release is `0.1.0` (ADR-0048; the plan had `v0.1.0` at M1, `v0.5.0` at M2 and `v1.0.0` at the public release).
 
 ### 12.4 Security and supply chain
 

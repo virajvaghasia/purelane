@@ -96,7 +96,8 @@
         Purelane is a Python library, a command-line tool and a small REST service. Put it between
         retrieval and the model: pass in the documents, pass the cleaned text on. It runs on an
         ordinary CPU (this demo runs on a two-core server, with no GPU) and works on English text.
-        The code and the model are not public yet; they will be published with the first release.
+        The code is on <a href="https://github.com/virajvaghasia/purelane">GitHub</a>; the trained
+        model is not downloadable yet.
       </p>
     </div>
     <!-- It scrolls sideways on phones, so keyboard users must be able to reach it. -->
@@ -143,7 +144,10 @@ result.removed_spans</code
         a phone number are often removed; it is weaker on text in other languages and on unusual
         formatting; a plant with no command in it can pass; and an attacker who keeps rewording an
         attack can get some through. It looks for planted instructions only: a false fact planted in
-        a document is not its job.
+        a document is not its job. The measurements are in the
+        <a href="https://github.com/virajvaghasia/purelane/blob/main/docs/model_card.md"
+          >model card</a
+        >.
       </p>
     </div>
     <div>

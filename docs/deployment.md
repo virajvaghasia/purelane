@@ -5,8 +5,7 @@ non-root user 10001, the `serve` and `onnx` extras, no torch). It serves an expo
 directory mounted read-only, or the rule baseline when none is named. The checkpoint is not in
 the image.
 
-The repository is private until the public release, so no image is published; build it
-yourself. The numbers for latency and memory are the E11 measurements, see
+No image is published; build it yourself. The numbers for latency and memory are the E11 measurements, see
 [Using the library](library.md#efficiency-measurements-e11).
 
 ## Settings
@@ -71,11 +70,13 @@ to a cluster.
   `purelane_cache_hits_total`, `purelane_cache_misses_total` and `purelane_cache_entries`.
 - **TLS and rate limits** belong to the proxy or gateway in front; the service has neither.
 
-## Private VM
+## Demo VM
 
-The web demo on one small VM, private until the release: the Space image
-(`apps/web/space`) behind [Caddy](https://caddyserver.com/), which gets the HTTPS certificate for
-an `<ip>.sslip.io` name (no domain needed) and asks for one password on every page. Files:
+The public web demo on one small VM (ADR-0047): the Space image (`apps/web/space`) behind
+[Caddy](https://caddyserver.com/), which gets the HTTPS certificate for an `<ip>.sslip.io` name
+(no domain needed) and caps the request size. The app limits each visitor and closes the
+service routes. To put a password on every page again, restore the `basic_auth` block and the
+`X-Robots-Tag` header that the 0.1.0 commit removed from the Caddyfile. Files:
 `infra/vm/` (compose file, Caddyfile, pinned model revision, setup and secrets scripts) and
 `tools/vm/deploy.sh`. An Oracle Cloud Always Free Ampere VM (Ubuntu 24.04, 2 OCPU, 12 GB) is
 enough; the image and every wheel in the lock have ARM builds.
@@ -85,7 +86,7 @@ enough; the image and every wheel in the lock have ARM builds.
    first time it stops because there are no secrets yet.
 3. `ssh ubuntu@<ip> purelane-demo/setup.sh` installs Docker and opens 80/443 in the host
    firewall. Log in again, then run `ssh -t ubuntu@<ip> purelane-demo/set-secrets.sh`
-   yourself: it asks for a Hugging Face read token and the demo password without echoing
+   yourself: it asks for a Hugging Face read token and a demo password (used only if you put the password back) without echoing
    them and stores the password as a bcrypt hash. Secrets never leave the VM.
 4. `tools/vm/deploy.sh <ip>` again builds the image on the VM and starts it. The first start
    downloads the pinned model revision (`infra/vm/model.env`).

@@ -1,6 +1,6 @@
-# The Purelane demo on one small VM (docs/deployment.md, "Private VM"): the Space image
+# The Purelane demo on one small VM (docs/deployment.md, "Demo VM"): the Space image
 # (apps/web/space, built from the context tools/space/assemble.sh writes to ./build) behind
-# Caddy, which gets the HTTPS certificate and asks for a password. Nothing else listens.
+# Caddy, which gets the HTTPS certificate and caps the request size. Nothing else listens.
 # Secrets are written on the VM by set-secrets.sh (mode 600, never copied from a laptop):
 # secrets.env holds HF_TOKEN (demo only), auth.env the user and bcrypt hash (Caddy only).
 # PURELANE_HOST comes from ./host.env.

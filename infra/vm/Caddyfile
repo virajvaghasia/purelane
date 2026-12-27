@@ -1,9 +1,8 @@
-# HTTPS for {$PURELANE_HOST} (an <ip>.sslip.io name, so no domain is needed) and one
-# password for every page: the demo is private until the release.
+# HTTPS for {$PURELANE_HOST} (an <ip>.sslip.io name, so no domain is needed). The demo is public
+# (ADR-0047); the app limits each visitor and closes the service routes.
 (security_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
-		X-Robots-Tag "noindex, nofollow"
 		X-Content-Type-Options "nosniff"
 		-Server
 	}
@@ -16,14 +15,8 @@
 	request_body {
 		max_size 256KB
 	}
-	# /readyz stays open for an outside uptime check: it says only whether the model is loaded
-	# and which one.
-	@protected not path /readyz
-	basic_auth @protected {
-		{$DEMO_USER} {$DEMO_HASH}
-	}
 	reverse_proxy demo:7860
-	# Error responses (the 401 password prompt, a 413) are written here, not by the handlers
+	# Error responses (a 413, a 502 while the app restarts) are written here, not by the handlers
 	# above, so they need the headers again.
 	handle_errors {
 		import security_headers

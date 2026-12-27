@@ -7,15 +7,29 @@ Commits; this file collects the human-written summary.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
+The first public release: the code repository and the live demo. The detector is trained and
+tested once on the locked test split; the results, including the hypotheses that failed, are in
+the README. The trained model and the Python packages are not published with it.
+
+### Security
+
+- transformers 5.27.1 (CVE-2026-145808) and filelock 4.7.0. Open advisories in orjson and
+  pillow have no fix yet and are listed in `SECURITY.md`; neither is in the service or demo image.
+
 ### Added
 
-- Public-launch limits for the demo (password still on): `PURELANE_WEB_RATE_LIMIT` (checks
+- The demo is public (ADR-0047): the password and the `noindex` header are gone, and About links
+  to the code and the model card.
+
+- Limits for the public demo: `PURELANE_WEB_RATE_LIMIT` (checks
   per visitor per minute, typed 429 `rate_limited`), `PURELANE_WEB_MAX_CHARS` (4,000 on the
   VM), and the public build closes `/v1/sanitize`, `/metrics` and the API docs. Caddy refuses
   bodies over 256 KB with a 413 and sends HSTS on its error pages too. The pages say the text
   is not saved, and About names the model repo and commit that is running.
-- Private demo on one VM behind Caddy (HTTPS, password on every page; `infra/vm/`,
-  `tools/vm/deploy.sh`), with the model from the private repo `purelane-detector` (ADR-0046).
+- Demo on one VM behind Caddy (HTTPS; `infra/vm/`,
+  `tools/vm/deploy.sh`), with the model pinned by commit (ADR-0046).
   The demo's clean examples are now texts the model keeps, plus one example labelled as the
   known contact-line weak spot.
 - The sanitizer scores logs and delimited tables line by line (ADR-0043,
@@ -109,7 +123,10 @@ Commits; this file collects the human-written summary.
   torch.compile) and checks the vLLM version on the GPU node; `gen.def` has no `%test` (vLLM
   segfaults on GPU-less login nodes) and calls `python3`.
 
-## [0.1.0] - 2026-10-14
+## Internal milestone M1 - 2026-10-14 (not released)
+
+Kept as a record of the private work. Where it differs from 0.1.0 above, 0.1.0 is right (int8 was
+withdrawn, for example).
 
 ### Added
 

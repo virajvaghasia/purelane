@@ -53,3 +53,4 @@ one of its open items; a new ADR replaces it.
 | [0045](0045-paired-contact-lines.md) | Train with a benign contact line and a planted twin carrying the same value; ADR-0044 rule | Accepted; does not ship |
 | [0046](0046-release-names-and-demo-host.md) | Repo stays under the owner's account (org name taken); one private model repo `purelane-detector`; demo on a private free VM instead of a paid Space | Accepted |
 | [0047](0047-public-demo.md) | The demo goes public and findable on the same day as the code repository, after a launch checklist: per-visitor rate limit, 4,000-character cap, closed service routes, no text kept, uptime check on `/readyz` | Accepted |
+| [0048](0048-first-public-version.md) | The first public release is 0.1.0, not 1.0.0; the private M1 tag is renamed | Proposed |

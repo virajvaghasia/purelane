@@ -43,7 +43,7 @@ class Client:
         if self.token:
             req.add_header("Authorization", f"Bearer {self.token}")
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:  # noqa: S310  # https/loopback only
+            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:  # noqa: S310  # https/loopback only  # nosec B310
                 return r.status, dict(r.headers), r.read()
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers), e.read()

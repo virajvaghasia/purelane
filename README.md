@@ -15,9 +15,10 @@ The repository holds two packages:
 | [`purelane`](packages/purelane) | The sanitizer: a Python library, a CLI and a REST service that sit between retrieval and generation |
 | [`purelane-bench`](packages/purelane-bench) | Purelane-Bench and its evaluation harness: paired clean and injected passages with segment-level labels, and directive-dependent questions |
 
-> **Status:** pre-alpha, under active development as a personal project.
-> The repository is private until the public release (January 2027 or later). Nothing below
-> is a released API yet.
+> **Status:** pre-alpha, a personal project. The API may still change between versions.
+> Try the [live demo](https://192-9-247-214.sslip.io): it runs the trained detector on one small
+> server, for English text, and does not keep what you paste. The trained model and the Python
+> packages are not downloadable yet.
 
 ## Quickstart
 
@@ -28,8 +29,8 @@ s = Sanitizer.from_pretrained("path/to/checkpoint")  # a local checkpoint direct
 results = s.sanitize(passages)  # kept text, removed spans, per-segment scores, attributions
 ```
 
-Checkpoints are local directories until the public release. `Sanitizer(RuleScorer())` runs the
-rule baseline instead, which is not the Purelane model; see
+The trained checkpoint is not published yet, so this needs a checkpoint directory of your own.
+`Sanitizer(RuleScorer())` runs without one: it is the rule baseline, not the Purelane model; see
 [Using the library](docs/library.md).
 
 To work on the code:

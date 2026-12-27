@@ -1,6 +1,6 @@
 [project]
 name = "purelane-bench"
-version = "0.0.1"
+version = "0.1.0"
 description = "Purelane-Bench: benchmark build and evaluation harness for indirect prompt-injection sanitizers."
 readme = "README.md"
 requires-python = ">=3.11"
