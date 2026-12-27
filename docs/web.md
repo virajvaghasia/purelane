@@ -3,7 +3,7 @@
 The Purelane web app ([ADR-0013](adr/0013-web-ui.md), design in the
 [brief](design/brief.md)) shows what Purelane removes from a document and why, compares it with
 a blunt baseline, and runs the E13 red-team study. A public copy, without the red-team
-routes, runs at <https://192-9-247-214.sslip.io> (ADR-0047); the commands below run it on your own computer.
+routes, runs at <https://purelane.duckdns.org> (ADR-0047); the commands below run it on your own computer.
 
 ```bash
 just web                 # builds the UI, starts http://127.0.0.1:8765 with the red-team routes

@@ -1,10 +1,21 @@
-# HTTPS for {$PURELANE_HOST} (an <ip>.sslip.io name, so no domain is needed). The demo is public
+# HTTPS for {$PURELANE_HOST}; the older <ip>.sslip.io name forwards to it. The demo is public
 # (ADR-0047); the app limits each visitor and closes the service routes.
 (security_headers) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		-Server
+	}
+}
+
+{$PURELANE_OLD_HOST} {
+	import security_headers
+	# Uptime checks set up on the old name keep working.
+	handle /readyz {
+		reverse_proxy demo:7860
+	}
+	handle {
+		redir https://{$PURELANE_HOST}{uri} permanent
 	}
 }
 

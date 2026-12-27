@@ -7,6 +7,10 @@ Commits; this file collects the human-written summary.
 
 ## [Unreleased]
 
+### Changed
+
+- The demo moved to <https://purelane.duckdns.org>; the old address forwards to it.
+
 ### Added
 
 - The demo can count visits with GoatCounter (`PURELANE_WEB_GOATCOUNTER`, ADR-0049): no cookies,

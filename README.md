@@ -16,7 +16,7 @@ The repository holds two packages:
 | [`purelane-bench`](packages/purelane-bench) | Purelane-Bench and its evaluation harness: paired clean and injected passages with segment-level labels, and directive-dependent questions |
 
 > **Status:** pre-alpha, a personal project. The API may still change between versions.
-> Try the [live demo](https://192-9-247-214.sslip.io): it runs the trained detector on one small
+> Try the [live demo](https://purelane.duckdns.org): it runs the trained detector on one small
 > server, for English text, and does not keep what you paste. The trained model and the Python
 > packages are not downloadable yet.
 

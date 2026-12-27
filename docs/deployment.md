@@ -73,8 +73,9 @@ to a cluster.
 ## Demo VM
 
 The public web demo on one small VM (ADR-0047): the Space image (`apps/web/space`) behind
-[Caddy](https://caddyserver.com/), which gets the HTTPS certificate for an `<ip>.sslip.io` name
-(no domain needed) and caps the request size. The app limits each visitor and closes the
+[Caddy](https://caddyserver.com/), which gets the HTTPS certificate for
+`purelane.duckdns.org` (a free DuckDNS name; `PL_VM_HOST` changes it), forwards the older
+`<ip>.sslip.io` name to it, and caps the request size. The app limits each visitor and closes the
 service routes. To put a password on every page again, restore the `basic_auth` block and the
 `X-Robots-Tag` header that the 0.1.0 commit removed from the Caddyfile. Files:
 `infra/vm/` (compose file, Caddyfile, pinned model revision, setup and secrets scripts) and

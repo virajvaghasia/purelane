@@ -3,7 +3,7 @@
 # Caddy, which gets the HTTPS certificate and caps the request size. Nothing else listens.
 # Secrets are written on the VM by set-secrets.sh (mode 600, never copied from a laptop):
 # secrets.env holds HF_TOKEN (demo only), auth.env the user and bcrypt hash (Caddy only).
-# PURELANE_HOST comes from ./host.env.
+# PURELANE_HOST and PURELANE_OLD_HOST come from ./host.env.
 services:
   demo:
     build: ./build
