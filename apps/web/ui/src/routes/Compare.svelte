@@ -135,8 +135,8 @@
   <div>
     <h1>Purelane next to removing every instruction</h1>
     <p class="lede">
-      One blunt defence removes every instruction in a document. That stops the attack, and it also
-      deletes the document’s real instructions. The same document, through both. (Other defences,
+      One blunt defense removes every instruction in a document. That stops the attack, and it also
+      deletes the document’s real instructions. The same document, through both. (Other defenses,
       such as marking the document’s text or other detectors, are compared in the benchmark, not
       here.)
     </p>
