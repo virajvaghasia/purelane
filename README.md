@@ -8,6 +8,10 @@
 *planted* in retrieved documents (indirect prompt injection) while keeping the document's own
 legitimate instructions, such as "do not share this file externally".
 
+![Purelane strikes one planted line out of an office notice and keeps the real instructions. Removing every instruction would lose the real ones too.](docs/assets/demo.gif)
+
+**[Try it live](https://purelane.duckdns.org)** with your own text.
+
 The repository holds two packages:
 
 | Package | What it is |
