@@ -3,9 +3,12 @@
   import { api, ApiError, type Comparison, type Config, type Example } from '../lib/api/client';
   import ExamplePicker from '../lib/components/ExamplePicker.svelte';
   import { paragraphs, type Paragraph } from '../lib/document';
+  import { count } from '../lib/visits';
   import type { Segment } from '../lib/api/client';
 
   let { config }: { config: Config } = $props();
+
+  let counted = '';
 
   let examples = $state<Example[]>([]);
   let exampleId = $state<string | null>(null);
@@ -28,6 +31,10 @@
         baseline,
         operating_point: config.default_operating_point,
       });
+      if (exampleId === null && text !== counted) {
+        counted = text; // changing the comparison checks the same text again: count it once
+        count('check-own-text');
+      }
       editing = false;
       saved = null;
     } catch (e) {
@@ -35,6 +42,11 @@
     } finally {
       busy = false;
     }
+  }
+
+  function choose(example: Example) {
+    count('check-example');
+    pick(example);
   }
 
   function pick(example: Example) {
@@ -142,7 +154,7 @@
     </p>
   </div>
   <div class="pick">
-    <ExamplePicker {examples} chosen={exampleId} {editing} onpick={pick} onpaste={edit} />
+    <ExamplePicker {examples} chosen={exampleId} {editing} onpick={choose} onpaste={edit} />
     {#if config.baselines.length > 1}
       <select class="select" bind:value={baseline} onchange={run} aria-label="Baseline">
         {#each config.baselines as b (b.id)}

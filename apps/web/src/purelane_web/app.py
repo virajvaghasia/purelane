@@ -22,11 +22,14 @@ from purelane_web.scorers import load_sanitizer
 STATIC_DIR = Path(__file__).parent / "dist"
 
 
-def security_headers_for(frame_ancestors: str = "'none'") -> dict[str, str]:
+def security_headers_for(
+    frame_ancestors: str = "'none'", counter_url: str | None = None
+) -> dict[str, str]:
+    connect = f"'self' {counter_url}" if counter_url else "'self'"
     return {
         "Content-Security-Policy": (
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-            f"font-src 'self'; connect-src 'self'; frame-ancestors {frame_ancestors}; "
+            f"font-src 'self'; connect-src {connect}; frame-ancestors {frame_ancestors}; "
             "base-uri 'self'; form-action 'self'"
         ),
         "X-Content-Type-Options": "nosniff",
@@ -55,7 +58,7 @@ def build_app(config: WebConfig, *, static_dir: Path | None = STATIC_DIR) -> Fas
         return {"status": "ready", "model": info.model, "mode": sanitizer.mode}
 
     app.include_router(public_router(sanitizer, info, config, redteam_enabled=config.redteam))
-    headers = security_headers_for(config.frame_ancestors)
+    headers = security_headers_for(config.frame_ancestors, config.counter_url)
     if config.redteam:
         try:
             from purelane_bench.redteam.session import RedTeamStore

@@ -363,6 +363,8 @@ export interface components {
             max_chars: number;
             /** Rate Limit */
             rate_limit: number | null;
+            /** Counter Url */
+            counter_url: string | null;
         };
         /** Example */
         Example: {

@@ -159,6 +159,14 @@ result.removed_spans</code
         visitor's checks for one minute.{#if config.redteam_enabled}
           Red-team attempts are written to a log, because the study needs them.{/if}
       </p>
+      {#if config.counter_url}
+        <p class="more">
+          Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a
+          >, without cookies. It gets the page name, the site you came from, your screen width and
+          browser, and that a check was started; like any site, it also sees your IP address. It
+          never gets the text you check.
+        </p>
+      {/if}
     </div>
     <div>
       <h2>Credits</h2>

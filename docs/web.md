@@ -45,6 +45,7 @@ just web-shots           # screenshots of the key states into docs/design/screen
 | `PURELANE_WEB_TRUST_PROXY=1` | the visitor is the last `X-Forwarded-For` address; set only behind a proxy that writes it (Caddy does) |
 | `PURELANE_WEB_MAX_CHARS` | the longest document one check takes, at most the service's 8,000 (default 8,000) |
 | `PURELANE_WEB_CACHE_SIZE` | keep the scores of this many passages, so repeated examples answer at once (default 0, off) |
+| `PURELANE_WEB_GOATCOUNTER` | count visits in this GoatCounter account, never the checked text (ADR-0049; default: nothing is counted) |
 | `PURELANE_WEB_FRAME_ANCESTORS` | who may show the app in a frame (CSP `frame-ancestors`; default `'none'`) |
 | `PURELANE_WEB_MODEL_NAME` | how the About page names the model (the demo's start script sets the model repo and its commit; default: the scorer's name and version) |
 

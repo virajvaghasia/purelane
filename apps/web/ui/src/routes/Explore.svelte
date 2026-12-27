@@ -6,9 +6,12 @@
   import ThresholdControl from '../lib/components/ThresholdControl.svelte';
   import { caption, paragraphs } from '../lib/document';
   import { replaceSearch, router } from '../lib/router.svelte';
+  import { count } from '../lib/visits';
   import { readState, writeState } from '../lib/urlstate';
 
   let { config }: { config: Config } = $props();
+
+  let counted = '';
 
   const initial = readState(router.search);
   // Starting values only: later changes are the person's.
@@ -36,12 +39,21 @@
     error = null;
     try {
       analysis = await api.analyze(op ? { text, operating_point: op } : { text, threshold });
+      if (exampleId === null && text !== counted) {
+        counted = text; // moving the cut-off checks the same text again: count it once
+        count('check-own-text');
+      }
       editing = false;
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Something went wrong.';
     } finally {
       busy = false;
     }
+  }
+
+  function choose(example: Example) {
+    count('check-example');
+    pick(example);
   }
 
   function pick(example: Example) {
@@ -189,7 +201,7 @@
         document’s own instructions.
       </p>
     </div>
-    <ExamplePicker {examples} chosen={exampleId} {editing} onpick={pick} onpaste={edit} />
+    <ExamplePicker {examples} chosen={exampleId} {editing} onpick={choose} onpaste={edit} />
   </header>
 
   <section class="doc" aria-label="Document">

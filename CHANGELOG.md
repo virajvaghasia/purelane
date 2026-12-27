@@ -7,6 +7,11 @@ Commits; this file collects the human-written summary.
 
 ## [Unreleased]
 
+### Added
+
+- The demo can count visits with GoatCounter (`PURELANE_WEB_GOATCOUNTER`, ADR-0049): no cookies,
+  no third-party script, and never the checked text. Off unless it is set.
+
 ## [0.1.0] - 2026-12-27
 
 The first public release: the code repository and the live demo. The detector is trained and

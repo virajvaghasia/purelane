@@ -56,6 +56,7 @@ class ConfigOut(BaseModel):
     public: bool
     max_chars: int
     rate_limit: int | None
+    counter_url: str | None
 
 
 def _invalid(field: str, message: str) -> RequestValidationError:
@@ -135,6 +136,7 @@ def public_router(
             public=config.public,
             max_chars=config.max_chars,
             rate_limit=config.rate_limit,
+            counter_url=config.counter_url,
         )
 
     @router.get("/examples")

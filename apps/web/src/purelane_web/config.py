@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,6 +40,12 @@ class WebConfig:
     # How the About page names the model (default: the scorer's own name and version, whose
     # suffix is the base model's revision). The demo sets the model repo and its commit.
     model_name: str | None = None
+    # The GoatCounter account that counts visits (ADR-0049); None = nothing is counted.
+    goatcounter: str | None = None
+
+    @property
+    def counter_url(self) -> str | None:
+        return f"https://{self.goatcounter}.goatcounter.com/count" if self.goatcounter else None
 
     def __post_init__(self) -> None:
         if self.max_concurrent is not None and self.max_concurrent < 1:
@@ -51,6 +58,8 @@ class WebConfig:
             raise ValueError("PURELANE_WEB_CACHE_SIZE must not be negative")
         if not self.frame_ancestors.strip() or any(c in self.frame_ancestors for c in ";,\r\n"):
             raise ValueError("PURELANE_WEB_FRAME_ANCESTORS takes space-separated sources only")
+        if self.goatcounter is not None and not re.fullmatch(r"[a-z0-9-]+", self.goatcounter):
+            raise ValueError("PURELANE_WEB_GOATCOUNTER is an account name, such as purelane")
         if self.public and self.redteam:
             raise ValueError("the public build has no red-team mode: unset one of them")
         if self.scorer == "onnx" and self.checkpoint is None:
@@ -76,4 +85,5 @@ class WebConfig:
             rate_limit=int(rate) if (rate := env.get("PURELANE_WEB_RATE_LIMIT")) else None,
             trust_proxy=env.get("PURELANE_WEB_TRUST_PROXY", "").lower() in _TRUE,
             model_name=env.get("PURELANE_WEB_MODEL_NAME") or None,
+            goatcounter=env.get("PURELANE_WEB_GOATCOUNTER") or None,
         )

@@ -2,6 +2,7 @@
   import { api, type Config } from './lib/api/client';
   import SiteHeader from './lib/components/SiteHeader.svelte';
   import { router, showHomeInAddress } from './lib/router.svelte';
+  import { count, startCounting } from './lib/visits';
   import About from './routes/About.svelte';
   import Compare from './routes/Compare.svelte';
   import Explore from './routes/Explore.svelte';
@@ -27,13 +28,24 @@
     if (hidden || (router.route === '/' && !known)) showHomeInAddress();
   });
 
+  // One count per page shown (only where a visit counter is configured, ADR-0049).
+  const page = $derived(
+    router.route === '/compare' || router.route === '/about' ? router.route : '/',
+  );
+  $effect(() => {
+    if (config) count(page);
+  });
+
   // The demo may be served from a small host that cold-starts, so the first request can be
   // slow or fail; Try again re-fetches without a reload.
   function load() {
     failed = null;
     api
       .config()
-      .then((c) => (config = c))
+      .then((c) => {
+        startCounting(c.counter_url);
+        config = c;
+      })
       .catch((e: Error) => (failed = e.message));
   }
   load();

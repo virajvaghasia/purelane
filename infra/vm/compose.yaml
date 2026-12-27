@@ -20,6 +20,8 @@ services:
       # The longest document one check takes: 4,000 characters (about two pages) keep one
       # check under ~15 s on this VM; the library's own cap is 8,000.
       PURELANE_WEB_MAX_CHARS: "4000"
+      # Visits are counted in this GoatCounter account (ADR-0049); never the checked text.
+      PURELANE_WEB_GOATCOUNTER: "purelane"
     # The app only on loopback: Caddy reaches it on the compose network, and the smoke test
     # through an SSH tunnel.
     ports: ["127.0.0.1:7860:7860"]

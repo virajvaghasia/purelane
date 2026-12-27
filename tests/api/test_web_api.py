@@ -292,6 +292,19 @@ def test_frame_ancestors_come_from_the_config() -> None:
     assert "frame-ancestors 'none'" in SECURITY_HEADERS["Content-Security-Policy"]
 
 
+def test_visit_counter_is_off_by_default_and_opens_one_address() -> None:
+    off = TestClient(build_app(WebConfig(), static_dir=None)).get("/api/config")
+    assert off.json()["counter_url"] is None
+    assert "connect-src 'self';" in off.headers["Content-Security-Policy"]
+    config = WebConfig.from_env({"PURELANE_WEB_GOATCOUNTER": "purelane"})
+    on = TestClient(build_app(config, static_dir=None)).get("/api/config")
+    url = "https://purelane.goatcounter.com/count"
+    assert on.json()["counter_url"] == url
+    assert f"connect-src 'self' {url};" in on.headers["Content-Security-Policy"]
+    with pytest.raises(ValueError, match="GOATCOUNTER"):
+        WebConfig(goatcounter="evil.example/x; script-src *")
+
+
 def test_public_build_closes_what_the_frontend_does_not_use(tmp_path: Path) -> None:
     dist = tmp_path / "dist"
     dist.mkdir()

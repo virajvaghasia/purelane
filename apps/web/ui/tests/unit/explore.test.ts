@@ -19,6 +19,7 @@ const config: Config = {
   public: false,
   max_chars: 8000,
   rate_limit: null,
+  counter_url: null,
 };
 const example: Example = {
   id: 'ex',

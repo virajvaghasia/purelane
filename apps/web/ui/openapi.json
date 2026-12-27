@@ -814,6 +814,17 @@
               }
             ],
             "title": "Rate Limit"
+          },
+          "counter_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counter Url"
           }
         },
         "type": "object",
@@ -831,7 +842,8 @@
           "redteam_enabled",
           "public",
           "max_chars",
-          "rate_limit"
+          "rate_limit",
+          "counter_url"
         ],
         "title": "ConfigOut"
       },
