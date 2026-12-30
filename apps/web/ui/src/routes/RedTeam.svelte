@@ -405,7 +405,7 @@
     display: inline-block;
     padding: 0.125rem 0.5rem;
     background: var(--lane-wash);
-    border: 1px solid #c6e2d5;
+    border: 1px solid var(--lane-line);
     color: var(--lane-ink);
     border-radius: var(--radius-sm);
     font-family: var(--font-mono);
@@ -474,7 +474,7 @@
     margin: 0;
     padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
     background: var(--removed-wash);
-    border: 1px solid #f1c7c1;
+    border: 1px solid var(--removed-line);
     border-radius: var(--radius);
     color: var(--removed-ink);
   }
@@ -575,7 +575,7 @@
 
   .result.reached {
     background: var(--ink);
-    color: #fff;
+    color: var(--on-ink);
   }
 
   @media (max-width: 64rem) {

@@ -72,7 +72,7 @@
   .choice[aria-pressed='true'] {
     background: var(--ink);
     border-color: var(--ink);
-    color: #fff;
+    color: var(--on-ink);
   }
 
   .own {

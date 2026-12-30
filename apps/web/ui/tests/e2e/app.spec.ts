@@ -92,6 +92,26 @@ test('a long document keeps the panel and its threshold on screen', async ({ pag
   expect((slider?.y ?? 0) + (slider?.height ?? 0)).toBeLessThan(viewport?.height ?? 0);
 });
 
+for (const height of [600, 697, 800, 1300]) {
+  test(`the two blocks end on the same line in a ${String(height)} px window`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'the panel stacks under the document on a phone');
+    await page.setViewportSize({ width: 1288, height });
+    for (const example of ['office-notice-planted', 'travel-policy-planted', 'printer-howto']) {
+      await page.goto(`/?example=${example}&op=balanced`);
+      await expect(page.locator('tbody tr').first()).toBeVisible();
+      const doc = await page.locator('.doc').boundingBox();
+      const board = await page.locator('.panel').boundingBox();
+      const bottom = (box: typeof doc) => (box?.y ?? 0) + (box?.height ?? 0);
+      expect(Math.abs(bottom(doc) - bottom(board))).toBeLessThan(1);
+      await noSeriousViolations(page);
+      // Under 641 px the page scrolls instead of the blocks.
+      if (height > 640) expect(bottom(doc)).toBeLessThanOrEqual(height);
+    }
+  });
+}
+
 test('Compare marks what the blunt rule over-removes', async ({ page }) => {
   await page.goto('/compare');
   const theirs = page.getByRole('region', { name: 'Remove every instruction' });
@@ -142,6 +162,18 @@ for (const path of ['/about', '/results']) {
   test(`${path} has no serious accessibility problems`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await noSeriousViolations(page);
+  });
+}
+
+for (const path of ['/', '/compare', '/about', '/results', '/redteam']) {
+  test(`${path} follows a dark system setting and stays readable`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    if (path === '/') await expect(page.locator('tr.held')).toHaveCount(1);
+    if (path === '/compare') await expect(page.locator('del.lost')).toHaveCount(2);
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 15, 13)');
     await noSeriousViolations(page);
   });
 }

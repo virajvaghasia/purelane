@@ -77,7 +77,7 @@ textarea {
 }
 
 ::selection {
-  background: #cfe7dc;
+  background: var(--selection);
   color: var(--ink);
 }
 

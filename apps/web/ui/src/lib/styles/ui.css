@@ -48,7 +48,7 @@
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line-strong);
-  box-shadow: 0 1px 2px rgb(17 23 20 / 0.06);
+  box-shadow: 0 1px 2px rgb(var(--shade) / 0.06);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -63,19 +63,19 @@
 .btn:hover {
   background: var(--surface);
   border-color: var(--ink-2);
-  box-shadow: 0 2px 6px rgb(17 23 20 / 0.08);
+  box-shadow: 0 2px 6px rgb(var(--shade) / 0.08);
   text-decoration: none;
 }
 
 .btn:active {
   transform: translateY(1px);
-  box-shadow: 0 1px 1px rgb(17 23 20 / 0.06);
+  box-shadow: 0 1px 1px rgb(var(--shade) / 0.06);
 }
 
 /* The one action that moves the work forward: the lane's green. */
 .btn.primary {
   background: var(--lane);
-  color: #fff;
+  color: var(--on-lane);
   border-color: var(--lane-ink);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.14),
@@ -104,7 +104,7 @@
    to press once there is text. */
 .btn.primary:disabled {
   background: var(--lane);
-  color: #fff;
+  color: var(--on-lane);
   border-color: var(--lane-ink);
   opacity: 0.45;
 }
@@ -205,11 +205,11 @@ input.select {
 
 .segmented > button[aria-pressed='true'],
 .segmented > label.chosen {
-  background: var(--surface);
+  background: var(--raised);
   color: var(--ink);
   font-weight: 600;
   box-shadow:
-    0 1px 2px rgb(17 23 20 / 0.08),
+    0 1px 2px rgb(var(--shade) / 0.08),
     0 0 0 1px var(--line);
 }
 
@@ -275,7 +275,7 @@ input.select {
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
   background: var(--removed-wash);
-  border: 1px solid #f1c7c1;
+  border: 1px solid var(--removed-line);
   border-radius: var(--radius);
   color: var(--removed-ink);
 }
@@ -319,5 +319,12 @@ input.select {
 
   .select {
     min-width: 0;
+  }
+}
+
+/* The select's arrow is an image, so it cannot read a token: --muted, dark mode. */
+@media (prefers-color-scheme: dark) {
+  .select:not(input) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23abb7b1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
   }
 }

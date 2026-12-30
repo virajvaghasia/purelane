@@ -262,7 +262,9 @@
         </div>
       </div>
     {:else if analysis}
-      <div class="body" class:busy>
+      <!-- Focusable, so the arrow keys scroll a document that is longer than its box. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="body" class:busy role="region" aria-label="Checked text" tabindex="0">
         <div class="prose" bind:this={prose}>
           {#each paragraphs(analysis.segments) as para (para.index)}
             <p>
@@ -412,6 +414,10 @@
     transition: opacity 160ms ease-out;
   }
 
+  .body:focus-visible {
+    outline-offset: -2px;
+  }
+
   .body.busy {
     opacity: 0.55;
   }
@@ -436,12 +442,12 @@
   }
 
   .s.active {
-    background: #eaf1ee;
-    box-shadow: 0 0 0 3px #eaf1ee;
+    background: var(--lane-active);
+    box-shadow: 0 0 0 3px var(--lane-active);
   }
 
   .s.active del {
-    background: #fbe1dd;
+    background: var(--removed-active);
   }
 
   del.struck {
@@ -575,25 +581,35 @@
     font-size: var(--text-sm);
   }
 
-  /* A computer screen: the page is exactly one window tall. The document and the segments
-     panel each scroll inside their own box; the page itself does not. */
-  @media (min-width: 64.0625rem) and (min-height: 40.0625rem) {
+  /* Side by side, the two blocks are the same height, in a short window too. */
+  @media (min-width: 64.0625rem) {
     :global(html:not(.present)) .explore {
-      height: calc(100dvh - var(--header-h) - var(--space-6) - var(--space-6) - 1px);
-      grid-template-rows: auto minmax(0, 1fr);
       align-items: stretch;
     }
 
-    /* The document box is as tall as its text, up to the row; then its text scrolls. */
+    :global(html:not(.present)) .doc > .body {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* A computer screen: the page fits one window. The document and the segments panel are the
+     same height: as tall as the longer one, up to the window; then each scrolls inside its own
+     box and the page itself does not. */
+  @media (min-width: 64.0625rem) and (min-height: 40.0625rem) {
+    :global(html:not(.present)) .explore {
+      height: calc(100dvh - var(--header-h) - var(--space-6) - var(--space-6) - 1px);
+      grid-template-rows: auto minmax(0, max-content);
+      align-content: start;
+      align-items: stretch;
+    }
+
     :global(html:not(.present)) .doc {
-      align-self: start;
-      max-height: 100%;
       min-height: 0;
       overflow: hidden;
     }
 
     :global(html:not(.present)) .doc > .body {
-      flex: 0 1 auto;
+      flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
     }
@@ -610,8 +626,8 @@
 
     /* Pasting: the box fills the card and gives up height first, so the buttons under it
        stay on screen in a short window. */
-    :global(html:not(.present)) .doc:has(.editor) {
-      align-self: stretch;
+    :global(html:not(.present)) .explore:has(.editor) {
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
     :global(html:not(.present)) .doc > .editor {

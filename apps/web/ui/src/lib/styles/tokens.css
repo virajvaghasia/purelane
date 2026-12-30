@@ -1,10 +1,14 @@
 /* Design tokens: docs/design/brief.md. Change the brief first, then these.
    A working tool: a cool neutral ground, ink controls, and colour only where it means
-   something (green: the lane, red: removed, amber: a real instruction lost). */
+   something (green: the lane, red: removed, amber: a real instruction lost).
+   Dark mode follows the visitor's system setting: every colour lives here, once per mode. */
 :root {
+  color-scheme: light dark;
+
   --bg: #f6f7f6;
   --surface: #ffffff;
   --sunken: #eef0ef;
+  --raised: #ffffff;
   --line: #e1e4e2;
   --line-strong: #c9cecb;
   --ink: #111714;
@@ -15,10 +19,14 @@
   --lane: #0d6b4f;
   --lane-ink: #0a5039;
   --lane-wash: #e8f3ee;
+  --lane-line: #c6e2d5;
+  --lane-active: #eaf1ee;
 
   --removed: #c42b1c;
   --removed-ink: #8f1f14;
   --removed-wash: #fdf0ee;
+  --removed-line: #f1c7c1;
+  --removed-active: #fbe1dd;
 
   --lost: #a35a00;
   --lost-ink: #6e3c00;
@@ -26,6 +34,16 @@
 
   --focus: #0d6b4f;
   --hover: #f0f2f1;
+  --selection: #cfe7dc;
+
+  /* Text on a solid ink or lane fill; code panels; the shadow colour (r g b). */
+  --on-ink: #ffffff;
+  --on-lane: #ffffff;
+  --code-bg: #111714;
+  --code-ink: #e8ece9;
+  --shade: 17 23 20;
+  --more-below: rgb(17 23 20 / 0.1);
+  --mark-ring: transparent;
 
   --font-ui: 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
@@ -55,4 +73,47 @@
   --header-h: 3.5rem;
   --page-max: 84rem;
   --doc-measure: 68ch;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0f0d;
+    --surface: #171f1b;
+    --sunken: #212b26;
+    --raised: #40524a;
+    --line: #2f3b35;
+    --line-strong: #4e5c55;
+    --ink: #f4f7f5;
+    --ink-2: #d5ddd9;
+    --muted: #abb7b1;
+    --faint: #87938d;
+
+    --lane: #3ddc9f;
+    --lane-ink: #72ecbd;
+    --lane-wash: #12382c;
+    --lane-line: #22604a;
+    --lane-active: #1f382e;
+
+    --removed: #ff6b57;
+    --removed-ink: #ffb3a8;
+    --removed-wash: #4a1f19;
+    --removed-line: #7d372d;
+    --removed-active: #642a21;
+
+    --lost: #ffb044;
+    --lost-ink: #ffcd85;
+    --lost-wash: #47310d;
+
+    --focus: #3ddc9f;
+    --hover: #1f2925;
+    --selection: #1f6048;
+
+    --on-ink: #0b0f0d;
+    --on-lane: #06231a;
+    --code-bg: #070a09;
+    --code-ink: #f4f7f5;
+    --shade: 0 0 0;
+    --more-below: rgb(232 236 233 / 0.16);
+    --mark-ring: #4e5c55;
+  }
 }

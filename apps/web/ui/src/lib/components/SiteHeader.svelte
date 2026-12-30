@@ -97,7 +97,7 @@
     z-index: 20;
     padding: var(--space-2) var(--space-3);
     background: var(--ink);
-    color: #fff;
+    color: var(--on-ink);
     border-radius: var(--radius);
   }
 
@@ -121,6 +121,11 @@
     display: flex;
     align-items: stretch;
     gap: var(--space-6);
+  }
+
+  .mark svg {
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--mark-ring);
   }
 
   .mark {

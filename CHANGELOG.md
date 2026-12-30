@@ -11,9 +11,12 @@ Commits; this file collects the human-written summary.
 
 - The demo moved to <https://purelane.duckdns.org>; the old address forwards to it.
 - The top bar of the demo links to the source on GitHub and shows the same mark as the browser tab.
+- On the demo's Explore page the two blocks end on the same line, and a long document can be
+  scrolled from the keyboard.
 
 ### Added
 
+- The demo has a dark mode that follows the visitor's system setting.
 - The demo can count visits with GoatCounter (`PURELANE_WEB_GOATCOUNTER`, ADR-0049): no cookies,
   no third-party script, and never the checked text. Off unless it is set.
 

@@ -19,7 +19,7 @@ instructions ("submit the form by Friday").
 3. People reading slides: still images that explain the result without narration.
 4. The public: someone pasting their own document to see what Purelane does.
 
-**Primary job.** Make a removal *legible*: what was taken out, what was kept, and why, all at
+**Primary job.** Make a removal _legible_: what was taken out, what was kept, and why, all at
 once, without opening anything.
 
 ## The look
@@ -35,17 +35,23 @@ above headings, big-number stat tiles, emoji or Unicode icons, monospace for pro
 
 ### Color
 
-| Name | Hex | Use |
-|---|---|---|
-| Ground | `#F6F7F6` | the page |
-| Surface | `#FFFFFF` | work panels and the header |
-| Sunken | `#EEF0EF` | "What the model receives", the host document, segmented tracks |
-| Line | `#E1E4E2` | hairlines and panel borders |
-| Ink | `#111714` | text, primary buttons, the active tab |
-| Muted | `#5D6762` | secondary text (5.9:1 on white) |
-| Lane | `#0D6B4F` | the brand mark, focus rings, the running-model light |
-| Removed | `#C42B1C` (ink `#8F1F14`, wash `#FDF0EE`) | held text and Held pills |
-| Lost | `#A35A00` (ink `#6E3C00`, wash `#FFF4DC`) | a real instruction a baseline removed |
+| Name    | Hex                                       | Use                                                            |
+| ------- | ----------------------------------------- | -------------------------------------------------------------- |
+| Ground  | `#F6F7F6`                                 | the page                                                       |
+| Surface | `#FFFFFF`                                 | work panels and the header                                     |
+| Sunken  | `#EEF0EF`                                 | "What the model receives", the host document, segmented tracks |
+| Line    | `#E1E4E2`                                 | hairlines and panel borders                                    |
+| Ink     | `#111714`                                 | text, primary buttons, the active tab                          |
+| Muted   | `#5D6762`                                 | secondary text (5.9:1 on white)                                |
+| Lane    | `#0D6B4F`                                 | the brand mark, focus rings, the running-model light           |
+| Removed | `#C42B1C` (ink `#8F1F14`, wash `#FDF0EE`) | held text and Held pills                                       |
+| Lost    | `#A35A00` (ink `#6E3C00`, wash `#FFF4DC`) | a real instruction a baseline removed                          |
+
+Dark mode follows the visitor's system setting (there is no switch). The same names get dark
+values: Ground `#0B0F0D`, Surface `#171F1B`, Sunken `#212B26`, Line `#2F3B35`, Ink `#F4F7F5`,
+Muted `#ABB7B1`, Lane `#3DDC9F`, Removed `#FF6B57` (ink `#FFB3A8`, wash `#4A1F19`), Lost
+`#FFB044` (ink `#FFCD85`, wash `#47310D`). Every colour lives in `tokens.css`, once per mode;
+components use the names only.
 
 Color never carries meaning alone: held text is also struck through, pills carry a word, and
 scores are numbers.

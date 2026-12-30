@@ -289,9 +289,10 @@ result.removed_spans</code
     margin: 0;
     padding: var(--space-4) var(--space-5);
     overflow-x: auto;
-    background: var(--ink);
+    background: var(--code-bg);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    color: #e8ece9;
+    color: var(--code-ink);
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     line-height: 1.7;

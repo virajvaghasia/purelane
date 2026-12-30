@@ -383,7 +383,7 @@
     position: relative;
     background:
       linear-gradient(var(--surface), var(--surface)) bottom / 100% 14px no-repeat local,
-      linear-gradient(to top, rgb(17 23 20 / 0.1), transparent) bottom / 100% 14px no-repeat scroll;
+      linear-gradient(to top, var(--more-below), transparent) bottom / 100% 14px no-repeat scroll;
   }
 
   thead th {
