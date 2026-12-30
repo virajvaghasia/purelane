@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
+import favicon from '../../public/favicon.svg?raw';
 import type { Config } from '../../src/lib/api/client';
 import SiteHeader from '../../src/lib/components/SiteHeader.svelte';
 import { navigate, replaceSearch, router, showHomeInAddress } from '../../src/lib/router.svelte';
@@ -70,5 +71,16 @@ describe('SiteHeader', () => {
   it('renders before the config arrives', () => {
     render(SiteHeader, { config: null });
     expect(screen.getByRole('link', { name: 'About' })).toBeTruthy();
+  });
+
+  it('links to the source, and shows the same mark as the browser tab', () => {
+    const { container } = render(SiteHeader, { config });
+    expect(screen.getByRole('link', { name: 'Source on GitHub' }).getAttribute('href')).toBe(
+      'https://github.com/virajvaghasia/purelane',
+    );
+    const shapes = (svg: string) =>
+      [...svg.matchAll(/<rect ([^>]*?)\/?>/g)].map((m) => m[1]?.trim());
+    const mark = container.querySelector('.mark svg')?.innerHTML ?? '';
+    expect(shapes(mark)).toEqual(shapes(favicon));
   });
 });

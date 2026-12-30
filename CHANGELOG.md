@@ -10,6 +10,7 @@ Commits; this file collects the human-written summary.
 ### Changed
 
 - The demo moved to <https://purelane.duckdns.org>; the old address forwards to it.
+- The top bar of the demo links to the source on GitHub and shows the same mark as the browser tab.
 
 ### Added
 
